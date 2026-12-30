@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Ready — frozen 2026-12-30, the day its one need outside itself was met ([plan 1069](./completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); tasks 1, 2 and 4 are built. The design is the review's of
+- **State:** Ready — frozen 2026-12-30, the day its one need outside itself was met ([plan 1069](./completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); tasks 1 to 4 are built. The design is the review's of
   [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md): what it settled stands in the decisions below, and nothing a task needs is read from there. **The freeze corrected task 2:** it closes one bug and not two, since a count
   showed that telling an exception taken of a value would find next to nothing but narrow ones.
 - **Implements:** [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md)
@@ -58,7 +58,9 @@ verdicts.
 4. **`extend` may name whatever a module binds to a value**, `Base = declarative_base()` and `db.Model` too (22 of 181 applications), and is held to that binding, not to the class that the call returns. A module, a function
    (`typing.NamedTuple` and `typing.TypedDict` excepted, which are written as bases) and a name that nothing binds fail the rule, as in `not_call`.
 5. **A name bound more than once** answers yes where every binding does and no where none does; else it is not known. One certain yes among a class's bases is enough, whatever the others are.
-   `class Order(Order)` has the earlier `Order` as its base.
+   `class Order(Order)` has the earlier `Order` as its base. As built with task 3: this speaks of the bindings that count, and which count is for `names/` to say, as for every other word (decision 10). An import is what a name is, whatever defines
+   it too, but where a `try` says that it may fail; so is an alias beside a class of the name. Counting every binding alike cost 416 wrong findings in one of 185 applications, against none: it has `if TYPE_CHECKING: Enum = _Enum`, and a class
+   `Enum` of its own for the run.
 6. **One finding for one break.** A cause stands where the chain breaks and does not name the class asked about, so that forty models under one `Base = make()` are one finding, which says how many wait on it. It
    can be neither waived nor baselined ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 5), as a condition too: "not known" is never "does not extend".
 7. **A run says what it selected**, `0 of 125 classes extend "httpx.Client"`, above all under `not_exist()`, where none is green. It is the kernel's note of what a rule looked at (`native/crates/eess-kernel-native/src/notes.rs`), and no new door.
@@ -82,7 +84,8 @@ Each carries its recorded cases, Rust tests and a sabotage row for each branch t
 - [x] **2. `names/` says what else a name may be:** a base that stands in a class's body or in a function, which closes [bug 1233](../bugs/fixed/1233-py-a-base-in-a-classs-body-is-read-as-the-modules-class.md), red first through `variables`; and that
       what is taken of a value (`held.Error`, `db.Model`) is taken of one, which task 5 needs and no word asks yet. `except_handlers` keeps passing it over, a limit that the page states, and
       [bug 1234](../bugs/rejected/1234-py-an-exception-taken-of-a-value-is-passed-over.md) is closed as that limit, with the counts.
-- [ ] **3. `heritage.rs` over the project's own classes**, with `is_enumeration` as its first caller, and the evaluator's half. The recorded `variables` cases stay as they are.
+- [x] **3. `heritage.rs` over the project's own classes**, with `is_enumeration` as its first caller, and the evaluator's half. The recorded `variables` cases stay as they are, but for one that task 2 had added against decision 5: a class whose
+      base is an enumeration under a condition, and a plain class without it, is asked for its hints.
 - [x] **4. `classes(p)`** with the folder filters, `have_name_matching` as a filter, `not_exist`, `expect_empty` and `expect_non_empty`, and the count of decision 7. Beside 2 and 3. `expect_missing` moved to task 5: no step of
       this one asks for a name that could be missing, so the word could only have been red.
 - [ ] **5. `extend` as a filter:** `expect_missing` for its name, the check of its name, the causes at their place, the ranks of decision 2 with nothing outside the project read yet. The evaluator held against Python by the written bases, from the first rule on, and an

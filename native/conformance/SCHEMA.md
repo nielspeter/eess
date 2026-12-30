@@ -1471,7 +1471,7 @@ Python's `__qualname__` (`Order.Meta`, `make.<locals>.Row`, and `Row` alone for 
 The sets `handlers` and `variables` are **run by Python** beside. `catches` in `rules.json` names modules whose functions are each called with one that raises, for an
 exception no handler names among others: the instructions Python ran say which handlers it brought Python into, and whether one raised, called or
 loaded the name of what it caught. Each is as the evaluator reads it, but for `limits`, the handlers that are broad and not said to be, and `unknown`, those whose source does not say what they catch: any other that is said not to be known stops the recording. `hinted` names modules that are imported:
-the names `typing` has hints for, the classes that are enumerations with their members, and the names that hold a type the module declares. `record/py/random_elements.py` makes
+the names `typing` has hints for, the classes that are enumerations with their members (`unknown`: those that are one in this run, where another class of the base's name is none, so that no source says it), and the names that hold a type the module declares. `record/py/random_elements.py` makes
 projects that are run the same way, for `random_rules.py`.
 
 `remedies`, in the `rules.json` of a set (most in the set of that name), are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
