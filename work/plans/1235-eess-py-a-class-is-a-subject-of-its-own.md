@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft — the design is the review's of [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md), 2026-12-30; nothing built, not frozen.
+- **State:** Draft — the design is the review's of [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md), 2026-12-30; task 4 built, not frozen.
 - **Implements:** [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md)
 - **Priority:** Medium — a missing capability and no false green. An adopter's decision records speak of classes, and no rule can.
 - **Effort:** Medium — ten tasks of about an hour each, of which three (2, 3 and 5) may take two.
@@ -60,6 +60,7 @@ verdicts.
 6. **One finding for one break.** A cause stands where the chain breaks and does not name the class asked about, so that forty models under one `Base = make()` are one finding, which says how many wait on it. It
    can be neither waived nor baselined ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 5), as a condition too: "not known" is never "does not extend".
 7. **A run says what it selected**, `0 of 125 classes extend "httpx.Client"`, above all under `not_exist()`, where none is green. It is the kernel's note of what a rule looked at (`native/crates/eess-kernel-native/src/notes.rs`), and no new door.
+   As built with task 4: the count is in the JSON report, as every subject's is (`"examined": 0, "of": 125`). The line for a person does not say it for any subject; that is [bug 1044](../bugs/1044-a-green-rule-of-absence-over-a-dead-glob-says-nothing-to-a-person.md), which gives it to all of them at once.
 8. **A nested class and one in a function are elements** as methods are of `functions(p)`; their bases are looked up in their own scope.
 9. **One word for the filter and the condition**, `extend`. The plan's reader gives the kind by the phase; it is built once, and
    [proposal 046](../proposals/046-py-a-call-inside-the-functions-a-rule-selects.md) and ask B of [proposal 042](../proposals/042-py-five-things-a-rule-cannot-yet-say.md) can use it. The architect named the alternative, two words as in `eess_mermaid`.
@@ -79,12 +80,13 @@ Each carries its recorded cases, Rust tests and a sabotage row for each branch t
 - [ ] **2. `names/` says what else a name may be:** a base that stands in a class's body or in a function, and what is taken of a value (`held.Error`). Closes [bug 1233](../bugs/1233-py-a-base-in-a-classs-body-is-read-as-the-modules-class.md) and
       [bug 1234](../bugs/1234-py-an-exception-taken-of-a-value-is-passed-over.md), red first through `variables` and `except_handlers`.
 - [ ] **3. `heritage.rs` over the project's own classes**, with `is_enumeration` as its first caller, and the evaluator's half. The recorded `variables` cases stay as they are.
-- [ ] **4. `classes(p)`** with the folder filters, `have_name_matching` as a filter, `not_exist`, the declarations and the count of decision 7. Beside 2 and 3.
-- [ ] **5. `extend` as a filter:** the check of its name, the causes at their place, the ranks of decision 2 with nothing outside the project read yet. The evaluator held against Python by the written bases, from the first rule on, and an
+- [x] **4. `classes(p)`** with the folder filters, `have_name_matching` as a filter, `not_exist`, `expect_empty` and `expect_non_empty`, and the count of decision 7. Beside 2 and 3. `expect_missing` moved to task 5: no step of
+      this one asks for a name that could be missing, so the word could only have been red.
+- [ ] **5. `extend` as a filter:** `expect_missing` for its name, the check of its name, the causes at their place, the ranks of decision 2 with nothing outside the project read yet. The evaluator held against Python by the written bases, from the first rule on, and an
       installed Django, Pydantic and SQLAlchemy project under a rule about a class of its own: no cause.
 - [ ] **6. The source of an installed package and of the standard library**, with the two worlds for each base that is missing.
 - [ ] **7. The builtins' bases** from the host: the amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), the request, the engine, the evaluator.
-- [ ] **8. The kind of a word by its phase** (decision 9): `extend` and `have_name_matching` as conditions.
+- [ ] **8. The kind of a word by its phase** (decision 9): `extend` and `have_name_matching` as conditions. It turns the recorded case "a filter after should narrows, and asserts nothing" (`py-rules/classes`) and a line of `packages/py/tests/fixtures/typed/wrong_chains.py`, both of task 4.
 - [ ] **9. Two rules of this repository's own** in `arch_rules.py`, each with a planted class that fails it: an exception of `eess`'s extends `_Sent`
       (`packages/core/python/src/eess/_refusals.py:24` has the reason: without it a pool of processes never answers), and a dialect's hook is in its `_runtime.py`.
 - [ ] **10. The page, the README and the changesets.** A choice table (to forbid making one, any mention, a subclass; to require a base), the base itself excluded in the first example, what is not seen, and the clash of

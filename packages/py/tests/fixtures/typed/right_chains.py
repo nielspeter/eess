@@ -14,6 +14,10 @@ from eess_py import (
     CallsFilters,
     CallsRule,
     CannotJudge,
+    Classes,
+    ClassesConditions,
+    ClassesFilters,
+    ClassesRule,
     Comments,
     CommentsConditions,
     CommentsFilters,
@@ -47,6 +51,7 @@ from eess_py import (
     VariablesRule,
     and_,
     calls,
+    classes,
     comments,
     define_condition,
     define_predicate,
@@ -58,6 +63,7 @@ from eess_py import (
     modules_named,
     not_,
     or_,
+    pattern,
     project,
     references,
     rules_of,
@@ -180,3 +186,11 @@ assert_type(comments(p).that().are_type_ignores(), CommentsFilters)
 assert_type(comments(p).should(), CommentsConditions)
 assert_type(comments(p).should().have_a_reason(), CommentsRule)
 assert_type(comments(p).should().have_a_reason().and_should(), CommentsConditions)
+
+# Classes.
+assert_type(classes(p), Classes)
+assert_type(classes(p).that().have_name_matching(pattern("Repository$")).and_(), ClassesFilters)
+assert_type(classes(p).should(), ClassesConditions)
+assert_type(classes(p).should().not_exist(), ClassesRule)
+assert_type(classes(p).should().expect_non_empty(), ClassesRule)
+assert_type(classes(p).should().not_exist().and_should(), ClassesConditions)

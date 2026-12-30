@@ -9,6 +9,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use eess_kernel::glob::Glob;
+use eess_kernel::jsre::JsRegex;
 use eess_kernel::recorded_rule::{RuleStep, RuleSteps, described_answer, read_rule_steps};
 use eess_kernel::terminal::TerminalRule;
 use eess_kernel::words::Words;
@@ -27,6 +28,7 @@ pub const SUBJECTS: &[&str] = &[
     "exceptHandlers",
     "variables",
     "comments",
+    "classes",
 ];
 
 /// Whether a step selects (before `.should()`) or asserts (after it), or declares something of the
@@ -49,6 +51,8 @@ pub enum Args {
     None,
     /// One glob, matched against a path from the project's root (`!` negates it).
     Glob,
+    /// One pattern, ECMAScript's in every host (`pattern()` in Python).
+    Pattern,
     /// One or more dotted names, as texts, of what the kind says.
     Names(NameKind),
     /// One or more made values, each one of these factories
@@ -221,6 +225,12 @@ pub const STEPS: &[StepDef] = &[
         args: Args::None,
     },
     StepDef {
+        name: "haveNameMatching",
+        kind: Kind::Filter,
+        subjects: &["classes"],
+        args: Args::Pattern,
+    },
+    StepDef {
         name: author::SATISFY,
         kind: Kind::Filter,
         subjects: &["functions", "calls"],
@@ -308,6 +318,11 @@ pub const STEPS: &[StepDef] = &[
 pub enum PyArgs {
     None,
     Glob(String),
+    /// A pattern's text and its flags.
+    Pattern {
+        source: String,
+        flags: String,
+    },
     Names(Vec<String>),
     Targets(Vec<Target>),
     /// The options given, in the table's order, each with its value; a flag that is `false` is not
@@ -365,6 +380,9 @@ impl PyStep {
     fn describe(&self) -> String {
         match &self.args {
             PyArgs::Glob(glob) => format!("{} '{glob}'", words(self.name)),
+            PyArgs::Pattern { source, flags } => {
+                format!("{} {}", words(self.name), JsRegex::display(source, flags))
+            }
             PyArgs::Names(names) => format!(
                 "{} {}",
                 words(self.name),
@@ -423,6 +441,18 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
         }
         (Args::Glob, _) => Err(format!(
             "{name}() takes one glob, a text; it was given {}",
+            given()
+        )),
+        (Args::Pattern, [pattern])
+            if let (Some(source), Some(flags)) =
+                (pattern["regex"].as_str(), pattern["flags"].as_str()) =>
+        {
+            let (source, flags) = (source.to_owned(), flags.to_owned());
+            JsRegex::new(&source, &flags).map_err(|e| format!("{name}(): {e}"))?;
+            Ok(PyArgs::Pattern { source, flags })
+        }
+        (Args::Pattern, _) => Err(format!(
+            "{name}() takes one pattern; it was given {}",
             given()
         )),
         (Args::Names(_), [_, ..]) => args
@@ -917,7 +947,7 @@ pub(crate) mod tests {
     #[test]
     fn what_eess_py_does_not_read_is_refused_by_name() {
         let refused = |c: Vec<Value>| read(&c).unwrap_err();
-        assert!(refused(chain("classes", json!([]))).contains("no subject of eess-py's"));
+        assert!(refused(chain("packages", json!([]))).contains("no subject of eess-py's"));
         assert!(
             refused(chain(
                 "functions",
@@ -1011,6 +1041,48 @@ pub(crate) mod tests {
         assert!(
             refused(chain("modules", json!([step("excluding", json!([null]))])))
                 .contains("by leaving it out")
+        );
+    }
+
+    /// `haveNameMatching` takes one pattern, its text and its flags, and is refused by name for anything else, for a pattern
+    /// that is none, and on a subject with no class in it (plan 1235, decision 11).
+    #[test]
+    fn a_pattern_is_read_by_its_text_and_its_flags() {
+        let matching = |subject: &str, args: Value| {
+            let steps = json!([
+                step("haveNameMatching", args),
+                step("should", json!([])),
+                step(NOT_EXIST, json!([]))
+            ]);
+            read(&chain(subject, steps))
+        };
+        let pattern = |source: &str, flags: &str| json!([{ "regex": source, "flags": flags }]);
+        for (flags, said) in [("", "/Repository$/"), ("i", "/Repository$/i")] {
+            let rule = matching("classes", pattern("Repository$", flags)).unwrap();
+            let sentence = format!("classes that have name matching {said} should not exist");
+            assert_eq!(rule.description(), sentence);
+        }
+        let refused = |subject: &str, args: Value| matching(subject, args).unwrap_err();
+        for given in [
+            json!([]),
+            json!(["Repository$"]),
+            json!([{ "regex": 1, "flags": "" }]),
+            json!([{ "regex": "a", "flags": null }]),
+            json!([{ "regex": "a", "flags": "" }, { "regex": "b", "flags": "" }]),
+        ] {
+            assert_eq!(
+                refused("classes", given.clone()),
+                format!("haveNameMatching() takes one pattern; it was given {given}")
+            );
+        }
+        let no_pattern = refused("classes", pattern("(", ""));
+        assert!(
+            no_pattern.starts_with("haveNameMatching(): pattern /(/ is not read"),
+            "{no_pattern}"
+        );
+        assert!(
+            refused("functions", pattern("a", ""))
+                .contains("haveNameMatching() reads on classes(), not on functions()")
         );
     }
 

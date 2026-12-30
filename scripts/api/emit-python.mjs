@@ -207,11 +207,9 @@ function shapeOf({ name, params }, subject) {
     } else {
       const mine = snake(p.name)
       sig.push(`${mine}: ${pyType(p.type)}`, ...(p.by === 'position' ? ['/'] : []))
-      args.push(
-        p.type.value
-          ? `_Takes(value=${p.type.value.name})(${JSON.stringify(mine)}, ${mine})`
-          : mine,
-      )
+      // What a function of Python's own makes is held to its class: a text in its place is refused, with what to write.
+      const made = p.type.value?.name ?? (p.type.is === 'pattern' ? WORDS.pattern : undefined)
+      args.push(made ? `_Takes(value=${made})(${JSON.stringify(mine)}, ${mine})` : mine)
     }
   }
   return { sig, args, overloads }
