@@ -323,6 +323,28 @@ pub enum Left {
 }
 
 impl LeftOut {
+    /// The files that hold Python and that `glob`, one of the caller's `ignore`, leaves out.
+    fn ignored(glob: String, files: usize) -> LeftOut {
+        LeftOut {
+            path: glob,
+            reason: "the project's ignore".to_owned(),
+            files: Some(files),
+            more_than: None,
+            what: Left::Ignored,
+        }
+    }
+
+    /// A file that holds Python and is no `.py` file.
+    fn unread(path: String, what: Unread) -> LeftOut {
+        LeftOut {
+            path,
+            reason: what.reason(),
+            files: None,
+            more_than: None,
+            what: Left::Unread(what),
+        }
+    }
+
     /// This, with the count of its Python files, or, where it holds more entries than are read for the count, that bound.
     fn counted(self, files: Option<usize>, bound: i64) -> LeftOut {
         LeftOut {
@@ -1054,13 +1076,7 @@ pub fn load_within(
             continue;
         }
         if let Some(what) = what {
-            unread.push(LeftOut {
-                path: path.clone(),
-                reason: what.reason(),
-                files: None,
-                more_than: None,
-                what: Left::Unread(what),
-            });
+            unread.push(LeftOut::unread(path.clone(), what));
             project.others.push(path);
             continue;
         }
@@ -1081,15 +1097,9 @@ pub fn load_within(
         });
     }
     project.left_out.extend(passed);
-    project
-        .left_out
-        .extend(ignored.into_iter().map(|(glob, files)| LeftOut {
-            path: glob,
-            reason: "the project's ignore".to_owned(),
-            files: Some(files),
-            more_than: None,
-            what: Left::Ignored,
-        }));
+    let ignored = ignored.into_iter();
+    let ignored = ignored.map(|(glob, files)| LeftOut::ignored(glob, files));
+    project.left_out.extend(ignored);
     project.left_out.extend(unread);
     Ok(project)
 }

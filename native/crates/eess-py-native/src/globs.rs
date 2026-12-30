@@ -203,6 +203,24 @@ impl Why {
     }
 }
 
+/// What a glob that matches no `.py` file does match of the Python that eess-py does not read: that is there, as what the walk
+/// leaves out is (bug 0931).
+fn matches_unread(glob: &Glob, project: &Project) -> Option<String> {
+    let mut unread = project.left_out.iter().filter_map(|left| match left.what {
+        Left::Unread(what) if glob.is_match(&left.path) => Some((&left.path, what)),
+        _ => None,
+    });
+    let (first, what) = unread.next()?;
+    let more = match unread.count() {
+        0 => String::new(),
+        more => format!(" and {more} more that hold Python"),
+    };
+    Some(format!(
+        "it matches no `.py` file, and eess-py reads only those: it matches `{first}`, {}{more}, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
+        what.one()
+    ))
+}
+
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
 /// the walk left out and of what is not Python, or how it is written otherwise than a glob is read:
 /// first what its text alone says can never match (a leading `/`, a `../`, a `./` after the first).
@@ -229,20 +247,8 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             python_files(ignored)
         ));
     }
-    // Python that eess-py does not read is there, as what the walk leaves out is (bug 0931).
-    let mut unread = project.left_out.iter().filter_map(|left| match left.what {
-        Left::Unread(what) if read.is_match(&left.path) => Some((&left.path, what)),
-        _ => None,
-    });
-    if let Some((first, what)) = unread.next() {
-        let more = match unread.count() {
-            0 => String::new(),
-            more => format!(" and {more} more that hold Python"),
-        };
-        return Why::broken(format!(
-            "it matches no `.py` file, and eess-py reads only those: it matches `{first}`, {}{more}, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
-            what.one()
-        ));
+    if let Some(said) = matches_unread(&read, project) {
+        return Why::broken(said);
     }
     // The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
     let named = text_of(glob).trim_end_matches('/');

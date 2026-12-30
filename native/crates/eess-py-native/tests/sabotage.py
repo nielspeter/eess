@@ -447,7 +447,7 @@ ROWS = [
     ("globs: a link not named", GLOBS, 'if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {', "if false {"),
     ("globs: left-out files not named", GLOBS, "        if matched > 0 {", "        if false {"),
     ("globs: files that are not Python not named", GLOBS, "    if let Some(first) = other.first() {", "    if let Some(first) = other.first().filter(|_| false) {"),
-    ("globs: Python that is not read taken for what is not there", GLOBS, "    if let Some((first, what)) = unread.next() {", "    if let Some((first, what)) = unread.next().filter(|_| false) {"),
+    ("globs: Python that is not read taken for what is not there", GLOBS, "    let (first, what) = unread.next()?;", "    let (first, what) = unread.next().filter(|_| false)?;"),
     ("globs: a folder not named", GLOBS, "    if names_kept {\n        return Why::broken(format!(\n            \"it names a folder", "    if false {\n        return Why::broken(format!(\n            \"it names a folder"),
     ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
