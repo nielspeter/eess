@@ -211,6 +211,12 @@ pub struct PyFile {
 }
 
 impl PyFile {
+    /// Its text as its facts were read from it, which a place of theirs is a place of; `None` of one that has none. Each asking reads the
+    /// whole of its bytes, so of many elements of one file it is asked once.
+    pub(crate) fn source(&self) -> Option<&str> {
+        crate::text::shown(self.bytes.as_deref()?)
+    }
+
     /// The source around `line`, as the kernel frames it for a report; `None` of a line it does not have, and of bytes that
     /// are no text.
     pub(crate) fn code_frame(&self, line: u32) -> Option<String> {
@@ -220,7 +226,7 @@ impl PyFile {
     /// [`PyFile::code_frame`] of what starts at `line` and has the line a reader knows it by at `to`: a function by its `def`,
     /// below its decorators. One further down than a frame is long is not shown.
     pub(crate) fn code_frame_to(&self, line: u32, to: u32) -> Option<String> {
-        let source = crate::text::shown(self.bytes.as_deref()?)?;
+        let source = self.source()?;
         let ends = self.ends.get_or_init(|| {
             let index = LineIndex::from_source_text(source);
             let starts = index.line_starts().iter().skip(1);

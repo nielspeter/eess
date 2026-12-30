@@ -9,7 +9,8 @@ use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 use serde_json::json;
 
-use crate::facts::{Def, DefKind, Param, ParamKind};
+use crate::arguments::Argument;
+use crate::facts::{self, Def, DefKind, Param, ParamKind};
 
 /// A record: its name in the description, the subject whose elements it is, where it is one's, and its fields.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -102,7 +103,61 @@ pub const ELEMENTS: &[ElementDef] = &[
             FieldDef("hasDefault", Gives::Flag),
         ],
     },
+    ElementDef {
+        name: "Call",
+        subject: Some("calls"),
+        fields: &[
+            FieldDef("arguments", Gives::Records("Argument")),
+            FieldDef("file", Gives::Text),
+            FieldDef("path", Gives::Text),
+            FieldDef("line", Gives::Number),
+        ],
+    },
+    ElementDef {
+        name: "Argument",
+        subject: None,
+        fields: &[
+            FieldDef("name", Gives::OrNull(&Gives::Text)),
+            FieldDef("kind", Gives::OneOf(crate::arguments::KINDS)),
+            FieldDef("value", Gives::Text),
+        ],
+    },
 ];
+
+/// A record of any subject's element that an author's function is asked about, as it is sent: its fields, and no word of which it is.
+#[derive(Debug, Serialize)]
+#[serde(untagged)]
+pub(crate) enum Record<'f> {
+    Function(Function<'f>),
+    Call(Call<'f>),
+}
+
+/// `Call`: what a call is given, as its file writes it, and where. What it calls is not on it: a text to compare a name with is how
+/// an author misses the same function under another name, and `call()` answers that (spike 0875).
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Call<'f> {
+    arguments: Vec<Argument<'f>>,
+    file: &'f str,
+    path: &'f str,
+    line: usize,
+}
+
+impl<'f> Call<'f> {
+    /// The record of `call`, of the file whose text is `source`; `None` where that is not the text the call was read from.
+    pub fn of(
+        call: &'f facts::Call,
+        (file, path): (&'f str, &'f str),
+        source: &'f str,
+    ) -> Option<Call<'f>> {
+        Some(Call {
+            arguments: call.arguments(source)?,
+            file,
+            path,
+            line: call.line,
+        })
+    }
+}
 
 /// `Function`: a `def`, as its file writes it.
 #[derive(Debug, Serialize)]
@@ -264,6 +319,41 @@ def plain(): ...
                 }),
             ]
         );
+    }
+
+    #[test]
+    fn a_call_is_what_it_is_given_and_what_the_table_says() {
+        let source = "\
+@functools.cache
+def run(cmd, rest, more):
+    return subprocess.run(
+        cmd, *rest, check=not \"é\",
+        **more)
+";
+        let facts = crate::facts(source, crate::PyVersion::Py314).unwrap();
+        let record = |call| Call::of(call, ("/p/app/a.py", "app/a.py"), source);
+        let found: Vec<Value> = facts.calls.iter().map(|call| json!(record(call))).collect();
+        for record in &found {
+            held_to_the_table("Call", record);
+        }
+        let given = |name: Option<&str>, kind: &str, value: &str| json!({ "name": name, "kind": kind, "value": value });
+        assert_eq!(
+            found,
+            [
+                json!({ "arguments": [], "file": "/p/app/a.py", "path": "app/a.py", "line": 1 }),
+                json!({
+                    "arguments": [
+                        given(None, "positional", "cmd"),
+                        given(None, "var-positional", "rest"),
+                        given(Some("check"), "keyword", "not \"é\""),
+                        given(None, "var-keyword", "more"),
+                    ],
+                    "file": "/p/app/a.py", "path": "app/a.py", "line": 3,
+                }),
+            ]
+        );
+        let of_another = Call::of(&facts.calls[1], ("/p/app/a.py", "app/a.py"), "x = 1\n");
+        assert!(of_another.is_none(), "{of_another:?}");
     }
 
     #[test]

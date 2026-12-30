@@ -2,30 +2,30 @@
 
 ## Status
 
-- **State:** Ready — Phase 1 is built (2026-12-30), Phase 2 follows. The design is the ruling's on
-  [proposal 035](../proposals/035-py-whether-a-records-node-is-promised.md) (its ask a) with the product
+- **State:** Done — built 2026-12-30 in two pull requests, one for each phase. Before that: Ready — the design is the ruling's on
+  [proposal 035](../../proposals/035-py-whether-a-records-node-is-promised.md) (its ask a) with the product
   review's change 2 as its shape; surveyed on 2026-12-28 and read against the tree again on 2026-12-30, when
   the one open question, how the facts hold an argument's text, was measured and settled (Phase 1), and
   the plan was frozen.
-- **Implements:** [proposal 035](../proposals/035-py-whether-a-records-node-is-promised.md)
+- **Implements:** [proposal 035](../../proposals/035-py-whether-a-records-node-is-promised.md)
 - **Priority:** Medium — an author cannot write a rule about what a call is given, and is told so by
   name; no verdict of a rule that is judged today moves.
 - **Effort:** Medium — two pull requests of about a day each: the fact with its oracle, then the record
   and the question. The first changes the engine's facts and re-records them on four Pythons.
 - **Created:** 2026-12-28
-- **Context:** task 104a of [plan 1062](./1062-eess-py-after-its-first-release.md), split from its task 104
+- **Context:** task 104a of [plan 1062](../1062-eess-py-after-its-first-release.md), split from its task 104
   by the owner's ruling of 2026-12-28. `node` (task 104b) is Held and is no part of this.
 
 ## Problem
 
 A rule of eess-py's can say which function a call is of (`.that().call("subprocess.run")`), and
-nothing of what the call is given. [Spike 0875](../spikes/0875-what-a-hand-written-python-predicate-receives.md)'s
+nothing of what the call is given. [Spike 0875](../../spikes/0875-what-a-hand-written-python-predicate-receives.md)'s
 second rule, "`subprocess.run` says `check=`", cannot be written: no fact holds a call's arguments, and
 `satisfy()` reads on `functions` alone (`native/crates/eess-py-native/steps.json`). A trial of the released package on a second Python adopter, with 13 rules from the project's own
 documents, stopped at the same place: two sentences of those documents were about an argument of a call,
 of the kind "the store is read as the role `"clerk"`" for a call written `store.fetch("clerk", …)`, and
 neither could be written (the dated evidence for task 104 in
-[plan 1062](./1062-eess-py-after-its-first-release.md), group C; the proposal's Evidence 8). That is the
+[plan 1062](../1062-eess-py-after-its-first-release.md), group C; the proposal's Evidence 8). That is the
 demand this plan has: the spike's rule and those two sentences. Nothing else the trial and the adoption
 recorded is about a call's arguments.
 
@@ -33,7 +33,7 @@ recorded is about a call's arguments.
 decision records) met it twice more: a sentence about what a call is given, and one about what a decorator is called with,
 which is an argument of a decorator that is called. Neither could be written. The first is this plan's;
 the second is this plan's fact read from a function's side, which needs the function to hold its decorators
-([proposal 042](../proposals/042-py-five-things-a-rule-cannot-yet-say.md),
+([proposal 042](../../proposals/042-py-five-things-a-rule-cannot-yet-say.md),
 its ask B).
 
 ## What exists (surveyed 2026-12-28, read again 2026-12-30)
@@ -62,7 +62,7 @@ its ask B).
 - **A file's text beside its facts** (read 2026-12-30): a project's file keeps the bytes that its facts were read
   from, for a finding's code frame (`PyFile`, `native/crates/eess-py-native/src/project.rs`), so a place in the
   text can be cut from it for as long as the read is held, and the two are never of different reads
-  ([plan 0795](./completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)).
+  ([plan 0795](./0795-eess-py-reads-each-file-once-through-the-kernels-door.md)).
 
 ## Decisions
 
@@ -82,7 +82,7 @@ its ask B).
 
 - **A keyword's name is the name Python reads**, as a parameter's is: `ﬁn=1` gives the name `fin` (CPython's
   `keyword.arg`, recorded). A value is never respelt.
-- **As written, never evaluated** ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
+- **As written, never evaluated** ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
   clause 7). `value` is the text of the expression: `True`, `ROLE`, `get_role()`, `"a" "b"`. A value that
   is a name says the name and not what it holds; a rule that needs what it holds raises
   `CannotJudge`, as the README says of an annotation. A `**more` is one argument whose names are not
@@ -97,7 +97,7 @@ its ask B).
   on its record. The engine knows which call it asked about, so it writes the cause's place and name
   itself, as a finding of that call has them (`named`, `judge.rs`), and reads the host's `message` alone.
 - **The same in every host.** The fields are the engine's, sent over the seam and described once; nothing
-  here is one host's ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+  here is one host's ([ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   clause 6 stays as it is).
 - **No builder condition on arguments in this plan.** The sibling's four read a matcher over a tree and
   an object literal, which are TypeScript's; a Python twin would be a new word (`have_keyword`, say), not
@@ -221,12 +221,12 @@ each a minor. (Phase 1 shows an adopter nothing: its changeset is a `none`.)
 ## Out of scope
 
 - **`node`**, the texts of a batch and the agreement of positions: task 104b of
-  [plan 1062](./1062-eess-py-after-its-first-release.md), Held by the ruling.
+  [plan 1062](../1062-eess-py-after-its-first-release.md), Held by the ruling.
 - **Conditions of the builder's on arguments** (Decisions): a proposal of its own, when rules repeat one.
 - **What a value means**: a name followed, a constant folded, a default read from the function called.
   The source as written is what is judged.
 - **A rule about what a module does not reach through others**, which the trial also asked for: neither
-  a fact of a call nor a node gives it. It is [proposal 037](../proposals/037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md).
+  a fact of a call nor a node gives it. It is [proposal 037](../../proposals/037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md).
 - **The records of the other five subjects** (task 106), which follow this plan's second phase, and
   **conditions over a whole selection** (task 109).
 - **A class's bases and keywords**, which are no call's arguments and are a fact of the class already.
@@ -237,7 +237,17 @@ each a minor. (Phase 1 shows an adopter nothing: its changeset is a `none`.)
       `tests/facts_cases.rs` failed on every input that holds a call. Sixty-five inputs on four Pythons now, 2,046 calls in
       them. The wide comparison over six projects, 10,405 files on 3.12, 3.13, 3.14 and 3.15, 496,724 to 497,695 arguments on each: every
       argument the same. One file of Django's differs by another fact, `as_import`, which is older than this plan and is
-      [bug 1210](../bugs/1210-eess-py-does-not-see-an-import-of-a-name-with-a-combining-mark.md). Ten sabotage rows, each red: the
+      [bug 1210](../../bugs/1210-eess-py-does-not-see-an-import-of-a-name-with-a-combining-mark.md). Ten sabotage rows, each red: the
       kinds, a keyword's name, the order, the generator's two, the star's, the lone decorator's, and a text that the facts are
       not of, which has no answer and never an empty value (`Call::arguments`).
-- [ ] Phase 2 — the record, and the question
+- [x] Phase 2 — the record, and the question (2026-12-30). Red first: on the released eess-py 1.1.2 the spike's rule stops
+      with "'CallsConditions' object has no attribute 'satisfy'", and the engine's test was refused by "satisfy() reads on
+      functions(), not on calls()". Now the rule finds the 5 bad calls of 5 and the one behind a `**`, through `check()` and
+      `eess check` (`packages/py/tests/test_calls_by_hand.py`, `native/crates/eess-py-native/tests/author.rs`). The two sentences
+      stand in `docs/python.md` and in eess-py's README, each run.
+      **As designed**, with three things settled on the way: a cause is placed by the engine for functions too, by the one
+      helper (`at_it`, `judge.rs`); the host picks the record by the rule's subject (`Project.reader`); and the element's own name in
+      a host's refusal is "a call" with its file and line, for the record has none to give. The page's rule asks for `check=`
+      before it says that a `**` hides it, so `run(cmd, **options, check=True)` holds.
+      Twelve sabotage rows of the asking, each red, six of them new. The plan's schema (`native/conformance/eess-plan-1.schema.json`)
+      holds a call's record beside a function's, and the seam's test asks of both.

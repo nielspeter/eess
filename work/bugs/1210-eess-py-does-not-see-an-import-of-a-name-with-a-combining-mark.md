@@ -4,7 +4,7 @@
 
 - **State:** Draft. Reproduced through the public door on eess-py 1.1.2. A known limit: no import of this form is in the corpus. No red test is written.
 - **Severity:** Low. **A false green, in released code**, in a form met nowhere: a rule about imports passes over such a call without a word.
-- **Origin:** self-found · the wide comparison of the facts, run for [plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), 2026-12-30
+- **Origin:** self-found · the wide comparison of the facts, run for [plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), 2026-12-30
 - **Reported:** 2026-12-30
 
 ## Symptom

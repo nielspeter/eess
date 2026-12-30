@@ -223,13 +223,13 @@ pub const STEPS: &[StepDef] = &[
     StepDef {
         name: author::SATISFY,
         kind: Kind::Filter,
-        subjects: &["functions"],
+        subjects: &["functions", "calls"],
         args: Args::Written,
     },
     StepDef {
         name: author::SATISFY,
         kind: Kind::Condition,
-        subjects: &["functions"],
+        subjects: &["functions", "calls"],
         args: Args::Written,
     },
     StepDef {
@@ -981,7 +981,7 @@ pub(crate) mod tests {
                 "modules",
                 json!([step("satisfy", json!([{ "host": 0 }]))])
             ))
-            .contains("satisfy() reads on functions(), not on modules()")
+            .contains("satisfy() reads on functions(), calls(), not on modules()")
         );
         assert!(
             refused(chain("modules", json!([step("resideIn", json!([1]))]))).contains("one glob")
