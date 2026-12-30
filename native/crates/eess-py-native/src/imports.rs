@@ -16,6 +16,7 @@ use crate::facts::{
     AllChange, ByName, Call, Facts, Import, ImportContext, ImportKind, PYTEST_PLUGINS, Reference,
 };
 use crate::globs::{self, NamesNothing};
+use crate::missing;
 use crate::modules::{
     Asked, Borne, Declarable, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place,
     Settled, Thing, WhereBorne, folder_over,
@@ -1490,26 +1491,22 @@ pub(crate) fn faults<'t>(
                         NamesNothing::Whole(why) if declared && !why.broken => {}
                         NamesNothing::Whole(why) => {
                             // What it was written for is there, so that no declaration answers it.
-                            let declare = if why.broken {
-                                String::new()
+                            let fix = if why.broken {
+                                "Correct the glob.".to_owned()
                             } else {
-                                format!(
-                                    " Where it is meant to name nothing here, declare it with .{}.",
-                                    words.called("expectMissing", &[glob])
-                                )
+                                missing::or_declared(glob, modules.project, words)?
                             };
-                            faults.push(dead(
-                                format!("{named} names no file: {}", why.said),
-                                format!("Correct the glob.{declare}"),
-                            ));
+                            faults.push(dead(format!("{named} names no file: {}", why.said), fix));
                         }
                         NamesNothing::Halves(halves) => {
                             faults.extend(halves.into_iter().map(|(half, why)| {
+                                let fix = if why.broken {
+                                    globs::MEND_HALF.to_owned()
+                                } else {
+                                    missing::half_or_declared(&half, words)
+                                };
                                 let half = globs::of_the_braces(&half, &named, words);
-                                dead(
-                                    format!("{half} names no file: {why}"),
-                                    globs::MEND_HALF.to_owned(),
-                                )
+                                dead(format!("{half} names no file: {}", why.said), fix)
                             }));
                         }
                     }

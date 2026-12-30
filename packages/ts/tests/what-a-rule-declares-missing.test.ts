@@ -90,6 +90,19 @@ describe('a glob that a rule forbids', () => {
     expect(code).toEqual([expect.stringContaining('matches forbidden [src/infra/**]')])
   })
 
+  it('is written from a folder further in, and the declaration does not hide what is there', () => {
+    // `src/app/order.ts` imports `../infra/db.js`: read from the project's folder, this glob reaches none of it.
+    const [finding, ...others] = forbids('infra/**').expectMissing('infra/**').violations()
+    expect(others).toEqual([])
+    expect(finding?.bypassFilters).toBe(true)
+    expect(finding?.message).toContain('misses what is there further in, src/infra/db.ts')
+    expect(finding?.suggestion).toContain("write 'src/infra/**' in the rule")
+    expect(judged(forbids('src/infra/**')).code).toHaveLength(1)
+    // Another folder of that name is right to be there.
+    for (const not of ['src/infra/**', 'src/infra', '**/infra/**'])
+      expect(judged(forbids('infra/**').expectMissing('infra/**', { not }))).toEqual(nothing)
+  })
+
   it('is judged beside a condition that the rule file writes itself', () => {
     const never = defineCondition<SourceFile>('be fine', () => [])
     const rule = forbids('src/old/**').andShould().satisfy(never)

@@ -256,12 +256,15 @@ modules(p).should().not_import(files("app/v1/**")).expect_missing("app/v1/**", n
 It turns nothing off: an import of a file that comes to be there is found. A wrong declaration fails the rule, and nothing lowers that:
 
 - it is **stale**: no `files()` of the rule has the glob;
-- it has **expired**: a file of the project meets it, or it names a folder that is there and nothing in it (`**/infra`, where `**/infra/**` is meant);
+- it has **expired**: a file of the project meets it, or it names a folder that is there and nothing in it (`**/infra`, where `**/infra/**` is meant). For a folder that a build makes, run the build before the rules, in a fresh clone too: no text is right both with the files and without them;
+- it is **there further in**: `src/shop/legacy/db.py` is there, and the rule and the declaration say `legacy/**`. A glob is read from the project's root, so the rule reaches none of it: write `src/shop/legacy/**`. If another folder of that name may be there, say so, `not_="src/shop/legacy/**"`, or `not_="**/legacy/**"` for any of them;
 - it has a **near name**: `app/infra` is there, and the rule and the declaration say `app/infar/**`. Correct both, or say with `not_` that the other is something else, a name or a list of names.
 
-It is asked of the files that eess-py reads. A folder that the walk leaves out is not looked into, for another checkout may not have it. A glob that is at fault itself, as `app/infra` for what is in the folder, is red declared or not.
+It is asked of the files that eess-py reads. A folder that the walk leaves out is not looked into, for another checkout may not have it. A glob that is at fault itself is red declared or not: `app/infra` for what is in the folder, and `shop/legacy/**`, written from the source root `src` as an import is, for `src/shop/legacy/**`.
 
-Each run lists what its rules declare: ``the rules declare missing: `app/legacy/**` (`app/no-legacy`)``.
+One place in braces cannot be declared, as in `files("app/{db,old}/**")`: write it as a glob of its own, `files("app/db/**", "app/old/**")`, and declare that.
+
+Each run lists what the rules in `RULES` declare: ``the rules declare missing: `app/legacy/**` (`app/no-legacy`)``. A rule that ends in `.check()` in the rule file is judged as the file is read, and is not in the list.
 
 ## What eess-py judges
 

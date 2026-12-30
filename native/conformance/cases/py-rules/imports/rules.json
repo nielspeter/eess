@@ -10226,6 +10226,1187 @@
      }
     ]
    }
+  },
+  {
+   "name": "a glob written from the one source root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the author wrote the path from the folder that modules are imported from",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "a glob is read from the project's root, and not from `src`",
+       "write 'src/app/db.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a glob written from the one source root, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app/db.py"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "what is there is not missing, and no declaration says that it is",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "a glob is read from the project's root, and not from `src`",
+       "write 'src/app/db.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a glob written from the one source root, declared missing with that named as something else",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app/db.py",
+       {
+        "not": "src/app/db.py"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "an answer to a near name is none to this",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "a glob is read from the project's root, and not from `src`",
+       "write 'src/app/db.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a glob written from one of two source roots",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "plugins/two.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the second of the two holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "and not from `extra`",
+       "write 'extra/plugins/two.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a glob written from one of two source roots, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "plugins/two.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "plugins/two.py"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the second of the two holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "and not from `extra`",
+       "write 'extra/plugins/two.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a folder written from a source root, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/importers"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app/importers"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a folder's path is of the files in it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "a glob is read from the project's root, and not from `src`",
+       "write 'src/app/importers/**'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module's name in files(), declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app.db"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "an import is written so",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "a glob is read from the project's root, and not from `src`",
+       "write 'src/app/db.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a glob that is met further in",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "importers/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "no source root is over it, and what to do names the file and the declaration that stands",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "files('importers/**') names no file",
+       "no file under the project's root has such a path"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared glob that is met further in",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "importers/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "importers/**"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is there, and imports of it are not found",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "misses what is there further in, src/app/importers/__init__.py",
+       "a glob is read from the project's folder"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared folder that is there further in",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "importers"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "importers"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the folder's name is of the files in it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "expectMissing('importers') misses what is there further in, src/app/importers/__init__.py",
+       "a glob is read from the project's folder"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared glob that is met further in, answered",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "importers/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "importers/**",
+       {
+        "not": "src/app/importers/**"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the author says that it is another",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared glob that is met further in, answered for every folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "importers/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "importers/**",
+       {
+        "not": "**/importers/**"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the author says that any other is another",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared glob that is met further in, answered by the folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "importers/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "importers/**",
+       {
+        "not": [
+         "src/app/api",
+         "src/app/importers"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a folder is an answer too",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "no module may be in a folder that is written from a source root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/importers/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "it is there, and the rule looks past it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "and not from `src`",
+       "have the project ignore the folder"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

@@ -202,7 +202,7 @@ pub(crate) fn admit_under<'r>(
 /// braces that names no file the walk kept.
 pub(crate) enum NamesNothing {
     Whole(Why),
-    Halves(Vec<(String, String)>),
+    Halves(Vec<(String, Why)>),
 }
 
 /// Why the glob of a condition's target names no file the walk kept, or, where the condition `forbids` what it names, a half of its
@@ -224,7 +224,7 @@ pub(crate) fn names_nothing(
     };
     let said = halves.into_iter().map(|half| {
         let why = why_half(reading, &half, project)?;
-        Ok((half, why.said))
+        Ok((half, why))
     });
     said.collect::<Result<_, String>>()
         .map(NamesNothing::Halves)
@@ -473,8 +473,10 @@ pub(crate) fn why_dead(
     {
         return Why::broken(format!("{BACKSLASH_IS_AN_ESCAPE}: write '{written}'"));
     }
+    // Asked before what is not Python: a text beside the tests of a package is not what a rule on its modules is about.
+    let behind = from_a_source_root(glob, project)?;
     let other: Vec<&String> = project.others.iter().filter(|p| read.is_match(p)).collect();
-    if let Some(first) = other.first() {
+    if let Some(first) = other.first().filter(|_| behind.is_none()) {
         let more = if other.len() == 1 {
             String::new()
         } else {
@@ -498,6 +500,15 @@ pub(crate) fn why_dead(
     if let Some(rooted) = from_root(glob, project)? {
         return Why::broken(rooted);
     }
+    if let Some((root, written)) = behind {
+        return Ok(Why {
+            said: format!(
+                "a glob is read from the project's root, and not from `{root}`, which modules are imported from: write '{written}'"
+            ),
+            broken: true,
+            of_absence: "; or, where what lies outside that folder is meant, have the project ignore the folder",
+        });
+    }
     if let Some(as_a_path) = as_a_module(glob, project) {
         return Why::broken(as_a_path);
     }
@@ -519,25 +530,57 @@ fn from_root(glob: &str, project: &Project) -> Result<Option<String>, String> {
     Ok(None)
 }
 
+/// The source root, `src`, from which `glob` would match a file that the walk kept, or name a folder of one, with what to write for it
+/// from the project's root. An import is written from there, `shop.legacy.db`, and a glob is not.
+fn from_a_source_root(glob: &str, project: &Project) -> Result<Option<(String, String)>, String> {
+    let text = text_of(glob).trim_end_matches('/');
+    for root in &project.source_roots {
+        let files = project.files.iter().map(|file| file.path.as_str());
+        let inside = files.filter_map(|path| path.strip_prefix(root.as_str())?.strip_prefix('/'));
+        let inside: Vec<&str> = inside.collect();
+        let written = if matches_any(text, &inside)? {
+            format!("{root}/{text}")
+        } else if let Some(module) = module_among(text, &inside) {
+            format!("{root}/{module}")
+        } else if inside
+            .iter()
+            .any(|path| path.starts_with(&format!("{text}/")))
+        {
+            format!("{root}/{text}/**")
+        } else {
+            continue;
+        };
+        return Ok(Some((root.clone(), written)));
+    }
+    Ok(None)
+}
+
 /// What to write for `glob` where it is a module's name, as `.excluding()` and `modulesNamed()` take one, and the files of
 /// that module are there by its path from the project's root: its package's folder, or its file.
 fn as_a_module(glob: &str, project: &Project) -> Option<String> {
+    let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
+    module_among(glob, &kept).map(|written| {
+        format!(
+            "it is a module's name, and a glob is a path from the project's root: write '{written}'"
+        )
+    })
+}
+
+/// The glob of what the module named `glob` is among `files`: its package's folder, or its file.
+fn module_among(glob: &str, files: &[&str]) -> Option<String> {
     // A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
     if !glob.contains('.') || !is_dotted(glob) || glob.ends_with(".py") {
         return None;
     }
     let path = glob.replace('.', "/");
-    let kept = || project.files.iter().map(|f| f.path.as_str());
-    let written = if kept().any(|file| file.starts_with(&format!("{path}/"))) {
-        format!("{path}/**")
-    } else if kept().any(|file| file == format!("{path}.py")) {
-        format!("{path}.py")
-    } else {
-        return None;
-    };
-    Some(format!(
-        "it is a module's name, and a glob is a path from the project's root: write '{written}'"
-    ))
+    if files
+        .iter()
+        .any(|file| file.starts_with(&format!("{path}/")))
+    {
+        return Some(format!("{path}/**"));
+    }
+    let file = format!("{path}.py");
+    files.contains(&file.as_str()).then_some(file)
 }
 
 /// A glob's text as it is compared with another's: without the leading `./` a glob reader strips.

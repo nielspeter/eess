@@ -360,6 +360,61 @@ fn a_layer_with_no_file_is_declared_by_its_name() {
     );
 }
 
+/// A glob is read from the project's folder. One that its author reckoned from another names what is there, and reaches none of it.
+#[test]
+fn a_glob_that_is_written_from_a_folder_further_in_is_told() {
+    let misses = |text: &str, place: &str| {
+        format!("This rule's .expectMissing('{text}') misses what is there further in, {place}: ")
+    };
+    // `src/app/order.ts` imports the first by `../infra/db.js`, and the ban finds nothing of it.
+    let infra = json!(["infra/**"]);
+    assert_eq!(forbids(&infra, &json!(["src/none/**"])).1, [""; 0]);
+    let (own, code) = forbids(&infra, &infra);
+    one(&own, &misses("infra/**", "src/infra/db.ts"));
+    assert!(code.is_empty() && own[0].contains("write 'src/infra/**' in the rule"));
+    assert_eq!(
+        forbids(&json!(["src/infra/**"]), &json!(["src/none/**"]))
+            .1
+            .len(),
+        1
+    );
+    for (glob, not) in [
+        ("infra/**", "src/infra/**"),
+        ("infra/**", "**/infra/**"),
+        ("v2/**", "**/v2/**"),
+        ("app/v2", "src/app/v2"),
+    ] {
+        assert_eq!(forbids(&json!([glob]), &json!([glob])).0.len(), 1, "{glob}");
+        let answered = forbids(&json!([glob]), &json!([glob, { "not": not }]));
+        assert_eq!(answered, (vec![], vec![]), "{glob} {not}");
+    }
+    let types = |missing: &Value| {
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyHaveTypeImportsFrom", &infra),
+            step("expectMissing", missing),
+        ];
+        found("modules", steps).0
+    };
+    one(&types(&infra), &misses("infra/**", "src/infra/db.ts"));
+    // A layer is told by its glob.
+    let steps = vec![
+        step(
+            "assignedFrom",
+            &json!([{ "app": "src/app/**", "data": "store/**" }]),
+        ),
+        step("should", &json!([])),
+        step("respectLayerOrder", &json!(["app", "data"])),
+        step("expectMissing", &json!(["data"])),
+    ];
+    let (own, _) = found("slices", steps);
+    one(&own, &misses("data", "src/store/a.ts"));
+    assert!(
+        own[0].contains("If 'store/**' is right as it is"),
+        "{own:?}"
+    );
+}
+
 /// After `matching()` a name stands for the folder that the glob would find by it.
 #[test]
 fn a_slice_that_is_not_there_is_declared_by_its_name() {
