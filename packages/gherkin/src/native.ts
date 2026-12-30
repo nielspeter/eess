@@ -23,10 +23,13 @@ import {
   nativeLacking,
   nativeMadeHere,
 } from '@nielspeter/eess/internal'
+import type { NativeAsker } from '@nielspeter/eess/internal'
 import type { GherkinFeature, GherkinScenario } from './model.js'
 import type { FeatureSet, FeaturesOptions } from './load.js'
 
 const DIALECT = 'eess-gherkin'
+/** eess-gherkin's engine, and the form of its answers that is read here (ADR-025 clause 3). */
+const ASKER: NativeAsker = { dialect: DIALECT, answers: 1 }
 const FROM = '@nielspeter/eess-gherkin'
 
 // Reading the engine's answers without a cast (ADR-005): each reader checks what it is given.
@@ -92,7 +95,7 @@ export function nativeFeatures(options: FeaturesOptions): FeatureSet {
   const made = nativeMadeHere((shown, cwd) => [
     { ...options, cwd: options.cwd === undefined ? cwd : shown(options.cwd) },
   ])
-  const said = nativeAskRead(DIALECT, 'features()', {
+  const said = nativeAskRead(ASKER, 'features()', {
     op: 'features',
     roots: [...options.roots],
     ...(options.cwd !== undefined ? { root: options.cwd } : {}),
@@ -126,7 +129,7 @@ export function nativeFeatures(options: FeaturesOptions): FeatureSet {
 
 /** `parseFeature(text, file, relPath)`, read by the engine. */
 export function nativeParseFeature(text: string, file: string, relPath: string): GherkinFeature {
-  const said = nativeAskRead(DIALECT, 'parseFeature()', { op: 'parse', text, file, relPath })
+  const said = nativeAskRead(ASKER, 'parseFeature()', { op: 'parse', text, file, relPath })
   return isFeature(said) ? said : lacking('parseFeature()', 'feature')
 }
 
@@ -136,7 +139,7 @@ export function recordBuilder(builder: object, set: FeatureSet): void {
 }
 
 /** Every rule of a `scenarios()` builder, the kernel's over the set's scenarios (the engine's answer, a decline, or the adopter's error). */
-const rules = nativeElementRules<GherkinScenario>(DIALECT, 'a scenario this set')
+const rules = nativeElementRules<GherkinScenario>(ASKER, 'a scenario this set')
 
 /** The scenarios of the builder's feature set, read when the engine asks; a builder with no set is refused under `subject`. */
 function scenariosOf(builder: object, subject: string): () => GherkinScenario[] {
