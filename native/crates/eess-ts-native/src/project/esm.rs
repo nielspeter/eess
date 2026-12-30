@@ -143,7 +143,9 @@ fn of_kind(kinds: Kinds, path: &str) -> bool {
 }
 
 /// The extensions a file a package's `exports` names is read with (`loadFileNameFromPackageJsonField`:
-/// its extension replaced by each `kinds` looks for).
+/// its extension replaced by each `kinds` looks for). A declaration is taken as it is named, and the
+/// resolver knows it by its last extension: `index.d` with `.ts` is `index.d.ts` (bug 1251). What that finds
+/// beside a declaration, [`of_kind`] leaves out.
 fn replaced(kinds: Kinds) -> Vec<(String, Vec<String>)> {
     let pick = |items: &[(bool, &str)]| {
         items
@@ -160,9 +162,15 @@ fn replaced(kinds: Kinds) -> Vec<(String, Vec<String>)> {
         (js, ".js"),
         (js, ".jsx"),
     ]);
+    let named = |mut list: Vec<String>, extension: &str| {
+        if dts && !ts {
+            list.push(extension.to_string());
+        }
+        list
+    };
     vec![
         (".js".into(), common.clone()),
-        (".ts".into(), common),
+        (".ts".into(), named(common, ".ts")),
         (
             ".jsx".into(),
             pick(&[
@@ -181,12 +189,18 @@ fn replaced(kinds: Kinds) -> Vec<(String, Vec<String>)> {
             ".mjs".into(),
             pick(&[(ts, ".mts"), (dts, ".d.mts"), (js, ".mjs")]),
         ),
-        (".mts".into(), pick(&[(ts, ".mts"), (dts, ".d.mts")])),
+        (
+            ".mts".into(),
+            named(pick(&[(ts, ".mts"), (dts, ".d.mts")]), ".mts"),
+        ),
         (
             ".cjs".into(),
             pick(&[(ts, ".cts"), (dts, ".d.cts"), (js, ".cjs")]),
         ),
-        (".cts".into(), pick(&[(ts, ".cts"), (dts, ".d.cts")])),
+        (
+            ".cts".into(),
+            named(pick(&[(ts, ".cts"), (dts, ".d.cts")]), ".cts"),
+        ),
         (".json".into(), pick(&[(kinds.json, ".json")])),
     ]
 }

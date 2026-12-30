@@ -56,12 +56,12 @@ gave the rules on exports one reader for the other forms, and the walk over the 
 
 ## Verification
 
-- [x] Red test written first, through the public door: `packages/ts/tests/a-base-behind-export-equals-is-followed.test.ts`, 62 tests. 35 forms stand on disk and in memory beside ts-morph's `getBaseClass()` and the type of each `implements` clause, then rings of files,
+- [x] Red test written first, through the public door: `packages/ts/tests/a-base-behind-export-equals-is-followed.test.ts`, 63 tests. 36 forms stand on disk and in memory beside ts-morph's `getBaseClass()` and the type of each `implements` clause, then rings of files,
       and the types of React themselves where `EESS_TYPES_ROOT` names them. Run on the engine before the fix, 39 of the first 59 are red: 33 by an answer or a crash, and six rings and graphs that had not ended after 25 seconds. Of the other 20, nine say what is not followed, and four what an `export *` leaves to the next.
 - [x] Six reviews. The second found rings of files that did not end, and a value read for the type of the same name. The third found that the mend lost a base first met at the end of a long way, which 1.2.0 found, so the walk was written anew. The fourth and the
       fifth found bases that a class has not, behind objects. That part was taken out again, and [bug 1197](../1197-extend-and-implement-follow-no-base-behind-an-object-or-a-commonjs-export.md) tells what was tried.
-- [x] 22 breaks of the new code, one at a time, each asked of the tests. 21 are red: what is read of a name, a namespace, a pattern and an `export =`, the value and the type of one name, what is remembered and what is kept, the order, both bounds and the refusal. One was green, a class that extends an
-      interface with a constructor of its name, and it has a test now.
+- [x] 32 breaks of the new code, one at a time, each asked of the tests, and all are red: what is read of a name, a namespace, a pattern and an `export =`, the value and the type of one name, what is remembered and what is kept, the order, both bounds and the refusal. Two were green at first, and
+      have a form now: a name that is only a type is no answer where a class is asked for, and an `export *` beside an `export =` is not asked for a name that the `export =` has. The engine was right in both, beside TypeScript. TypeScript rejects every file of the second kind (error 2309); the guard stays, for with it the answer there is TypeScript's.
 - [x] The last review found one form more: in a namespace of several blocks, a name that another block exports was read as the file's own name where the file has one too. 1.3.0 has it right. It is mended, with a red test for a value and for a type.
 - [x] Barrels made at random, beside ts-morph's `getBaseClass()`: 200 graphs in the test, and 12,000 by hand, 108,000 questions. No base is missed and none is another. In 179 answers a base is found where TypeScript reports a circular alias and has none: it follows one `export *` while it
       compares two that give one name.

@@ -10,12 +10,13 @@ from typing import Any, assert_type
 
 import pytest
 
-from eess_py._elements import Function, Parameter
+from eess_py._elements import Argument, Call, Function, Parameter
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 SENT = {e["name"]: e for e in json.loads((REPO / "native/crates/eess-py-native/steps.json").read_text(encoding="utf-8"))["elements"]}
 
-RECORDS: dict[str, type[Function] | type[Parameter]] = {"Function": Function, "Parameter": Parameter}
+Record = type[Function] | type[Parameter] | type[Call] | type[Argument]
+RECORDS: dict[str, Record] = {"Function": Function, "Parameter": Parameter, "Call": Call, "Argument": Argument}
 
 
 def sent(name: str) -> dict[str, Any]:
@@ -36,6 +37,9 @@ def test_what_the_engine_sends_is_read_whole() -> None:
     assert function == Function(
         name="a", qualname="a", is_async=True, in_class=True, params=(parameter,), returns=None, file="a", path="a", line=3)
     assert_type(function.params[0].annotation, str | None)
+    call = Call._of(sent("Call"))
+    assert call == Call(arguments=(Argument(name=None, kind="positional", value="a"),), file="a", path="a", line=3)
+    assert_type(call.arguments[0].name, str | None)
 
 
 @pytest.mark.parametrize("name", list(SENT))
