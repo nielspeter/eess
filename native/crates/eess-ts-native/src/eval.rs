@@ -28,6 +28,8 @@ mod by_text;
 mod held;
 /// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
 mod missing;
+/// A `crossLayer()` rule whose `mapping()` keeps no pair of files.
+mod unpaired;
 
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;

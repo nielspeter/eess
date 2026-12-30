@@ -91,7 +91,7 @@ pub(super) fn judge(
         return found;
     }
     let mut found = if rule.whole.is_some() {
-        let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
+        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
         counted.set(Counted {
             examined: Some(examined),
             // A pair of layers with one that is declared missing compares nothing: a pair with none answers for itself.
@@ -99,6 +99,9 @@ pub(super) fn judge(
                 && matches!(&rule.whole, Some(crate::eval_rest::Whole::CrossLayer { layers, .. })
                     if layers.windows(2).all(|pair| pair.iter().any(|(name, _)| rule.says_missing(name)))),
         });
+        if examined == 0 {
+            found.extend(super::unpaired::of(rule, &context, &found));
+        }
         found
     } else {
         judge_selected(rule, unused, &context, counted)
