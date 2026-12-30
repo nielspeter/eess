@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::exclusion_comments::SLASHES;
+use crate::jsre::JsRegex;
 
 /// The languages a rule is written in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -207,6 +208,24 @@ impl Words {
         }
     }
 
+    /// A pattern of a rule as the host writes one: `/\d$/i`, `pattern(r"\d$", "i")`, raw where it holds a `\` and can be.
+    pub fn pattern(&self, source: &str, flags: &str) -> String {
+        if self.language == Language::TypeScript {
+            return JsRegex::display(source, flags);
+        }
+        let raw = source.contains('\\') && !source.ends_with('\\') && !source.contains(['"', '\n']);
+        let source = if raw {
+            format!("r\"{source}\"")
+        } else {
+            self.text(source)
+        };
+        if flags.is_empty() {
+            format!("pattern({source})")
+        } else {
+            format!("pattern({source}, {})", self.text(flags))
+        }
+    }
+
     /// The step `name` called with the texts `args`: `expectMissing('openai')`, `expect_missing("openai")`.
     pub fn called(&self, name: &str, args: &[&str]) -> String {
         let args: Vec<String> = args.iter().map(|arg| self.text(arg)).collect();
@@ -365,6 +384,7 @@ mod tests {
             typescript.with_list("project", "ignore", &["a", "b"]),
             "project({ ignore: ['a', 'b'] })"
         );
+        assert_eq!(typescript.pattern("Repo$", "i"), "/Repo$/i");
         assert_eq!(typescript.option("label", "'Status'"), "label: 'Status'");
         assert_eq!(typescript.yes(), "true");
         assert_eq!(
@@ -400,6 +420,12 @@ mod tests {
         assert_eq!(python.waiver(), "# eess-exclude");
         assert_eq!(python.option_of("rule", "id"), "rule(id=…)");
         assert_eq!(python.with_list("rule", "id", &["a"]), "rule(id=[\"a\"])");
+        assert_eq!(python.pattern("Repo$", "i"), r#"pattern("Repo$", "i")"#);
+        assert_eq!(python.pattern(r"\d$", ""), r#"pattern(r"\d$")"#);
+        // Where a raw text cannot hold it.
+        assert_eq!(python.pattern(r#"\d""#, ""), r#"pattern("\\d\"")"#);
+        assert_eq!(python.pattern(r"\\", ""), r#"pattern("\\\\")"#);
+        assert_eq!(python.pattern("\\d\n", ""), r#"pattern("\\d\n")"#);
         assert_eq!(python.unsuppressable(), "No waiver applies to this.");
         assert_eq!(
             python.option("doNotResideIn", "\"a\""),

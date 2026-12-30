@@ -1424,6 +1424,70 @@ Architecture Violation [1 of 1]
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (50ms)
 ```
 
+### Classes
+
+`classes(p)` is each `class` statement of your files, one in another class or in a function too. `have_name_matching` takes `pattern("…")`, a regular expression, and asks it of the class's own name, so a kind of class can be held to its folder:
+
+```python
+# shop/orders.py
+class OrderRepository: ...
+
+
+def in_memory():
+    class OrderRepository: ...
+
+    return OrderRepository
+```
+
+```python
+# shop/repositories/customers.py
+class NoCustomerError(Exception): ...
+
+
+class CustomerRepository: ...
+```
+
+```python
+# class_rules.py
+from eess_py import classes, pattern, project
+
+RULES = [
+    classes(project()).that().have_name_matching(pattern("Repository$")).and_().do_not_reside_in("shop/repositories/**")
+    .should().not_exist()
+    .rule(id="repositories/at-home", because="a repository is looked for in one folder"),
+
+    classes(project()).that().reside_in("shop/repositories/**").and_().have_name_matching(pattern("Error$"))
+    .should().not_exist()
+    .rule(id="repositories/no-errors", because="who catches an error imports no repository"),
+]
+```
+
+```sh
+eess check class_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: repositories/at-home — classes that have name matching /Repository$/ and do not reside in 'shop/repositories/**' should not exist
+
+  `OrderRepository` should not exist
+  shop/orders.py:2 — OrderRepository
+…
+  `in_memory.<locals>.OrderRepository` should not exist
+  shop/orders.py:6 — in_memory.<locals>.OrderRepository
+…
+  `NoCustomerError` should not exist
+  shop/repositories/customers.py:2 — NoCustomerError
+…
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 3 violations (60ms)
+```
+
+- **A finding names a class as Python does**, by its `__qualname__`: `Order.Meta`, `in_memory.<locals>.OrderRepository`. `.excluding("Order.Meta")` takes that name, and leaves `Order` asked. The pattern is asked of the last part alone, `Meta`.
+- **`\w`, `\W`, `\d` and `\b` know ASCII letters and digits alone**, so `pattern(r"^\w+Repository$")` passes over `class ÅrRepository`. `pattern(r"^[\p{L}\w]+Repository$", "u")` finds it: `\p{L}` is any letter, where the flag `u` is given.
+- **A pattern that fits no class passes**, as a misspelt folder does under [`not_exist()`](#no-broad-handler). Where there must be such classes, say so in a rule beside it: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`.
+- **What makes a class without a `class` statement is not seen**, as `collections.namedtuple` does. That is a call: `calls(p).that().call("collections.namedtuple")`.
+
 ### Predicates of your own, combined
 
 A predicate of your own is a function of one element (`define_predicate()`), and `and_()`, `or_()` and `not_()` make one predicate of several, as the three of those names do in TypeScript. Each dialect has them. Here they are eess-py's, over the functions of a module:

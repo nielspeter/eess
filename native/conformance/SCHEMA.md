@@ -1464,6 +1464,10 @@ with its codes, where the comment or what follows another `#` in it begins so). 
 where a letter or a digit is left of the comment once the instructions to tools are taken off: these, `noqa` and `nosec` with their codes, a waiver of eess's with its reason, and
 `<tool>: <word>` where the tool knows the word, with the list it is given (`pylint: disable=…`, `fmt: skip`, `mypy: ignore-errors`, …: `TOOLS` in `src/comments.rs`), before them or after. What a string holds is no comment, and a line above is no reason.
 
+`classes()` are the `class` statements, one in a class or in a function too, each for itself where a file has two of one name ([plan 1235](../../work/plans/1235-eess-py-a-class-is-a-subject-of-its-own.md)). A finding names a class by
+Python's `__qualname__` (`Order.Meta`, `make.<locals>.Row`, and `Row` alone for one that a `global Row` of the function sends to the module) and stands at its first decorator, or at its `class` where it has none; its waiver is read at either.
+`haveNameMatching` takes one pattern (`{ "regex": "Repository$", "flags": "" }`) and asks it of the class's own name, the word after `class`: `Meta` of `Order.Meta`. What only makes a class (`type("Row", (), {})`, `namedtuple(…)`) is a call, and none of these.
+
 The sets `handlers` and `variables` are **run by Python** beside. `catches` in `rules.json` names modules whose functions are each called with one that raises, for an
 exception no handler names among others: the instructions Python ran say which handlers it brought Python into, and whether one raised, called or
 loaded the name of what it caught. Each is as the evaluator reads it, but for `limits`, the handlers that are broad and not said to be, and `unknown`, those whose source does not say what they catch: any other that is said not to be known stops the recording. `hinted` names modules that are imported:

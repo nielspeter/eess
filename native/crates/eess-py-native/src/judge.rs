@@ -4,7 +4,7 @@
 //! ADR-021): a file eess-py has no facts for is a subject no filter but a path's can judge.
 use eess_kernel::collect_result::{CollectResult, Evidence, WhyNothing};
 use eess_kernel::glob::Glob;
-use eess_kernel::jsre::why_refused;
+use eess_kernel::jsre::{JsRegex, why_refused};
 use eess_kernel::notes::{Looked, Note};
 use eess_kernel::recorded_rule::{Host, RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
@@ -68,6 +68,8 @@ enum What<'p> {
     /// The file itself, as a module.
     Module(&'p Facts),
     Function(&'p Def, &'p Facts),
+    /// A `class` statement, wherever it stands.
+    Class(&'p Def),
     Variable(&'p Variable, &'p Facts),
     Call(&'p Call),
     Reference(&'p Reference),
@@ -113,6 +115,24 @@ struct Is(fn(&What<'_>) -> bool);
 impl<'p> Predicate<Element<'p>> for Is {
     fn test(&self, element: &Element<'p>) -> bool {
         matches!(element.what, What::Unread) || (self.0)(&element.what)
+    }
+
+    fn undecided(&self, _: &Element<'p>) -> Vec<Undecided> {
+        Vec::new()
+    }
+}
+
+/// `haveNameMatching()`: the pattern is found in the class's own name, whatever holds the class (`Meta` of `Order.Meta`), as
+/// eess-ts's and eess-mermaid's is. A file with no facts holds whatever it holds ([`Readable`] says so).
+struct NameMatches(JsRegex);
+
+impl<'p> Predicate<Element<'p>> for NameMatches {
+    fn test(&self, element: &Element<'p>) -> bool {
+        match element.what {
+            What::Unread => true,
+            What::Class(def) => self.0.is_match(&def.name),
+            _ => false,
+        }
     }
 
     fn undecided(&self, _: &Element<'p>) -> Vec<Undecided> {
@@ -394,7 +414,7 @@ fn called(call: &Call) -> String {
 /// What a finding names an element by, and its line.
 fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     match element.what {
-        What::Function(def, _) => (def.qualname.clone(), def.first_line),
+        What::Function(def, _) | What::Class(def) => (def.qualname.clone(), def.first_line),
         What::Variable(variable, _) => (variable.qualname.clone(), variable.line),
         What::Call(call) => (called(call), call.line),
         What::Reference(read) => (on_one_line(&read.name, &read.parts), read.line),
@@ -488,6 +508,9 @@ impl PyRule {
                 ("areAsync", _) => Box::new(Is(is_async)),
                 ("areClassFields", _) => Box::new(Is(is_class_field)),
                 ("areTypeIgnores", _) => Box::new(Is(is_a_type_ignore)),
+                ("haveNameMatching", PyArgs::Pattern { source, flags }) => {
+                    Box::new(NameMatches(JsRegex::new(source, flags)?))
+                }
                 ("catchBroadly", _) => Box::new(CatchesBroadly {
                     broad: Broad::new(modules),
                     modules,
@@ -525,6 +548,11 @@ impl PyRule {
                     .iter()
                     .filter(|def| matches!(def.kind, DefKind::Function { .. }))
                     .for_each(|def| add(What::Function(def, facts))),
+                (Read::Facts(facts), "classes") => facts
+                    .defs
+                    .iter()
+                    .filter(|def| matches!(def.kind, DefKind::Class { .. }))
+                    .for_each(|def| add(What::Class(def))),
                 (Read::Facts(facts), "variables") => {
                     let variables = facts.variables.iter();
                     variables.for_each(|variable| add(What::Variable(variable, facts)));
@@ -875,8 +903,8 @@ impl PyRule {
         let (name, line) = named(element, modules);
         Ok(found.map(|message| {
             let mut found = self.found(&name, file, line, message, fix);
-            // A decorated function is found at its first decorator, and read, and waived, at its `def` as well.
-            if let What::Function(def, _) = element.what
+            // What is decorated is found at its first decorator, and read, and waived, at its `def` or `class` as well.
+            if let What::Function(def, _) | What::Class(def) = element.what
                 && def.line > line
             {
                 found.to_line = line_of(def.line);

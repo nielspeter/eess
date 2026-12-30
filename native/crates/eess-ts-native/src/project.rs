@@ -17,6 +17,7 @@ mod cache;
 mod classic;
 pub(crate) use classic::names_by_options;
 mod esm;
+mod exports;
 mod type_directives;
 mod typescript_first;
 mod unread;
@@ -883,7 +884,7 @@ fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
     } = *at;
     let dir = Path::new(file).parent()?;
     let bare = !(specifier.starts_with('.') || specifier.starts_with('/'));
-    if let Some(found) = as_typescript(resolver, dir, specifier, takes_js, mode, texts) {
+    if let Some(found) = as_typescript(resolver, dir, specifier, at) {
         return taken(found?, bare, takes_js, door)
             .filter(|found| takes_js.keeps_arbitrary(file, specifier, found));
     }
@@ -907,25 +908,14 @@ fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
             .or_else(|| in_type_roots(resolver, specifier, takes_js))
             .or_else(any)
     } else {
-        any().map(|found| typescript_first::package(resolver, dir, specifier, found))
+        typescript_first::package(resolver, dir, specifier, any(), at)
     };
     let found_nothing = found.is_none();
     let direct = found.as_deref().and_then(|path| {
         if is_declared(path) {
             Some(path.to_string())
         } else {
-            beside(path, door).or_else(|| {
-                if !bare {
-                    return None;
-                }
-                // No package's `exports` where the resolution reads none (finding 5763).
-                let reads_exports = !resolver.options().exports_fields.is_empty();
-                let typed = reads_exports
-                    .then(|| door.types_only(dir, specifier))
-                    .flatten()
-                    .filter(|p| is_declared(p));
-                typed.or_else(|| root_declaration(path, door))
-            })
+            beside(path, door).or_else(|| bare.then(|| root_declaration(path, door)).flatten())
         }
     });
     let javascript = move || {
@@ -1009,24 +999,16 @@ fn as_typescript<Fs: oxc_resolver::FileSystem + 'static>(
     resolver: &oxc_resolver::ResolverGeneric<Fs>,
     dir: &Path,
     specifier: &str,
-    takes_js: &TakesJs,
-    mode: Mode,
-    texts: Texts,
+    at: &Asking,
 ) -> Option<Option<String>> {
-    let roots = takes_js.type_roots.as_deref();
-    match (takes_js.resolution, mode) {
+    let roots = at.takes_js.type_roots.as_deref();
+    match (at.takes_js.resolution, at.mode) {
         (Resolution::Classic { json }, _) => {
             Some(classic::resolve(resolver, dir, specifier, json, roots))
         }
-        (Resolution::Node16 { json }, Mode::Import) => Some(esm::resolve(
-            resolver,
-            dir,
-            specifier,
-            json,
-            roots,
-            takes_js.preserve_symlinks,
-            texts,
-        )),
+        (Resolution::Node16 { json }, Mode::Import) => {
+            Some(esm::resolve(resolver, dir, specifier, json, at))
+        }
         _ => None,
     }
 }

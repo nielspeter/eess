@@ -340,6 +340,66 @@ fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
     );
 }
 
+/// A folder that the project's `ignore` leaves out is a run here, for it holds Python: the law writes no filter of it, which a
+/// selection refuses as one that matches no file. A selection of each kind that a rule may be of, and the rule of it.
+#[test]
+fn the_law_holds_where_the_ignore_empties_a_run() {
+    let doc = json_file(&RULES.set("imports").join("cases.json"));
+    let environment = &doc["answers"][PYTHON]["environment"];
+    let dir = std::env::temp_dir().join(format!("eess-py-law-{}-emptied", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    for (file, text) in [
+        (
+            "app/a.py",
+            "class A:\n    def of(self):\n        print(1)\n",
+        ),
+        ("broken/half.py", "class Half(\n"),
+        ("root.py", "def g():\n    print(2)\n"),
+    ] {
+        std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(file), text).unwrap();
+    }
+    let fixture = dir.canonicalize().unwrap();
+    for (subject, holds) in [
+        ("modules", 2),
+        ("functions", 2),
+        ("calls", 2),
+        ("classes", 1),
+    ] {
+        for select in [true, false] {
+            let project =
+                json!({ "chain": [{ "name": "project", "args": [{ "ignore": ["broken/**"] }] }] });
+            let plan = json!({ "chain": [
+                { "name": subject, "args": [project] }, { "name": "should", "args": [] },
+            ] });
+            let case = json!({ "name": subject, "plan": plan, "select": select });
+            let (project, shared, runs) = runs_of(&case, &fixture).unwrap();
+            assert_eq!(
+                runs.len(),
+                3,
+                "the project's, and one of each folder: {runs:?}"
+            );
+            let of_runs = (&*project, &*shared, &*runs);
+            let mut met = Met::default();
+            let differ = differs(&case, environment, &fixture, of_runs, &mut met);
+            assert!(differ.is_empty(), "{subject}: {}", differ.join("\n"));
+            assert_eq!(met.emptied, 1, "the run of `broken`, and no other");
+            let (said, judged) = said(
+                request(&plan, environment, &shared, Some(&runs)),
+                select,
+                &fixture,
+            );
+            let count = if select {
+                said["elements"].as_array().unwrap().len()
+            } else {
+                usize::try_from(judged.unwrap()["evidence"]["examined"].as_i64().unwrap()).unwrap()
+            };
+            assert_eq!(count, holds, "{subject}: {said}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A member nested in another, made of a case's root two folders or more below the project's: the inner
 /// member is that root's folder, its run puts the root on the path; the outer member is the first folder
 /// on the way, its run puts its own folder and the root on the path, so it collects what the inner run owns (the enforcement review of task 97, its B1). `None`
@@ -480,6 +540,18 @@ fn restricted(plan: &Value, filters: &[(&'static str, String)]) -> Value {
         chain.insert(1 + offset, step);
     }
     plan
+}
+
+/// The files that the project of `plan` keeps, as whole paths: each is a finding of the rule that there be no module. None where the
+/// project is refused. What the engine says of a filter is what the law is there to ask, so it is not what is read here.
+fn kept(plan: &Value, ask: impl Fn(&Value) -> Option<Value>) -> Option<Vec<PathBuf>> {
+    let mut of_files = plan["chain"][0].clone();
+    of_files["name"] = json!("modules");
+    let none = json!({ "chain": [of_files, { "name": "should", "args": [] }, { "name": "notExist", "args": [] }] });
+    let receipt = ask(&none)?;
+    let findings = receipt["violations"].as_array().unwrap().iter();
+    let files = findings.filter_map(|finding| finding["file"].as_str());
+    Some(files.map(PathBuf::from).collect())
 }
 
 /// The rule of the files that the globs of `plan` select: of its modules, by its filters of paths alone.
@@ -712,13 +784,15 @@ fn only_collected(asked: &[(bool, Value, i64)], fixture: &Path) -> Result<usize,
 }
 
 /// What the law met, so that it is seen to have met it: findings of a name only another run holds, rules with a run
-/// that collects another's files, those of them where such a run examines something, and elements that only it selects.
+/// that collects another's files, those of them where such a run examines something, elements that only it selects, and runs whose
+/// every file the `ignore` leaves out.
 #[derive(Default)]
 struct Met {
     elsewhere: usize,
     collecting: usize,
     counted: usize,
     only_collected: usize,
+    emptied: usize,
 }
 
 /// Where the answer of the runs differs from the runs asked alone, combined by hand.
@@ -766,12 +840,30 @@ fn differs(
     // Each run's own files, and those it collects of another's, asked alone with its roots.
     let mut alone: Vec<(usize, bool, Value, Option<Value>, String)> = Vec::new();
     let mut asked: Vec<(bool, Value, i64)> = Vec::new();
-    let mut added: Vec<String> = Vec::new();
     // The runs that judge a file the rule's globs select.
     let mut reached: Vec<usize> = Vec::new();
+    // A folder whose files the `ignore` leaves out is no filter of the law's: no file in it is a run's to judge, and none is taken
+    // from another run.
+    let kept = kept(plan, |plan| {
+        said(request(plan, environment, shared, None), false, fixture).1
+    });
+    let is_empty = |glob: &str| {
+        let folder = fixture
+            .join(project)
+            .join(glob.strip_suffix("/**").unwrap());
+        kept.as_ref()
+            .is_some_and(|kept| !kept.iter().any(|file| file.starts_with(&folder)))
+    };
     for (at, run) in runs.iter().enumerate() {
-        for (filters, owned) in pieces(project, runs, at) {
-            added.extend(filters.iter().map(|(_, glob)| format!("('{glob}')")));
+        for (mut filters, owned) in pieces(project, runs, at) {
+            if filters
+                .iter()
+                .any(|(name, glob)| *name == "resideIn" && is_empty(glob))
+            {
+                met.emptied += 1;
+                continue;
+            }
+            filters.retain(|(_, glob)| !is_empty(glob));
             let restricted = restricted(plan, &filters);
             let of_files = request(&files_of(&restricted), environment, &roots_of(run), None);
             let (files, _) = said(of_files, true, fixture);
@@ -846,11 +938,7 @@ fn differs(
             };
             for finding in receipt["violations"].as_array().unwrap() {
                 let file = finding["file"].as_str().unwrap_or_default();
-                // What is said of the filters the law added (a folder the caller's `ignore` leaves out).
                 let message = finding["message"].as_str().unwrap_or_default();
-                if file.is_empty() && added.iter().any(|glob| message.contains(glob.as_str())) {
-                    continue;
-                }
                 // Asked of the rule whole, above.
                 if file.is_empty() && of_a_name(message).is_some() {
                     continue;
@@ -1027,7 +1115,8 @@ fn one_request_equals_the_runs_asked_one_by_one() {
         }
     }
     let next = AtomicUsize::new(0);
-    let (asked, several, elsewhere, collecting, counted) = (
+    let (asked, several, elsewhere, collecting, counted, emptied) = (
+        AtomicUsize::new(0),
         AtomicUsize::new(0),
         AtomicUsize::new(0),
         AtomicUsize::new(0),
@@ -1083,6 +1172,7 @@ fn one_request_equals_the_runs_asked_one_by_one() {
                         elsewhere.fetch_add(met.elsewhere, Ordering::Relaxed);
                         collecting.fetch_add(met.collecting, Ordering::Relaxed);
                         counted.fetch_add(met.counted, Ordering::Relaxed);
+                        emptied.fetch_add(met.emptied, Ordering::Relaxed);
                         found.extend(differ.into_iter().map(|d| {
                             format!("{at} (runs {runs:?}, shared {shared:?}): {d}")
                         }));
@@ -1092,16 +1182,17 @@ fn one_request_equals_the_runs_asked_one_by_one() {
             });
         }
     });
-    let (asked, several, elsewhere, collecting, counted) = (
+    let (asked, several, elsewhere, collecting, counted, emptied) = (
         asked.into_inner(),
         several.into_inner(),
         elsewhere.into_inner(),
         collecting.into_inner(),
         counted.into_inner(),
+        emptied.into_inner(),
     );
     let failures = failures.into_inner().unwrap();
     eprintln!(
-        "py-rules runs: {asked} rules asked as one run, {several} as several ({collecting} with a run that collects another's files, {counted} of them where it examines something, each counted by hand), {elsewhere} findings of a name only another run holds"
+        "py-rules runs: {asked} rules asked as one run, {several} as several ({collecting} with a run that collects another's files, {counted} of them where it examines something, each counted by hand), {elsewhere} findings of a name only another run holds, {emptied} runs with no file that the project keeps"
     );
     assert!(
         failures.is_empty(),
@@ -1114,6 +1205,11 @@ fn one_request_equals_the_runs_asked_one_by_one() {
         "too few cases asked as several runs: {several}"
     );
     assert!(elsewhere > 0, "no finding of a name only another run holds");
+    // Such a run is asked nothing, so a law that takes each run for one would compare nothing.
+    assert!(
+        (1..several / 10).contains(&emptied),
+        "{emptied} runs with no file that the project keeps, of the runs of {several} rules"
+    );
     assert!(
         collecting > 50,
         "too few cases with a run that collects another's files: {collecting}"

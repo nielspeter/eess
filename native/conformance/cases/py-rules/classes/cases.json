@@ -1,0 +1,5609 @@
+{
+ "schema": "eess-py-rules/1",
+ "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "recorder": "native/conformance/record/py/rules.py",
+ "pythons": {
+  "3.12": "3.12.15",
+  "3.13": "3.13.16",
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
+ },
+ "inputs": {
+  "rules.json": "6efa4a48121dbc36a3656771b1737e2d07bce308d6057bb3c4fe3fcddd31c36b",
+  "fixture": "70517f04f1357858d3c4e8e045db843813eb37bc562715e420d7bd619a1a8ead"
+ },
+ "rules": [
+  "each class statement, wherever it stands, by its qualified name",
+  "no repository outside its folder, and one is there",
+  "no repository outside its folder, with the rule's own id, reason and suggestion",
+  "no repository in a folder that has classes of other names",
+  "a pattern with the flag i",
+  "a pattern is of the class's own name, and not of what holds it",
+  "a pattern that takes a class does not take those in it",
+  "a pattern with a dot in it is of no class, as no name holds one",
+  "a pattern found anywhere in the name",
+  "two patterns, and a class of both",
+  "no class at all, and none is there",
+  "no class of a name, declared empty",
+  "a declaration that has expired",
+  "a class must be there, and is",
+  "a class must be there, and is not",
+  "no class of a name, and it must be there",
+  "no condition, so it asserts nothing",
+  "no should, so it asserts nothing",
+  "a filter after should narrows, and asserts nothing",
+  "a filter that keeps none of the classes",
+  "a filter that keeps none of the classes, with a flag",
+  "a filter that does not keep the only class",
+  "a folder with no class",
+  "a folder with no class, by a filter",
+  "a file that cannot be parsed may hold a class of the name",
+  "a file that cannot be parsed, left out by a filter",
+  "the elements that a class rule selects"
+ ],
+ "compared": {
+  "3.12": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  },
+  "3.13": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  },
+  "3.14": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  },
+  "3.15": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  }
+ },
+ "answers": {
+  "3.12": {
+   "environment": {
+    "version_info": [
+     3,
+     12,
+     15
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_symtable",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxinterpchannels",
+     "_xxsubinterpreters",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "array",
+     "atexit",
+     "audioop",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "ossaudiodev",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "spwd",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "ntpath",
+     "os",
+     "os.path",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_compat_pickle",
+     "_compression",
+     "_contextvars",
+     "_crypt",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_md5",
+     "_msi",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_queue",
+     "_random",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_symtable",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "abc",
+     "aifc",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "audioop",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cgi",
+     "cgitb",
+     "chunk",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "crypt",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "imghdr",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "lib2to3",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "mailcap",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msilib",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nis",
+     "nntplib",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "ossaudiodev",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pipes",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "sndhdr",
+     "socket",
+     "socketserver",
+     "spwd",
+     "sqlite3",
+     "sre_compile",
+     "sre_constants",
+     "sre_parse",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "sunau",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "telnetlib",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uu",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xdrlib",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-312-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "each class statement, wherever it stands, by its qualified name": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, and one is there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, with the rule's own id, reason and suggestion": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": "domain/repositories",
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": "a repository is found where repositories are",
+       "docs": null,
+       "suggestion": "Move the class to app/repositories/."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository in a folder that has classes of other names": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with the flag i": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern is of the class's own name, and not of what holds it": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern that takes a class does not take those in it": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with a dot in it is of no class, as no name holds one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern found anywhere in the name": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "two patterns, and a class of both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /^Order/ and have name matching /Error$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class at all, and none is there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration that has expired": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is not": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, and it must be there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no condition, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no should, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should narrows, and asserts nothing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/Service$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes, with a flag": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/service$/i)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that does not keep the only class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only class left by `resideIn('one/**')` is not one that passes `haveNameMatching(/^Many$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder with no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the 1 Python file read holds no class; give project({ root }) the folder the rule is about"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a folder with no class, by a filter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 2 classes left by `haveNameMatching(/Repository$/)` passes `resideIn('bare/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a file that cannot be parsed may hold a class of the name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "broken/half.py",
+       "element": "broken/half.py",
+       "line": 1,
+       "message": "`broken/half.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/half.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that cannot be parsed, left out by a filter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Error$/ and do not reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the elements that a class rule selects": {
+     "selected": [
+      {
+       "element": "OrderRepository.Meta",
+       "file": "app/domain/orders.py",
+       "line": 19
+      },
+      {
+       "element": "Order",
+       "file": "app/domain/orders.py",
+       "line": 26
+      },
+      {
+       "element": "Order.Meta",
+       "file": "app/domain/orders.py",
+       "line": 27
+      },
+      {
+       "element": "make_row.<locals>.Row.Meta",
+       "file": "app/domain/orders.py",
+       "line": 35
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    }
+   }
+  },
+  "3.13": {
+   "environment": {
+    "version_info": [
+     3,
+     13,
+     16
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "array",
+     "atexit",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "ntpath",
+     "os",
+     "os.path",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_android_support",
+     "_apple_support",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_colorize",
+     "_compat_pickle",
+     "_compression",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_ios_support",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_opcode_metadata",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_pyrepl",
+     "_queue",
+     "_random",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "abc",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "socket",
+     "socketserver",
+     "sqlite3",
+     "sre_compile",
+     "sre_constants",
+     "sre_parse",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-313-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "PythonFinalizationError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "_IncompleteInputError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "each class statement, wherever it stands, by its qualified name": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, and one is there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, with the rule's own id, reason and suggestion": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": "domain/repositories",
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": "a repository is found where repositories are",
+       "docs": null,
+       "suggestion": "Move the class to app/repositories/."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository in a folder that has classes of other names": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with the flag i": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern is of the class's own name, and not of what holds it": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern that takes a class does not take those in it": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with a dot in it is of no class, as no name holds one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern found anywhere in the name": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "two patterns, and a class of both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /^Order/ and have name matching /Error$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class at all, and none is there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration that has expired": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is not": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, and it must be there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no condition, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no should, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should narrows, and asserts nothing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/Service$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes, with a flag": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/service$/i)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that does not keep the only class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only class left by `resideIn('one/**')` is not one that passes `haveNameMatching(/^Many$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder with no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the 1 Python file read holds no class; give project({ root }) the folder the rule is about"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a folder with no class, by a filter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 2 classes left by `haveNameMatching(/Repository$/)` passes `resideIn('bare/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a file that cannot be parsed may hold a class of the name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "broken/half.py",
+       "element": "broken/half.py",
+       "line": 1,
+       "message": "`broken/half.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/half.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that cannot be parsed, left out by a filter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Error$/ and do not reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the elements that a class rule selects": {
+     "selected": [
+      {
+       "element": "OrderRepository.Meta",
+       "file": "app/domain/orders.py",
+       "line": 19
+      },
+      {
+       "element": "Order",
+       "file": "app/domain/orders.py",
+       "line": 26
+      },
+      {
+       "element": "Order.Meta",
+       "file": "app/domain/orders.py",
+       "line": 27
+      },
+      {
+       "element": "make_row.<locals>.Row.Meta",
+       "file": "app/domain/orders.py",
+       "line": 35
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    }
+   }
+  },
+  "3.14": {
+   "environment": {
+    "version_info": [
+     3,
+     14,
+     8
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "_zstd",
+     "array",
+     "atexit",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "ntpath",
+     "os",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_android_support",
+     "_apple_support",
+     "_ast",
+     "_ast_unparse",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_colorize",
+     "_compat_pickle",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_ios_support",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_opcode_metadata",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_py_warnings",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_pyrepl",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "_zstd",
+     "abc",
+     "annotationlib",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "compression",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "socket",
+     "socketserver",
+     "sqlite3",
+     "sre_compile",
+     "sre_constants",
+     "sre_parse",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-314-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "PythonFinalizationError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "_IncompleteInputError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "each class statement, wherever it stands, by its qualified name": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, and one is there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, with the rule's own id, reason and suggestion": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": "domain/repositories",
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": "a repository is found where repositories are",
+       "docs": null,
+       "suggestion": "Move the class to app/repositories/."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository in a folder that has classes of other names": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with the flag i": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern is of the class's own name, and not of what holds it": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern that takes a class does not take those in it": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with a dot in it is of no class, as no name holds one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern found anywhere in the name": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "two patterns, and a class of both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /^Order/ and have name matching /Error$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class at all, and none is there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration that has expired": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is not": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, and it must be there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no condition, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no should, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should narrows, and asserts nothing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/Service$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes, with a flag": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/service$/i)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that does not keep the only class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only class left by `resideIn('one/**')` is not one that passes `haveNameMatching(/^Many$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder with no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the 1 Python file read holds no class; give project({ root }) the folder the rule is about"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a folder with no class, by a filter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 2 classes left by `haveNameMatching(/Repository$/)` passes `resideIn('bare/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a file that cannot be parsed may hold a class of the name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "broken/half.py",
+       "element": "broken/half.py",
+       "line": 1,
+       "message": "`broken/half.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/half.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that cannot be parsed, left out by a filter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Error$/ and do not reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the elements that a class rule selects": {
+     "selected": [
+      {
+       "element": "OrderRepository.Meta",
+       "file": "app/domain/orders.py",
+       "line": 19
+      },
+      {
+       "element": "Order",
+       "file": "app/domain/orders.py",
+       "line": 26
+      },
+      {
+       "element": "Order.Meta",
+       "file": "app/domain/orders.py",
+       "line": 27
+      },
+      {
+       "element": "make_row.<locals>.Row.Meta",
+       "file": "app/domain/orders.py",
+       "line": 35
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    }
+   }
+  },
+  "3.15": {
+   "environment": {
+    "version_info": [
+     3,
+     15,
+     0
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_math_integer",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "_zstd",
+     "array",
+     "atexit",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "linecache",
+     "ntpath",
+     "os",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_android_support",
+     "_apple_support",
+     "_ast",
+     "_ast_unparse",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_colorize",
+     "_compat_pickle",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_ios_support",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_math_integer",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_opcode_metadata",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_py_warnings",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_pyrepl",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "_zstd",
+     "abc",
+     "annotationlib",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "compression",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "profiling",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "socket",
+     "socketserver",
+     "sqlite3",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-315-x86_64-linux-gnu.so",
+     ".abi3-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".abi3t-x86_64-linux-gnu.so",
+     ".abi3t.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportCycleError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "PythonFinalizationError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "_IncompleteInputError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__lazy_import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozendict",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "sentinel",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "each class statement, wherever it stands, by its qualified name": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, and one is there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository outside its folder, with the rule's own id, reason and suggestion": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and do not reside in 'app/repositories/**' should not exist",
+       "ruleId": "domain/repositories",
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": "a repository is found where repositories are",
+       "docs": null,
+       "suggestion": "Move the class to app/repositories/."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no repository in a folder that has classes of other names": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with the flag i": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /repository$/i should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern is of the class's own name, and not of what holds it": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Meta$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern that takes a class does not take those in it": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' and have name matching /^Order/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern with a dot in it is of no class, as no name holds one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a pattern found anywhere in the name": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order",
+       "line": 26,
+       "message": "`Order` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /der/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "two patterns, and a class of both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /^Order/ and have name matching /Error$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class at all, and none is there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration that has expired": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a class must be there, and is not": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no class of a name, and it must be there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no condition, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "no should, so it asserts nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should narrows, and asserts nothing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/Service$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that keeps none of the classes, with a flag": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `haveNameMatching(/service$/i)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a filter that does not keep the only class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only class left by `resideIn('one/**')` is not one that passes `haveNameMatching(/^Many$/)`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder with no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the 1 Python file read holds no class; give project({ root }) the folder the rule is about"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a folder with no class, by a filter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 2 classes left by `haveNameMatching(/Repository$/)` passes `resideIn('bare/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a file that cannot be parsed may hold a class of the name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ and reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "broken/half.py",
+       "element": "broken/half.py",
+       "line": 1,
+       "message": "`broken/half.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/half.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that cannot be parsed, left out by a filter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Error$/ and do not reside in 'broken/**' should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the elements that a class rule selects": {
+     "selected": [
+      {
+       "element": "OrderRepository.Meta",
+       "file": "app/domain/orders.py",
+       "line": 19
+      },
+      {
+       "element": "Order",
+       "file": "app/domain/orders.py",
+       "line": 26
+      },
+      {
+       "element": "Order.Meta",
+       "file": "app/domain/orders.py",
+       "line": 27
+      },
+      {
+       "element": "make_row.<locals>.Row.Meta",
+       "file": "app/domain/orders.py",
+       "line": 35
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    }
+   }
+  }
+ }
+}

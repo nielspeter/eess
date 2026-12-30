@@ -173,13 +173,13 @@ That is all you need. The rest is what else there is, and the
 
 ## What a rule is made of
 
-| Part        | What there is                                                                             |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| a subject   | `modules`, `functions`, `calls`, `references`, `except_handlers`, `variables`, `comments` |
-| `.that()`   | which of them, by filters joined with `.and_()`                                           |
-| `.should()` | what they must do, by conditions                                                          |
-| a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                |
-| its words   | `.rule(id=…, because=…, suggestion=…, docs=…)`, which each report repeats                 |
+| Part        | What there is                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| a subject   | `modules`, `functions`, `classes`, `calls`, `references`, `except_handlers`, `variables`, `comments` |
+| `.that()`   | which of them, by filters joined with `.and_()`                                                      |
+| `.should()` | what they must do, by conditions                                                                     |
+| a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                           |
+| its words   | `.rule(id=…, because=…, suggestion=…, docs=…)`, which each report repeats                            |
 
 A rule's words are given by name, and at least one of them:
 

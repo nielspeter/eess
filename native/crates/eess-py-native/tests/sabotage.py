@@ -127,6 +127,7 @@ HANDLES = f"{SEAM}/src/handles.rs"
 POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 NOTES = "crates/eess-kernel-native/src/notes.rs"
+WORDS_KERNEL = "crates/eess-kernel-native/src/words.rs"
 TOLD_AGAIN = "crates/eess-kernel-native/src/dedupe.rs"
 CALLS = f"{SEAM}/src/kernel/calls.rs"
 VACUITY = "crates/eess-kernel-native/src/vacuity.rs"
@@ -615,7 +616,7 @@ ROWS = [
     ('`builtins.__import__` not a dynamic import', RESOLVE, '                        | "builtins.__import__"\n', ''),
     ('a relative import resolved in the order the roots are given in', RESOLVE, 'orders.first().copied().unwrap_or_default()', 'drop(orders);\n                Order::default()'),
     # Filters that ask by name.
-    ('hints: a finding on the `def`, not the first decorator', JUDGE, 'What::Function(def, _) => (def.qualname.clone(), def.first_line),', 'What::Function(def, _) => (def.qualname.clone(), def.line),'),
+    ('hints: a finding on the `def`, not the first decorator', JUDGE, 'What::Function(def, _) | What::Class(def) => (def.qualname.clone(), def.first_line),', 'What::Function(def, _) | What::Class(def) => (def.qualname.clone(), def.line),'),
     ("filters: a decorator's module by the one name its import writes", NAMED, '            names.extend(module.names.iter().map(|module| format!("{module}{rest}")));\n', '            drop((module, rest));\n'),
     # What an import names.
     ('imports: `from m import x` names no submodule', MODULES, '        if let Some(found) = placed {\n', '        if let Some(found) = placed.filter(|_| false) {\n'),
@@ -1602,6 +1603,20 @@ ROWS = [
     ("declared empty: told twice where it has expired", TERMINAL, "            && !expired\n", ""),
     # `notExist`, the condition that nothing is selected (plan 0686, task 94): what it finds, on which subjects, which rule asserts
     # cardinality, and which selector that selects nothing is at fault, the kernel's finding of which outranks every declaration.
+    # Classes (plan 1235, task 4): which are elements, by which name each is asked, and where one is found.
+    ("classes: a function taken for a class", JUDGE, "                    .filter(|def| matches!(def.kind, DefKind::Class { .. }))", "                    .filter(|_| true)"),
+    ("classes: a class asked by its qualified name", JUDGE, "self.0.is_match(&def.name)", "self.0.is_match(&def.qualname)"),
+    ("classes: a file that is not read holds none of the name", JUDGE, "            What::Unread => true,\n            What::Class(def)", "            What::Unread => false,\n            What::Class(def)"),
+    ("classes: a pattern's flags left out", JUDGE, "NameMatches(JsRegex::new(source, flags)?)", 'NameMatches(JsRegex::new(source, &flags.repeat(0))?)'),
+    ("classes: a decorated class not shown to its `class`", JUDGE, "if let What::Function(def, _) | What::Class(def) = element.what", "if let What::Function(def, _) = element.what"),
+    ("classes: one class said as several", NOTHING_KEPT, '            "classes" if count == 1 => return "class".to_owned(),\n', ""),
+    ("classes: a pattern not said where it keeps none", NOTHING_KEPT, "        if let PyArgs::Pattern { source, flags } = &filter.args {", "        if let (PyArgs::Pattern { source, flags }, false) = (&filter.args, true) {"),
+    ("classes: a pattern that is none taken", PLAN, "            JsRegex::new(&source, &flags).map_err(|e| format!(\"{name}(): {e}\"))?;\n", ""),
+    ("classes: a value that is no pattern taken for one", PLAN, 'pattern["regex"].as_str(), ', 'Some(pattern["regex"].as_str().unwrap_or_default()), '),
+    ("classes: a pattern whose flags are no text taken", PLAN, 'pattern["flags"].as_str())', 'Some(pattern["flags"].as_str().unwrap_or_default()))'),
+    ("classes: a pattern with a backslash written as no raw text", WORDS_KERNEL, "        let source = if raw {", "        let source = if false && raw {"),
+    ("classes: a raw text that ends in a backslash", WORDS_KERNEL, " && !source.ends_with('\\\\')", ""),
+    ("classes: a raw text that holds a quote", WORDS_KERNEL, " && !source.contains(['\"', '\\n'])", ""),
     ("absence: what is selected is no finding", JUDGE, "                Some(format!(\"`{}` should not exist\", shown(element, modules))),", "                None,"),
     ("absence: asked of handlers alone", PLAN, "        name: NOT_EXIST,\n        kind: Kind::Condition,\n        subjects: SUBJECTS,", "        name: NOT_EXIST,\n        kind: Kind::Condition,\n        subjects: &[\"exceptHandlers\"],"),
     ("absence: a rule of it asserts no cardinality", PLAN, "conditions.peek().is_some() && conditions.all(|condition| condition.name == NOT_EXIST)", "false"),
@@ -2345,7 +2360,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
     kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::", "filters::", "glob_syntax::", "undecided::", "notes::", "dedupe::", "jsre::", "bounded::", "--skip", "both_copies_filter_as_eess_does"],
+         "exclusion_comments", "derived::", "filters::", "glob_syntax::", "undecided::", "notes::", "dedupe::", "jsre::", "bounded::", "words::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if kernel.returncode != 0:

@@ -689,8 +689,14 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
             .contains("option `ignoreStarArgs` reads on functions(), not on variables()")
     );
     assert!(
-        refused(rule_request(&dir, "classes", json!({}), should.clone(), 12))
-            .contains("no subject of eess-py's")
+        refused(rule_request(
+            &dir,
+            "packages",
+            json!({}),
+            should.clone(),
+            12
+        ))
+        .contains("no subject of eess-py's")
     );
     assert!(
         refused(rule_request(
