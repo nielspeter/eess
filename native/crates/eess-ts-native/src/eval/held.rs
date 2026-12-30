@@ -18,18 +18,30 @@ impl Held<'_> {
     pub(super) fn found(
         &self,
         steps: Vec<Value>,
-        mut host: impl FnMut(String) -> Result<String, String>,
+        host: impl FnMut(String) -> Result<String, String>,
     ) -> Vec<Value> {
+        let said = self.answered("modules", steps, host);
+        assert_eq!(said["judged"], true, "{said}");
+        said["receipt"]["violations"].as_array().unwrap().clone()
+    }
+
+    /// What is answered for a rule that `head` begins, whole.
+    pub(super) fn answered(
+        &self,
+        head: &str,
+        steps: Vec<Value>,
+        mut host: impl FnMut(String) -> Result<String, String>,
+    ) -> Value {
         let files = self.files.iter();
         let files: Vec<Value> = files
             .map(|(path, text)| json!({ "path": path, "text": text }))
             .collect();
         let mut chain = vec![
-            json!({ "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "held": { "id": 1, "version": 1 } }] }),
+            json!({ "name": head, "from": "@nielspeter/eess-ts", "args": [{ "held": { "id": 1, "version": 1 } }] }),
         ];
         chain.extend(steps);
         let config = format!("{}/tsconfig.json", self.root);
-        let said = Link::new(Invocation::at("/")).answer_with(
+        Link::new(Invocation::at("/")).answer_with(
             &json!({
                 "id": "t/held",
                 "collect": true,
@@ -37,9 +49,7 @@ impl Held<'_> {
                 "heldProjects": [{ "id": 1, "version": 1, "tsConfigPath": config, "options": self.options, "disk": self.on_disk, "files": files }],
             }),
             Some(&mut host),
-        );
-        assert_eq!(said["judged"], true, "{said}");
-        said["receipt"]["violations"].as_array().unwrap().clone()
+        )
     }
 }
 

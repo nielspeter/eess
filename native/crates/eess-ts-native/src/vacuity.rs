@@ -944,8 +944,19 @@ impl Ground {
     /// A path's names, the one a finding names it by first: from its project's folder, from the
     /// repository's root, and as it is.
     fn names<'p>(&self, path: &'p str) -> impl Iterator<Item = &'p str> + use<'p> {
+        self.names_in_the_project(path).chain([path])
+    }
+    /// A path as a finding names it.
+    pub fn named<'p>(&self, path: &'p str) -> &'p str {
+        self.names(path).next().unwrap_or(path)
+    }
+    /// A path's names from each project's folder that it is under, and from the repository's root.
+    pub fn names_in_the_project<'p>(
+        &self,
+        path: &'p str,
+    ) -> impl Iterator<Item = &'p str> + use<'p> {
         let (from_roots, from_repo) = self.names_from_roots(path);
-        from_roots.into_iter().chain(from_repo).chain([path])
+        from_roots.into_iter().chain(from_repo)
     }
     /// Whether `glob` matches a path, as the engine reads it at a site of `kind`: an import
     /// target's by the names of a resolved file, a selector's by the names the dead-glob check

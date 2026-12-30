@@ -90,15 +90,25 @@ pub(super) fn judge(
     if let Some(found) = dead_layers(rule, &context, counted) {
         return found;
     }
-    if rule.whole.is_some() {
+    let mut found = if rule.whole.is_some() {
         let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
         counted.set(Counted {
             examined: Some(examined),
-            declared_empty: false,
+            // A pair of layers with one that is declared missing compares nothing.
+            declared_empty: examined == 0
+                && matches!(&rule.whole, Some(crate::eval_rest::Whole::CrossLayer { layers, .. })
+                    if layers.iter().any(|(name, _)| rule.says_missing(name))),
         });
-        return found;
+        found
+    } else {
+        judge_selected(rule, unused, &context, counted)
+    };
+    // What the host is asked first is asked alone: the rule is judged again with its answers.
+    let asks = |f: &Finding| f.element == crate::host_view::HOST_MARK;
+    if !found.iter().any(asks) {
+        found.extend(super::missing::of(rule, &context));
     }
-    judge_selected(rule, unused, &context, counted)
+    found
 }
 
 /// `crossProject()`: `assertionLessFinding` for a rule with no condition (gate-first: not its
@@ -464,7 +474,9 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
     if context.project.files.is_empty() {
         return None;
     }
-    let found = crate::vacuity::dead_layers(layers, context.world.ground());
+    let asked = layers.iter().filter(|(name, _)| !rule.says_missing(name));
+    let asked: Vec<(String, String)> = asked.cloned().collect();
+    let found = crate::vacuity::dead_layers(&asked, context.world.ground());
     if found.is_empty() {
         return None;
     }
@@ -491,7 +503,13 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
 }
 
 /// A vacuity finding about the rule: named `name`, about `element`, with the rule's `because`.
-fn vacuity(rule: &Rule, name: &str, element: &str, message: String, suggestion: String) -> Finding {
+pub(super) fn vacuity(
+    rule: &Rule,
+    name: &str,
+    element: &str,
+    message: String,
+    suggestion: String,
+) -> Finding {
     Finding {
         because: rule.because.clone(),
         ..Finding::about_rule(

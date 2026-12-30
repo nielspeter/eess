@@ -2366,6 +2366,17 @@ pub enum SliceCond {
     },
 }
 
+impl SliceCond {
+    /// The slices that it names.
+    pub(crate) fn names(&self) -> &[String] {
+        match self {
+            SliceCond::Cycles { .. } => &[],
+            SliceCond::Layers { layers, .. } => layers,
+            SliceCond::NotDependOn { names, .. } => names,
+        }
+    }
+}
+
 pub enum Discovery {
     Matching(String),
     Assigned(Vec<(String, String)>),
@@ -2572,6 +2583,7 @@ pub fn whole_of(rule: &mut Rule, chain: &[Value]) -> Result<(), String> {
             ("asSeverity" | "excluding" | "expectAllExcluded", _) => {
                 crate::eval::step_for_any_builder(rule, step)?
             }
+            ("expectMissing", false) => rule.declares_missing(step)?,
             ("because", _) => rule.because = a.first().and_then(Value::as_str).map(str::to_string),
             ("rule", _) => {
                 let text = |key: &str| {
@@ -3974,7 +3986,7 @@ fn judge_cross_layer(
         .filter_map(|((name, pattern), files)| {
             let said = misread_glob(context, pattern, &format!("layer {}", json_text(name)));
             misread |= said.is_some();
-            let nothing = files.is_empty();
+            let nothing = files.is_empty() && !rule.says_missing(name);
             let (message, suggestion) =
                 said.or_else(|| nothing.then(|| empty_layer_texts(name, pattern, count)))?;
             Some(finding(
@@ -4040,6 +4052,10 @@ fn judge_cross_layer(
         // Each left file with no pair in its window, in its layer's order (`setCorrespondence`).
         PairCond::MatchingCounterpart => {
             for (i, window) in resolved.windows(2).enumerate() {
+                // With a layer that is declared missing there is nothing to compare.
+                if window[1].is_empty() && rule.says_missing(&layers[i + 1].0) {
+                    continue;
+                }
                 for file in &window[0] {
                     if pairs
                         .iter()
@@ -4114,7 +4130,10 @@ pub(crate) fn needs_a_function(context: &Context, rule: &Rule) -> Option<String>
     else {
         return None;
     };
-    let some_empty = layers.iter().any(|(_, pattern)| {
+    let some_empty = layers.iter().any(|(name, pattern)| {
+        if rule.says_missing(name) {
+            return false;
+        }
         let matcher = judged_glob(pattern);
         !context
             .project
