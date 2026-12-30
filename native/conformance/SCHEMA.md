@@ -728,6 +728,9 @@ written in, for the engine to read; `answers` says what is to come back, for the
   a dialect. What the kernel asks for itself and hands a dialect as it came (`nativeKernelCall` and
   `nativeKernelDecided`, two findings of eess-ts's) goes by the kernel's number: a kernel that raises its own hands on
   what it did before, or that is a break of `/internal`.
+- **What it speaks for:** everything between the engine and the rule's author. Where the kernel's code reads a dialect's
+  answer (in Python every receipt; in Node those of eess-ts and eess-crossvalidate, and the whole `rule` answer of
+  eess-mermaid and eess-gherkin), it reads it in the form that dialect named, so a kernel reads every form that a dialect on it may name.
 - **When it is raised:** by the change that makes an engine send what a host of the older form would misread, in
   every host that reads the new form, with that package's floor on the kernel, so that no host is ahead of its
   engine. A member an older host passes over, and is right without, is no new form.

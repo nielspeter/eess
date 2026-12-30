@@ -30,6 +30,9 @@ of them can see it.
 - **An answer like neither fails the build**, unless it is written down as wanted with its record, as in every `decided.json`.
   The `*` that eess-ts 1.2.0 sees as a comment since
   [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) is the first of those.
+- **What eess-ts gets through the kernel is asked too:** `checkAllEmptyViolation` and `tsconfigNotFound`. A changed form of the
+  second would pass in silence today: `nativeKernelDecided` takes an answer it does not know for no refusal, and eess-ts goes on
+  as if the `tsconfig.json` were there.
 - **It can go red:** with the mend of
   [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) taken out of the engine, eess-ts
   1.1.0 fails it, by name.

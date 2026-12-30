@@ -47,7 +47,10 @@ falsely, and two answers stay wrong there for good, because an engine cannot tel
 
 ## Tried first: a released engine takes a member it does not know
 
-If an engine refused it, the number would break the mix it is meant to mend. Each request of these suites was sent twice, as it
+The mix this is to mend, an older dialect on a newer engine, sends no number, and a new dialect cannot be installed on these engines
+unforced: its floor is the kernel released with it, which pins its own engine. The trial shows that the number does no harm where
+somebody forces it ([bug 1205](../../bugs/1205-an-older-kernel-forced-under-a-new-dialect-names-the-wrong-remedy.md) is what Node says of
+an older kernel there). Each request of these suites was sent twice, as it
 was and with `"answers": 1` in it, to the libraries published as 1.3.0 and 1.4.0 (npm and PyPI, linux-x64):
 
 | what was run, on each engine                                                         | requests | with the member and without                       |
@@ -111,7 +114,10 @@ request's `plan` and not its envelope.
 
 - **The two answers of
   [bug 1170](../../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) that stay wrong are not
-  mended by this.** The releases that misread them send no number, and neither do 1.2.0 and 1.3.0, which read them right.
+  mended by this.** The releases that misread them send no number, and neither does any later one before this, which reads them right.
+- **The kernel's code reads part of a dialect's answer** (in Python every receipt; in Node those of eess-ts and
+  eess-crossvalidate, and the whole `rule` answer of eess-mermaid and eess-gherkin). The number speaks for that part too, so the kernel will have to read each form a dialect names. It reads one
+  today, and there is one.
 - **Two findings that eess-ts gets from the kernel go by the kernel's number** (`nativeKernelCall` and `nativeKernelDecided`,
   which hand on the engine's answer as it came). A kernel that raises its own number has to hand on what it did before;
   `SCHEMA.md` says so, and nothing checks it.
