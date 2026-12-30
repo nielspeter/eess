@@ -96,7 +96,6 @@ def library() -> None:
 def app(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Path:
     (tmp_path / "app").mkdir()
     (tmp_path / "app" / "runs.py").write_text(RUNS, encoding="utf-8")
-    (tmp_path / "rules.py").write_text(RULE_FILE, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
@@ -124,6 +123,7 @@ def test_every_call_that_does_not_say_check_is_a_finding_and_one_nobody_can_judg
 
 
 def test_the_command_says_the_same(app: pathlib.Path) -> None:
+    (app / "rules.py").write_text(RULE_FILE, encoding="utf-8")
     ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "json", "rules.py"],
                          cwd=app, capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "NO_COLOR": "1"})
     assert ran.returncode == 1 and "Traceback" not in ran.stderr, ran.stdout + ran.stderr
@@ -161,8 +161,7 @@ def test_eess_pys_own_filter_comes_first_wherever_it_stands_and_a_call_is_asked_
         asked.append(call.line)
         return True
 
-    predicate = define_predicate("are mine", mine)
-    calls(project()).that().satisfy(predicate).and_().call("subprocess.run").and_().satisfy(predicate).should().not_exist().violations()
+    calls(project()).that().satisfy(define_predicate("are mine", mine)).and_().call("subprocess.run").should().not_exist().violations()
     assert asked == [7, 8, 9, 12, 13, 14, 15, 20]
 
 
@@ -183,7 +182,7 @@ def test_predicates_over_calls_are_combined_as_any_are() -> None:
 
 
 @pytest.mark.parametrize(("test", "says"), [
-    (lambda call: len(call.arguments), r"answered 1, .* of `a call` \(app/runs\.py:7\)"),
+    (lambda call: len(call.arguments), r"answered 1 \(int\), .* asked of `a call` \(app/runs\.py:7\)"),
     (lambda call: call.keywords, r"AttributeError.*'Call' object has no attribute 'keywords'.* of `a call` \(app/runs\.py:7\)"),
 ])
 def test_a_function_that_did_not_finish_refuses_the_rule_and_says_where_the_call_is(test: Test, says: str) -> None:

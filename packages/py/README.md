@@ -252,7 +252,8 @@ def fetch_alias(url: str, force: Flag = False) -> None: ...  # not seen
 Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` follows the file's imports.
 
 - `functions` and `calls` take a function of yours. The `Function` it is given has `name`, `qualname`, `params` (a method's `self` among them),
-  `returns`, `is_async`, `in_class`, `path`, `file` and `line`; the `Call` is [below](#what-a-call-is-given).
+  `returns`, `is_async`, `in_class`, `path`, `file` and `line`; the `Call` is that of
+  [the next section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#what-a-call-is-given).
 - Your function is asked last, of what eess-py's own filters keep, those written after it too, and once of each.
 - Where it cannot judge, it says so: `raise CannotJudge("the default is computed")`. The rule then fails there with those
   words, and nothing waives it.

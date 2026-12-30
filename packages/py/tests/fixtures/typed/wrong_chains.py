@@ -115,8 +115,8 @@ def says_check(call: Call) -> bool:
 
 
 calls(p).that().satisfy(define_predicate("say it", lambda call: call.callee == "run"))  # E: "Call" has no attribute "callee"  [attr-defined]
-functions(p).that().satisfy(define_predicate("say it", says_check))  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Predicate[Call]"; expected "Predicate[Function]"  [arg-type]
-calls(p).should().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "satisfy" of "CallsConditions" has incompatible type "Condition[Function]"; expected "Condition[Call]"  [arg-type]
+functions(p).that().satisfy(define_predicate("say it", says_check))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Call], bool]"; expected "Callable[[Function], bool]"  [arg-type]
+calls(p).should().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "each" has incompatible type "Callable[[Function], bool]"; expected "Callable[[Call], bool]"  [arg-type]
 functions(p).that().satisfy(define_predicate("are short", lambda function: function.lines < 3))  # E: "Function" has no attribute "lines"; maybe "line"?  [attr-defined]
 functions(p).that().satisfy(define_predicate("are flags", is_flag))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Parameter], bool]"; expected "Callable[[Function], bool]"  [arg-type]
 functions(p).that().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Condition[Function]"; expected "Predicate[Function]"  [arg-type]

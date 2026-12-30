@@ -1277,10 +1277,6 @@ def archive(folder, **options):
 
 def prices():
     return store.fetch("clerk", "select price from item")
-
-
-def drop_prices():
-    return store.fetch("owner", "delete from item")
 ```
 
 ```python
@@ -1290,6 +1286,10 @@ class Store:
 
 
 store = Store()
+
+
+def drop_prices():
+    return store.fetch("owner", "delete from item")
 ```
 
 ```python
@@ -1325,14 +1325,27 @@ eess check call_rules.py
 ```
 
 ```
-PASTE
+Architecture Violation [1 of 3]
+
+  Rule: process/says-check — calls that call 'subprocess.run' should say `check=`
+
+  does not say `check=`
+  app/jobs.py:10 — run
+…
+  its keywords come from a `**`: write `check=` beside it
+  app/jobs.py:11 — subprocess.run
+…
+  is not read as the role `clerk`
+  app/db.py:10 — store.fetch
+…
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 3 violations (154ms)
 ```
 
 - **`arguments` holds what the call writes, in its order.** Each has a `name` (its keyword; `None` for one given by its place), a `kind` (`positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`) and a `value`, the text of the expression. A decorator that is a name alone (`@functools.cache`) is a call that writes none.
 - **A text is not what it means.** `store.fetch(ROLE, …)` is a finding of `store/clerk`, whatever `ROLE` holds, and so is `'clerk'` in single quotes. Python's own `ast.literal_eval(argument.value)` reads a string in any quotes, and raises for what is none.
-- **What a `**` holds no file says**, so the third call of `subprocess.run` is neither right nor wrong. A function that cannot judge raises `CannotJudge("why")`: the rule fails there with those words, and nothing waives it. Without that branch the finding would say that the call does not say `check=`, which nobody knows.
-- **The call has no name of its own to compare.** `run(…)` and `subprocess.run(…)` are one function here, which the text before the bracket does not show: leave that to `.call()`. What `.call()` passes over in silence ([`banned-calls`](#banned-calls)), your function is not asked about.
-- **As a filter** it keeps the calls it answers `True` for: `.that().call("subprocess.run").satisfy(define_predicate("say `shell=`", …)).should().not_exist()`.
+- **What is not written, nobody can judge.** What `**options` holds, no file says, so the third call of `subprocess.run` is neither right nor wrong. A function that cannot judge raises `CannotJudge("why")`: the rule fails there with those words, and nothing waives it. Without that branch the finding would say that the call does not say `check=`, which nobody knows.
+- **A `Call` does not say what it calls.** `run` and `subprocess.run` are one function here, which the text before the bracket does not show: leave that to `.call()`. What `.call()` passes over in silence ([`banned-calls`](#banned-calls)), your function is not asked about.
+- **As a filter** it keeps the calls it answers `True` for: `.that().call("subprocess.run").satisfy(define_predicate("ask for a shell", …)).should().not_exist()`.
 
 ### Predicates of your own, combined
 
