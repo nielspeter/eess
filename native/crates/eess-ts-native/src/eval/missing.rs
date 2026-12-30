@@ -158,7 +158,7 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Finding> {
             return Some(missing.expired(&by, &TYPESCRIPT));
         }
         // A glob that is none was declined when the rule was read.
-        let near = missing.unanswered(glob, there.iter().map(String::as_str));
+        let near = missing.unanswered(glob, &there.iter().map(String::as_str));
         Some(missing.near(&near.ok().flatten()?, &TYPESCRIPT))
     };
     let faults = rule.missing.iter().filter_map(fault);
