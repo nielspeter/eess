@@ -354,6 +354,8 @@ fn a_glob_beside_one_that_finds_the_same_is_not_told() {
         ("notImportFrom", json!(["src/deep", "src/deep/**"]), false),
         ("notImportFrom", json!(["src/deep", "**/deep/*.ts"]), false),
         ("notImportFrom", json!(["src/app", "src/app/*"]), true),
+        // It forbids each import from elsewhere, and none from there.
+        ("notImportFrom", json!(["src/deep", "!src/deep/**"]), true),
         // Two folders have that path, and the other glob is for one of them.
         (
             "notImportFrom",
