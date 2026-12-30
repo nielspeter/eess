@@ -299,7 +299,7 @@ describe('what rests on a declaration says so', () => {
   it('in the receipt, which a merge keeps', () => {
     const [v1, old] = [declared('no/v1', 'src/v1/**'), declared('no/old', 'src/old/**')]
     const entry = (ruleId: string, glob: string) => ({
-      rule: expect.stringContaining(glob),
+      rule: `should not import from "${glob}"`,
       ruleId,
       examined: 3,
       missing: [glob],
