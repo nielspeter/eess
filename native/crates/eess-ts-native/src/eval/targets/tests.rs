@@ -114,6 +114,8 @@ fn each_ground_keeps_a_target_alive_by_itself() {
         ("#db", "import", "\"#db\", which src/app.ts:1 imports"),
         ("lodash/fp/**", "package", "lodash"),
         ("@acme/**", "package", "@acme/kit"),
+        // A package of a scope is named by both of its names.
+        ("@acme/kit/internal/**", "package", "@acme/kit"),
         ("typed/**", "package", "typed"),
         ("asked-for/**", "package", "asked-for"),
         ("**/node_modules/lodash/**", "package", "lodash"),
@@ -329,7 +331,8 @@ fn a_first_name_with_braces_is_as_many_as_it_has_halves() {
     let dir = repository("first");
     let glob = "{redis,src/infar}/**";
     let (half, said) = advice(&dir, glob);
-    let within = said_within(&dir, forbids(json!(["{redis/lib,src/infar}/**"])), Some(1));
+    // One half is a package's name, and the disk has to say of the other.
+    let within = said_within(&dir, forbids(json!(["{knex,src/infar/x}"])), Some(1));
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(half, "src/infar/**");
     assert!(
