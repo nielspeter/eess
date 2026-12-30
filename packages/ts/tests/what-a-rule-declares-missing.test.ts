@@ -38,6 +38,8 @@ let dir = ''
 let p: ArchProject
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'eess-1248-'))
+  // A repository of its own: a finding names a folder from its root, and the temporary folder may be in one.
+  mkdirSync(join(dir, '.git'))
   for (const [name, text] of Object.entries(FILES)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true })
     writeFileSync(join(dir, name), text)
