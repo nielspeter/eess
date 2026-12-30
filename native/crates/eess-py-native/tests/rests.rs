@@ -588,6 +588,101 @@ fn a_source_that_loaded_nothing_says_what_the_walk_left_out() {
     assert!(read.starts_with("  read 0 Python files under "), "{read}");
 }
 
+/// A project of one `.py` file and of what else is Python: each of these runs, or is compiled, and imports `socket` (bug 0931).
+const NOT_PY: &[(&str, &str)] = &[
+    ("app/a.py", "VALUE = 1\n"),
+    ("app/c.ipynb", "{}"),
+    ("app/b.ipynb", "{}"),
+    ("app/d.ipynb", "{}"),
+    ("app/e.ipynb", "{}"),
+    ("app/fast.pyx", "import socket\n"),
+    ("app/gui.pyw", "import socket\n"),
+    ("app/run", "#!/usr/bin/env python3\nimport socket\n"),
+    // No script of Python's: another program's, one that names Python below its first line, a text.
+    ("app/start", "#!/bin/sh\nexec python3 -m app\n"),
+    ("app/LICENSE", "python\n"),
+    ("app/a.pyi", "VALUE: int\n"),
+    ("app/run.txt", "#!/usr/bin/env python3\n"),
+];
+
+/// What holds Python and is no `.py` file is judged by no rule, so a green says that it was not read: each kind with its count
+/// and the first three of its files, and in `leftOut` each file with why. What the project's `ignore`
+/// names is said as its `.py` files are.
+#[test]
+fn a_green_says_what_is_python_and_was_not_read() {
+    let dir = project("not-py", NOT_PY);
+    let of = |options: Value| {
+        let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["enum"] }] }]);
+        asked(&dir, "modules", options, should("notImport", target))
+    };
+    let all = of(json!({ "root": "." }));
+    let some = of(json!({ "root": ".", "ignore": ["**/*.ipynb", "app/run"] }));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(all.said["findings"], json!([]), "{}", all.said);
+    assert_eq!(
+        notes(&all)[0],
+        format!(
+            "read 1 Python file under `{}`; not read, for eess-py reads only `.py` files: 4 notebooks (`app/b.ipynb`, `app/c.ipynb`, `app/d.ipynb`, and 1 more), 1 Cython source (`app/fast.pyx`), 1 `.pyw` file (`app/gui.pyw`), 1 script whose first line names Python (`app/run`)",
+            dir.display()
+        )
+    );
+    let only = "eess-py reads only `.py` files";
+    assert_eq!(
+        all.said["leftOut"].as_array().unwrap()[3..],
+        [
+            json!({ "path": "app/e.ipynb", "reason": format!("a notebook: {only}") }),
+            json!({ "path": "app/fast.pyx", "reason": format!("a Cython source: {only}") }),
+            json!({ "path": "app/gui.pyw", "reason": format!("a `.pyw` file: {only}") }),
+            json!({ "path": "app/run", "reason": format!("a script whose first line names Python: {only}") }),
+        ]
+    );
+    let some = &notes(&some)[0];
+    let begins = "; left out `**/*.ipynb` (the project's ignore, 4 Python files), `app/run` (the project's ignore, 1 Python file); not read";
+    let ends = "files: 1 Cython source (`app/fast.pyx`), 1 `.pyw` file (`app/gui.pyw`)";
+    assert!(some.contains(begins) && some.ends_with(ends), "{some}");
+}
+
+/// A project of nothing else, and a rule of absence about nothing else: neither is a project, or a place, with no Python in it.
+#[test]
+fn a_rule_about_python_that_is_not_read_is_no_pass() {
+    let (nothing, ..) = told(
+        "only-not-py",
+        &NOT_PY[1..],
+        ("modules", should("beFreeOfCycles", json!([]))),
+    );
+    let [_, message] = one(&nothing);
+    assert!(
+        message.contains("No Python file lies under the project's root `.`; not read, for eess-py reads only `.py` files: 4 notebooks ("),
+        "{message}"
+    );
+    let absent = |glob: &str, options: Value| {
+        let steps = that(json!([["resideIn", [glob]]]), "notExist", json!([]));
+        told_of("absent-not-py", NOT_PY, |_| (options, ("calls", steps))).0
+    };
+    let whole = || json!({ "root": "." });
+    let script = absent("app/r*", whole());
+    assert!(
+        one(&script)[0].contains("it matches no `.py` file, and eess-py reads only those: it matches `app/run`, a script whose first line names Python, so nothing can be said of what is there"),
+        "{script:?}"
+    );
+    let several = absent("app/{b.ipynb,gui.pyw,run}", whole());
+    assert!(
+        one(&several)[0].contains(
+            "it matches `app/b.ipynb`, a notebook and 2 more that hold Python, so nothing"
+        ),
+        "{several:?}"
+    );
+    // What the project's `ignore` leaves out is there all the same, as a `.py` file it leaves out is.
+    let left_out = absent("app/r*", json!({ "root": ".", "ignore": ["app/run"] }));
+    assert!(
+        one(&left_out)[0].contains("it matches 1 Python file the project's ignore leaves out"),
+        "{left_out:?}"
+    );
+    // What it says to do clears it; and a script of another program is no Python, so its absence holds.
+    assert_eq!(absent("app/r*.py", whole()), Vec::<Value>::new());
+    assert_eq!(absent("app/start", whole()), Vec::<Value>::new());
+}
+
 /// A rule that only warns says what it rests on after what it found, as one that fails does; where it found nothing it writes
 /// nothing at all.
 #[test]

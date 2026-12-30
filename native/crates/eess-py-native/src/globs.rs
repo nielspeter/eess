@@ -10,7 +10,7 @@ use eess_kernel::words::Words;
 
 use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
-use crate::project::{Project, python_files_under};
+use crate::project::{Left, Project, python_files_under};
 use crate::resolve::is_dotted;
 
 /// A glob of the rule that matches no file: how the rule writes it, why it matches nothing, and
@@ -227,6 +227,21 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
         return Why::broken(format!(
             "it matches {} the project's ignore leaves out",
             python_files(ignored)
+        ));
+    }
+    // Python that eess-py does not read is there, as what the walk leaves out is (bug 0931).
+    let mut unread = project.left_out.iter().filter_map(|left| match left.what {
+        Left::Unread(what) if read.is_match(&left.path) => Some((&left.path, what)),
+        _ => None,
+    });
+    if let Some((first, what)) = unread.next() {
+        let more = match unread.count() {
+            0 => String::new(),
+            more => format!(" and {more} more that hold Python"),
+        };
+        return Why::broken(format!(
+            "it matches no `.py` file, and eess-py reads only those: it matches `{first}`, {}{more}, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
+            what.one()
         ));
     }
     // The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
