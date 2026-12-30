@@ -134,7 +134,7 @@ impl Missing {
     pub fn unanswered<'p>(
         &self,
         glob: &str,
-        paths: impl Iterator<Item = &'p str> + Clone,
+        paths: &(impl Iterator<Item = &'p str> + Clone),
     ) -> Result<Option<Near>, String> {
         let near = near(glob, paths)?;
         Ok(near
@@ -181,7 +181,7 @@ fn one_slip(one: &str, other: &str) -> bool {
 /// `glob` is none.
 pub fn near<'p>(
     glob: &str,
-    paths: impl Iterator<Item = &'p str> + Clone,
+    paths: &(impl Iterator<Item = &'p str> + Clone),
 ) -> Result<Vec<Near>, String> {
     let names: Vec<&str> = glob.split('/').collect();
     for (nth, name) in names.iter().enumerate() {
@@ -333,7 +333,7 @@ mod tests {
         let paths = ["src/v2/a.ts", "src/v3/a.ts", "src/api/v2/b.ts"];
         let told = |text: &str, not: &[&str]| {
             let near = missing(text, not)
-                .unanswered(text, paths.into_iter())
+                .unanswered(text, &paths.into_iter())
                 .unwrap();
             near.map(|near| near.written)
         };
@@ -362,7 +362,7 @@ mod tests {
             "tools/x/y.ts",
         ];
         let near = |glob: &str| -> Vec<(usize, String, String)> {
-            let near = near(glob, paths.into_iter()).unwrap();
+            let near = near(glob, &paths.into_iter()).unwrap();
             let read = near.into_iter();
             read.map(|near| (near.apart, near.written, near.place))
                 .collect()
@@ -428,7 +428,7 @@ mod tests {
                 if letters.len() < 3 || folders.contains(&slip) {
                     continue;
                 }
-                let near = near(&format!("{slip}/**"), folders.iter().map(String::as_str));
+                let near = near(&format!("{slip}/**"), &folders.iter().map(String::as_str));
                 assert_eq!(near.unwrap()[0].written, *folder, "{slip}");
                 slips += 1;
             }

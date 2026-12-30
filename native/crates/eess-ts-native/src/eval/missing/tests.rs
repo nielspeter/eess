@@ -15,12 +15,8 @@ const FILES: [(&str, &str); 5] = [
 ];
 
 fn answered(head: &str, steps: Vec<Value>) -> Value {
-    let held = Held {
-        on_disk: false,
-        root: "/p",
-        options: &json!({}),
-        files: FILES.map(|(path, text)| (path.to_string(), text)).to_vec(),
-    };
+    let options = json!({});
+    let held = Held::in_memory(&FILES, &options);
     held.answered(head, steps, |_| Err("nothing is asked".to_string()))
 }
 
@@ -240,13 +236,9 @@ fn a_slice_that_is_not_there_is_declared_by_its_name() {
 /// declaration is judged there too.
 #[test]
 fn a_declaration_is_judged_beside_a_condition_of_the_hosts() {
+    let options = json!({});
+    let held = Held::in_memory(&FILES, &options);
     let of = |missing: &str| {
-        let held = Held {
-            on_disk: false,
-            root: "/p",
-            options: &json!({}),
-            files: FILES.map(|(path, text)| (path.to_string(), text)).to_vec(),
-        };
         let steps = vec![
             step("should", &json!([])),
             step("notImportFrom", &json!(["src/old/**"])),

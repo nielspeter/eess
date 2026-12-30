@@ -13,7 +13,20 @@ pub(super) struct Held<'a> {
     pub files: Vec<(String, &'a str)>,
 }
 
-impl Held<'_> {
+impl<'a> Held<'a> {
+    /// `files` in the folder `/p`, with no disk beneath them and `options` of a tsconfig.
+    pub(super) fn in_memory(files: &[(&str, &'a str)], options: &'a Value) -> Held<'a> {
+        let files = files.iter();
+        Held {
+            on_disk: false,
+            root: "/p",
+            options,
+            files: files
+                .map(|(path, text)| (path.to_string(), *text))
+                .collect(),
+        }
+    }
+
     /// The findings of `modules(p)` with `steps`; `host` answers what a function of the caller's is asked.
     pub(super) fn found(
         &self,
