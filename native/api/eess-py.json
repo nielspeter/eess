@@ -815,6 +815,34 @@
      }
     },
     {
+     "name": "satisfy",
+     "doc": "Keeps the ones that a predicate of your own (`definePredicate`) answers `True` for. It is asked of what the other filters keep, those written after it too.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "predicate",
+       "type": {
+        "value": {
+         "name": "Predicate",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "element": {
+            "name": "Call"
+           }
+          }
+         ]
+        }
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
      "name": "and",
      "doc": "Another filter.",
      "role": "step",
@@ -862,6 +890,37 @@
         "names": "definition"
        },
        "rest": true
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "CallsRule"
+      }
+     }
+    },
+    {
+     "name": "satisfy",
+     "doc": "What a condition of your own (`defineCondition`) asks of each. One it answers `False` for is a finding.",
+     "role": "step",
+     "kind": "condition",
+     "asked": true,
+     "params": [
+      {
+       "name": "condition",
+       "type": {
+        "value": {
+         "name": "Condition",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "element": {
+            "name": "Call"
+           }
+          }
+         ]
+        }
+       },
+       "by": "position"
       }
      ],
      "returns": {
@@ -2189,6 +2248,78 @@
      "doc": "Whether it has a default.",
      "type": {
       "is": "flag"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Call",
+   "doc": "A call, by what its file writes that it is given; a decorator that is a name alone (`@functools.cache`) is one, and has no arguments there. Which function it calls is a filter's to say (`call`), which follows the file's imports.",
+   "subject": "calls",
+   "fields": [
+    {
+     "name": "arguments",
+     "doc": "What it is given, in the order it is written.",
+     "type": {
+      "list": {
+       "element": {
+        "name": "Argument"
+       }
+      }
+     }
+    },
+    {
+     "name": "file",
+     "doc": "Its file's absolute path.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "path",
+     "doc": "Its file's path from the project's folder, as `resideIn` matches it.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "The line it starts on, which a finding about it is on.",
+     "type": {
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Argument",
+   "doc": "One argument of a call, as its file writes it. `f(a, *rest, key=1, **more)` has four.",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "The keyword it is given by, `key` of `key=1`; `None` for one given by its place, and for `*rest` and `**more`.",
+     "type": {
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "kind",
+     "doc": "How it is given: `positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`, whose names the call does not write.",
+     "type": {
+      "oneOf": [
+       "positional",
+       "keyword",
+       "var-positional",
+       "var-keyword"
+      ]
+     }
+    },
+    {
+     "name": "value",
+     "doc": "The expression, as written and without the stars: `True`, `\"clerk\"` with its quotes, `ROLE`. What a name holds is not looked up.",
+     "type": {
+      "is": "text"
      }
     }
    ]

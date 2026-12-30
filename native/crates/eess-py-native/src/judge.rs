@@ -20,7 +20,7 @@ use std::cell::OnceCell;
 use std::collections::BTreeSet;
 
 use crate::PyVersion;
-use crate::author::{About, Answers, Said, Written};
+use crate::author::{About, Answers, Asked as Of, Said, Written};
 use crate::comments;
 use crate::cycles::Cycles;
 use crate::defined::{self, Unchecked, Wanted};
@@ -78,13 +78,13 @@ enum What<'p> {
 impl<'p> Element<'p> {
     /// What a function of the rule's author is asked about, where the element has a record: a file with no facts has none.
     fn about(&self) -> Option<About<'p>> {
-        match self.what {
-            What::Function(def, _) => Some(About {
-                def,
-                file: self.file,
-            }),
-            _ => None,
-        }
+        let what = match self.what {
+            What::Function(def, _) => Of::Function(def),
+            What::Call(call) => Of::Call(call),
+            _ => return None,
+        };
+        let (nth, file) = (self.nth, self.file);
+        Some(About { nth, file, what })
     }
 }
 
@@ -312,7 +312,7 @@ impl<'p> Predicate<Element<'p>> for ByHand<'_, '_> {
         }
         match said_of(self.written, element, self.answers) {
             Some(Said::Yes | Said::No) => Vec::new(),
-            Some(Said::Unknown(causes)) => causes.clone(),
+            Some(Said::Unknown(causes)) => at_it(causes, element, self.modules),
             None => vec![not_asked(self.written, element, self.modules)],
         }
     }
@@ -320,7 +320,20 @@ impl<'p> Predicate<Element<'p>> for ByHand<'_, '_> {
 
 /// What `written` said of `element`; nothing where it was not asked, and so of one that has no record to be asked by.
 fn said_of<'a>(written: &Written, element: &Element<'_>, answers: &'a Answers) -> Option<&'a Said> {
-    answers.of(written, element.about()?.def)
+    answers.of(written, element.nth)
+}
+
+/// What an author's function cannot judge of `element`, in its own words, where a finding of `element` stands and by its name: the
+/// engine knows which it asked about, and the record of a call says no name that a host could give it (plan 1069).
+fn at_it(causes: &[Undecided], element: &Element<'_>, modules: &Modules<'_>) -> Vec<Undecided> {
+    let (name, line) = named(element, modules);
+    let at = |said: &Undecided| Undecided {
+        file: element.file.named(),
+        line: line_of(line),
+        element: name.clone(),
+        ..said.clone()
+    };
+    causes.iter().map(at).collect()
 }
 
 /// The cause of an element that `written` was never asked about: one that another filter leaves out, whose cause is said nowhere,
@@ -686,14 +699,16 @@ impl PyRule {
                     let found = self.found(&name, element.file, line, message.clone(), None);
                     judged.violations.push(found);
                 }
-                Some(Said::Unknown(causes)) => judged.causes.extend(causes.iter().cloned()),
+                Some(Said::Unknown(causes)) => {
+                    judged.causes.extend(at_it(causes, element, modules));
+                }
                 None => judged.causes.push(not_asked(written, element, modules)),
             }
         }
         judged
     }
 
-    /// Asks what the rule's author wrote to select by, once for each function and the rule: the engine's own filters first, in every
+    /// Asks what the rule's author wrote to select by, once for each element and the rule: the engine's own filters first, in every
     /// run, for they are the cheaper; then each of the author's, of what no filter before it leaves out. One that a filter
     /// cannot judge is asked about too, for a `no` decides it (ADR-021 clause 4).
     fn ask_predicates(
@@ -727,12 +742,12 @@ impl PyRule {
         let mut about: Vec<About<'_>> = open.filter_map(Element::about).collect();
         for written in self.by_hand(Kind::Filter) {
             answers.ask(host, written, &about, &self.words)?;
-            about.retain(|about| answers.of(written, about.def) != Some(&Said::No));
+            about.retain(|about| answers.of(written, about.nth) != Some(&Said::No));
         }
         Ok(answers)
     }
 
-    /// Asks what the rule's author wrote to hold of each function that a run selected, once however many runs did.
+    /// Asks what the rule's author wrote to hold of each element that a run selected, once however many runs did.
     fn ask_conditions(
         &self,
         picked: &[Picked<'_>],
@@ -2417,9 +2432,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// What an author's function was not asked about is not known, as a predicate and as a condition: nothing here leaves one unasked, and
-    /// what did would be red, never passed over (plan 0686, task 58). So is an element that has no record to be asked by, should
-    /// `satisfy()` ever be read on its subject.
+    /// What an author's function was not asked about is not known, as a predicate and as a condition, of a function and of a call: nothing
+    /// here leaves one unasked, and what did would be red, never passed over (plan 0686, task 58). So is an element that has no record to
+    /// be asked by, a module here, should `satisfy()` ever be read on its subject.
     #[test]
     fn what_an_authors_function_was_not_asked_about_is_not_known() {
         let dir = two_projects("not-asked");
@@ -2446,6 +2461,8 @@ mod tests {
         let (rule, project, kept, _) = load(chain("functions", steps));
         let holds = json!([step("should", json!([])), step("notCall", json!(["eval"]))]);
         let (of_calls, ..) = load(chain("calls", holds));
+        let holds = json!([step("should", json!([])), step("beFreeOfCycles", json!([]))]);
+        let (of_modules, ..) = load(chain("modules", holds));
         let _ = std::fs::remove_dir_all(&dir);
         let names = std::collections::BTreeMap::new();
         let modules = kept.modules(&project, (PyVersion::Py312, &TYPESCRIPT), &names);
@@ -2462,7 +2479,11 @@ mod tests {
                 .collect()
         };
         let condition = rule.by_hand(Kind::Condition).next().unwrap();
-        for (of, name, line) in [(&rule, "one", 1), (&of_calls, "one", 4)] {
+        for (of, name, line) in [
+            (&rule, "one", 1),
+            (&of_calls, "one", 4),
+            (&of_modules, "a.py", 1),
+        ] {
             let elements = of.elements(&project).unwrap();
             assert_eq!(elements.len(), 1);
             let not_asked = |description: &str| {

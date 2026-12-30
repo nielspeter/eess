@@ -34,11 +34,14 @@ enum How {
 pub struct Argument<'f> {
     /// The keyword it is given by; `None` by its place, and for `*rest` and `**more`.
     pub name: Option<&'f str>,
-    /// `positional`, `keyword`, `var-positional` or `var-keyword`.
+    /// One of [`KINDS`].
     pub kind: &'static str,
     /// Its expression as written: of `*rest`, `rest`.
     pub value: &'f str,
 }
+
+/// The kinds there are, those of a `*` and a `**` by the names a parameter's have (`inspect.Parameter.kind`).
+pub(crate) const KINDS: &[&str] = &["positional", "keyword", "var-positional", "var-keyword"];
 
 /// What `call` is given, in the order written.
 pub(crate) fn of(call: &ExprCall) -> Box<[ArgumentAt]> {

@@ -87,13 +87,13 @@ def rule_files() -> list[str]:
     return re.findall(r"^```python\n(# tools/eess/arch_rules\.py\n.*?)^```", README.read_text(encoding="utf-8"), re.M | re.S)
 
 
-def checked(folder: pathlib.Path, texts: dict[str, str]) -> str:
-    """What `eess check` says of the README's rule file in a project of these files, and the module that owns its database."""
+def checked(folder: pathlib.Path, texts: dict[str, str], rules: str = "tools/eess/arch_rules.py") -> str:
+    """What `eess check` says of a rule file of the README's in a project of these files, and the module that owns its database."""
     for name, text in {"app/db.py": "import sqlite3\n", **texts}.items():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(text, encoding="utf-8")
     # The format of a terminal, said: on GitHub's runners the report is annotations where no format is given.
-    check = [sys.executable, "-m", "eess", "check", "tools/eess/arch_rules.py", "--format", "terminal"]
+    check = [sys.executable, "-m", "eess", "check", rules, "--format", "terminal"]
     ran = subprocess.run(check, cwd=folder, capture_output=True, text=True)
     assert ran.returncode == 1, ran.stdout + ran.stderr
     return ran.stderr
@@ -112,6 +112,16 @@ def test_the_readmes_rule_of_your_own_is_judged_where_a_reader_pastes_it(pasted:
     assert "✗ eess — 2 rules across 1 file · 1 of 2 rules failing" in said and "Rule: api/flags — " in said, said
     marked = [str(at) for at, line in enumerate(text.splitlines(), 1) if FOUND.search(line)]
     assert re.findall(r"^  app/fetch\.py:(\d+) — ", said, re.M) == marked, said
+
+
+def test_the_readmes_rules_of_what_a_call_is_given_find_the_lines_it_marks(tmp_path: pathlib.Path) -> None:
+    written = files_of(README.read_text(encoding="utf-8"))
+    rules, jobs = "tools/eess/call_rules.py", written["app/jobs.py"]
+    store = "class Store:\n    def fetch(self, role, query): ...\n\n\nstore = Store()\n"
+    said = checked(tmp_path, {rules: written[rules], "app/jobs.py": jobs, "app/db.py": store}, rules)
+    assert "✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 3 violations" in said, said
+    marked = [str(at) for at, line in enumerate(jobs.splitlines(), 1) if FOUND.search(line)]
+    assert re.findall(r"^  app/jobs\.py:(\d+) — (?:run|store\.fetch)$", said, re.M) == marked, said
 
 
 if __name__ == "__main__":
