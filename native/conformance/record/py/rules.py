@@ -71,14 +71,15 @@ JUDGED = {
     "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields", "haveTypeHints", "notHaveTypeHints", "notExist"},
     "exceptHandlers": {"resideIn", "doNotResideIn", "catchBroadly", "notBeSilent", "notExist"},
     "comments": {"resideIn", "doNotResideIn", "areTypeIgnores", "haveAReason", "notExist"},
+    "classes": {"resideIn", "doNotResideIn", "haveNameMatching", "notExist"},
 }
 # The steps that ask for what a module defines, by its name.
 DEFINED = ("call", "haveDecorator", "notCall", "notRead")
-SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments")
+SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments", "classes")
 SHARED = {"that", "and", "should", "andShould", "because", "rule", "excluding", "expectEmpty",
           "expectNonEmpty", "expectAllExcluded"}
 FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator", "call",
-           "areClassFields", "catchBroadly", "areTypeIgnores"}
+           "areClassFields", "catchBroadly", "areTypeIgnores", "haveNameMatching"}
 
 # Runs in the interpreter being recorded: for each file of a list (read from standard input), whether
 # it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`compile` of the
@@ -692,6 +693,8 @@ def read_rule(plan):
                         or name == "expectMissing" and not (isinstance(arg, dict) or dotted(arg) or may_be_a_glob(arg))]
             if misnamed:
                 return None, {"refusedFor": "takes dotted names", "path": f'"{misnamed[0]}"'}
+            if name == "haveNameMatching" and [type(arg) for arg in step["args"]] != [dict]:
+                return None, {"refusedFor": "takes one pattern", "path": f"{name}()"}
             # A condition asserts, so it is written after `.should()`: before it, it is refused.
             if name not in FILTERS and name != "expectMissing" and not asserting:
                 return None, {"refusedFor": "written before .should()", "path": f"`{name}()`"}
@@ -930,10 +933,20 @@ TEXTS = {"ignoring": ["deferred-imports"]}
 OF_FUNCTIONS = ("ignoreStarArgs", "ignoreInitReturn")
 
 
+def pattern_said(pattern: dict) -> str:
+    """A pattern as TypeScript writes it: its text between slashes, and its flags."""
+    return f"/{pattern['regex']}/{pattern['flags']}"
+
+
+def name_matches(name: str, pattern: dict) -> bool:
+    """Whether the pattern is found anywhere in the name, by Python's `re`: the sets hold only patterns that ECMAScript reads the same."""
+    return re.search(pattern["regex"], name, re.I if pattern["flags"] == "i" else 0) is not None
+
+
 def misread_options(name: str, args: list, subject: str):
     """Why a step given an options object is refused, if it is: an option it does not read, there or on this subject, or a
     value the option does not take."""
-    for options in args:
+    for options in args if name != "haveNameMatching" else []:
         if not isinstance(options, dict):
             continue
         for option, value in options.items():
@@ -969,6 +982,8 @@ def sentence(rule) -> str:
         elif name in ("notImport", "onlyImport"):
             said[asserting].append(f"{words(name)} " + " or ".join(
                 target_said(arg["chain"][0]["name"], arg["chain"][0]["args"]) for arg in args))
+        elif name == "haveNameMatching":
+            said[asserting].append(f"{words(name)} {pattern_said(args[0])}")
         elif name != "expectMissing":
             values = {option: value for arg in args if isinstance(arg, dict) for option, value in arg.items()}
             options = [words(o) + (f" '{values[o]}'" if o in TEXTS else "") for o in OPTIONS.get(name, []) if o in given(name, args)]
@@ -4017,6 +4032,9 @@ def admitted(rule, element, facts, project, file, own):
             holds = bool(element["parts"]) and project.asks(element, file, own, args, False, lacked=True)[0]
         elif name == "areTypeIgnores":
             holds = element["kind"] == "type_ignore"
+        elif name == "haveNameMatching":
+            # The class's own name, whatever holds the class: `Meta` of `Order.Meta`.
+            holds = name_matches(element["qualname"].rpartition(".")[2], args[0])
         elif name == "catchBroadly":
             holds = project.catches_broadly(element, facts, file, own)
             # Where the rule asks that none be silent and no more, one that is not is passed whether it is broad or not.
@@ -4261,6 +4279,8 @@ def elements_of(subject: str, read: dict) -> list:
     """The elements of a rule's subject in a file, by its facts; a module is its file, and has no fact of its own."""
     if subject == "functions":
         return [d for d in read["defs"] if d["kind"] == "function"]
+    if subject == "classes":
+        return [d for d in read["defs"] if d["kind"] == "class"]
     if subject in ("variables", "calls", "references", "comments", "exceptHandlers"):
         return read[{"exceptHandlers": "handlers"}.get(subject, subject)]
     return [None]
@@ -4469,6 +4489,8 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
     """Which of the rule's filters, in the order they are written, was the first to leave none of its subjects, and what to do
     about it, of a rule that examined nothing over files that were read and left nothing undecided (bug 0858)."""
     def subjects(count):
+        if rule["subject"] == "classes":
+            return "class" if count == 1 else "classes"
         every = "`type: ignore` comments" if rule["subject"] == "comments" else words(rule["subject"])
         return every[:-1] if count == 1 else every
     read = [path for path in files if reads[str(root / path)] == "facts"]
@@ -4485,7 +4507,7 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
         before, alone = len(left), {**rule, "steps": [[name, args], *others]}
         left = [(path, element) for path, element in left if admitted_path(alone, path) and admitted(
             alone, element, facts[str(root / path)], imports, str(root / path), module_name(root / path, at_roots)[0]) is not False]
-        given_ = ', '.join(f"'{arg}'" for arg in args)
+        given_ = ', '.join(pattern_said(arg) if isinstance(arg, dict) else f"'{arg}'" for arg in args)
         written = f"`{name}({given_})`"
         if not left:
             does = {"haveDecorator": "is decorated with", "call": "calls"}.get(name)

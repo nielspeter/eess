@@ -27,8 +27,8 @@ pub fn resolver(custom_conditions: &[String], tsconfig: Option<&str>) -> Resolve
 /// diagnostic and gives the file the program holds, findings 5580 and 5680), also from a file
 /// outside the project. It is a resolution outside any project's read (a rule's judgement): what it
 /// probes beside the resolver, it probes through [`crate::disk::plain`].
-pub fn resolve<Fs: oxc_resolver::FileSystem + 'static>(
-    resolver: &oxc_resolver::ResolverGeneric<Fs>,
+pub fn resolve(
+    resolver: &Resolver,
     file: &str,
     specifier: &str,
     takes_js: &TakesJs,
@@ -41,13 +41,20 @@ pub fn resolve<Fs: oxc_resolver::FileSystem + 'static>(
 /// [`resolve`], keeping a file that waits on `jsx` ([`TakesJs::wants_jsx`]): a project's load
 /// follows none, and gives an import one only where its program holds the file
 /// (`project::unresolve_unheld_jsx`).
-pub fn resolve_imported<Fs: oxc_resolver::FileSystem + 'static>(
-    resolver: &oxc_resolver::ResolverGeneric<Fs>,
+pub fn resolve_imported(
+    resolver: &Resolver,
     file: &str,
     specifier: &str,
     takes_js: &TakesJs,
 ) -> Option<String> {
-    resolve_imported_in(resolver, file, specifier, takes_js, Mode::Plain, &|_| None)
+    resolve_imported_in(
+        resolver,
+        file,
+        specifier,
+        takes_js,
+        Mode::Plain,
+        &crate::disk::disk_text,
+    )
 }
 
 /// [`resolve_imported`], in the mode of the import ([`Mode`]); `texts` reads a file of the

@@ -99,6 +99,7 @@ impl PyRule {
     pub(super) fn subjects(&self, count: usize) -> String {
         let every = match self.subject {
             "comments" => "`type: ignore` comments".to_owned(),
+            "classes" if count == 1 => return "class".to_owned(),
             subject => words(subject),
         };
         match every.strip_suffix('s') {
@@ -139,6 +140,10 @@ impl PyRule {
     fn written(&self, filter: &PyStep) -> String {
         if let PyArgs::Written(written) = &filter.args {
             return format!("the predicate `{}`", written.description);
+        }
+        if let PyArgs::Pattern { source, flags } = &filter.args {
+            let pattern = self.words.pattern(source, flags);
+            return format!("`{}({pattern})`", self.words.step(filter.name));
         }
         let args: Vec<&str> = match &filter.args {
             PyArgs::Glob(glob) => vec![glob],
