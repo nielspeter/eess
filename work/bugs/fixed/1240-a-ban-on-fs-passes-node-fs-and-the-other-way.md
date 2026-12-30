@@ -45,7 +45,7 @@ glob `fs` does not match. That Node gives both spellings one module is nowhere i
 ## Fix
 
 An import of a module of Node's own is asked by both names, whichever it writes, at the one place where an import meets a glob (`Context::target`, `native/crates/eess-ts-native/src/eval.rs`). So it holds for `importFrom()` and `notImportFrom()` as filters, for the conditions `notImportFrom()`,
-`onlyImportFrom()`, `onlyHaveTypeImportsFrom()` and `dependOn()`, and for `restrictedPackages`. A `!` negates over both names. A finding names the import as it is written, and its identity is unchanged. The check that tells a glob that is misread ([bug 1131](../1131-braces-around-names-that-a-glob-misreads-pass-over-those-folders.md)) asks by both names too.
+`onlyImportFrom()`, `onlyHaveTypeImportsFrom()` and `dependOn()`, and for `restrictedPackages`. A `!` negates over both names. (Since [bug 1279](./1279-a-ban-on-the-folder-events-is-red-for-node-events.md) the name that the file does not write is asked only of a glob that names the module: `**/events/**` is a folder.) A finding names the import as it is written, and its identity is unchanged. The check that tells a glob that is misread ([bug 1131](../1131-braces-around-names-that-a-glob-misreads-pass-over-those-folders.md)) asks by both names too.
 
 What was decided:
 

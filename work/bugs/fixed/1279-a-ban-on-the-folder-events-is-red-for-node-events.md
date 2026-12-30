@@ -9,7 +9,7 @@
 
 ## Symptom
 
-Bug 1240 had an import of a module of Node's own matched by both its names. The name that the file did not write met globs that are paths. In a project with a folder `src/events/`:
+[Bug 1240](./1240-a-ban-on-fs-passes-node-fs-and-the-other-way.md) had an import of a module of Node's own matched by both its names. The name that the file did not write met globs that are paths. In a project with a folder `src/events/`:
 
 | rule, over `import 'node:events'`  | eess-ts 1.4.0 | the tag   | is right |
 | ---------------------------------- | ------------- | --------- | -------- |
@@ -47,7 +47,7 @@ A glob led by a star never counts, also where it has letters (`*:events`), so th
 
 ### Each rule by each form
 
-`import 'node:events'` and `import 'node:fs'`, in a project with `src/events/`. **=**: the tag and now are as 1.4.0; **back**: the tag was not, and now is; **1240**: differs from 1.4.0 as bug 1240 has it, and the changelog says so.
+`import 'node:events'` and `import 'node:fs'`, in a project with `src/events/`. **=**: the tag and now are as 1.4.0; **back**: the tag was not, and now is; **1240**: differs from 1.4.0 as [bug 1240](./1240-a-ban-on-fs-passes-node-fs-and-the-other-way.md) has it, and the changelog says so.
 
 | rule                                                                         | `**/events/**` `**/events` `./events/**` `!**/events/**` | `*/events/**` | `events` `node:events` `!node:events` `fs/**` `fs/promises` `node:*` | `events/**` `!events/**` | the same, `events/` at the root | `{**/events,fs}` `{fs,src/events}/**` |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------- | ------------- | -------------------------------------------------------------------- | ------------------------ | ------------------------------- | ------------------------------------- |
@@ -71,4 +71,4 @@ A glob led by a star never counts, also where it has letters (`*:events`), so th
 
 ## Verification
 
-- [x] Red test first, through `rule.violations()`: `packages/ts/tests/a-folder-named-as-a-module-of-node.test.ts`. 45 of its first 90 were red, and the other 45 say what bug 1240 is to keep.
+- [x] Red test first, through `rule.violations()`: `packages/ts/tests/a-folder-named-as-a-module-of-node.test.ts`. 45 of its first 90 were red, and the other 45 say what [bug 1240](./1240-a-ban-on-fs-passes-node-fs-and-the-other-way.md) is to keep.
