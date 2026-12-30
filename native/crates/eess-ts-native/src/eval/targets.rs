@@ -155,7 +155,7 @@ impl<'c, 'p> Targets<'c, 'p> {
         }
         let met = self.meets(&of.glob);
         let dead = match &met {
-            Met::Nothing => vec![self.dead(of.glob.clone(), None)?],
+            Met::Nothing => vec![self.dead(&of.glob, None)?],
             Met::Unknown(why) => vec![Dead {
                 known: false,
                 folder: false,
@@ -166,7 +166,7 @@ impl<'c, 'p> Targets<'c, 'p> {
             _ => {
                 let lives = |half: &str| Ok(self.meets(half) != Met::Nothing);
                 let halves = dead_halves(&of.glob, &lives)?.into_iter();
-                let told = halves.map(|half| self.dead(half, Some(&of.glob)));
+                let told = halves.map(|half| self.dead(&half, Some(&of.glob)));
                 told.collect::<Result<_, String>>()?
             }
         };
@@ -260,8 +260,7 @@ impl<'c, 'p> Targets<'c, 'p> {
 
     /// What to do about `glob`, which nothing meets; `whole`: the glob that it is a half of. A glob is offered where it has been
     /// tried, and something meets it.
-    fn dead(&self, half: String, whole: Option<&str>) -> Result<Dead, String> {
-        let glob = half.as_str();
+    fn dead(&self, glob: &str, whole: Option<&str>) -> Result<Dead, String> {
         let dead = |folder: bool, advice: String| Dead {
             glob: glob.to_string(),
             known: true,
@@ -296,9 +295,16 @@ impl<'c, 'p> Targets<'c, 'p> {
             return Ok(dead(true, advice));
         }
         let near = near(glob, &there)?;
+        let further_in = missing::imported_further_in(self.context, glob);
+        // What the project does not read may be there too, on the disk or in a package.
         let anywhere = [format!("**/{glob}"), format!("**/{in_it}")];
         let mut anywhere = anywhere.iter().filter(|_| !glob.starts_with("**/"));
-        let meant = if let Some(anywhere) = anywhere.find(|glob| is_met(glob)) {
+        let meant = if let Some(there) = &further_in {
+            format!(
+                " A glob is read from the project's folder, and \"{}\" names {}: if that is meant, write it.",
+                there.written, there.place
+            )
+        } else if let Some(anywhere) = anywhere.find(|glob| is_met(glob)) {
             format!(
                 " A glob is read from the tsconfig's folder, and \"{anywhere}\" from any: if that is meant, write it."
             )
@@ -310,11 +316,17 @@ impl<'c, 'p> Targets<'c, 'p> {
         } else {
             String::new()
         };
-        // A name one slip away is to be answered, or the declaration is a finding for it.
-        let declared = near.iter().find(|near| near.slip).map_or_else(
-            || TYPESCRIPT.called("expectMissing", &[glob]),
-            |near| TYPESCRIPT.called_with_option("expectMissing", glob, "not", &[&near.written]),
-        );
+        // What is there further in, and a name one slip away, are to be answered, or the declaration is a finding for them.
+        let slip = near.iter().find(|near| near.slip);
+        let answers = further_in.iter().map(|there| there.answer.as_str());
+        let answers: Vec<&str> = answers
+            .chain(slip.map(|near| near.written.as_str()))
+            .collect();
+        let declared = if answers.is_empty() {
+            TYPESCRIPT.called("expectMissing", &[glob])
+        } else {
+            TYPESCRIPT.called_with_option("expectMissing", glob, "not", &answers)
+        };
         let apart = if whole.is_some() {
             "write the globs that the braces make as globs of their own, and declare that one"
         } else {

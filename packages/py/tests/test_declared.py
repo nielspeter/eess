@@ -283,6 +283,7 @@ WRONG: list[tuple[str, str, str, str]] = [
     ("expired", "app/infra/**", "app/infra/**", '.expect_missing("app/infra/**") has expired: app/infra/db.py is there'),
     ("of a folder", "**/infra", "**/infra", "has expired: the folder app/infra is there, and the glob matches it and nothing in it"),
     ("near", "app/infar/**", "app/infar/**", '.expect_missing("app/infar/**") has a near name: "app/infra" is there (app/infra)'),
+    ("further in", "infra/**", "infra/**", '.expect_missing("infra/**") misses what is there further in, app/infra/db.py: a glob is read from the'),
 ]
 
 
@@ -298,6 +299,49 @@ def test_a_wrong_declaration_of_a_glob_is_lowered_by_nothing(at: Write, glob: st
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", ArchWarning)
             assert message in [each.message for each in rule.excluding(waived).violations()]
+
+
+#: A project whose modules are imported from `src`, and one of which is imported from `lib`.
+BEHIND = {"src/shop/app.py": "from shop.legacy.db import x\nimport kept.db\n", "src/shop/legacy/db.py": "x = 1\n", "lib/kept/db.py": "",
+          "kept/README.md": "What was here is in lib.\n"}
+
+
+@pytest.mark.parametrize(("roots", "glob", "meant"), [
+    (["src"], "shop/legacy/**", "src/shop/legacy/**"), (["src"], "shop/legacy", "src/shop/legacy/**"),
+    (["src"], "shop.legacy", "src/shop/legacy/**"), (["src", "lib"], "kept/**", "lib/kept/**")])
+def test_a_glob_written_from_a_source_root_is_never_a_pass(at: Write, roots: list[str], glob: str, meant: str) -> None:
+    """The ban reaches nothing by such a glob, so a declaration that quieted it would pass with the banned import there."""
+    at(BEHIND)
+    p = project(script_dirs=roots)
+    for rule in (forbids(p, glob), forbids(p, glob).expect_missing(glob), forbids(p, glob).expect_missing(glob, not_=meant)):
+        said, = rule.violations()
+        assert f"and not from `{roots[-1]}`, which modules are imported from: write '{meant}'" in said.message, said
+        assert "expect_missing" not in f"{said.suggestion}", said
+    found, = forbids(p, meant).violations()
+    assert "which the rule forbids" in found.message, found
+
+
+def test_what_is_there_further_in_is_told_with_the_declaration_that_stands(at: Write) -> None:
+    at(BEHIND)
+    p = project(script_dirs=["src"])
+    said, = forbids(p, "legacy/**").violations()
+    stands = '.expect_missing("legacy/**", not_="src/shop/legacy/**")'
+    assert stands in f"{said.suggestion}" and '"src/shop/legacy/**" names src/shop/legacy/db.py' in f"{said.suggestion}", said
+    missed, = forbids(p, "legacy/**").expect_missing("legacy/**").violations()
+    assert stands in f"{missed.suggestion}", missed
+    forbids(p, "legacy/**").expect_missing("legacy/**", not_="src/shop/legacy/**").check()
+    # A rule of absence looks past it too; where the folder at the top is meant, the other is ignored.
+    gone = "and not from `src`, which modules are imported from: write 'src/shop/legacy/**'; or, where what lies outside that folder is meant"
+    with pytest.raises(ArchRuleError, match=re.escape(gone)):
+        modules(p).that().reside_in("shop/legacy/**").should().not_exist().check()
+    modules(project(script_dirs=["src"], ignore=["src/**"])).that().reside_in("shop/legacy/**").should().not_exist().check()
+
+
+def test_one_place_in_braces_is_declared_as_a_glob_of_its_own(at: Write) -> None:
+    p = at(LAYERS)
+    half, = forbids(p, "app/api/{v2,v1}/**").violations()
+    assert 'write it as a glob of its own and declare that with .expect_missing("app/api/v1/**")' in f"{half.suggestion}", half
+    forbids(p, "app/api/v2/**", "app/api/v1/**").expect_missing("app/api/v1/**", not_="app/api/v2").check()
 
 
 def test_what_a_near_name_says_to_write_finds_what_was_meant(at: Write) -> None:

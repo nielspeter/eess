@@ -843,7 +843,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. Where it is meant to name nothing here, write it as a glob of its own and declare that with .expectMissing('app/infar/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2632,7 +2632,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. Where it is meant to name nothing here, write it as a glob of its own and declare that with .expectMissing('app/infar/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4431,7 +4431,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. Where it is meant to name nothing here, write it as a glob of its own and declare that with .expectMissing('app/infar/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6238,7 +6238,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. Where it is meant to name nothing here, write it as a glob of its own and declare that with .expectMissing('app/infar/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

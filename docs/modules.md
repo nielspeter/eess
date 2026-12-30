@@ -167,6 +167,7 @@ Write the glob as the rule has it. The declaration turns nothing off: an import 
 
 - **stale**: the rule names no such glob;
 - **expired**: a file that the project reads is there now, or an import leads there. Take the declaration out. It has expired too where your glob names a folder that is there and nothing in it, `**/infra` or `src/inf*`: write `**/infra/**`;
+- **there further in**: `src/legacy/db.ts` is there, and the rule and the declaration say `legacy/**`, as an import in `src` would. A glob is read from the project's folder, so the ban reaches none of it. Write `src/legacy/**` in the rule and take the declaration out. If another folder of that name may be there, say so with `{ not: 'src/legacy/**' }`, or `{ not: '**/legacy/**' }` for any of them;
 - **a near name**: `src/infra` is there, and the rule and the declaration say `src/infar/**`. Correct the rule. If your glob is right as it is, say that the other is something else:
 
 ```typescript
@@ -179,9 +180,9 @@ modules(p)
 
 A package is not declared: `.expectMissing('knex')` is refused, because a ban on a package is never taken for a mistake, installed or not.
 
-It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
+It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout of the same files. For a folder that a build makes under your `include`, run the build before the rules, in a fresh clone too: with the files the declaration has expired, and without them the ban names nothing. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
 
-A run lists what its rules declare, so that a pass that rests on a declaration is told from a plain one:
+A run lists what the rules that a rule file exports declare, so that a pass that rests on a declaration is told from a plain one. A rule that ends in `.check()` in that file is judged as the file is read, and is not in the list:
 
 ```
 ✓ eess-ts — 12 rules across 1 file · 0 failing (1.20s)

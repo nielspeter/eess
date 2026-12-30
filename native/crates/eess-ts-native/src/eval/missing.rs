@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 use eess_kernel::glob::negation;
-use eess_kernel::missing::{Declared, Declares, Fault, Missing, folder_met};
+use eess_kernel::missing::{Declared, Declares, Elsewhere, Fault, Missing, elsewhere, folder_met};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
 
@@ -104,6 +104,17 @@ fn named(rule: &Rule) -> (Asked, Vec<(&str, &str)>) {
     }
 }
 
+/// The paths of the files that the project reads and, for what a condition forbids, imports. A package's own folders are no name
+/// that the author slipped on, nor a place that the glob was reckoned from.
+fn files<'c>(context: &'c Context<'_>, asked: Asked) -> impl Iterator<Item = &'c str> {
+    let files = context.project.files.iter();
+    let edges = files.clone().flat_map(|file| &file.edges);
+    let imported = edges.filter(move |_| asked == Asked::Imports);
+    let imported = imported.filter_map(|edge| edge.path());
+    let imported = imported.filter(|path| !path.contains("/node_modules/"));
+    files.map(|file| file.path.as_str()).chain(imported)
+}
+
 /// Every name of what the project reads and, for what a condition forbids, imports: a file's paths from the project's folder and
 /// the repository's, and the text of an import. After `matching()`, the slices.
 fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
@@ -124,15 +135,10 @@ fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
 /// [`there`], of the project's files and imports.
 fn names_of(context: &Context, asked: Asked) -> BTreeSet<String> {
     let ground = context.world.ground();
-    let files = &context.project.files;
-    let edges = files.iter().flat_map(|file| &file.edges);
+    let edges = context.project.files.iter().flat_map(|file| &file.edges);
     let edges = edges.filter(|_| asked == Asked::Imports);
-    // A package's own folders are no name that the author slipped on.
-    let imported = edges.clone().filter_map(|edge| edge.path());
-    let imported = imported.filter(|path| !path.contains("/node_modules/"));
-    let paths = files.iter().map(|file| file.path.as_str()).chain(imported);
     let texts = edges.map(|edge| edge.specifier.as_str());
-    let names = paths.flat_map(|path| ground.names_in_the_project(path));
+    let names = files(context, asked).flat_map(|path| ground.names_in_the_project(path));
     names.chain(texts).map(str::to_string).collect()
 }
 
@@ -141,13 +147,39 @@ pub(super) fn imports_and_files(context: &Context) -> BTreeSet<String> {
     names_of(context, Asked::Imports)
 }
 
-/// What of the project meets `glob`, as a finding names it: the first file that it reads, or an import of it.
-fn meets(context: &Context, glob: &str, asked: Asked) -> Option<String> {
+/// What meets a glob, as a finding names it.
+enum Met {
+    File(String),
+    Import(String),
+}
+
+/// What of the project meets `glob`: the first file that it reads, or an import of it.
+fn meets(context: &Context, glob: &str, asked: Asked) -> Option<Met> {
     if let Some(file) = file_that_meets(context, glob) {
-        return Some(file.to_string());
+        return Some(Met::File(file.to_string()));
     }
     let import = (asked == Asked::Imports).then(|| import_that_meets(context, glob))?;
-    import.map(|import| format!("{import},"))
+    import.map(|import| Met::Import(format!("{import},")))
+}
+
+/// What `glob` names that is there further in, of what the project reads and imports ([`eess_kernel::missing::elsewhere`]).
+pub(super) fn imported_further_in(context: &Context, glob: &str) -> Option<Elsewhere> {
+    further_in(context, (glob, &[]), Asked::Imports)
+}
+
+/// [`imported_further_in`], of what `asked` says may meet a glob, and but for what `not` answers.
+fn further_in(
+    context: &Context,
+    (glob, not): (&str, &[String]),
+    asked: Asked,
+) -> Option<Elsewhere> {
+    let ground = context.world.ground();
+    let names = files(context, asked).map(|path| {
+        let mut names: Vec<&str> = ground.names_in_the_project(path).collect();
+        names.sort_by_key(|name| name.len());
+        names
+    });
+    elsewhere(glob, not, names).ok().flatten()
 }
 
 /// The first file of the project that `glob` matches, by the name that a finding gives it.
@@ -211,17 +243,25 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Finding> {
             return Some(missing.stale(&names, &TYPESCRIPT));
         };
         let by = if asked == Asked::Slices {
-            there.get(*glob).map(|slice| quoted(slice))
+            there.get(*glob).map(|slice| Met::Import(quoted(slice)))
         } else {
             meets(context, glob, asked)
         };
-        if let Some(by) = by {
-            return Some(missing.expired(&by, &TYPESCRIPT));
+        match by {
+            Some(Met::File(file)) => return Some(missing.expired_file(&file, &TYPESCRIPT)),
+            Some(Met::Import(by)) => return Some(missing.expired(&by, &TYPESCRIPT)),
+            None => {}
         }
         // A glob that is none was declined when the rule was read.
         let paths = there.iter().map(String::as_str);
         if let Ok(Some(folder)) = folder_met(glob, paths.clone()) {
             return Some(missing.expired_folder(folder, glob, &TYPESCRIPT));
+        }
+        // A slice is no path: its name is all of it.
+        if asked != Asked::Slices
+            && let Some(there) = further_in(context, (glob, &missing.not), asked)
+        {
+            return Some(missing.elsewhere(glob, &there, &TYPESCRIPT));
         }
         let near = missing.unanswered(glob, &paths).ok().flatten()?;
         let met = if asked == Asked::Slices {
