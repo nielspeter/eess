@@ -74,7 +74,7 @@ const app = () => modules(p).that().resideInFile('src/app/a.ts').should()
 const named = (message: string) =>
   / "([^"]+)" /
     .exec(message)?.[1]
-    ?.replace(/^.*(\/src|node_modules)\//, '')
+    ?.replace(/^(.*\/)?(src|node_modules)\//, '')
     .replace(/(\/index\.d)?\.ts$/, '')
 /** What a rule finds, each by the import that it names, or by what the finding of the rule itself says to do. */
 const found = (rule: Rule) =>
@@ -343,6 +343,12 @@ describe('in a preset, of the globs in its options', () => {
       .flatMap((rule) => rule.violations())
       .filter((v) => v.message.includes('takes nothing out'))
       .map((v) => v.suggestion)
+  /** What the rules that have `shared` beside the folder of the rule find: the files of `shared` have a rule of their own. */
+  const crossing = (rules: Rule[]) =>
+    rules
+      .flatMap((rule) => rule.violations())
+      .filter((v) => v.ruleId === 'preset/boundaries/no-cross-boundary')
+      .map((v) => named(v.message))
   let clean: ArchProject
   beforeAll(() => {
     clean = write(join(dir, 'clean'), CLEAN)
@@ -358,7 +364,7 @@ describe('in a preset, of the globs in its options', () => {
   ])('a right one is as it was: %j', (shared) => {
     expect(told(boundaries(clean, shared))).toEqual([])
     expect(told(layers(clean, shared))).toEqual([])
-    expect(boundaries(clean, shared).flatMap(found)).toEqual([])
+    expect(crossing(boundaries(clean, shared))).toEqual([])
   })
 
   it('a `!` under another glob of `shared` is told, and the rule beside the preset finds what passed', () => {
@@ -377,7 +383,7 @@ describe('in a preset, of the globs in its options', () => {
       new Set([says]),
     )
     const rules = boundaries(p, ['!{src/infra/**,src/legacy/**}'])
-    expect(rules.flatMap(found)).toEqual([...INFRA, 'legacy/api', 'legacy/old'])
+    expect(crossing(rules)).toEqual([...INFRA, 'legacy/api', 'legacy/old'])
   })
 })
 
