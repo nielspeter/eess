@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft — the design is the review's of [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md), 2026-12-30; nothing built, not frozen.
+- **State:** Draft — the design is the review's of [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md), 2026-12-30; task 4 built, not frozen.
 - **Implements:** [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md)
 - **Priority:** Medium — a missing capability and no false green. An adopter's decision records speak of classes, and no rule can.
 - **Effort:** Medium — ten tasks of about an hour each, of which three (2, 3 and 5) may take two.
@@ -86,7 +86,7 @@ Each carries its recorded cases, Rust tests and a sabotage row for each branch t
       installed Django, Pydantic and SQLAlchemy project under a rule about a class of its own: no cause.
 - [ ] **6. The source of an installed package and of the standard library**, with the two worlds for each base that is missing.
 - [ ] **7. The builtins' bases** from the host: the amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), the request, the engine, the evaluator.
-- [ ] **8. The kind of a word by its phase** (decision 9): `extend` and `have_name_matching` as conditions.
+- [ ] **8. The kind of a word by its phase** (decision 9): `extend` and `have_name_matching` as conditions. It turns the recorded case "a filter after should narrows, and asserts nothing" (`py-rules/classes`) and a line of `packages/py/tests/fixtures/typed/wrong_chains.py`, both of task 4.
 - [ ] **9. Two rules of this repository's own** in `arch_rules.py`, each with a planted class that fails it: an exception of `eess`'s extends `_Sent`
       (`packages/core/python/src/eess/_refusals.py:24` has the reason: without it a pool of processes never answers), and a dialect's hook is in its `_runtime.py`.
 - [ ] **10. The page, the README and the changesets.** A choice table (to forbid making one, any mention, a subclass; to require a base), the base itself excluded in the first example, what is not seen, and the clash of

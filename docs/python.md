@@ -1482,6 +1482,7 @@ Architecture Violation [1 of 3]
 ```
 
 - **A finding names a class as Python does**, by its `__qualname__`: `Order.Meta`, `in_memory.<locals>.OrderRepository`. `.excluding("Order.Meta")` takes that name, and leaves `Order` asked. The pattern is asked of the last part alone, `Meta`.
+- **`\w`, `\W`, `\d` and `\b` know ASCII letters and digits alone**, so `pattern(r"^\w+Repository$")` passes over `class ÅrRepository`. `pattern(r"^[\p{L}\w]+Repository$", "u")` finds it: `\p{L}` is any letter, where the flag `u` is given.
 - **A pattern that fits no class passes**, as a misspelt folder does under [`not_exist()`](#no-broad-handler). Where there must be such classes, say so in a rule beside it: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`.
 - **What makes a class without a `class` statement is not seen**, as `collections.namedtuple` does. That is a call: `calls(p).that().call("collections.namedtuple")`.
 
