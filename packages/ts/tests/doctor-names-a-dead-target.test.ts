@@ -80,7 +80,7 @@ describe('a glob that a rule forbids an import by, and that nothing meets', () =
     expect(said).toContain('src/old/** (t/dead): src/old/cache/x.json')
   })
 
-  it('is told in `--format json`, with the ground of each', () => {
+  it('is told in the document of doctor, with the ground of each', () => {
     expect(documentOf('doctor', 'dead.rules.mjs', '--format', 'json')).toMatchObject({
       findings: [
         { kind: 'dead-glob', rule: 't/dead', glob: 'src/infar/**', onDisk: 'absent' },

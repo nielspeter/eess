@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft — not Ready: [plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md) released in a 1.x, and "To settle before Ready".
+- **State:** Draft — not Ready: [plan 1248](./completed/1248-expect-missing-names-a-glob-and-a-layer.md) released in a 1.x, and "To settle before Ready".
 - **Priority:** High — a ban that never worked is green, in released code. It turns a right rule red as well (a ban written before the folder is there), so it goes into a `major`: 2.0, if both conditions are met by then. If not, 2.0 goes without it.
 - **Effort:** Large — eight pieces of about an hour, each reviewed in one sitting; three pull requests.
 - **Created:** 2026-12-30
@@ -15,7 +15,7 @@
 ## What it is
 
 - **A forbidden target is dead** where none of these meets it: a file that the project reads, an import of the project by its path or its text, a file on disk under the repository, the folder of an installed package. It is asked for `notImportFrom()`, `onlyHaveTypeImportsFrom()` and what is built on them, and for no other condition.
-- **The disk is a ground of the guard, and never of the declaration.** `.expectMissing()` ([plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md)) is asked of what the project reads and imports alone. A file on the disk that the project does not read keeps the guard quiet, and does not make a declaration expire: a declaration that answers otherwise in two checkouts is one that nobody can keep right. The two are not to be made alike.
+- **The disk is a ground of the guard, and never of the declaration.** `.expectMissing()` ([plan 1248](./completed/1248-expect-missing-names-a-glob-and-a-layer.md)) is asked of what the project reads and imports alone. A file on the disk that the project does not read keeps the guard quiet, and does not make a declaration expire: a declaration that answers otherwise in two checkouts is one that nobody can keep right. The two are not to be made alike.
 - **A layer is dead** where no file that the project reads meets its glob, whether or not the disk has the folder. The finding says where that folder is and what keeps it out, in `doctor`'s words of today.
 - **A name after `slices().matching()`** that is none of the folders found is asked as a forbidden target in `notDependOn()`, and as a layer in `respectLayerOrder()`.
 - **A name that `assignedFrom()` does not define is told wherever a condition says it** (rule 2, with no declaration for it). In a 1.x `respectLayerOrder()` passes over it while two or more of its names are defined, as its documentation always said, and one order may be kept for several packages. So a misspelt layer is silent until then, and the
@@ -28,7 +28,7 @@
 
 ## Pieces
 
-1. **The guard of a forbidden target**, over the ground that [plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md)'s `doctor` built: the finding, each argument, each alternative. Red first at `check()` and at the command.
+1. **The guard of a forbidden target**, over the ground that [plan 1248](./completed/1248-expect-missing-names-a-glob-and-a-layer.md)'s `doctor` built: the finding, each argument, each alternative. Red first at `check()` and at the command.
    It takes in what items a and b of the spike leave silent, for a 1.x may not turn a live ban red: a glob that is a folder's name and no file of it, at any depth (`'**/infra'` beside `src/infra`) or as a set (`'src/inf*'`, `'src/@(infra|legacy)'`), and a scope as a set
    (`'@ac*'`, `'@{acme,b}'`). Each is dead by the ground's own rule, since a folder is no file. The finding then says `/**`, as eess-ts's finding for `'src/infra'` does. What Node itself is imported by (`'**/events'`) belongs to the ground, as an installed package does.
    One name alone (`'infra'` beside a folder of that name) stays silent: it is how a package is written, and that is not asked.
@@ -61,6 +61,9 @@
 - **What a rule file with many dead globs costs.** The walk is made once for a run.
 - **A `'!…'` in a list of what is allowed.** An `onlyImportFrom()` that can find nothing for a `'!…'` in it is a finding ([bug 1260](../bugs/1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md)), told where the text of the globs proves it. What is left is silent in 1.x, and finds fewer imports than it reads as: `'src/shared/**', '!src/infra/**'` (one from `src/infra` and none from anywhere else), `'src/app/**', '!**/*.test.ts'` (a test outside `src/app` and no more), `'!src/**', '!src/infra/**'` (what is in `src/infra` alone). A 2.0 reads the list as people read it, a `'!…'` taking out of what the others allow, or asks for the two steps. The first changes what a green rule means, and `'!src/infra/**', 'src/infra/index.ts'`, which means "all but the folder, and its index" today, would allow nothing. The second turns a rule red that finds what it is meant to, `'!src/infra/**', '**/index.ts'`. `onlyBeImportedVia()` is the same.
 - **An alias under `paths` is called a package.** `.expectMissing('@app/legacy')` is refused as one, by `is_a_package` in `native/crates/eess-ts-native/src/eval/missing.rs`. The guard has to use the same function, or it asks for a declaration that is then refused.
+- **The guard's question is built**, for `doctor`: `Targets` in `native/crates/eess-ts-native/src/eval/targets.rs`, with a ground for each living glob. The guard asks the same one.
+- **A glob that begins with `..` is not asked.** `'../../packages/x/src/**'` is matched against an import as it is written, from whatever file writes it, so no one path on the disk is its own. `doctor` says that it was not asked. A slip in it is silent.
+- **A path in a package that is not installed is not asked**, `'moment/locale/**'`, where no folder has the name that it begins with. So a slip in the first folder, `'scr/infra/**'`, is silent too, as the ADR says.
 - **The folder question reads the texts of imports too.** `'**/fp'` beside an import of `lodash/fp/x` is told that the folder `lodash/fp` is there. A narrower glob is the way out today; the guard should not tell it so.
 
 ## Out of scope
