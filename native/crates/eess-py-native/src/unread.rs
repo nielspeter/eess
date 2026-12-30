@@ -1,6 +1,7 @@
 //! What is Python and no `.py` file (bug 0931). eess-py reads `.py` files: nothing imports the others by the path importlib's
 //! finders search, and a notebook or a Cython source is no text Python compiles. So none of them is judged, and each is named
-//! among what the walk left out, for a rule is green over code it did not read.
+//! among what the walk left out, for a rule is green over code it did not read. A file whose name tells nothing and that cannot
+//! be read is named with them: that it holds no Python is not known.
 use std::path::Path;
 
 use crate::disk::Reading;
@@ -16,14 +17,17 @@ pub enum Unread {
     Pyw,
     /// A file whose name has no suffix, and whose first line is a `#!` line that names Python.
     Script,
+    /// A file whose name has no suffix and that cannot be read: it may be such a script.
+    Closed,
 }
 
 /// Each of them, in the order a note says them.
-pub(crate) const KINDS: [Unread; 4] = [
+pub(crate) const KINDS: [Unread; 5] = [
     Unread::Notebook,
     Unread::Cython,
     Unread::Pyw,
     Unread::Script,
+    Unread::Closed,
 ];
 
 impl Unread {
@@ -36,8 +40,15 @@ impl Unread {
             Some((_, "pyx")) => Some(Unread::Cython),
             Some((_, "pyw")) => Some(Unread::Pyw),
             Some(_) => None,
-            None => names_python(&reading.begins(&root.join(path), FIRST_LINE)?)
-                .then_some(Unread::Script),
+            None => Unread::beginning(reading.begins(&root.join(path), FIRST_LINE).as_deref()),
+        }
+    }
+
+    /// What a file whose name has no suffix is, by what it `begins` with, `None` where that cannot be read.
+    fn beginning(begins: Option<&[u8]>) -> Option<Unread> {
+        match begins {
+            Some(begins) => names_python(begins).then_some(Unread::Script),
+            None => Some(Unread::Closed),
         }
     }
 
@@ -51,6 +62,10 @@ impl Unread {
                 "script whose first line names Python",
                 "scripts whose first line names Python",
             ),
+            Unread::Closed => (
+                "file with no suffix that cannot be read",
+                "files with no suffix that cannot be read",
+            ),
         };
         format!("{count} {}", if count == 1 { one } else { many })
     }
@@ -62,6 +77,7 @@ impl Unread {
             Unread::Cython => "a Cython source",
             Unread::Pyw => "a `.pyw` file",
             Unread::Script => "a script whose first line names Python",
+            Unread::Closed => "a file with no suffix that cannot be read",
         }
     }
 
@@ -80,7 +96,7 @@ fn names_python(begins: &[u8]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::names_python;
+    use super::{Unread, names_python};
 
     #[test]
     fn a_first_line_names_python_after_its_mark() {
@@ -103,5 +119,16 @@ mod tests {
         for begins in does_not {
             assert!(!names_python(begins), "{begins:?}");
         }
+    }
+
+    /// Asked of the bytes, and so whoever runs the tests: the superuser reads a file of any mode.
+    #[test]
+    fn a_file_that_cannot_be_read_is_not_known_to_hold_no_python() {
+        assert_eq!(Unread::beginning(None), Some(Unread::Closed));
+        assert_eq!(
+            Unread::beginning(Some(b"#!/usr/bin/python3")),
+            Some(Unread::Script)
+        );
+        assert_eq!(Unread::beginning(Some(b"")), None);
     }
 }

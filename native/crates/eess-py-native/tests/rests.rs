@@ -597,7 +597,11 @@ const NOT_PY: &[(&str, &str)] = &[
     ("app/e.ipynb", "{}"),
     ("app/fast.pyx", "import socket\n"),
     ("app/gui.pyw", "import socket\n"),
-    ("app/run", "#!/usr/bin/env python3\nimport socket\n"),
+    // Its first line is as long as a virtual environment writes it.
+    (
+        "app/run",
+        "#!/home/somebody/work/shop/.venv/bin/python3\nimport socket\n",
+    ),
     // No script of Python's: another program's, one that names Python below its first line, a text.
     ("app/start", "#!/bin/sh\nexec python3 -m app\n"),
     ("app/LICENSE", "python\n"),
@@ -676,7 +680,7 @@ fn a_rule_about_python_that_is_not_read_is_no_pass() {
     let several = absent("app/{b.ipynb,gui.pyw,run}", whole());
     assert!(
         one(&several)[0].contains(
-            "it matches `app/b.ipynb`, a notebook and 2 more that hold Python, so nothing"
+            "it matches `app/b.ipynb`, a notebook, and 2 more that are not read, so nothing"
         ),
         "{several:?}"
     );
@@ -686,9 +690,104 @@ fn a_rule_about_python_that_is_not_read_is_no_pass() {
         one(&left_out)[0].contains("it matches 1 Python file the project's ignore leaves out"),
         "{left_out:?}"
     );
-    // What it says to do clears it; and a script of another program is no Python, so its absence holds.
+    // What it says to do clears it, and clears no other rule, so none is told it; and a script of another program is no
+    // Python, so its absence holds.
+    let ends = "a rule about `.py` files alone has a glob that ends in `.py`";
+    assert!(one(&script)[0].contains(ends), "{script:?}");
+    let forbidden = json!([{ "chain": [{ "name": "modulesNamed", "args": ["enum"] }] }]);
+    let files = json!([{ "chain": [{ "name": "files", "args": ["app/r*"] }] }]);
+    for steps in [
+        that(
+            json!([["doNotResideIn", ["app/r*"]]]),
+            "notImport",
+            forbidden.clone(),
+        ),
+        that(json!([["resideIn", ["app/r*"]]]), "notImport", forbidden),
+        should("notImport", files),
+    ] {
+        let (found, ..) = told("other-not-py", NOT_PY, ("modules", steps));
+        let message = found[0]["message"].as_str().unwrap();
+        assert!(
+            message.contains("it matches `app/run`, a script whose first line names Python"),
+            "{message}"
+        );
+        assert!(!message.contains(ends), "{message}");
+    }
     assert_eq!(absent("app/r*.py", whole()), Vec::<Value>::new());
     assert_eq!(absent("app/start", whole()), Vec::<Value>::new());
+}
+
+/// A file whose name has no suffix and that cannot be read may be a script of Python's, so it is said, and a rule of absence over
+/// it is no pass. The superuser reads a file of any mode, so this says nothing where he runs it: `unread.rs` asks it of the bytes.
+#[cfg(unix)]
+#[test]
+fn a_file_with_no_suffix_that_cannot_be_read_is_said() {
+    use std::os::unix::fs::PermissionsExt;
+    let files = [
+        ("app/a.py", "VALUE = 1\n"),
+        ("app/run", "#!/usr/bin/env python3\n"),
+    ];
+    let readable = std::cell::Cell::new(false);
+    let closed = |dir: &Path| {
+        let run = dir.join("app/run");
+        std::fs::set_permissions(&run, std::fs::Permissions::from_mode(0o000)).unwrap();
+        readable.set(std::fs::read(&run).is_ok());
+        json!({ "root": "." })
+    };
+    let forbidden = json!([{ "chain": [{ "name": "modulesNamed", "args": ["enum"] }] }]);
+    let steps = should("notImport", forbidden);
+    let ((found, _, notes), left_out) = told_on(Held::default(), "closed", &files, |dir| {
+        (closed(dir), ("modules", steps))
+    });
+    if readable.get() {
+        eprintln!("skipped: a file no one may read, as a user other than root");
+        return;
+    }
+    assert_eq!(found, Vec::<Value>::new());
+    assert!(
+        notes[0].ends_with("; not read, for eess-py reads only `.py` files: 1 file with no suffix that cannot be read (`app/run`)"),
+        "{}",
+        notes[0]
+    );
+    assert_eq!(
+        left_out,
+        json!([{ "path": "app/run", "reason": "a file with no suffix that cannot be read: eess-py reads only `.py` files" }])
+    );
+    let absent = that(json!([["resideIn", ["app/r*"]]]), "notExist", json!([]));
+    let (found, ..) = told_of("closed", &files, |dir| (closed(dir), ("calls", absent)));
+    assert!(
+        one(&found)[0].contains("it matches `app/run`, a file with no suffix that cannot be read, so nothing can be said"),
+        "{found:?}"
+    );
+}
+
+/// A folder left out is said with how many `.py` files it holds, one that is passed through to a folder the rule names as any
+/// other: a script beside the way is none of them.
+#[test]
+fn a_script_beside_the_way_is_no_python_file_of_the_folder() {
+    let files = [
+        ("app/a.py", "VALUE = 1\n"),
+        (".tools/named/x.py", ""),
+        (".tools/m.py", ""),
+        (".tools/helper", "#!/usr/bin/env python3\n"),
+    ];
+    let dir = project("beside", &files);
+    let options = json!({ "root": ".", "scriptDirs": [".tools/named"] });
+    let steps = should("beFreeOfCycles", json!([]));
+    let mut request = the_request(&dir, "modules", options, steps);
+    let named = json!({ "path": ".tools/named", "reason": "the test's" });
+    request["roots"].as_array_mut().unwrap().push(named);
+    let at = dir.to_string_lossy();
+    let answer = rule_request(request.as_object().unwrap(), false, &at).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let notes = notes(&answer);
+    assert!(notes[0].starts_with("read 2 Python files"), "{}", notes[0]);
+    assert!(
+        notes[0]
+            .ends_with("the walk enters it only toward a folder the rule names, 1 Python file)"),
+        "{}",
+        notes[0]
+    );
 }
 
 /// A rule that only warns says what it rests on after what it found, as one that fails does; where it found nothing it writes

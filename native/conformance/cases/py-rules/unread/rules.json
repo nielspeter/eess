@@ -327,7 +327,7 @@
       "file": "",
       "line": 0,
       "says": [
-       "it matches `app/gui.pyw`, a `.pyw` file and 6 more that hold Python",
+       "it matches `app/gui.pyw`, a `.pyw` file, and 6 more that are not read",
        "a rule about `.py` files alone"
       ]
      }

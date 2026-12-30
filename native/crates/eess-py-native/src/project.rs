@@ -376,7 +376,8 @@ pub struct Project {
     pub root: String,
     pub root_path: std::path::PathBuf,
     /// What the walk read and did not keep, each path from the root: the files that hold Python and that the caller's
-    /// `ignore` leaves out, and every other that is no `.py` file (what a dead glob may match).
+    /// `ignore` leaves out, and every other that is neither a `.py` file nor named in `left_out` for the Python it holds (what a
+    /// dead glob may match).
     pub ignored: Vec<String>,
     pub others: Vec<String>,
     /// Each link to a folder the walk saw, by its path from the root, and the folder it leads to.
@@ -1048,6 +1049,11 @@ pub fn load_within(
         }
         let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
         if let Some((ancestor, marker)) = named.beside_the_way(reading, &root_path, &path) {
+            // What a folder left out holds is counted by its `.py` files, one that is passed through as any other.
+            if !is_read {
+                project.others.push(path);
+                continue;
+            }
             let said = marker.said();
             match passed.iter_mut().find(|l| l.path == parent) {
                 Some(LeftOut { files: Some(n), .. }) => *n += 1,
@@ -1076,8 +1082,7 @@ pub fn load_within(
             continue;
         }
         if let Some(what) = what {
-            unread.push(LeftOut::unread(path.clone(), what));
-            project.others.push(path);
+            unread.push(LeftOut::unread(path, what));
             continue;
         }
         let absolute = normal(&root_path.join(&path));

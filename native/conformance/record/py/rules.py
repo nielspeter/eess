@@ -391,7 +391,8 @@ def python_said(count: int) -> str:
 
 #: What holds Python and is no `.py` file (bug 0931): one of each kind and several of it, in the order a run says them.
 UNREAD = {"a notebook": "notebooks", "a Cython source": "Cython sources", "a `.pyw` file": "`.pyw` files",
-          "a script whose first line names Python": "scripts whose first line names Python"}
+          "a script whose first line names Python": "scripts whose first line names Python",
+          "a file with no suffix that cannot be read": "files with no suffix that cannot be read"}
 ONLY_PY = "eess-py reads only `.py` files"
 
 
@@ -399,8 +400,11 @@ def unread_kind(file: pathlib.Path):
     """Which of `UNREAD` a file is that is no `.py` file: by its suffix, or, of a name with none, by a `#!` line that names Python."""
     if "." in file.name:
         return {"ipynb": "a notebook", "pyx": "a Cython source", "pyw": "a `.pyw` file"}.get(file.name.rpartition(".")[2])
-    with file.open("rb") as opened:
-        line = opened.read(256).partition(b"\n")[0]
+    try:
+        with file.open("rb") as opened:
+            line = opened.read(256).partition(b"\n")[0]
+    except OSError:
+        return "a file with no suffix that cannot be read"
     return "a script whose first line names Python" if re.match(rb"#!.*python", line, re.DOTALL) else None
 
 
@@ -550,6 +554,9 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             continue
         parent = path.rsplit("/", 1)[0] if "/" in path else ""
         beside = beside_the_way(path)
+        if beside is not None and kind is not None:
+            seen["others"].append(path)
+            continue
         if beside is not None:
             ancestor, marker = beside
             reason = (f"{marker}; the walk enters it only toward a folder the rule names" if ancestor == parent
@@ -563,7 +570,6 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             kept.append(path)
         elif glob is None:
             unread.append((path, kind))
-            seen["others"].append(path)
         else:
             ignored[glob] = ignored.get(glob, 0) + 1
             seen["ignored"].append(path)
@@ -3826,10 +3832,9 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
         return f"it matches {plural(ignored)} the project's ignore leaves out"
     unread = [left for left in left_out if is_unread(left) and read.match(left["path"])]
     if unread:
-        more = f" and {len(unread) - 1} more that hold Python" if len(unread) > 1 else ""
+        more = f", and {len(unread) - 1} more that are not read" if len(unread) > 1 else ""
         return (f"it matches no `.py` file, and eess-py reads only those: it matches `{unread[0]['path']}`, "
-                f"{unread[0]['reason'].removesuffix(': ' + ONLY_PY)}{more}, so nothing can be said of what is there: a rule about "
-                "`.py` files alone has a glob that ends in `.py`")
+                f"{unread[0]['reason'].removesuffix(': ' + ONLY_PY)}{more}")
     # The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
     folder = glob.removeprefix("./").rstrip("/")
     names_kept = bool(folder) and any(path.startswith(folder + "/") for path in files)
@@ -3951,7 +3956,10 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
             if is_broken(glob, root, project, files, left_out, seen):
-                broken.append(f"{name}('{args[0]}'): {why}")
+                # What clears a rule of absence is said to that rule alone.
+                clears = (", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+                          if why.startswith("it matches no `.py` file, and eess-py reads only those") else "")
+                broken.append(f"{name}('{args[0]}'): {why}{clears}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
     for glob in project.get("ignore", []):

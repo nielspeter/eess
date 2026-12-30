@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "074391df9edbaca3759a86e371bd446abaec785763950c9e45822246c6deeb44",
+  "rules.json": "8f2fac19970809c31793680f5748adf64347210c0e3882297b3c7e97f6ddf6b0",
   "fixture": "837777994df554cee39e4f2710ee6fe662967ad6c024d632f9c3a59963963a7a"
  },
  "rules": [
@@ -851,7 +851,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file and 6 more that hold Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file, and 6 more that are not read, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
      ],
      "findings": [],
      "red": true,
@@ -1072,7 +1072,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python"
      ],
      "findings": [],
      "red": true,
@@ -1913,7 +1913,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file and 6 more that hold Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file, and 6 more that are not read, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
      ],
      "findings": [],
      "red": true,
@@ -2134,7 +2134,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python"
      ],
      "findings": [],
      "red": true,
@@ -2985,7 +2985,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file and 6 more that hold Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file, and 6 more that are not read, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
      ],
      "findings": [],
      "red": true,
@@ -3206,7 +3206,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python"
      ],
      "findings": [],
      "red": true,
@@ -4065,7 +4065,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file and 6 more that hold Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "selector-fault: resideIn('{app/gui.pyw,only/**}'): it matches no `.py` file, and eess-py reads only those: it matches `app/gui.pyw`, a `.pyw` file, and 6 more that are not read, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
      ],
      "findings": [],
      "red": true,
@@ -4286,7 +4286,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+      "dead-glob: resideIn('app/tool') matches no file: it matches no `.py` file, and eess-py reads only those: it matches `app/tool`, a script whose first line names Python"
      ],
      "findings": [],
      "red": true,
