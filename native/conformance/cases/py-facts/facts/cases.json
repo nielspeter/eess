@@ -121539,8 +121539,8 @@
   },
   {
    "file": "names-of-a-class-body.py",
-   "bytes": 2963,
-   "sha256": "6585870436fe3d9a13f722d8f7fa24dc6a74b08aba9324797ac215fb52be9845",
+   "bytes": 3791,
+   "sha256": "bfd4934c9773594f144deaf20ac4aa7c469ba43b8a4342d596b9e499c5f9eee3",
    "answers": {
     "3.12": {
      "imports": [
@@ -122010,8 +122010,8 @@
       },
       {
        "line": 80,
-       "name": "Outer",
-       "qualname": "Outer",
+       "name": "Unbound",
+       "qualname": "Unbound",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
@@ -122024,7 +122024,7 @@
       {
        "line": 81,
        "name": "Colour",
-       "qualname": "Outer.Colour",
+       "qualname": "Unbound.Colour",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
@@ -122036,25 +122036,12 @@
       },
       {
        "line": 84,
-       "name": "Inner",
-       "qualname": "Outer.Inner",
+       "name": "Before",
+       "qualname": "Unbound.Before",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 84,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 85,
-       "name": "Of",
-       "qualname": "Outer.Inner.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 85,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122062,7 +122049,7 @@
        ],
        "base_names": [
         {
-         "line": 85,
+         "line": 84,
          "col": 17,
          "parts": [
           "Colour"
@@ -122071,31 +122058,33 @@
        ]
       },
       {
-       "line": 88,
-       "name": "method",
-       "qualname": "Outer.Inner.method",
+       "line": 89,
+       "name": "Of",
+       "qualname": "Unbound.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 88,
+       "first_line": 89,
        "type_params": [],
-       "kind": "function",
-       "async": false,
-       "params": [
-        {
-         "name": "self",
-         "kind": "arg",
-         "annotation": null,
-         "default": false
-        }
+       "kind": "class",
+       "bases": [
+        "Colour"
        ],
-       "returns": "\"Colour\""
+       "base_names": [
+        {
+         "line": 89,
+         "col": 13,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
       },
       {
        "line": 92,
-       "name": "Private",
-       "qualname": "Private",
-       "in_class": false,
+       "name": "Colour",
+       "qualname": "Unbound.Colour",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 92,
@@ -122105,72 +122094,59 @@
        "base_names": []
       },
       {
-       "line": 93,
-       "name": "__Base",
-       "qualname": "Private.__Base",
+       "line": 95,
+       "name": "Again",
+       "qualname": "Unbound.Again",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 93,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 96,
-       "name": "Of",
-       "qualname": "Private.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 96,
+       "first_line": 95,
        "type_params": [],
        "kind": "class",
        "bases": [
-        "__Base"
+        "Colour"
        ],
        "base_names": [
         {
-         "line": 96,
-         "col": 13,
+         "line": 95,
+         "col": 16,
          "parts": [
-          "__Base"
+          "Colour"
          ]
         }
        ]
       },
       {
-       "line": 100,
-       "name": "Decorated",
-       "qualname": "Decorated",
-       "in_class": false,
+       "line": 112,
+       "name": "Caught",
+       "qualname": "Unbound.Caught",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 112,
        "type_params": [],
        "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 102,
-       "name": "size",
-       "qualname": "Decorated.size",
-       "in_class": true,
-       "decorators": [
-        "property"
+       "bases": [
+        "Kind"
        ],
-       "decorator_names": [
+       "base_names": [
         {
-         "line": 101,
-         "col": 5,
+         "line": 112,
+         "col": 17,
          "parts": [
-          "property"
+          "Kind"
          ]
         }
-       ],
-       "first_line": 101,
+       ]
+      },
+      {
+       "line": 120,
+       "name": "inner",
+       "qualname": "Unbound.inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 120,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -122185,7 +122161,206 @@
        "returns": null
       },
       {
-       "line": 106,
+       "line": 125,
+       "name": "Kept",
+       "qualname": "Unbound.Kept",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 125,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Plain"
+       ],
+       "base_names": [
+        {
+         "line": 125,
+         "col": 15,
+         "parts": [
+          "Plain"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 129,
+       "name": "Outer",
+       "qualname": "Outer",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 129,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 130,
+       "name": "Colour",
+       "qualname": "Outer.Colour",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 130,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 133,
+       "name": "Inner",
+       "qualname": "Outer.Inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 133,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 134,
+       "name": "Of",
+       "qualname": "Outer.Inner.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 134,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Colour"
+       ],
+       "base_names": [
+        {
+         "line": 134,
+         "col": 17,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 137,
+       "name": "method",
+       "qualname": "Outer.Inner.method",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 137,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": "\"Colour\""
+      },
+      {
+       "line": 141,
+       "name": "Private",
+       "qualname": "Private",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 141,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 142,
+       "name": "__Base",
+       "qualname": "Private.__Base",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 142,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 145,
+       "name": "Of",
+       "qualname": "Private.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 145,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "__Base"
+       ],
+       "base_names": [
+        {
+         "line": 145,
+         "col": 13,
+         "parts": [
+          "__Base"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 149,
+       "name": "Decorated",
+       "qualname": "Decorated",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 149,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 151,
+       "name": "size",
+       "qualname": "Decorated.size",
+       "in_class": true,
+       "decorators": [
+        "property"
+       ],
+       "decorator_names": [
+        {
+         "line": 150,
+         "col": 5,
+         "parts": [
+          "property"
+         ]
+        }
+       ],
+       "first_line": 150,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 155,
        "name": "size",
        "qualname": "Decorated.size",
        "in_class": true,
@@ -122194,7 +122369,7 @@
        ],
        "decorator_names": [
         {
-         "line": 105,
+         "line": 154,
          "col": 5,
          "parts": [
           "size",
@@ -122202,7 +122377,7 @@
          ]
         }
        ],
-       "first_line": 105,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -122223,39 +122398,39 @@
        "returns": null
       },
       {
-       "line": 112,
+       "line": 161,
        "name": "Generics",
        "qualname": "Generics",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 112,
+       "first_line": 161,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 113,
+       "line": 162,
        "name": "Base",
        "qualname": "Generics.Base",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 113,
+       "first_line": 162,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 116,
+       "line": 165,
        "name": "Of",
        "qualname": "Generics.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 116,
+       "first_line": 165,
        "type_params": [
         {
          "name": "S",
@@ -122270,7 +122445,7 @@
        ],
        "base_names": [
         {
-         "line": 116,
+         "line": 165,
          "col": 16,
          "parts": [
           "Base"
@@ -122279,13 +122454,13 @@
        ]
       },
       {
-       "line": 120,
+       "line": 169,
        "name": "function",
        "qualname": "function",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 120,
+       "first_line": 169,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -122293,13 +122468,13 @@
        "returns": null
       },
       {
-       "line": 121,
+       "line": 170,
        "name": "Local",
        "qualname": "function.<locals>.Local",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 121,
+       "first_line": 170,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122307,7 +122482,7 @@
        ],
        "base_names": [
         {
-         "line": 121,
+         "line": 170,
          "col": 16,
          "parts": [
           "Enum"
@@ -122316,13 +122491,13 @@
        ]
       },
       {
-       "line": 124,
+       "line": 173,
        "name": "make",
        "qualname": "function.<locals>.make",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 124,
+       "first_line": 173,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -122330,26 +122505,26 @@
        "returns": null
       },
       {
-       "line": 127,
+       "line": 176,
        "name": "Given",
        "qualname": "function.<locals>.make.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 127,
+       "first_line": 176,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 132,
+       "line": 181,
        "name": "early",
        "qualname": "function.<locals>.early",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 132,
+       "first_line": 181,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -122357,13 +122532,13 @@
        "returns": null
       },
       {
-       "line": 133,
+       "line": 182,
        "name": "Of",
        "qualname": "function.<locals>.early.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 133,
+       "first_line": 182,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122371,7 +122546,7 @@
        ],
        "base_names": [
         {
-         "line": 133,
+         "line": 182,
          "col": 17,
          "parts": [
           "Later"
@@ -122380,39 +122555,39 @@
        ]
       },
       {
-       "line": 138,
+       "line": 187,
        "name": "Later",
        "qualname": "function.<locals>.Later",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 138,
+       "first_line": 187,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 141,
+       "line": 190,
        "name": "Given",
        "qualname": "function.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 141,
+       "first_line": 190,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 144,
+       "line": 193,
        "name": "Of",
        "qualname": "function.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 144,
+       "first_line": 193,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122421,14 +122596,14 @@
        ],
        "base_names": [
         {
-         "line": 144,
+         "line": 193,
          "col": 13,
          "parts": [
           "Local"
          ]
         },
         {
-         "line": 144,
+         "line": 193,
          "col": 20,
          "parts": [
           "Given"
@@ -122437,39 +122612,39 @@
        ]
       },
       {
-       "line": 147,
+       "line": 196,
        "name": "Held",
        "qualname": "function.<locals>.Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 147,
+       "first_line": 196,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 148,
+       "line": 197,
        "name": "Local",
        "qualname": "function.<locals>.Held.Local",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 197,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 151,
+       "line": 200,
        "name": "Of",
        "qualname": "function.<locals>.Held.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 151,
+       "first_line": 200,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122477,7 +122652,7 @@
        ],
        "base_names": [
         {
-         "line": 151,
+         "line": 200,
          "col": 17,
          "parts": [
           "Local"
@@ -122486,13 +122661,13 @@
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "name": "Too",
        "qualname": "function.<locals>.Held.Too",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 154,
+       "first_line": 203,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122500,7 +122675,7 @@
        ],
        "base_names": [
         {
-         "line": 154,
+         "line": 203,
          "col": 18,
          "parts": [
           "Given"
@@ -122509,13 +122684,13 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "name": "Repository",
        "qualname": "Repository",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 160,
+       "first_line": 209,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122525,14 +122700,14 @@
        ],
        "base_names": [
         {
-         "line": 160,
+         "line": 209,
          "col": 17,
          "parts": [
           "Generic"
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 29,
          "parts": [
           "app",
@@ -122541,7 +122716,7 @@
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 50,
          "parts": [
           "typing",
@@ -122551,13 +122726,13 @@
        ]
       },
       {
-       "line": 164,
+       "line": 213,
        "name": "Orders",
        "qualname": "Orders",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 164,
+       "first_line": 213,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122567,14 +122742,14 @@
        ],
        "base_names": [
         {
-         "line": 164,
+         "line": 213,
          "col": 13,
          "parts": [
           "Repository"
          ]
         },
         {
-         "line": 164,
+         "line": 213,
          "col": 31,
          "parts": [
           "Repository"
@@ -122583,13 +122758,13 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "name": "Taken",
        "qualname": "Taken",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 168,
+       "first_line": 217,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -122599,7 +122774,7 @@
        ],
        "base_names": [
         {
-         "line": 168,
+         "line": 217,
          "col": 12,
          "parts": [
           "app",
@@ -122764,14 +122939,66 @@
        "first": true
       },
       {
-       "line": 109,
+       "line": 100,
        "col": 4,
-       "name": "sizes",
-       "qualname": "Decorated.sizes",
+       "name": "size",
+       "qualname": "Unbound.size",
        "annotation": null,
        "has_value": true,
        "in_class": true,
-       "class": 24,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 102,
+       "col": 8,
+       "name": "twice",
+       "qualname": "Unbound.twice",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 104,
+       "col": 4,
+       "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 106,
+       "col": 4,
+       "name": "Kind",
+       "qualname": "Unbound.Kind",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 115,
+       "col": 4,
+       "name": "__Tone",
+       "qualname": "Unbound.__Tone",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
        "made_by": null,
        "annotated": false,
        "first": true
@@ -122780,11 +123007,50 @@
        "line": 117,
        "col": 8,
        "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 123,
+       "col": 4,
+       "name": "Plain",
+       "qualname": "Unbound.Plain",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 158,
+       "col": 4,
+       "name": "sizes",
+       "qualname": "Decorated.sizes",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 33,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 166,
+       "col": 8,
+       "name": "held",
        "qualname": "Generics.Of.held",
        "annotation": "Base",
        "has_value": false,
        "in_class": true,
-       "class": 29,
+       "class": 38,
        "made_by": null,
        "annotated": true,
        "first": true
@@ -122818,7 +123084,29 @@
        ]
       },
       {
-       "line": 89,
+       "line": 108,
+       "col": 14,
+       "callee": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "text": null,
+       "arguments": [
+        {
+         "name": null,
+         "kind": "positional",
+         "value": "Kind"
+        }
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 138,
        "col": 19,
        "callee": "Colour",
        "parts": [
@@ -122836,7 +123124,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "callee": "property",
        "parts": [
@@ -122853,7 +123141,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "callee": "size.setter",
        "parts": [
@@ -122871,11 +123159,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "callee": "range",
        "parts": [
@@ -122897,7 +123185,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "callee": "make",
        "parts": [
@@ -123242,7 +123530,258 @@
        ]
       },
       {
-       "line": 85,
+       "line": 84,
+       "col": 17,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 89,
+       "col": 13,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 95,
+       "col": 16,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17,
+        20
+       ]
+      },
+      {
+       "line": 101,
+       "col": 7,
+       "name": "flag",
+       "parts": [
+        "flag"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 102,
+       "col": 16,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 104,
+       "col": 11,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 106,
+       "col": 11,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 108,
+       "col": 14,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 108,
+       "col": 23,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 109,
+       "col": 11,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 112,
+       "col": 17,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 115,
+       "col": 13,
+       "name": "Tone",
+       "parts": [
+        "Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Tone",
+       "declined": null,
+       "imports": [
+        8
+       ],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 117,
+       "col": 15,
+       "name": "__Tone",
+       "parts": [
+        "__Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__Tone",
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        31
+       ]
+      },
+      {
+       "line": 123,
+       "col": 12,
+       "name": "Enum",
+       "parts": [
+        "Enum"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "enum.Enum",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 125,
+       "col": 15,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 134,
        "col": 17,
        "name": "Colour",
        "parts": [
@@ -123258,7 +123797,7 @@
        ]
       },
       {
-       "line": 89,
+       "line": 138,
        "col": 19,
        "name": "Colour",
        "parts": [
@@ -123274,7 +123813,7 @@
        ]
       },
       {
-       "line": 96,
+       "line": 145,
        "col": 13,
        "name": "__Base",
        "parts": [
@@ -123288,11 +123827,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        22
+        31
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "name": "property",
        "parts": [
@@ -123306,7 +123845,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "name": "size.setter",
        "parts": [
@@ -123321,11 +123860,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 13,
        "name": "size",
        "parts": [
@@ -123339,7 +123878,7 @@
        "imports": []
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "name": "range",
        "parts": [
@@ -123353,7 +123892,7 @@
        "imports": []
       },
       {
-       "line": 116,
+       "line": 165,
        "col": 16,
        "name": "Base",
        "parts": [
@@ -123367,11 +123906,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        28
+        37
        ]
       },
       {
-       "line": 117,
+       "line": 166,
        "col": 14,
        "name": "Base",
        "parts": [
@@ -123385,7 +123924,7 @@
        "imports": []
       },
       {
-       "line": 121,
+       "line": 170,
        "col": 16,
        "name": "Enum",
        "parts": [
@@ -123401,7 +123940,7 @@
        ]
       },
       {
-       "line": 130,
+       "line": 179,
        "col": 15,
        "name": "Local",
        "parts": [
@@ -123414,11 +123953,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 133,
+       "line": 182,
        "col": 17,
        "name": "Later",
        "parts": [
@@ -123431,11 +123970,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        36
+        45
        ]
       },
       {
-       "line": 136,
+       "line": 185,
        "col": 15,
        "name": "Of",
        "parts": [
@@ -123448,11 +123987,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        35
+        44
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 13,
        "name": "Local",
        "parts": [
@@ -123465,11 +124004,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 20,
        "name": "Given",
        "parts": [
@@ -123482,12 +124021,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 151,
+       "line": 200,
        "col": 17,
        "name": "Local",
        "parts": [
@@ -123501,11 +124040,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        40
+        49
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "col": 18,
        "name": "Given",
        "parts": [
@@ -123518,12 +124057,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 11,
        "name": "Of",
        "parts": [
@@ -123536,11 +124075,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        38
+        47
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 15,
        "name": "Held",
        "parts": [
@@ -123553,11 +124092,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        39
+        48
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 21,
        "name": "make",
        "parts": [
@@ -123570,11 +124109,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        32
+        41
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 27,
        "name": "early",
        "parts": [
@@ -123587,11 +124126,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        34
+        43
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 17,
        "name": "Generic",
        "parts": [
@@ -123607,7 +124146,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 25,
        "name": "T",
        "parts": [
@@ -123627,7 +124166,7 @@
        "held_alone": true
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 29,
        "name": "app.bases.Base",
        "parts": [
@@ -123645,7 +124184,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 44,
        "name": "int",
        "parts": [
@@ -123659,7 +124198,7 @@
        "imports": []
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 50,
        "name": "typing.Protocol",
        "parts": [
@@ -123676,7 +124215,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 66,
        "name": "T",
        "parts": [
@@ -123696,7 +124235,7 @@
        "held_alone": true
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 13,
        "name": "Repository",
        "parts": [
@@ -123710,7 +124249,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 24,
        "name": "int",
        "parts": [
@@ -123724,7 +124263,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 31,
        "name": "Repository",
        "parts": [
@@ -123738,7 +124277,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 63,
        "name": "type",
        "parts": [
@@ -123752,7 +124291,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 12,
        "name": "app.bases.held",
        "parts": [
@@ -123770,7 +124309,7 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "name": "make",
        "parts": [
@@ -123784,7 +124323,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 52,
        "name": "Plain",
        "parts": [
@@ -123798,7 +124337,29 @@
        "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 109,
+       "col": 4,
+       "type": "KeyError",
+       "name": "Kind",
+       "star": false,
+       "catches": [
+        {
+         "line": 109,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
+       ],
+       "body": "pass",
+       "within": "Unbound",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [],
@@ -123993,6 +124554,14 @@
         "flags": [
          "imported",
          "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Unbound",
+        "flags": [
+         "assigned",
          "local",
          "global"
         ]
@@ -124397,8 +124966,214 @@
        },
        {
         "kind": "class",
-        "name": "Outer",
+        "name": "Unbound",
         "line": 80,
+        "symbols": [
+         {
+          "name": "Again",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Before",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Caught",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Colour",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Enum",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kept",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "KeyError",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kind",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Of",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Plain",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "_Unbound__Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "flag",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "held",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "size",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "twice",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 81,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Before",
+          "line": 84,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Of",
+          "line": 89,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 92,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Again",
+          "line": 95,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Caught",
+          "line": 112,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 120,
+          "symbols": [
+           {
+            "name": "Plain",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Kept",
+          "line": 125,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Outer",
+        "line": 129,
         "symbols": [
          {
           "name": "Colour",
@@ -124419,14 +125194,14 @@
          {
           "kind": "class",
           "name": "Colour",
-          "line": 81,
+          "line": 130,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Inner",
-          "line": 84,
+          "line": 133,
           "symbols": [
            {
             "name": "Colour",
@@ -124454,14 +125229,14 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 85,
+            "line": 134,
             "symbols": [],
             "children": []
            },
            {
             "kind": "function",
             "name": "method",
-            "line": 88,
+            "line": 137,
             "symbols": [
              {
               "name": "Colour",
@@ -124487,7 +125262,7 @@
        {
         "kind": "class",
         "name": "Private",
-        "line": 92,
+        "line": 141,
         "symbols": [
          {
           "name": "Of",
@@ -124509,14 +125284,14 @@
          {
           "kind": "class",
           "name": "__Base",
-          "line": 93,
+          "line": 142,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 96,
+          "line": 145,
           "symbols": [],
           "children": []
          }
@@ -124525,7 +125300,7 @@
        {
         "kind": "class",
         "name": "Decorated",
-        "line": 100,
+        "line": 149,
         "symbols": [
          {
           "name": "_",
@@ -124568,7 +125343,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 102,
+          "line": 151,
           "symbols": [
            {
             "name": "self",
@@ -124583,7 +125358,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 106,
+          "line": 155,
           "symbols": [
            {
             "name": "self",
@@ -124607,7 +125382,7 @@
        {
         "kind": "class",
         "name": "Generics",
-        "line": 112,
+        "line": 161,
         "symbols": [
          {
           "name": "Base",
@@ -124628,14 +125403,14 @@
          {
           "kind": "class",
           "name": "Base",
-          "line": 113,
+          "line": 162,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 116,
+          "line": 165,
           "symbols": [
            {
             "name": "Base",
@@ -124659,7 +125434,7 @@
        {
         "kind": "function",
         "name": "function",
-        "line": 120,
+        "line": 169,
         "symbols": [
          {
           "name": "Enum",
@@ -124728,14 +125503,14 @@
          {
           "kind": "class",
           "name": "Local",
-          "line": 121,
+          "line": 170,
           "symbols": [],
           "children": []
          },
          {
           "kind": "function",
           "name": "make",
-          "line": 124,
+          "line": 173,
           "symbols": [
            {
             "name": "Given",
@@ -124757,7 +125532,7 @@
            {
             "kind": "class",
             "name": "Given",
-            "line": 127,
+            "line": 176,
             "symbols": [],
             "children": []
            }
@@ -124766,7 +125541,7 @@
          {
           "kind": "function",
           "name": "early",
-          "line": 132,
+          "line": 181,
           "symbols": [
            {
             "name": "Later",
@@ -124788,7 +125563,7 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 133,
+            "line": 182,
             "symbols": [],
             "children": []
            }
@@ -124797,28 +125572,28 @@
          {
           "kind": "class",
           "name": "Later",
-          "line": 138,
+          "line": 187,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Given",
-          "line": 141,
+          "line": 190,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 144,
+          "line": 193,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Held",
-          "line": 147,
+          "line": 196,
           "symbols": [
            {
             "name": "Given",
@@ -124854,21 +125629,21 @@
            {
             "kind": "class",
             "name": "Local",
-            "line": 148,
+            "line": 197,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Of",
-            "line": 151,
+            "line": 200,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Too",
-            "line": 154,
+            "line": 203,
             "symbols": [],
             "children": []
            }
@@ -124879,21 +125654,21 @@
        {
         "kind": "class",
         "name": "Repository",
-        "line": 160,
+        "line": 209,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Orders",
-        "line": 164,
+        "line": 213,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Taken",
-        "line": 168,
+        "line": 217,
         "symbols": [],
         "children": []
        }
@@ -125375,8 +126150,8 @@
       },
       {
        "line": 80,
-       "name": "Outer",
-       "qualname": "Outer",
+       "name": "Unbound",
+       "qualname": "Unbound",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
@@ -125389,7 +126164,7 @@
       {
        "line": 81,
        "name": "Colour",
-       "qualname": "Outer.Colour",
+       "qualname": "Unbound.Colour",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
@@ -125401,25 +126176,12 @@
       },
       {
        "line": 84,
-       "name": "Inner",
-       "qualname": "Outer.Inner",
+       "name": "Before",
+       "qualname": "Unbound.Before",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 84,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 85,
-       "name": "Of",
-       "qualname": "Outer.Inner.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 85,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125427,7 +126189,7 @@
        ],
        "base_names": [
         {
-         "line": 85,
+         "line": 84,
          "col": 17,
          "parts": [
           "Colour"
@@ -125436,31 +126198,33 @@
        ]
       },
       {
-       "line": 88,
-       "name": "method",
-       "qualname": "Outer.Inner.method",
+       "line": 89,
+       "name": "Of",
+       "qualname": "Unbound.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 88,
+       "first_line": 89,
        "type_params": [],
-       "kind": "function",
-       "async": false,
-       "params": [
-        {
-         "name": "self",
-         "kind": "arg",
-         "annotation": null,
-         "default": false
-        }
+       "kind": "class",
+       "bases": [
+        "Colour"
        ],
-       "returns": "\"Colour\""
+       "base_names": [
+        {
+         "line": 89,
+         "col": 13,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
       },
       {
        "line": 92,
-       "name": "Private",
-       "qualname": "Private",
-       "in_class": false,
+       "name": "Colour",
+       "qualname": "Unbound.Colour",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 92,
@@ -125470,72 +126234,59 @@
        "base_names": []
       },
       {
-       "line": 93,
-       "name": "__Base",
-       "qualname": "Private.__Base",
+       "line": 95,
+       "name": "Again",
+       "qualname": "Unbound.Again",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 93,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 96,
-       "name": "Of",
-       "qualname": "Private.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 96,
+       "first_line": 95,
        "type_params": [],
        "kind": "class",
        "bases": [
-        "__Base"
+        "Colour"
        ],
        "base_names": [
         {
-         "line": 96,
-         "col": 13,
+         "line": 95,
+         "col": 16,
          "parts": [
-          "__Base"
+          "Colour"
          ]
         }
        ]
       },
       {
-       "line": 100,
-       "name": "Decorated",
-       "qualname": "Decorated",
-       "in_class": false,
+       "line": 112,
+       "name": "Caught",
+       "qualname": "Unbound.Caught",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 112,
        "type_params": [],
        "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 102,
-       "name": "size",
-       "qualname": "Decorated.size",
-       "in_class": true,
-       "decorators": [
-        "property"
+       "bases": [
+        "Kind"
        ],
-       "decorator_names": [
+       "base_names": [
         {
-         "line": 101,
-         "col": 5,
+         "line": 112,
+         "col": 17,
          "parts": [
-          "property"
+          "Kind"
          ]
         }
-       ],
-       "first_line": 101,
+       ]
+      },
+      {
+       "line": 120,
+       "name": "inner",
+       "qualname": "Unbound.inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 120,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -125550,7 +126301,206 @@
        "returns": null
       },
       {
-       "line": 106,
+       "line": 125,
+       "name": "Kept",
+       "qualname": "Unbound.Kept",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 125,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Plain"
+       ],
+       "base_names": [
+        {
+         "line": 125,
+         "col": 15,
+         "parts": [
+          "Plain"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 129,
+       "name": "Outer",
+       "qualname": "Outer",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 129,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 130,
+       "name": "Colour",
+       "qualname": "Outer.Colour",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 130,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 133,
+       "name": "Inner",
+       "qualname": "Outer.Inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 133,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 134,
+       "name": "Of",
+       "qualname": "Outer.Inner.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 134,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Colour"
+       ],
+       "base_names": [
+        {
+         "line": 134,
+         "col": 17,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 137,
+       "name": "method",
+       "qualname": "Outer.Inner.method",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 137,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": "\"Colour\""
+      },
+      {
+       "line": 141,
+       "name": "Private",
+       "qualname": "Private",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 141,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 142,
+       "name": "__Base",
+       "qualname": "Private.__Base",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 142,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 145,
+       "name": "Of",
+       "qualname": "Private.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 145,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "__Base"
+       ],
+       "base_names": [
+        {
+         "line": 145,
+         "col": 13,
+         "parts": [
+          "__Base"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 149,
+       "name": "Decorated",
+       "qualname": "Decorated",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 149,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 151,
+       "name": "size",
+       "qualname": "Decorated.size",
+       "in_class": true,
+       "decorators": [
+        "property"
+       ],
+       "decorator_names": [
+        {
+         "line": 150,
+         "col": 5,
+         "parts": [
+          "property"
+         ]
+        }
+       ],
+       "first_line": 150,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 155,
        "name": "size",
        "qualname": "Decorated.size",
        "in_class": true,
@@ -125559,7 +126509,7 @@
        ],
        "decorator_names": [
         {
-         "line": 105,
+         "line": 154,
          "col": 5,
          "parts": [
           "size",
@@ -125567,7 +126517,7 @@
          ]
         }
        ],
-       "first_line": 105,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -125588,39 +126538,39 @@
        "returns": null
       },
       {
-       "line": 112,
+       "line": 161,
        "name": "Generics",
        "qualname": "Generics",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 112,
+       "first_line": 161,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 113,
+       "line": 162,
        "name": "Base",
        "qualname": "Generics.Base",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 113,
+       "first_line": 162,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 116,
+       "line": 165,
        "name": "Of",
        "qualname": "Generics.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 116,
+       "first_line": 165,
        "type_params": [
         {
          "name": "S",
@@ -125635,7 +126585,7 @@
        ],
        "base_names": [
         {
-         "line": 116,
+         "line": 165,
          "col": 16,
          "parts": [
           "Base"
@@ -125644,13 +126594,13 @@
        ]
       },
       {
-       "line": 120,
+       "line": 169,
        "name": "function",
        "qualname": "function",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 120,
+       "first_line": 169,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -125658,13 +126608,13 @@
        "returns": null
       },
       {
-       "line": 121,
+       "line": 170,
        "name": "Local",
        "qualname": "function.<locals>.Local",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 121,
+       "first_line": 170,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125672,7 +126622,7 @@
        ],
        "base_names": [
         {
-         "line": 121,
+         "line": 170,
          "col": 16,
          "parts": [
           "Enum"
@@ -125681,13 +126631,13 @@
        ]
       },
       {
-       "line": 124,
+       "line": 173,
        "name": "make",
        "qualname": "function.<locals>.make",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 124,
+       "first_line": 173,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -125695,26 +126645,26 @@
        "returns": null
       },
       {
-       "line": 127,
+       "line": 176,
        "name": "Given",
        "qualname": "function.<locals>.make.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 127,
+       "first_line": 176,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 132,
+       "line": 181,
        "name": "early",
        "qualname": "function.<locals>.early",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 132,
+       "first_line": 181,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -125722,13 +126672,13 @@
        "returns": null
       },
       {
-       "line": 133,
+       "line": 182,
        "name": "Of",
        "qualname": "function.<locals>.early.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 133,
+       "first_line": 182,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125736,7 +126686,7 @@
        ],
        "base_names": [
         {
-         "line": 133,
+         "line": 182,
          "col": 17,
          "parts": [
           "Later"
@@ -125745,39 +126695,39 @@
        ]
       },
       {
-       "line": 138,
+       "line": 187,
        "name": "Later",
        "qualname": "function.<locals>.Later",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 138,
+       "first_line": 187,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 141,
+       "line": 190,
        "name": "Given",
        "qualname": "function.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 141,
+       "first_line": 190,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 144,
+       "line": 193,
        "name": "Of",
        "qualname": "function.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 144,
+       "first_line": 193,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125786,14 +126736,14 @@
        ],
        "base_names": [
         {
-         "line": 144,
+         "line": 193,
          "col": 13,
          "parts": [
           "Local"
          ]
         },
         {
-         "line": 144,
+         "line": 193,
          "col": 20,
          "parts": [
           "Given"
@@ -125802,39 +126752,39 @@
        ]
       },
       {
-       "line": 147,
+       "line": 196,
        "name": "Held",
        "qualname": "function.<locals>.Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 147,
+       "first_line": 196,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 148,
+       "line": 197,
        "name": "Local",
        "qualname": "function.<locals>.Held.Local",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 197,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 151,
+       "line": 200,
        "name": "Of",
        "qualname": "function.<locals>.Held.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 151,
+       "first_line": 200,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125842,7 +126792,7 @@
        ],
        "base_names": [
         {
-         "line": 151,
+         "line": 200,
          "col": 17,
          "parts": [
           "Local"
@@ -125851,13 +126801,13 @@
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "name": "Too",
        "qualname": "function.<locals>.Held.Too",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 154,
+       "first_line": 203,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125865,7 +126815,7 @@
        ],
        "base_names": [
         {
-         "line": 154,
+         "line": 203,
          "col": 18,
          "parts": [
           "Given"
@@ -125874,13 +126824,13 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "name": "Repository",
        "qualname": "Repository",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 160,
+       "first_line": 209,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125890,14 +126840,14 @@
        ],
        "base_names": [
         {
-         "line": 160,
+         "line": 209,
          "col": 17,
          "parts": [
           "Generic"
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 29,
          "parts": [
           "app",
@@ -125906,7 +126856,7 @@
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 50,
          "parts": [
           "typing",
@@ -125916,13 +126866,13 @@
        ]
       },
       {
-       "line": 164,
+       "line": 213,
        "name": "Orders",
        "qualname": "Orders",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 164,
+       "first_line": 213,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125932,14 +126882,14 @@
        ],
        "base_names": [
         {
-         "line": 164,
+         "line": 213,
          "col": 13,
          "parts": [
           "Repository"
          ]
         },
         {
-         "line": 164,
+         "line": 213,
          "col": 31,
          "parts": [
           "Repository"
@@ -125948,13 +126898,13 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "name": "Taken",
        "qualname": "Taken",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 168,
+       "first_line": 217,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -125964,7 +126914,7 @@
        ],
        "base_names": [
         {
-         "line": 168,
+         "line": 217,
          "col": 12,
          "parts": [
           "app",
@@ -126129,14 +127079,66 @@
        "first": true
       },
       {
-       "line": 109,
+       "line": 100,
        "col": 4,
-       "name": "sizes",
-       "qualname": "Decorated.sizes",
+       "name": "size",
+       "qualname": "Unbound.size",
        "annotation": null,
        "has_value": true,
        "in_class": true,
-       "class": 24,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 102,
+       "col": 8,
+       "name": "twice",
+       "qualname": "Unbound.twice",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 104,
+       "col": 4,
+       "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 106,
+       "col": 4,
+       "name": "Kind",
+       "qualname": "Unbound.Kind",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 115,
+       "col": 4,
+       "name": "__Tone",
+       "qualname": "Unbound.__Tone",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
        "made_by": null,
        "annotated": false,
        "first": true
@@ -126145,11 +127147,50 @@
        "line": 117,
        "col": 8,
        "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 123,
+       "col": 4,
+       "name": "Plain",
+       "qualname": "Unbound.Plain",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 158,
+       "col": 4,
+       "name": "sizes",
+       "qualname": "Decorated.sizes",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 33,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 166,
+       "col": 8,
+       "name": "held",
        "qualname": "Generics.Of.held",
        "annotation": "Base",
        "has_value": false,
        "in_class": true,
-       "class": 29,
+       "class": 38,
        "made_by": null,
        "annotated": true,
        "first": true
@@ -126183,7 +127224,29 @@
        ]
       },
       {
-       "line": 89,
+       "line": 108,
+       "col": 14,
+       "callee": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "text": null,
+       "arguments": [
+        {
+         "name": null,
+         "kind": "positional",
+         "value": "Kind"
+        }
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 138,
        "col": 19,
        "callee": "Colour",
        "parts": [
@@ -126201,7 +127264,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "callee": "property",
        "parts": [
@@ -126218,7 +127281,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "callee": "size.setter",
        "parts": [
@@ -126236,11 +127299,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "callee": "range",
        "parts": [
@@ -126262,7 +127325,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "callee": "make",
        "parts": [
@@ -126607,7 +127670,258 @@
        ]
       },
       {
-       "line": 85,
+       "line": 84,
+       "col": 17,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 89,
+       "col": 13,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 95,
+       "col": 16,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17,
+        20
+       ]
+      },
+      {
+       "line": 101,
+       "col": 7,
+       "name": "flag",
+       "parts": [
+        "flag"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 102,
+       "col": 16,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 104,
+       "col": 11,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 106,
+       "col": 11,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 108,
+       "col": 14,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 108,
+       "col": 23,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 109,
+       "col": 11,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 112,
+       "col": 17,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 115,
+       "col": 13,
+       "name": "Tone",
+       "parts": [
+        "Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Tone",
+       "declined": null,
+       "imports": [
+        8
+       ],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 117,
+       "col": 15,
+       "name": "__Tone",
+       "parts": [
+        "__Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__Tone",
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        31
+       ]
+      },
+      {
+       "line": 123,
+       "col": 12,
+       "name": "Enum",
+       "parts": [
+        "Enum"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "enum.Enum",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 125,
+       "col": 15,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 134,
        "col": 17,
        "name": "Colour",
        "parts": [
@@ -126623,7 +127937,7 @@
        ]
       },
       {
-       "line": 89,
+       "line": 138,
        "col": 19,
        "name": "Colour",
        "parts": [
@@ -126639,7 +127953,7 @@
        ]
       },
       {
-       "line": 96,
+       "line": 145,
        "col": 13,
        "name": "__Base",
        "parts": [
@@ -126653,11 +127967,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        22
+        31
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "name": "property",
        "parts": [
@@ -126671,7 +127985,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "name": "size.setter",
        "parts": [
@@ -126686,11 +128000,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 13,
        "name": "size",
        "parts": [
@@ -126704,7 +128018,7 @@
        "imports": []
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "name": "range",
        "parts": [
@@ -126718,7 +128032,7 @@
        "imports": []
       },
       {
-       "line": 116,
+       "line": 165,
        "col": 16,
        "name": "Base",
        "parts": [
@@ -126732,11 +128046,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        28
+        37
        ]
       },
       {
-       "line": 117,
+       "line": 166,
        "col": 14,
        "name": "Base",
        "parts": [
@@ -126750,7 +128064,7 @@
        "imports": []
       },
       {
-       "line": 121,
+       "line": 170,
        "col": 16,
        "name": "Enum",
        "parts": [
@@ -126766,7 +128080,7 @@
        ]
       },
       {
-       "line": 130,
+       "line": 179,
        "col": 15,
        "name": "Local",
        "parts": [
@@ -126779,11 +128093,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 133,
+       "line": 182,
        "col": 17,
        "name": "Later",
        "parts": [
@@ -126796,11 +128110,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        36
+        45
        ]
       },
       {
-       "line": 136,
+       "line": 185,
        "col": 15,
        "name": "Of",
        "parts": [
@@ -126813,11 +128127,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        35
+        44
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 13,
        "name": "Local",
        "parts": [
@@ -126830,11 +128144,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 20,
        "name": "Given",
        "parts": [
@@ -126847,12 +128161,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 151,
+       "line": 200,
        "col": 17,
        "name": "Local",
        "parts": [
@@ -126866,11 +128180,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        40
+        49
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "col": 18,
        "name": "Given",
        "parts": [
@@ -126883,12 +128197,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 11,
        "name": "Of",
        "parts": [
@@ -126901,11 +128215,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        38
+        47
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 15,
        "name": "Held",
        "parts": [
@@ -126918,11 +128232,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        39
+        48
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 21,
        "name": "make",
        "parts": [
@@ -126935,11 +128249,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        32
+        41
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 27,
        "name": "early",
        "parts": [
@@ -126952,11 +128266,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        34
+        43
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 17,
        "name": "Generic",
        "parts": [
@@ -126972,7 +128286,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 25,
        "name": "T",
        "parts": [
@@ -126992,7 +128306,7 @@
        "held_alone": true
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 29,
        "name": "app.bases.Base",
        "parts": [
@@ -127010,7 +128324,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 44,
        "name": "int",
        "parts": [
@@ -127024,7 +128338,7 @@
        "imports": []
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 50,
        "name": "typing.Protocol",
        "parts": [
@@ -127041,7 +128355,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 66,
        "name": "T",
        "parts": [
@@ -127061,7 +128375,7 @@
        "held_alone": true
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 13,
        "name": "Repository",
        "parts": [
@@ -127075,7 +128389,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 24,
        "name": "int",
        "parts": [
@@ -127089,7 +128403,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 31,
        "name": "Repository",
        "parts": [
@@ -127103,7 +128417,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 63,
        "name": "type",
        "parts": [
@@ -127117,7 +128431,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 12,
        "name": "app.bases.held",
        "parts": [
@@ -127135,7 +128449,7 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "name": "make",
        "parts": [
@@ -127149,7 +128463,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 52,
        "name": "Plain",
        "parts": [
@@ -127163,7 +128477,29 @@
        "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 109,
+       "col": 4,
+       "type": "KeyError",
+       "name": "Kind",
+       "star": false,
+       "catches": [
+        {
+         "line": 109,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
+       ],
+       "body": "pass",
+       "within": "Unbound",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [],
@@ -127358,6 +128694,14 @@
         "flags": [
          "imported",
          "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Unbound",
+        "flags": [
+         "assigned",
          "local",
          "global"
         ]
@@ -127762,8 +129106,214 @@
        },
        {
         "kind": "class",
-        "name": "Outer",
+        "name": "Unbound",
         "line": 80,
+        "symbols": [
+         {
+          "name": "Again",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Before",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Caught",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Colour",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Enum",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kept",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "KeyError",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kind",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Of",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Plain",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "_Unbound__Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "flag",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "held",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "size",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "twice",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 81,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Before",
+          "line": 84,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Of",
+          "line": 89,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 92,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Again",
+          "line": 95,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Caught",
+          "line": 112,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 120,
+          "symbols": [
+           {
+            "name": "Plain",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Kept",
+          "line": 125,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Outer",
+        "line": 129,
         "symbols": [
          {
           "name": "Colour",
@@ -127784,14 +129334,14 @@
          {
           "kind": "class",
           "name": "Colour",
-          "line": 81,
+          "line": 130,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Inner",
-          "line": 84,
+          "line": 133,
           "symbols": [
            {
             "name": "Colour",
@@ -127819,14 +129369,14 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 85,
+            "line": 134,
             "symbols": [],
             "children": []
            },
            {
             "kind": "function",
             "name": "method",
-            "line": 88,
+            "line": 137,
             "symbols": [
              {
               "name": "Colour",
@@ -127852,7 +129402,7 @@
        {
         "kind": "class",
         "name": "Private",
-        "line": 92,
+        "line": 141,
         "symbols": [
          {
           "name": "Of",
@@ -127874,14 +129424,14 @@
          {
           "kind": "class",
           "name": "__Base",
-          "line": 93,
+          "line": 142,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 96,
+          "line": 145,
           "symbols": [],
           "children": []
          }
@@ -127890,7 +129440,7 @@
        {
         "kind": "class",
         "name": "Decorated",
-        "line": 100,
+        "line": 149,
         "symbols": [
          {
           "name": "_",
@@ -127933,7 +129483,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 102,
+          "line": 151,
           "symbols": [
            {
             "name": "self",
@@ -127948,7 +129498,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 106,
+          "line": 155,
           "symbols": [
            {
             "name": "self",
@@ -127972,7 +129522,7 @@
        {
         "kind": "class",
         "name": "Generics",
-        "line": 112,
+        "line": 161,
         "symbols": [
          {
           "name": "Base",
@@ -127993,14 +129543,14 @@
          {
           "kind": "class",
           "name": "Base",
-          "line": 113,
+          "line": 162,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 116,
+          "line": 165,
           "symbols": [
            {
             "name": "Base",
@@ -128024,7 +129574,7 @@
        {
         "kind": "function",
         "name": "function",
-        "line": 120,
+        "line": 169,
         "symbols": [
          {
           "name": "Enum",
@@ -128093,14 +129643,14 @@
          {
           "kind": "class",
           "name": "Local",
-          "line": 121,
+          "line": 170,
           "symbols": [],
           "children": []
          },
          {
           "kind": "function",
           "name": "make",
-          "line": 124,
+          "line": 173,
           "symbols": [
            {
             "name": "Given",
@@ -128122,7 +129672,7 @@
            {
             "kind": "class",
             "name": "Given",
-            "line": 127,
+            "line": 176,
             "symbols": [],
             "children": []
            }
@@ -128131,7 +129681,7 @@
          {
           "kind": "function",
           "name": "early",
-          "line": 132,
+          "line": 181,
           "symbols": [
            {
             "name": "Later",
@@ -128153,7 +129703,7 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 133,
+            "line": 182,
             "symbols": [],
             "children": []
            }
@@ -128162,28 +129712,28 @@
          {
           "kind": "class",
           "name": "Later",
-          "line": 138,
+          "line": 187,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Given",
-          "line": 141,
+          "line": 190,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 144,
+          "line": 193,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Held",
-          "line": 147,
+          "line": 196,
           "symbols": [
            {
             "name": "Given",
@@ -128219,21 +129769,21 @@
            {
             "kind": "class",
             "name": "Local",
-            "line": 148,
+            "line": 197,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Of",
-            "line": 151,
+            "line": 200,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Too",
-            "line": 154,
+            "line": 203,
             "symbols": [],
             "children": []
            }
@@ -128244,21 +129794,21 @@
        {
         "kind": "class",
         "name": "Repository",
-        "line": 160,
+        "line": 209,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Orders",
-        "line": 164,
+        "line": 213,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Taken",
-        "line": 168,
+        "line": 217,
         "symbols": [],
         "children": []
        }
@@ -128740,8 +130290,8 @@
       },
       {
        "line": 80,
-       "name": "Outer",
-       "qualname": "Outer",
+       "name": "Unbound",
+       "qualname": "Unbound",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
@@ -128754,7 +130304,7 @@
       {
        "line": 81,
        "name": "Colour",
-       "qualname": "Outer.Colour",
+       "qualname": "Unbound.Colour",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
@@ -128766,25 +130316,12 @@
       },
       {
        "line": 84,
-       "name": "Inner",
-       "qualname": "Outer.Inner",
+       "name": "Before",
+       "qualname": "Unbound.Before",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 84,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 85,
-       "name": "Of",
-       "qualname": "Outer.Inner.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 85,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -128792,7 +130329,7 @@
        ],
        "base_names": [
         {
-         "line": 85,
+         "line": 84,
          "col": 17,
          "parts": [
           "Colour"
@@ -128801,31 +130338,33 @@
        ]
       },
       {
-       "line": 88,
-       "name": "method",
-       "qualname": "Outer.Inner.method",
+       "line": 89,
+       "name": "Of",
+       "qualname": "Unbound.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 88,
+       "first_line": 89,
        "type_params": [],
-       "kind": "function",
-       "async": false,
-       "params": [
-        {
-         "name": "self",
-         "kind": "arg",
-         "annotation": null,
-         "default": false
-        }
+       "kind": "class",
+       "bases": [
+        "Colour"
        ],
-       "returns": "\"Colour\""
+       "base_names": [
+        {
+         "line": 89,
+         "col": 13,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
       },
       {
        "line": 92,
-       "name": "Private",
-       "qualname": "Private",
-       "in_class": false,
+       "name": "Colour",
+       "qualname": "Unbound.Colour",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 92,
@@ -128835,72 +130374,59 @@
        "base_names": []
       },
       {
-       "line": 93,
-       "name": "__Base",
-       "qualname": "Private.__Base",
+       "line": 95,
+       "name": "Again",
+       "qualname": "Unbound.Again",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 93,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 96,
-       "name": "Of",
-       "qualname": "Private.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 96,
+       "first_line": 95,
        "type_params": [],
        "kind": "class",
        "bases": [
-        "__Base"
+        "Colour"
        ],
        "base_names": [
         {
-         "line": 96,
-         "col": 13,
+         "line": 95,
+         "col": 16,
          "parts": [
-          "__Base"
+          "Colour"
          ]
         }
        ]
       },
       {
-       "line": 100,
-       "name": "Decorated",
-       "qualname": "Decorated",
-       "in_class": false,
+       "line": 112,
+       "name": "Caught",
+       "qualname": "Unbound.Caught",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 112,
        "type_params": [],
        "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 102,
-       "name": "size",
-       "qualname": "Decorated.size",
-       "in_class": true,
-       "decorators": [
-        "property"
+       "bases": [
+        "Kind"
        ],
-       "decorator_names": [
+       "base_names": [
         {
-         "line": 101,
-         "col": 5,
+         "line": 112,
+         "col": 17,
          "parts": [
-          "property"
+          "Kind"
          ]
         }
-       ],
-       "first_line": 101,
+       ]
+      },
+      {
+       "line": 120,
+       "name": "inner",
+       "qualname": "Unbound.inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 120,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -128915,7 +130441,206 @@
        "returns": null
       },
       {
-       "line": 106,
+       "line": 125,
+       "name": "Kept",
+       "qualname": "Unbound.Kept",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 125,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Plain"
+       ],
+       "base_names": [
+        {
+         "line": 125,
+         "col": 15,
+         "parts": [
+          "Plain"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 129,
+       "name": "Outer",
+       "qualname": "Outer",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 129,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 130,
+       "name": "Colour",
+       "qualname": "Outer.Colour",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 130,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 133,
+       "name": "Inner",
+       "qualname": "Outer.Inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 133,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 134,
+       "name": "Of",
+       "qualname": "Outer.Inner.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 134,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Colour"
+       ],
+       "base_names": [
+        {
+         "line": 134,
+         "col": 17,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 137,
+       "name": "method",
+       "qualname": "Outer.Inner.method",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 137,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": "\"Colour\""
+      },
+      {
+       "line": 141,
+       "name": "Private",
+       "qualname": "Private",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 141,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 142,
+       "name": "__Base",
+       "qualname": "Private.__Base",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 142,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 145,
+       "name": "Of",
+       "qualname": "Private.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 145,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "__Base"
+       ],
+       "base_names": [
+        {
+         "line": 145,
+         "col": 13,
+         "parts": [
+          "__Base"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 149,
+       "name": "Decorated",
+       "qualname": "Decorated",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 149,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 151,
+       "name": "size",
+       "qualname": "Decorated.size",
+       "in_class": true,
+       "decorators": [
+        "property"
+       ],
+       "decorator_names": [
+        {
+         "line": 150,
+         "col": 5,
+         "parts": [
+          "property"
+         ]
+        }
+       ],
+       "first_line": 150,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 155,
        "name": "size",
        "qualname": "Decorated.size",
        "in_class": true,
@@ -128924,7 +130649,7 @@
        ],
        "decorator_names": [
         {
-         "line": 105,
+         "line": 154,
          "col": 5,
          "parts": [
           "size",
@@ -128932,7 +130657,7 @@
          ]
         }
        ],
-       "first_line": 105,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -128953,39 +130678,39 @@
        "returns": null
       },
       {
-       "line": 112,
+       "line": 161,
        "name": "Generics",
        "qualname": "Generics",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 112,
+       "first_line": 161,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 113,
+       "line": 162,
        "name": "Base",
        "qualname": "Generics.Base",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 113,
+       "first_line": 162,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 116,
+       "line": 165,
        "name": "Of",
        "qualname": "Generics.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 116,
+       "first_line": 165,
        "type_params": [
         {
          "name": "S",
@@ -129000,7 +130725,7 @@
        ],
        "base_names": [
         {
-         "line": 116,
+         "line": 165,
          "col": 16,
          "parts": [
           "Base"
@@ -129009,13 +130734,13 @@
        ]
       },
       {
-       "line": 120,
+       "line": 169,
        "name": "function",
        "qualname": "function",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 120,
+       "first_line": 169,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -129023,13 +130748,13 @@
        "returns": null
       },
       {
-       "line": 121,
+       "line": 170,
        "name": "Local",
        "qualname": "function.<locals>.Local",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 121,
+       "first_line": 170,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129037,7 +130762,7 @@
        ],
        "base_names": [
         {
-         "line": 121,
+         "line": 170,
          "col": 16,
          "parts": [
           "Enum"
@@ -129046,13 +130771,13 @@
        ]
       },
       {
-       "line": 124,
+       "line": 173,
        "name": "make",
        "qualname": "function.<locals>.make",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 124,
+       "first_line": 173,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -129060,26 +130785,26 @@
        "returns": null
       },
       {
-       "line": 127,
+       "line": 176,
        "name": "Given",
        "qualname": "function.<locals>.make.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 127,
+       "first_line": 176,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 132,
+       "line": 181,
        "name": "early",
        "qualname": "function.<locals>.early",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 132,
+       "first_line": 181,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -129087,13 +130812,13 @@
        "returns": null
       },
       {
-       "line": 133,
+       "line": 182,
        "name": "Of",
        "qualname": "function.<locals>.early.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 133,
+       "first_line": 182,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129101,7 +130826,7 @@
        ],
        "base_names": [
         {
-         "line": 133,
+         "line": 182,
          "col": 17,
          "parts": [
           "Later"
@@ -129110,39 +130835,39 @@
        ]
       },
       {
-       "line": 138,
+       "line": 187,
        "name": "Later",
        "qualname": "function.<locals>.Later",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 138,
+       "first_line": 187,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 141,
+       "line": 190,
        "name": "Given",
        "qualname": "function.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 141,
+       "first_line": 190,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 144,
+       "line": 193,
        "name": "Of",
        "qualname": "function.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 144,
+       "first_line": 193,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129151,14 +130876,14 @@
        ],
        "base_names": [
         {
-         "line": 144,
+         "line": 193,
          "col": 13,
          "parts": [
           "Local"
          ]
         },
         {
-         "line": 144,
+         "line": 193,
          "col": 20,
          "parts": [
           "Given"
@@ -129167,39 +130892,39 @@
        ]
       },
       {
-       "line": 147,
+       "line": 196,
        "name": "Held",
        "qualname": "function.<locals>.Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 147,
+       "first_line": 196,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 148,
+       "line": 197,
        "name": "Local",
        "qualname": "function.<locals>.Held.Local",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 197,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 151,
+       "line": 200,
        "name": "Of",
        "qualname": "function.<locals>.Held.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 151,
+       "first_line": 200,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129207,7 +130932,7 @@
        ],
        "base_names": [
         {
-         "line": 151,
+         "line": 200,
          "col": 17,
          "parts": [
           "Local"
@@ -129216,13 +130941,13 @@
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "name": "Too",
        "qualname": "function.<locals>.Held.Too",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 154,
+       "first_line": 203,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129230,7 +130955,7 @@
        ],
        "base_names": [
         {
-         "line": 154,
+         "line": 203,
          "col": 18,
          "parts": [
           "Given"
@@ -129239,13 +130964,13 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "name": "Repository",
        "qualname": "Repository",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 160,
+       "first_line": 209,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129255,14 +130980,14 @@
        ],
        "base_names": [
         {
-         "line": 160,
+         "line": 209,
          "col": 17,
          "parts": [
           "Generic"
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 29,
          "parts": [
           "app",
@@ -129271,7 +130996,7 @@
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 50,
          "parts": [
           "typing",
@@ -129281,13 +131006,13 @@
        ]
       },
       {
-       "line": 164,
+       "line": 213,
        "name": "Orders",
        "qualname": "Orders",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 164,
+       "first_line": 213,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129297,14 +131022,14 @@
        ],
        "base_names": [
         {
-         "line": 164,
+         "line": 213,
          "col": 13,
          "parts": [
           "Repository"
          ]
         },
         {
-         "line": 164,
+         "line": 213,
          "col": 31,
          "parts": [
           "Repository"
@@ -129313,13 +131038,13 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "name": "Taken",
        "qualname": "Taken",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 168,
+       "first_line": 217,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -129329,7 +131054,7 @@
        ],
        "base_names": [
         {
-         "line": 168,
+         "line": 217,
          "col": 12,
          "parts": [
           "app",
@@ -129494,14 +131219,66 @@
        "first": true
       },
       {
-       "line": 109,
+       "line": 100,
        "col": 4,
-       "name": "sizes",
-       "qualname": "Decorated.sizes",
+       "name": "size",
+       "qualname": "Unbound.size",
        "annotation": null,
        "has_value": true,
        "in_class": true,
-       "class": 24,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 102,
+       "col": 8,
+       "name": "twice",
+       "qualname": "Unbound.twice",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 104,
+       "col": 4,
+       "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 106,
+       "col": 4,
+       "name": "Kind",
+       "qualname": "Unbound.Kind",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 115,
+       "col": 4,
+       "name": "__Tone",
+       "qualname": "Unbound.__Tone",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
        "made_by": null,
        "annotated": false,
        "first": true
@@ -129510,11 +131287,50 @@
        "line": 117,
        "col": 8,
        "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 123,
+       "col": 4,
+       "name": "Plain",
+       "qualname": "Unbound.Plain",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 158,
+       "col": 4,
+       "name": "sizes",
+       "qualname": "Decorated.sizes",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 33,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 166,
+       "col": 8,
+       "name": "held",
        "qualname": "Generics.Of.held",
        "annotation": "Base",
        "has_value": false,
        "in_class": true,
-       "class": 29,
+       "class": 38,
        "made_by": null,
        "annotated": true,
        "first": true
@@ -129548,7 +131364,29 @@
        ]
       },
       {
-       "line": 89,
+       "line": 108,
+       "col": 14,
+       "callee": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "text": null,
+       "arguments": [
+        {
+         "name": null,
+         "kind": "positional",
+         "value": "Kind"
+        }
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 138,
        "col": 19,
        "callee": "Colour",
        "parts": [
@@ -129566,7 +131404,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "callee": "property",
        "parts": [
@@ -129583,7 +131421,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "callee": "size.setter",
        "parts": [
@@ -129601,11 +131439,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "callee": "range",
        "parts": [
@@ -129627,7 +131465,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "callee": "make",
        "parts": [
@@ -129972,7 +131810,258 @@
        ]
       },
       {
-       "line": 85,
+       "line": 84,
+       "col": 17,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 89,
+       "col": 13,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 95,
+       "col": 16,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17,
+        20
+       ]
+      },
+      {
+       "line": 101,
+       "col": 7,
+       "name": "flag",
+       "parts": [
+        "flag"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 102,
+       "col": 16,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 104,
+       "col": 11,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 106,
+       "col": 11,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 108,
+       "col": 14,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 108,
+       "col": 23,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 109,
+       "col": 11,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 112,
+       "col": 17,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 115,
+       "col": 13,
+       "name": "Tone",
+       "parts": [
+        "Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Tone",
+       "declined": null,
+       "imports": [
+        8
+       ],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 117,
+       "col": 15,
+       "name": "__Tone",
+       "parts": [
+        "__Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__Tone",
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        31
+       ]
+      },
+      {
+       "line": 123,
+       "col": 12,
+       "name": "Enum",
+       "parts": [
+        "Enum"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "enum.Enum",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 125,
+       "col": 15,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 134,
        "col": 17,
        "name": "Colour",
        "parts": [
@@ -129988,7 +132077,7 @@
        ]
       },
       {
-       "line": 89,
+       "line": 138,
        "col": 19,
        "name": "Colour",
        "parts": [
@@ -130004,7 +132093,7 @@
        ]
       },
       {
-       "line": 96,
+       "line": 145,
        "col": 13,
        "name": "__Base",
        "parts": [
@@ -130018,11 +132107,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        22
+        31
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "name": "property",
        "parts": [
@@ -130036,7 +132125,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "name": "size.setter",
        "parts": [
@@ -130051,11 +132140,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 13,
        "name": "size",
        "parts": [
@@ -130069,7 +132158,7 @@
        "imports": []
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "name": "range",
        "parts": [
@@ -130083,7 +132172,7 @@
        "imports": []
       },
       {
-       "line": 116,
+       "line": 165,
        "col": 16,
        "name": "Base",
        "parts": [
@@ -130097,11 +132186,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        28
+        37
        ]
       },
       {
-       "line": 117,
+       "line": 166,
        "col": 14,
        "name": "Base",
        "parts": [
@@ -130115,7 +132204,7 @@
        "imports": []
       },
       {
-       "line": 121,
+       "line": 170,
        "col": 16,
        "name": "Enum",
        "parts": [
@@ -130131,7 +132220,7 @@
        ]
       },
       {
-       "line": 130,
+       "line": 179,
        "col": 15,
        "name": "Local",
        "parts": [
@@ -130144,11 +132233,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 133,
+       "line": 182,
        "col": 17,
        "name": "Later",
        "parts": [
@@ -130161,11 +132250,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        36
+        45
        ]
       },
       {
-       "line": 136,
+       "line": 185,
        "col": 15,
        "name": "Of",
        "parts": [
@@ -130178,11 +132267,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        35
+        44
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 13,
        "name": "Local",
        "parts": [
@@ -130195,11 +132284,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 20,
        "name": "Given",
        "parts": [
@@ -130212,12 +132301,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 151,
+       "line": 200,
        "col": 17,
        "name": "Local",
        "parts": [
@@ -130231,11 +132320,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        40
+        49
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "col": 18,
        "name": "Given",
        "parts": [
@@ -130248,12 +132337,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 11,
        "name": "Of",
        "parts": [
@@ -130266,11 +132355,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        38
+        47
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 15,
        "name": "Held",
        "parts": [
@@ -130283,11 +132372,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        39
+        48
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 21,
        "name": "make",
        "parts": [
@@ -130300,11 +132389,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        32
+        41
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 27,
        "name": "early",
        "parts": [
@@ -130317,11 +132406,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        34
+        43
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 17,
        "name": "Generic",
        "parts": [
@@ -130337,7 +132426,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 25,
        "name": "T",
        "parts": [
@@ -130357,7 +132446,7 @@
        "held_alone": true
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 29,
        "name": "app.bases.Base",
        "parts": [
@@ -130375,7 +132464,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 44,
        "name": "int",
        "parts": [
@@ -130389,7 +132478,7 @@
        "imports": []
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 50,
        "name": "typing.Protocol",
        "parts": [
@@ -130406,7 +132495,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 66,
        "name": "T",
        "parts": [
@@ -130426,7 +132515,7 @@
        "held_alone": true
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 13,
        "name": "Repository",
        "parts": [
@@ -130440,7 +132529,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 24,
        "name": "int",
        "parts": [
@@ -130454,7 +132543,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 31,
        "name": "Repository",
        "parts": [
@@ -130468,7 +132557,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 63,
        "name": "type",
        "parts": [
@@ -130482,7 +132571,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 12,
        "name": "app.bases.held",
        "parts": [
@@ -130500,7 +132589,7 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "name": "make",
        "parts": [
@@ -130514,7 +132603,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 52,
        "name": "Plain",
        "parts": [
@@ -130528,7 +132617,29 @@
        "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 109,
+       "col": 4,
+       "type": "KeyError",
+       "name": "Kind",
+       "star": false,
+       "catches": [
+        {
+         "line": 109,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
+       ],
+       "body": "pass",
+       "within": "Unbound",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [],
@@ -130723,6 +132834,14 @@
         "flags": [
          "imported",
          "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Unbound",
+        "flags": [
+         "assigned",
          "local",
          "global"
         ]
@@ -131113,8 +133232,214 @@
        },
        {
         "kind": "class",
-        "name": "Outer",
+        "name": "Unbound",
         "line": 80,
+        "symbols": [
+         {
+          "name": "Again",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Before",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Caught",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Colour",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Enum",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kept",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "KeyError",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kind",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Of",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Plain",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "_Unbound__Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "flag",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "held",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "size",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "twice",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 81,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Before",
+          "line": 84,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Of",
+          "line": 89,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 92,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Again",
+          "line": 95,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Caught",
+          "line": 112,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 120,
+          "symbols": [
+           {
+            "name": "Plain",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Kept",
+          "line": 125,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Outer",
+        "line": 129,
         "symbols": [
          {
           "name": "Colour",
@@ -131135,14 +133460,14 @@
          {
           "kind": "class",
           "name": "Colour",
-          "line": 81,
+          "line": 130,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Inner",
-          "line": 84,
+          "line": 133,
           "symbols": [
            {
             "name": "Colour",
@@ -131170,14 +133495,14 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 85,
+            "line": 134,
             "symbols": [],
             "children": []
            },
            {
             "kind": "function",
             "name": "method",
-            "line": 88,
+            "line": 137,
             "symbols": [
              {
               "name": "Colour",
@@ -131203,7 +133528,7 @@
        {
         "kind": "class",
         "name": "Private",
-        "line": 92,
+        "line": 141,
         "symbols": [
          {
           "name": "Of",
@@ -131225,14 +133550,14 @@
          {
           "kind": "class",
           "name": "__Base",
-          "line": 93,
+          "line": 142,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 96,
+          "line": 145,
           "symbols": [],
           "children": []
          }
@@ -131241,7 +133566,7 @@
        {
         "kind": "class",
         "name": "Decorated",
-        "line": 100,
+        "line": 149,
         "symbols": [
          {
           "name": "_",
@@ -131284,7 +133609,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 102,
+          "line": 151,
           "symbols": [
            {
             "name": "self",
@@ -131299,7 +133624,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 106,
+          "line": 155,
           "symbols": [
            {
             "name": "self",
@@ -131323,7 +133648,7 @@
        {
         "kind": "class",
         "name": "Generics",
-        "line": 112,
+        "line": 161,
         "symbols": [
          {
           "name": "Base",
@@ -131344,14 +133669,14 @@
          {
           "kind": "class",
           "name": "Base",
-          "line": 113,
+          "line": 162,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 116,
+          "line": 165,
           "symbols": [
            {
             "name": "held",
@@ -131368,7 +133693,7 @@
        {
         "kind": "function",
         "name": "function",
-        "line": 120,
+        "line": 169,
         "symbols": [
          {
           "name": "Enum",
@@ -131437,14 +133762,14 @@
          {
           "kind": "class",
           "name": "Local",
-          "line": 121,
+          "line": 170,
           "symbols": [],
           "children": []
          },
          {
           "kind": "function",
           "name": "make",
-          "line": 124,
+          "line": 173,
           "symbols": [
            {
             "name": "Given",
@@ -131466,7 +133791,7 @@
            {
             "kind": "class",
             "name": "Given",
-            "line": 127,
+            "line": 176,
             "symbols": [],
             "children": []
            }
@@ -131475,7 +133800,7 @@
          {
           "kind": "function",
           "name": "early",
-          "line": 132,
+          "line": 181,
           "symbols": [
            {
             "name": "Later",
@@ -131497,7 +133822,7 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 133,
+            "line": 182,
             "symbols": [],
             "children": []
            }
@@ -131506,28 +133831,28 @@
          {
           "kind": "class",
           "name": "Later",
-          "line": 138,
+          "line": 187,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Given",
-          "line": 141,
+          "line": 190,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 144,
+          "line": 193,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Held",
-          "line": 147,
+          "line": 196,
           "symbols": [
            {
             "name": "Given",
@@ -131563,21 +133888,21 @@
            {
             "kind": "class",
             "name": "Local",
-            "line": 148,
+            "line": 197,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Of",
-            "line": 151,
+            "line": 200,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Too",
-            "line": 154,
+            "line": 203,
             "symbols": [],
             "children": []
            }
@@ -131588,21 +133913,21 @@
        {
         "kind": "class",
         "name": "Repository",
-        "line": 160,
+        "line": 209,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Orders",
-        "line": 164,
+        "line": 213,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Taken",
-        "line": 168,
+        "line": 217,
         "symbols": [],
         "children": []
        }
@@ -132084,8 +134409,8 @@
       },
       {
        "line": 80,
-       "name": "Outer",
-       "qualname": "Outer",
+       "name": "Unbound",
+       "qualname": "Unbound",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
@@ -132098,7 +134423,7 @@
       {
        "line": 81,
        "name": "Colour",
-       "qualname": "Outer.Colour",
+       "qualname": "Unbound.Colour",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
@@ -132110,25 +134435,12 @@
       },
       {
        "line": 84,
-       "name": "Inner",
-       "qualname": "Outer.Inner",
+       "name": "Before",
+       "qualname": "Unbound.Before",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 84,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 85,
-       "name": "Of",
-       "qualname": "Outer.Inner.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 85,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132136,7 +134448,7 @@
        ],
        "base_names": [
         {
-         "line": 85,
+         "line": 84,
          "col": 17,
          "parts": [
           "Colour"
@@ -132145,31 +134457,33 @@
        ]
       },
       {
-       "line": 88,
-       "name": "method",
-       "qualname": "Outer.Inner.method",
+       "line": 89,
+       "name": "Of",
+       "qualname": "Unbound.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 88,
+       "first_line": 89,
        "type_params": [],
-       "kind": "function",
-       "async": false,
-       "params": [
-        {
-         "name": "self",
-         "kind": "arg",
-         "annotation": null,
-         "default": false
-        }
+       "kind": "class",
+       "bases": [
+        "Colour"
        ],
-       "returns": "\"Colour\""
+       "base_names": [
+        {
+         "line": 89,
+         "col": 13,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
       },
       {
        "line": 92,
-       "name": "Private",
-       "qualname": "Private",
-       "in_class": false,
+       "name": "Colour",
+       "qualname": "Unbound.Colour",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
        "first_line": 92,
@@ -132179,72 +134493,59 @@
        "base_names": []
       },
       {
-       "line": 93,
-       "name": "__Base",
-       "qualname": "Private.__Base",
+       "line": 95,
+       "name": "Again",
+       "qualname": "Unbound.Again",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 93,
-       "type_params": [],
-       "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 96,
-       "name": "Of",
-       "qualname": "Private.Of",
-       "in_class": true,
-       "decorators": [],
-       "decorator_names": [],
-       "first_line": 96,
+       "first_line": 95,
        "type_params": [],
        "kind": "class",
        "bases": [
-        "__Base"
+        "Colour"
        ],
        "base_names": [
         {
-         "line": 96,
-         "col": 13,
+         "line": 95,
+         "col": 16,
          "parts": [
-          "__Base"
+          "Colour"
          ]
         }
        ]
       },
       {
-       "line": 100,
-       "name": "Decorated",
-       "qualname": "Decorated",
-       "in_class": false,
+       "line": 112,
+       "name": "Caught",
+       "qualname": "Unbound.Caught",
+       "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 112,
        "type_params": [],
        "kind": "class",
-       "bases": [],
-       "base_names": []
-      },
-      {
-       "line": 102,
-       "name": "size",
-       "qualname": "Decorated.size",
-       "in_class": true,
-       "decorators": [
-        "property"
+       "bases": [
+        "Kind"
        ],
-       "decorator_names": [
+       "base_names": [
         {
-         "line": 101,
-         "col": 5,
+         "line": 112,
+         "col": 17,
          "parts": [
-          "property"
+          "Kind"
          ]
         }
-       ],
-       "first_line": 101,
+       ]
+      },
+      {
+       "line": 120,
+       "name": "inner",
+       "qualname": "Unbound.inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 120,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -132259,7 +134560,206 @@
        "returns": null
       },
       {
-       "line": 106,
+       "line": 125,
+       "name": "Kept",
+       "qualname": "Unbound.Kept",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 125,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Plain"
+       ],
+       "base_names": [
+        {
+         "line": 125,
+         "col": 15,
+         "parts": [
+          "Plain"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 129,
+       "name": "Outer",
+       "qualname": "Outer",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 129,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 130,
+       "name": "Colour",
+       "qualname": "Outer.Colour",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 130,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 133,
+       "name": "Inner",
+       "qualname": "Outer.Inner",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 133,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 134,
+       "name": "Of",
+       "qualname": "Outer.Inner.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 134,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Colour"
+       ],
+       "base_names": [
+        {
+         "line": 134,
+         "col": 17,
+         "parts": [
+          "Colour"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 137,
+       "name": "method",
+       "qualname": "Outer.Inner.method",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 137,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": "\"Colour\""
+      },
+      {
+       "line": 141,
+       "name": "Private",
+       "qualname": "Private",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 141,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 142,
+       "name": "__Base",
+       "qualname": "Private.__Base",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 142,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 145,
+       "name": "Of",
+       "qualname": "Private.Of",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 145,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "__Base"
+       ],
+       "base_names": [
+        {
+         "line": 145,
+         "col": 13,
+         "parts": [
+          "__Base"
+         ]
+        }
+       ]
+      },
+      {
+       "line": 149,
+       "name": "Decorated",
+       "qualname": "Decorated",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 149,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 151,
+       "name": "size",
+       "qualname": "Decorated.size",
+       "in_class": true,
+       "decorators": [
+        "property"
+       ],
+       "decorator_names": [
+        {
+         "line": 150,
+         "col": 5,
+         "parts": [
+          "property"
+         ]
+        }
+       ],
+       "first_line": 150,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 155,
        "name": "size",
        "qualname": "Decorated.size",
        "in_class": true,
@@ -132268,7 +134768,7 @@
        ],
        "decorator_names": [
         {
-         "line": 105,
+         "line": 154,
          "col": 5,
          "parts": [
           "size",
@@ -132276,7 +134776,7 @@
          ]
         }
        ],
-       "first_line": 105,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -132297,39 +134797,39 @@
        "returns": null
       },
       {
-       "line": 112,
+       "line": 161,
        "name": "Generics",
        "qualname": "Generics",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 112,
+       "first_line": 161,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 113,
+       "line": 162,
        "name": "Base",
        "qualname": "Generics.Base",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 113,
+       "first_line": 162,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 116,
+       "line": 165,
        "name": "Of",
        "qualname": "Generics.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 116,
+       "first_line": 165,
        "type_params": [
         {
          "name": "S",
@@ -132344,7 +134844,7 @@
        ],
        "base_names": [
         {
-         "line": 116,
+         "line": 165,
          "col": 16,
          "parts": [
           "Base"
@@ -132353,13 +134853,13 @@
        ]
       },
       {
-       "line": 120,
+       "line": 169,
        "name": "function",
        "qualname": "function",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 120,
+       "first_line": 169,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -132367,13 +134867,13 @@
        "returns": null
       },
       {
-       "line": 121,
+       "line": 170,
        "name": "Local",
        "qualname": "function.<locals>.Local",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 121,
+       "first_line": 170,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132381,7 +134881,7 @@
        ],
        "base_names": [
         {
-         "line": 121,
+         "line": 170,
          "col": 16,
          "parts": [
           "Enum"
@@ -132390,13 +134890,13 @@
        ]
       },
       {
-       "line": 124,
+       "line": 173,
        "name": "make",
        "qualname": "function.<locals>.make",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 124,
+       "first_line": 173,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -132404,26 +134904,26 @@
        "returns": null
       },
       {
-       "line": 127,
+       "line": 176,
        "name": "Given",
        "qualname": "function.<locals>.make.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 127,
+       "first_line": 176,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 132,
+       "line": 181,
        "name": "early",
        "qualname": "function.<locals>.early",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 132,
+       "first_line": 181,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -132431,13 +134931,13 @@
        "returns": null
       },
       {
-       "line": 133,
+       "line": 182,
        "name": "Of",
        "qualname": "function.<locals>.early.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 133,
+       "first_line": 182,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132445,7 +134945,7 @@
        ],
        "base_names": [
         {
-         "line": 133,
+         "line": 182,
          "col": 17,
          "parts": [
           "Later"
@@ -132454,39 +134954,39 @@
        ]
       },
       {
-       "line": 138,
+       "line": 187,
        "name": "Later",
        "qualname": "function.<locals>.Later",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 138,
+       "first_line": 187,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 141,
+       "line": 190,
        "name": "Given",
        "qualname": "function.<locals>.Given",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 141,
+       "first_line": 190,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 144,
+       "line": 193,
        "name": "Of",
        "qualname": "function.<locals>.Of",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 144,
+       "first_line": 193,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132495,14 +134995,14 @@
        ],
        "base_names": [
         {
-         "line": 144,
+         "line": 193,
          "col": 13,
          "parts": [
           "Local"
          ]
         },
         {
-         "line": 144,
+         "line": 193,
          "col": 20,
          "parts": [
           "Given"
@@ -132511,39 +135011,39 @@
        ]
       },
       {
-       "line": 147,
+       "line": 196,
        "name": "Held",
        "qualname": "function.<locals>.Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 147,
+       "first_line": 196,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 148,
+       "line": 197,
        "name": "Local",
        "qualname": "function.<locals>.Held.Local",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 197,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 151,
+       "line": 200,
        "name": "Of",
        "qualname": "function.<locals>.Held.Of",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 151,
+       "first_line": 200,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132551,7 +135051,7 @@
        ],
        "base_names": [
         {
-         "line": 151,
+         "line": 200,
          "col": 17,
          "parts": [
           "Local"
@@ -132560,13 +135060,13 @@
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "name": "Too",
        "qualname": "function.<locals>.Held.Too",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 154,
+       "first_line": 203,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132574,7 +135074,7 @@
        ],
        "base_names": [
         {
-         "line": 154,
+         "line": 203,
          "col": 18,
          "parts": [
           "Given"
@@ -132583,13 +135083,13 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "name": "Repository",
        "qualname": "Repository",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 160,
+       "first_line": 209,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132599,14 +135099,14 @@
        ],
        "base_names": [
         {
-         "line": 160,
+         "line": 209,
          "col": 17,
          "parts": [
           "Generic"
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 29,
          "parts": [
           "app",
@@ -132615,7 +135115,7 @@
          ]
         },
         {
-         "line": 160,
+         "line": 209,
          "col": 50,
          "parts": [
           "typing",
@@ -132625,13 +135125,13 @@
        ]
       },
       {
-       "line": 164,
+       "line": 213,
        "name": "Orders",
        "qualname": "Orders",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 164,
+       "first_line": 213,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132641,14 +135141,14 @@
        ],
        "base_names": [
         {
-         "line": 164,
+         "line": 213,
          "col": 13,
          "parts": [
           "Repository"
          ]
         },
         {
-         "line": 164,
+         "line": 213,
          "col": 31,
          "parts": [
           "Repository"
@@ -132657,13 +135157,13 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "name": "Taken",
        "qualname": "Taken",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 168,
+       "first_line": 217,
        "type_params": [],
        "kind": "class",
        "bases": [
@@ -132673,7 +135173,7 @@
        ],
        "base_names": [
         {
-         "line": 168,
+         "line": 217,
          "col": 12,
          "parts": [
           "app",
@@ -132838,14 +135338,66 @@
        "first": true
       },
       {
-       "line": 109,
+       "line": 100,
        "col": 4,
-       "name": "sizes",
-       "qualname": "Decorated.sizes",
+       "name": "size",
+       "qualname": "Unbound.size",
        "annotation": null,
        "has_value": true,
        "in_class": true,
-       "class": 24,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 102,
+       "col": 8,
+       "name": "twice",
+       "qualname": "Unbound.twice",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 104,
+       "col": 4,
+       "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 106,
+       "col": 4,
+       "name": "Kind",
+       "qualname": "Unbound.Kind",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 115,
+       "col": 4,
+       "name": "__Tone",
+       "qualname": "Unbound.__Tone",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
        "made_by": null,
        "annotated": false,
        "first": true
@@ -132854,11 +135406,50 @@
        "line": 117,
        "col": 8,
        "name": "held",
+       "qualname": "Unbound.held",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 123,
+       "col": 4,
+       "name": "Plain",
+       "qualname": "Unbound.Plain",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 16,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 158,
+       "col": 4,
+       "name": "sizes",
+       "qualname": "Decorated.sizes",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 33,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 166,
+       "col": 8,
+       "name": "held",
        "qualname": "Generics.Of.held",
        "annotation": "Base",
        "has_value": false,
        "in_class": true,
-       "class": 29,
+       "class": 38,
        "made_by": null,
        "annotated": true,
        "first": true
@@ -132892,7 +135483,29 @@
        ]
       },
       {
-       "line": 89,
+       "line": 108,
+       "col": 14,
+       "callee": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "text": null,
+       "arguments": [
+        {
+         "name": null,
+         "kind": "positional",
+         "value": "Kind"
+        }
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 138,
        "col": 19,
        "callee": "Colour",
        "parts": [
@@ -132910,7 +135523,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "callee": "property",
        "parts": [
@@ -132927,7 +135540,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "callee": "size.setter",
        "parts": [
@@ -132945,11 +135558,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "callee": "range",
        "parts": [
@@ -132971,7 +135584,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "callee": "make",
        "parts": [
@@ -133316,7 +135929,258 @@
        ]
       },
       {
-       "line": 85,
+       "line": 84,
+       "col": 17,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 89,
+       "col": 13,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17
+       ]
+      },
+      {
+       "line": 95,
+       "col": 16,
+       "name": "Colour",
+       "parts": [
+        "Colour"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Colour",
+       "declined": null,
+       "imports": [
+        5
+       ],
+       "own_defs": [
+        17,
+        20
+       ]
+      },
+      {
+       "line": 101,
+       "col": 7,
+       "name": "flag",
+       "parts": [
+        "flag"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 102,
+       "col": 16,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 104,
+       "col": 11,
+       "name": "size",
+       "parts": [
+        "size"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "size",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 106,
+       "col": 11,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 108,
+       "col": 14,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 108,
+       "col": 23,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 109,
+       "col": 11,
+       "name": "KeyError",
+       "parts": [
+        "KeyError"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "KeyError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 112,
+       "col": 17,
+       "name": "Kind",
+       "parts": [
+        "Kind"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Kind",
+       "declined": null,
+       "imports": [
+        6
+       ],
+       "aliases": [
+        26
+       ]
+      },
+      {
+       "line": 115,
+       "col": 13,
+       "name": "Tone",
+       "parts": [
+        "Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "app.kinds.Tone",
+       "declined": null,
+       "imports": [
+        8
+       ],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 117,
+       "col": 15,
+       "name": "__Tone",
+       "parts": [
+        "__Tone"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__Tone",
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        31
+       ]
+      },
+      {
+       "line": 123,
+       "col": 12,
+       "name": "Enum",
+       "parts": [
+        "Enum"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "enum.Enum",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 125,
+       "col": 15,
+       "name": "Plain",
+       "parts": [
+        "Plain"
+       ],
+       "scope": "top/Unbound",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "in_its_class": true,
+       "aliases": [
+        33
+       ]
+      },
+      {
+       "line": 134,
        "col": 17,
        "name": "Colour",
        "parts": [
@@ -133332,7 +136196,7 @@
        ]
       },
       {
-       "line": 89,
+       "line": 138,
        "col": 19,
        "name": "Colour",
        "parts": [
@@ -133348,7 +136212,7 @@
        ]
       },
       {
-       "line": 96,
+       "line": 145,
        "col": 13,
        "name": "__Base",
        "parts": [
@@ -133362,11 +136226,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        22
+        31
        ]
       },
       {
-       "line": 101,
+       "line": 150,
        "col": 5,
        "name": "property",
        "parts": [
@@ -133380,7 +136244,7 @@
        "imports": []
       },
       {
-       "line": 105,
+       "line": 154,
        "col": 5,
        "name": "size.setter",
        "parts": [
@@ -133395,11 +136259,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        25
+        34
        ]
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 13,
        "name": "size",
        "parts": [
@@ -133413,7 +136277,7 @@
        "imports": []
       },
       {
-       "line": 109,
+       "line": 158,
        "col": 27,
        "name": "range",
        "parts": [
@@ -133427,7 +136291,7 @@
        "imports": []
       },
       {
-       "line": 116,
+       "line": 165,
        "col": 16,
        "name": "Base",
        "parts": [
@@ -133441,11 +136305,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        28
+        37
        ]
       },
       {
-       "line": 117,
+       "line": 166,
        "col": 14,
        "name": "Base",
        "parts": [
@@ -133459,7 +136323,7 @@
        "imports": []
       },
       {
-       "line": 121,
+       "line": 170,
        "col": 16,
        "name": "Enum",
        "parts": [
@@ -133475,7 +136339,7 @@
        ]
       },
       {
-       "line": 130,
+       "line": 179,
        "col": 15,
        "name": "Local",
        "parts": [
@@ -133488,11 +136352,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 133,
+       "line": 182,
        "col": 17,
        "name": "Later",
        "parts": [
@@ -133505,11 +136369,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        36
+        45
        ]
       },
       {
-       "line": 136,
+       "line": 185,
        "col": 15,
        "name": "Of",
        "parts": [
@@ -133522,11 +136386,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        35
+        44
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 13,
        "name": "Local",
        "parts": [
@@ -133539,11 +136403,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        31
+        40
        ]
       },
       {
-       "line": 144,
+       "line": 193,
        "col": 20,
        "name": "Given",
        "parts": [
@@ -133556,12 +136420,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 151,
+       "line": 200,
        "col": 17,
        "name": "Local",
        "parts": [
@@ -133575,11 +136439,11 @@
        "imports": [],
        "in_its_class": true,
        "own_defs": [
-        40
+        49
        ]
       },
       {
-       "line": 154,
+       "line": 203,
        "col": 18,
        "name": "Given",
        "parts": [
@@ -133592,12 +136456,12 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        33,
-        37
+        42,
+        46
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 11,
        "name": "Of",
        "parts": [
@@ -133610,11 +136474,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        38
+        47
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 15,
        "name": "Held",
        "parts": [
@@ -133627,11 +136491,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        39
+        48
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 21,
        "name": "make",
        "parts": [
@@ -133644,11 +136508,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        32
+        41
        ]
       },
       {
-       "line": 157,
+       "line": 206,
        "col": 27,
        "name": "early",
        "parts": [
@@ -133661,11 +136525,11 @@
        "declined": null,
        "imports": [],
        "own_defs": [
-        34
+        43
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 17,
        "name": "Generic",
        "parts": [
@@ -133681,7 +136545,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 25,
        "name": "T",
        "parts": [
@@ -133701,7 +136565,7 @@
        "held_alone": true
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 29,
        "name": "app.bases.Base",
        "parts": [
@@ -133719,7 +136583,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 44,
        "name": "int",
        "parts": [
@@ -133733,7 +136597,7 @@
        "imports": []
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 50,
        "name": "typing.Protocol",
        "parts": [
@@ -133750,7 +136614,7 @@
        ]
       },
       {
-       "line": 160,
+       "line": 209,
        "col": 66,
        "name": "T",
        "parts": [
@@ -133770,7 +136634,7 @@
        "held_alone": true
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 13,
        "name": "Repository",
        "parts": [
@@ -133784,7 +136648,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 24,
        "name": "int",
        "parts": [
@@ -133798,7 +136662,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 31,
        "name": "Repository",
        "parts": [
@@ -133812,7 +136676,7 @@
        "imports": []
       },
       {
-       "line": 164,
+       "line": 213,
        "col": 63,
        "name": "type",
        "parts": [
@@ -133826,7 +136690,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 12,
        "name": "app.bases.held",
        "parts": [
@@ -133844,7 +136708,7 @@
        ]
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 40,
        "name": "make",
        "parts": [
@@ -133858,7 +136722,7 @@
        "imports": []
       },
       {
-       "line": 168,
+       "line": 217,
        "col": 52,
        "name": "Plain",
        "parts": [
@@ -133872,7 +136736,29 @@
        "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 109,
+       "col": 4,
+       "type": "KeyError",
+       "name": "Kind",
+       "star": false,
+       "catches": [
+        {
+         "line": 109,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
+       ],
+       "body": "pass",
+       "within": "Unbound",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [],
@@ -134067,6 +136953,14 @@
         "flags": [
          "imported",
          "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Unbound",
+        "flags": [
+         "assigned",
          "local",
          "global"
         ]
@@ -134457,8 +137351,214 @@
        },
        {
         "kind": "class",
-        "name": "Outer",
+        "name": "Unbound",
         "line": 80,
+        "symbols": [
+         {
+          "name": "Again",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Before",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Caught",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Colour",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Enum",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kept",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "KeyError",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Kind",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Of",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "Plain",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "_Unbound__Tone",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "flag",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "held",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "size",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "twice",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 81,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Before",
+          "line": 84,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Of",
+          "line": 89,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Colour",
+          "line": 92,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Again",
+          "line": 95,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Caught",
+          "line": 112,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 120,
+          "symbols": [
+           {
+            "name": "Plain",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "class",
+          "name": "Kept",
+          "line": 125,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Outer",
+        "line": 129,
         "symbols": [
          {
           "name": "Colour",
@@ -134479,14 +137579,14 @@
          {
           "kind": "class",
           "name": "Colour",
-          "line": 81,
+          "line": 130,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Inner",
-          "line": 84,
+          "line": 133,
           "symbols": [
            {
             "name": "Colour",
@@ -134514,14 +137614,14 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 85,
+            "line": 134,
             "symbols": [],
             "children": []
            },
            {
             "kind": "function",
             "name": "method",
-            "line": 88,
+            "line": 137,
             "symbols": [
              {
               "name": "Colour",
@@ -134547,7 +137647,7 @@
        {
         "kind": "class",
         "name": "Private",
-        "line": 92,
+        "line": 141,
         "symbols": [
          {
           "name": "Of",
@@ -134569,14 +137669,14 @@
          {
           "kind": "class",
           "name": "__Base",
-          "line": 93,
+          "line": 142,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 96,
+          "line": 145,
           "symbols": [],
           "children": []
          }
@@ -134585,7 +137685,7 @@
        {
         "kind": "class",
         "name": "Decorated",
-        "line": 100,
+        "line": 149,
         "symbols": [
          {
           "name": "_",
@@ -134628,7 +137728,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 102,
+          "line": 151,
           "symbols": [
            {
             "name": "self",
@@ -134643,7 +137743,7 @@
          {
           "kind": "function",
           "name": "size",
-          "line": 106,
+          "line": 155,
           "symbols": [
            {
             "name": "self",
@@ -134667,7 +137767,7 @@
        {
         "kind": "class",
         "name": "Generics",
-        "line": 112,
+        "line": 161,
         "symbols": [
          {
           "name": "Base",
@@ -134688,14 +137788,14 @@
          {
           "kind": "class",
           "name": "Base",
-          "line": 113,
+          "line": 162,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 116,
+          "line": 165,
           "symbols": [
            {
             "name": "held",
@@ -134712,7 +137812,7 @@
        {
         "kind": "function",
         "name": "function",
-        "line": 120,
+        "line": 169,
         "symbols": [
          {
           "name": "Enum",
@@ -134781,14 +137881,14 @@
          {
           "kind": "class",
           "name": "Local",
-          "line": 121,
+          "line": 170,
           "symbols": [],
           "children": []
          },
          {
           "kind": "function",
           "name": "make",
-          "line": 124,
+          "line": 173,
           "symbols": [
            {
             "name": "Given",
@@ -134810,7 +137910,7 @@
            {
             "kind": "class",
             "name": "Given",
-            "line": 127,
+            "line": 176,
             "symbols": [],
             "children": []
            }
@@ -134819,7 +137919,7 @@
          {
           "kind": "function",
           "name": "early",
-          "line": 132,
+          "line": 181,
           "symbols": [
            {
             "name": "Later",
@@ -134841,7 +137941,7 @@
            {
             "kind": "class",
             "name": "Of",
-            "line": 133,
+            "line": 182,
             "symbols": [],
             "children": []
            }
@@ -134850,28 +137950,28 @@
          {
           "kind": "class",
           "name": "Later",
-          "line": 138,
+          "line": 187,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Given",
-          "line": 141,
+          "line": 190,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Of",
-          "line": 144,
+          "line": 193,
           "symbols": [],
           "children": []
          },
          {
           "kind": "class",
           "name": "Held",
-          "line": 147,
+          "line": 196,
           "symbols": [
            {
             "name": "Given",
@@ -134907,21 +138007,21 @@
            {
             "kind": "class",
             "name": "Local",
-            "line": 148,
+            "line": 197,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Of",
-            "line": 151,
+            "line": 200,
             "symbols": [],
             "children": []
            },
            {
             "kind": "class",
             "name": "Too",
-            "line": 154,
+            "line": 203,
             "symbols": [],
             "children": []
            }
@@ -134932,21 +138032,21 @@
        {
         "kind": "class",
         "name": "Repository",
-        "line": 160,
+        "line": 209,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Orders",
-        "line": 164,
+        "line": 213,
         "symbols": [],
         "children": []
        },
        {
         "kind": "class",
         "name": "Taken",
-        "line": 168,
+        "line": 217,
         "symbols": [],
         "children": []
        }

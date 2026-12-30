@@ -188,6 +188,10 @@ struct Node {
     /// Of a class: each name that a statement directly in its body binds, by where the first of them ends. From there on the
     /// name is the class's, and until then it is the one around it.
     settled: BTreeMap<String, TextSize>,
+    /// Each name that a `del` or the end of an `except … as` unbinds, by where the first is written; of a class, by where the
+    /// statement of its body that holds it starts, for a loop comes back to what is above the `del`. From there on the name
+    /// may be the one around the class again.
+    unbound: BTreeMap<String, TextSize>,
     /// Its annotation scope among its children (3.14 on), for its annotated assignments.
     annotate: Option<usize>,
     /// A module with a `*` import: a name it does not bind may come from it.
@@ -346,6 +350,7 @@ impl Node {
             imports: BTreeMap::new(),
             assigned: BTreeMap::new(),
             settled: BTreeMap::new(),
+            unbound: BTreeMap::new(),
             annotate: None,
             star: false,
             names: Vec::new(),
@@ -830,6 +835,10 @@ impl Walk<'_> {
             walk.enter(Node::new(Block::Class, name.clone(), line), |walk| {
                 walk.current.settled = walk.settled_in(&class.body);
                 walk.visit_body(&class.body);
+                for at in walk.current.unbound.values_mut() {
+                    let holds = |stmt: &&Stmt| stmt.range().contains(*at);
+                    *at = class.body.iter().find(holds).map_or(*at, Ranged::start);
+                }
             });
         });
         self.private = outer;
@@ -1046,6 +1055,7 @@ impl Walk<'_> {
             context => {
                 if context == ExprContext::Del {
                     self.shadows_debug(id, true, name.start());
+                    self.unbinds(id, name.start());
                 }
                 self.mark(id, name.start(), |u| u.assigned = true);
             }
@@ -1118,6 +1128,12 @@ impl Walk<'_> {
             }
         }
         settled
+    }
+
+    /// Takes in that the statement at `at` unbinds `name` in the scope being read.
+    fn unbinds(&mut self, name: &str, at: TextSize) {
+        let name = self.mangle(name);
+        self.current.unbound.entry(name).or_insert(at);
     }
 
     /// Gives the name `name` what an assignment here gives it, in the scope whose name it binds: as an import does, or
@@ -1806,6 +1822,7 @@ impl<'a> Visitor<'a> for Walk<'_> {
         clause.type_.iter().for_each(|type_| self.visit_expr(type_));
         if let Some(name) = &clause.name {
             self.mark(name.id.as_str(), clause.start(), |u| u.assigned = true);
+            self.unbinds(name.id.as_str(), clause.start());
         }
         self.visit_body(&clause.body);
     }

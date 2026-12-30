@@ -43,11 +43,17 @@ Task 2 of [plan 1235](../../plans/1235-eess-py-a-class-is-a-subject-of-its-own.m
 - **Two facts of each read of a name**, compared with CPython's on four versions: `in_its_class`, a statement directly in the class's body has bound the name by then, so that nothing around the class is read; and `own_defs`, the definitions
   of that body, or of the function, which the name may be.
 - **`names/` reads a class's own name as it reads a function's:** none of the module's, whatever the module calls by it. What the body defines has its name, `module.Outer.Inner`; a rule may ask by it, but for a method, which `not_call` refuses as before (a function whose first parameter is `self`).
-- **A definition under a condition** (`if …:` in the class's body) leaves two: the class's and the module's. A rule that names one of them is told that it is not known.
+- **A definition under a condition** (`if …:` in the class's body) leaves two: the class's and the module's. What the module imports by the name is reported as before; a rule that names what the module defines is told that it is not known.
+- **A name that is unbound again** (`del run`, or the end of an `except … as run:`, at any depth in the body) may be either from the first statement on that holds one, and from its start, for a loop comes back to what is above the `del`.
+  The review of the first build found this: `def run…; del run; run()` calls the module's `run`, and had gone quiet.
 
 [Bug 0880](../0880-an-import-in-a-class-s-body-is-read-as-the-module-s-own.md) is another path to a kindred fault, what another module takes of this one, and stays open.
 
-**What it leaves open.** Only a statement that stands directly in the class's body binds a name for certain; one within a `with`, a loop or a `try` does not, and there both are read. A `del` in a class's body is not followed.
+**What it leaves open.** Only a statement that stands directly in the class's body binds a name for certain; one within a `with`, a loop or a `try` does not, and there both are read. Three shapes stay as they were in 1.1.3:
+
+- `run()` above a `from other import run` of the same body is passed over, though Python calls the module's there.
+- From Python 3.14 on an annotation is read once the body has run, so `x: run` above the class's own `def run` is the class's. `not_read("subprocess.run")` reports it. One below the `def` is read as the class's on every version.
+- `have_type_hints()` asks no hint where a base may be one of two classes and one is an enumeration (`if …: class Colour: …`, then `class Of(Colour)`).
 
 ## Verification
 

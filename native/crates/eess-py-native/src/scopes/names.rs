@@ -618,13 +618,15 @@ fn defined_in(read: [Option<usize>; 2], occurrence: &Occurrence, chain: &[&Node]
     given.collect()
 }
 
-/// Whether `scope`, a class's body, has bound the name of `occurrence` where that is written: a name of its own, and none that
-/// it declares `global` or `nonlocal`.
+/// Whether `scope`, a class's body, has bound the name of `occurrence` where that is written, and no statement has unbound it
+/// since: a name of its own, and none that it declares `global` or `nonlocal`.
 fn is_settled(scope: &Node, occurrence: &Occurrence) -> bool {
     let bound = scope.settled.get(&occurrence.name);
     let used = scope.uses.get(&occurrence.name);
     let is_another = used.is_some_and(|used| used.nonlocal || used.declared_global);
-    !is_another && bound.is_some_and(|end| *end <= occurrence.at)
+    let unbound = scope.unbound.get(&occurrence.name);
+    let is_unbound = unbound.is_some_and(|start| *start <= occurrence.at);
+    !is_another && !is_unbound && bound.is_some_and(|end| *end <= occurrence.at)
 }
 
 /// The scope of `chain` at `index`, the module when there is none.

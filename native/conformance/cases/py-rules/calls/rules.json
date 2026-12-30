@@ -1589,6 +1589,92 @@
    }
   },
   {
+   "name": "a name a class binds and unbinds again",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "unbound.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the module's import, as Python calls it, once a statement of the class's body may have unbound the class's own",
+    "because": [
+     {
+      "file": "runs/unbound.py",
+      "line": 10,
+      "says": [
+       "`getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/unbound.py",
+      "line": 19,
+      "says": [
+       "`getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/unbound.py",
+      "line": 30,
+      "says": [
+       "`getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/unbound.py",
+      "line": 38,
+      "says": [
+       "`getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a function of a class's body by its name",
    "plan": {
     "chain": [

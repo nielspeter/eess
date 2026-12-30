@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "4657a6ea5be146dc89b1446748af773a08c992807e811fb3e07bae3f1ce21ebc",
-  "fixture": "fd2a0629700a601ebff5fd89b7474d97c61d54cb3c49fcf4deb741cef62f5db0"
+  "rules.json": "0dc6b9cbb3493777028bef664425f6add47234eb14c3cd9a195819cfe2361f2d",
+  "fixture": "e29575f7b00005dc8c88b0decdbe930b1d5923512f2ec96101766ff8238e4d8f"
  },
  "rules": [
   "calls by each import",
@@ -34,6 +34,7 @@
   "a builtin no star import binds",
   "names of other scopes",
   "a name a class binds too",
+  "a name a class binds and unbinds again",
   "a function of a class's body by its name",
   "a function of the module's where a class has one of the name",
   "a builtin's name that the module binds",
@@ -368,28 +369,28 @@
  ],
  "compared": {
   "3.12": {
-   "bound": 3196,
+   "bound": 3200,
    "raised": 96,
    "skipped": 68,
    "excused": 0,
    "calls": 45
   },
   "3.13": {
-   "bound": 3196,
+   "bound": 3200,
    "raised": 96,
    "skipped": 68,
    "excused": 0,
    "calls": 45
   },
   "3.14": {
-   "bound": 3195,
+   "bound": 3199,
    "raised": 96,
    "skipped": 69,
    "excused": 0,
    "calls": 45
   },
   "3.15": {
-   "bound": 3195,
+   "bound": 3199,
    "raised": 96,
    "skipped": 69,
    "excused": 0,
@@ -3034,7 +3035,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 165,
+     "examined": 176,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -3300,6 +3301,60 @@
        "file": "runs/classes.py",
        "element": "getenv",
        "line": 12,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
        "message": "`getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -13099,7 +13154,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 165,
+     "examined": 176,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -13365,6 +13420,60 @@
        "file": "runs/classes.py",
        "element": "getenv",
        "line": 12,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
        "message": "`getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -23189,7 +23298,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 165,
+     "examined": 176,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -23455,6 +23564,60 @@
        "file": "runs/classes.py",
        "element": "getenv",
        "line": 12,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
        "message": "`getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -33291,7 +33454,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 165,
+     "examined": 176,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -33557,6 +33720,60 @@
        "file": "runs/classes.py",
        "element": "getenv",
        "line": 12,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
        "message": "`getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,

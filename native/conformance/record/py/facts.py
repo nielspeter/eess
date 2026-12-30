@@ -402,13 +402,27 @@ def has_ended(stmt, place):
     return (stmt.end_lineno, stmt.end_col_offset) <= place
 
 
+def unbinds(stmt, wanted, private):
+    # Whether a statement of a class's body unbinds the name, at any depth in it: a `del`, or the end of an `except … as`.
+    for each in statements([stmt]):
+        names = [clause.name for clause in getattr(each, "handlers", []) if clause.name]
+        if isinstance(each, ast.Delete):
+            names += [name.id for target in each.targets for name in ast.walk(target) if isinstance(name, ast.Name) and isinstance(name.ctx, ast.Del)]
+        if wanted in {mangle(name, private) for name in names}:
+            return True
+    return False
+
+
 def settled(binder, wanted, place):
     # Whether a statement directly in a class's body has bound the name before `place`: one in an `if`, a loop or a `try` may
-    # not have run.
+    # not have run. From the first statement on that may unbind it, what is around the class may be read again; from its start,
+    # for a loop comes back to what is above the `del`.
     _, node = binder
     if not isinstance(node, ast.ClassDef):
         return False
     if any(isinstance(stmt, (ast.Global, ast.Nonlocal)) and wanted in {mangle(name, node.name) for name in stmt.names} for stmt in statements(node.body)):
+        return False
+    if any((stmt.lineno, stmt.col_offset) <= place and unbinds(stmt, wanted, node.name) for stmt in node.body):
         return False
     for stmt in node.body:
         if isinstance(stmt, DEFINITIONS):

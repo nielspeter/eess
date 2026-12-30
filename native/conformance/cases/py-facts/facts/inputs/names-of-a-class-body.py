@@ -77,6 +77,55 @@ class Perhaps:
         pass
 
 
+class Unbound:
+    class Colour:
+        pass
+
+    class Before(Colour):  # the class's
+        pass
+
+    del Colour
+
+    class Of(Colour):  # the import
+        pass
+
+    class Colour:
+        pass
+
+    class Again(Colour):  # the class's, and read as either: the first `del` ends what is certain
+        pass
+
+    del Colour
+
+    size = 1
+    if flag:
+        twice = size
+        del (size, twice)
+    held = size
+
+    Kind = Plain
+    try:
+        raise KeyError(Kind)
+    except KeyError as Kind:  # unbound where the handler ends
+        pass
+
+    class Caught(Kind):  # the import
+        pass
+
+    __Tone = Tone
+    for Tone in (1, 2):
+        held = __Tone
+        del __Tone, Tone
+
+    def inner(self):
+        del self, Plain  # another scope's
+
+    Plain = Enum
+
+    class Kept(Plain):  # the class's
+        pass
+
+
 class Outer:
     class Colour:
         pass
