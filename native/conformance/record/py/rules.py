@@ -389,18 +389,53 @@ def python_said(count: int) -> str:
     return f"{count} Python file{'' if count == 1 else 's'}"
 
 
+#: What holds Python and is no `.py` file (bug 0931): one of each kind and several of it, in the order a run says them.
+UNREAD = {"a notebook": "notebooks", "a Cython source": "Cython sources", "a `.pyw` file": "`.pyw` files",
+          "a script whose first line names Python": "scripts whose first line names Python",
+          "a file with no suffix that cannot be read": "files with no suffix that cannot be read"}
+ONLY_PY = "eess-py reads only `.py` files"
+
+
+def unread_kind(file: pathlib.Path):
+    """Which of `UNREAD` a file is that is no `.py` file: by its suffix, or, of a name with none, by a `#!` line that names Python."""
+    if "." in file.name:
+        return {"ipynb": "a notebook", "pyx": "a Cython source", "pyw": "a `.pyw` file"}.get(file.name.rpartition(".")[2])
+    try:
+        with file.open("rb") as opened:
+            line = opened.read(256).partition(b"\n")[0]
+    except OSError:
+        return "a file with no suffix that cannot be read"
+    return "a script whose first line names Python" if re.match(rb"#!.*python", line, re.DOTALL) else None
+
+
+def is_unread(left: dict) -> bool:
+    return left["reason"].endswith(ONLY_PY)
+
+
+def not_read(project: dict, left_out: list) -> str:
+    """What a run says of the files that hold Python and are no `.py` file: each kind with its count and its first three."""
+    kinds = []
+    for one, many in UNREAD.items():
+        names = [f"`{from_cwd(project, left['path'])}`" for left in left_out if left["reason"] == f"{one}: {ONLY_PY}"]
+        if names:
+            named = ", ".join(names[:3] + [f"and {len(names) - 3} more"] * (len(names) > 3))
+            kinds.append(f"{f'{len(names)} {many}' if len(names) > 1 else '1' + one[1:]} ({named})")
+    return f"; not read, for {ONLY_PY}: {', '.join(kinds)}" if kinds else ""
+
+
 def no_python(project: dict, left_out: list) -> str:
     """Why a project whose walk kept no Python file is one: what the walk left out that holds a Python file or may, the first
-    eight, then how many more."""
+    eight, then how many more, and what holds Python and is no `.py` file."""
     ignored = "the project's ignore"
-    held = [left for left in left_out if left.get("files") != 0]
+    held = [left for left in left_out if left.get("files") != 0 and not is_unread(left)]
     at = lambda left: left["path"] if left["reason"] == ignored else from_cwd(project, left["path"])  # noqa: E731
     said = lambda left: (', ' + python_said(left['files']) if 'files' in left  # noqa: E731
                          else f", more than {left['moreThan']} entries, not counted" if 'moreThan' in left else '')
     items = [f"`{at(left)}` ({left['reason']}{said(left)})" for left in held]
     items = items[:8] + [f"and {len(items) - 8} more"] * (len(items) > 8)
     nothing = f"No Python file lies under the project's root `{project.get('root', '.')}`"
-    return f"{nothing} but in what the walk leaves out: {', '.join(items)}." if items else f"{nothing}."
+    left = f" but in what the walk leaves out: {', '.join(items)}" if items else ""
+    return f"{nothing}{left}{not_read(project, left_out)}."
 
 
 def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, roots: list):
@@ -510,13 +545,18 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
         for gone in left_out:
             if name == gone["path"] or name.startswith(gone["path"] + "/"):
                 return None, {"refusedFor": "the walk cannot enter it", "path": f"`{from_cwd(project, name)}`"}
-    kept, passed, ignored = [], {}, {}
-    seen = {"ignored": [], "others": [path for path in files if not path.endswith(".py")], "beside": {}}
+    kept, passed, ignored, unread = [], {}, {}, []
+    seen = {"ignored": [], "others": [], "beside": {}}
     for path in files:
-        if not path.endswith(".py"):
+        kind = None if path.endswith(".py") else unread_kind(root / path)
+        if not path.endswith(".py") and kind is None:
+            seen["others"].append(path)
             continue
         parent = path.rsplit("/", 1)[0] if "/" in path else ""
         beside = beside_the_way(path)
+        if beside is not None and kind is not None:
+            seen["others"].append(path)
+            continue
         if beside is not None:
             ancestor, marker = beside
             reason = (f"{marker}; the walk enters it only toward a folder the rule names" if ancestor == parent
@@ -526,13 +566,16 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             seen["beside"].setdefault(parent, []).append(path)
             continue
         glob = next((g for g in ignore if matches(g, path)), None)
-        if glob is None:
+        if glob is None and kind is None:
             kept.append(path)
+        elif glob is None:
+            unread.append((path, kind))
         else:
             ignored[glob] = ignored.get(glob, 0) + 1
             seen["ignored"].append(path)
     left_out += list(passed.values())
     left_out += [{"path": g, "reason": "the project's ignore", "files": n} for g, n in ignored.items()]
+    left_out += [{"path": path, "reason": f"{kind}: {ONLY_PY}"} for path, kind in unread]
     return (kept, left_out, unreadable, seen), None
 
 
@@ -1015,6 +1058,11 @@ OWNERS = {"stdlib": "stdlib", "thirdParty": "third-party"}
 UNWRITTEN = ("it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a "
              "relative name, a level, or a `fromlist` that is no list of names")
 IMPORTS_BY_NAME = {"importlib.import_module", "importlib.__import__", "__import__", "builtins.__import__", "__builtins__.__import__"}
+# The plugins that pytest imports from its own package by a short name: `builtin_plugins` of `_pytest/config/__init__.py`, of pytest
+# 7.0, 7.4, 8.4, 9.0 and 9.2 together (bug 0775).
+PYTEST_OWN = set("""assertion cacheprovider capture debugging doctest faulthandler fixtures freeze_support helpconfig junitxml legacypath logging
+main mark monkeypatch nose pastebin pytester pytester_assertions python python_path pythonpath recwarn reports runner setuponly setupplan
+skipping stepwise subtests terminal terminalprogress threadexception tmpdir unittest unraisableexception warnings""".split())
 # What Python gives every module, whatever its source binds (`dir(types.ModuleType)` and what the import
 # system sets; a package's `__path__` among it).
 OF_EVERY_MODULE = set(dir(types.ModuleType)) | {
@@ -2117,7 +2165,17 @@ class Project:
         asks it, with the import it makes, as a row of the facts, where the call writes all that Python reads the module from (`__import__`
         with no `level` or `0`; `import_module` with an absolute name, or a relative one and its package as a text), and with no row where
         it does not, which is not known. One given a name that is computed is passed over, as every read that hands such a function on is:
-        the source is judged as it is written (ADR-026 clause 7)."""
+        the source is judged as it is written (ADR-026 clause 7). And each module that a list of texts, or a text, given to `pytest_plugins`
+        names, with its statement: pytest imports it once it has imported this one, so later than this one's own statements (bug 0775)."""
+        for change in facts.get("pytest_plugins", []):
+            for name in change["names"] or []:
+                # pytest refuses a name that begins or ends with a dot, and an empty one.
+                if "" in name.split("."):
+                    continue
+                yield {"line": change["line"], "scope": None}, {
+                    "line": change["line"], "kind": "import", "module": f"_pytest.{name}" if name in PYTEST_OWN else name, "level": 0, "name": None,
+                    "asname": None, "lazy": False, "eager": True, "type_checking": False, "try_import_error": False, "function": False,
+                    "call": f'pytest_plugins = ["{name}"]', "by": (change["line"], name), "by_pytest": name}
         # One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read; a `:=`
         # hands it on besides.
         given_on = {alias["reference"] for alias in facts["aliases"] for each in facts["variables"]
@@ -2262,7 +2320,11 @@ class Project:
             return None
         # Found wrong under each, or not known under each for one reason: one that holds under one order alone is not said as if it held under all (bug 0927).
         if None not in answers and (not any(cause for _, _, cause, *_ in answers) or len({text for _, text, *_ in answers}) == 1):
-            return min(answers)
+            line, text, cause, *rest = min(answers)
+            # pytest asks first which installed plugin has an entry point of that name, which no file of the project says.
+            if "by_pytest" in row and cause and "." not in row["module"]:
+                text = or_else(text, "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`)")
+            return line, text, cause, *rest
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 
     def turns_on_the_roots(self, every: list) -> str:
@@ -2908,7 +2970,7 @@ class Cycles:
             # What is imported for type checking alone never runs.
             if row and row["type_checking"]:
                 continue
-            later = in_a_function(facts["scopes"], read["scope"]) if read else row["function"] or row["lazy"] or self.lazy(facts, row, own, path)
+            later = True if row and "by_pytest" in row else in_a_function(facts["scopes"], read["scope"]) if read else row["function"] or row["lazy"] or self.lazy(facts, row, own, path)
             if later and self.deferred:
                 continue
             line = read["line"] if read else row["line"]
@@ -3787,10 +3849,17 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     ignored = sum(bool(read.match(path)) for path in seen["ignored"])
     if ignored:
         return f"it matches {plural(ignored)} the project's ignore leaves out"
+    unread = [left for left in left_out if is_unread(left) and read.match(left["path"])]
+    if unread:
+        more = f", and {len(unread) - 1} more that are not read" if len(unread) > 1 else ""
+        return (f"it matches no `.py` file, and eess-py reads only those: it matches `{unread[0]['path']}`, "
+                f"{unread[0]['reason'].removesuffix(': ' + ONLY_PY)}{more}")
     # The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
     folder = glob.removeprefix("./").rstrip("/")
     names_kept = bool(folder) and any(path.startswith(folder + "/") for path in files)
     for left in left_out:
+        if is_unread(left):
+            continue
         at, reason = left["path"], left["reason"]
         if "a symbolic link" in reason or reason == "the project's ignore":
             if glob == at or glob.startswith(at + "/"):
@@ -3906,7 +3975,10 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
             if is_broken(glob, root, project, files, left_out, seen):
-                broken.append(f"{name}('{args[0]}'): {why}")
+                # What clears a rule of absence is said to that rule alone.
+                clears = (", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+                          if why.startswith("it matches no `.py` file, and eess-py reads only those") else "")
+                broken.append(f"{name}('{args[0]}'): {why}{clears}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
     for glob in project.get("ignore", []):
@@ -4835,7 +4907,10 @@ def call_as_written(file: str, row: dict) -> str:
     and the level that Python reads it by, each as its own text in the source, so that Python and not this evaluator says what the call
     imports. What Python does not read the import from (`globals`, `locals`, the package of an absolute name) is given as the module's
     own, or none: a name of the file that is bound nowhere in the run would raise for no reason of the import. Of a `fromlist`, the name
-    asked for is then taken of what the call gives, as the statement that the reading stands for takes it."""
+    asked for is then taken of what the call gives, as the statement that the reading stands for takes it. A plugin's module is
+    imported as pytest imports it."""
+    if "by_pytest" in row:
+        return f"import importlib\n_held = importlib.import_module({row['module']!r})"
     line, col, parts, function = row["by"]
     source = pathlib.Path(file).read_text(encoding="utf-8-sig")
     calls = [node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Call) and (node.lineno, node.col_offset) == (line, col)

@@ -3,6 +3,7 @@ published, versioned contract as that is (ADR-011 clause 4): what breaks it is a
 it breaks. A dialect takes the versions of `eess` its npm package takes, and asks `fits()` as it is imported."""
 
 from eess._combined import Combining as Combining
+from eess._engine import Asker as Asker
 from eess._engine import asked as asked
 from eess._engine import register_source_text as register_source_text
 from eess._functions import CannotJudge as CannotJudge
@@ -51,6 +52,7 @@ __all__ = [
     "OURS",
     "TEXT",
     "UNSET",
+    "Asker",
     "CannotJudge",
     "Chain",
     "Combining",

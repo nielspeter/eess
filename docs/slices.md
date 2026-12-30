@@ -58,7 +58,7 @@ A file belongs to one slice: the first whose glob matches it. Globs that overlap
 
 A condition of these slices names them by the keys of this map. `notDependOn('legasy')` names none of them, and nothing would be asked of it, so the rule fails and the finding gives the keys there are. So does a condition that names no slice at all.
 
-`respectLayerOrder()` passes over a name that is no key, so that one order can be kept for several packages, each with some of its layers. **A misspelt layer is passed over too**, and nothing says so while two or more names are left. With fewer than two nothing is compared, and the rule fails.
+`respectLayerOrder()` passes over a name that is no key, so that one order can be kept for several packages, each with some of its layers. **A misspelt layer is passed over too**, and nothing says so while two or more names are left. With fewer than two nothing is compared, and the rule fails, but for a package whose every layer the order names.
 
 Of `matching()` that is not said: its slices are the folders that are there, and `notDependOn('legacy')` may be there for a folder that is gone.
 

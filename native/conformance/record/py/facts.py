@@ -567,6 +567,9 @@ def is_name(expr, name):
 
 
 def string_list(expr, of):
+    # pytest parts a text at its commas (`_pytest/config/__init__.py`, `_get_plugin_specs_as_list`).
+    if of == "pytest_plugins" and isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+        return expr.value.split(",")
     # Python asks of `__lazy_modules__` only whether it holds a name, so a set is one too.
     if not isinstance(expr, (ast.List, ast.Tuple) + ((ast.Set,) if of == "__lazy_modules__" else ())):
         return None
@@ -826,7 +829,7 @@ class Facts:
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
         # The reads under `if TYPE_CHECKING:`, which never run (bug 0979).
         self.typing_reads = []
-        self.variables, self.handlers, self.type_aliases, self.lazy_modules = [], [], [], []
+        self.variables, self.handlers, self.type_aliases, self.lazy_modules, self.pytest_plugins = [], [], [], [], []
         # The classes around the statement, innermost last: each one's qualname and symbol table.
         self.classes = []
         # The kinds of the scopes around the statement, innermost last.
@@ -928,7 +931,7 @@ class Facts:
                 "type_params": type_params(stmt.type_params), "value": segment(stmt.value),
             })
         if self.function == 0 and not self.scope:
-            for of, changes in (("__all__", self.all), ("__lazy_modules__", self.lazy_modules)):
+            for of, changes in (("__all__", self.all), ("__lazy_modules__", self.lazy_modules), ("pytest_plugins", self.pytest_plugins)):
                 change = list_change(stmt, of)
                 if change is not None:
                     changes.append({"line": stmt.lineno, "op": change[0], "names": change[1]})
@@ -1409,6 +1412,8 @@ answer = {
 }
 if MODULE_HELD:
     answer["held"] = MODULE_HELD
+if facts.pytest_plugins:
+    answer["pytest_plugins"] = facts.pytest_plugins
 if REMOVED:
     # Names in code the compiler removed: no lookup to compare (tests/facts_cases.rs).
     answer["removed"] = sorted(set(map(tuple, REMOVED)))

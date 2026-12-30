@@ -102,7 +102,8 @@ export function beFreeOfCycles(_options?: ImportOptions): Condition<Slice> {
  * That is, dependencies must flow downward (toward higher indices) only.
  *
  * A layer not present in the slice set is passed over, a misspelt one with it. After `assignedFrom()`
- * the rule fails where fewer than two of the layers are keys of its map, for nothing is compared then.
+ * the rule fails where fewer than two of the layers are keys of its map and that has a key which is none of
+ * them, for nothing is compared then.
  *
  * @param layers - Ordered layer names, from highest (e.g., UI) to lowest (e.g., domain)
  *

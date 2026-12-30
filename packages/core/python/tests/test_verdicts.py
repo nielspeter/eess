@@ -38,7 +38,7 @@ class Markdown(Dialect):
         return said
 
     def _of(self, **body: Any) -> dict[str, Any]:
-        return {"version": "eess-plan/1", "dialect": "eess-md", "cwd": "/", **body}
+        return {"version": "eess-plan/1", "dialect": "eess-md", "answers": 1, "cwd": "/", **body}
 
     @property
     def engine(self) -> eess_binding.Engine:
@@ -146,7 +146,7 @@ def test_a_refusal_that_names_its_reason_is_raised_by_it() -> None:
     plan = {"kind": "correspondence", "class": "CorrespondenceBuilder", "describe": {"rule": "c/x", "id": "c/x"}, "id": "c/x", "hooks": [],
             "left": {"label": "L", "ids": [0], "sourceEmpty": False}, "right": {"label": "R", "ids": [1], "sourceEmpty": False},
             "matchBy": True, "suggest": {"left": False, "right": False}, "checks": [{"check": "relations", "fn": 0}]}
-    request = {"version": "eess-plan/1", "dialect": "eess", "op": "rule", "cwd": os.getcwd(), "plan": plan}
+    request = {"version": "eess-plan/1", "dialect": "eess", "answers": 1, "op": "rule", "cwd": os.getcwd(), "plan": plan}
     engine = eess_binding.Engine()
     with pytest.raises(Refused) as refused:
         judged(lambda text: engine.judge_with(text, lambda call: json.dumps({"values": ["yes"]})), request, "c/x")

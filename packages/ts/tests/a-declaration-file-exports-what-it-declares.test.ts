@@ -314,3 +314,36 @@ declare global {
     }
   })
 })
+
+/** What a `declare module './b.js'` in another file adds is exported by the same rule. */
+describe('an addition to a module, reached by `export *` (bug 1183)', () => {
+  it.each([
+    ['no word', 'interface Added {\n  a: 1\n}\nconst also: 1', ['Added', 'also', 'own']],
+    ['one word', 'export interface Added {\n  a: 1\n}\nconst also: 1', ['Added', 'also', 'own']],
+    ['a default', 'const also: 1\nexport default function f(): void', ['also', 'own']],
+    [
+      'export {}',
+      'export interface Added {\n  a: 1\n}\nconst also: 1\nexport {}',
+      ['Added', 'own'],
+    ],
+    ['export { also }', 'const also: 1, not: 1\nexport { also }', ['also', 'own']],
+  ])('with %s', (_, block, names) => {
+    const text = `import './open.js'\ndeclare module './open.js' {\n${block}\n}\nexport * from './open.js'\n`
+    const tsconfig = projectOf('export const own = 1\n', '.ts', text)
+    const uses = project(tsconfig)
+    const exported = ['Added', 'also', 'f', 'not', 'own'].filter(
+      (name) =>
+        modules(uses)
+          .that()
+          .resideInFile('**/uses.ts')
+          .and()
+          .exportSymbolNamed(name)
+          .should()
+          .notExist()
+          .violations().length > 0,
+    )
+    expect(exported).toEqual(names)
+    const found = new Project({ tsConfigFilePath: tsconfig }).getSourceFile('uses.ts')
+    expect([...(found?.getExportedDeclarations().keys() ?? [])].sort()).toEqual(names)
+  })
+})

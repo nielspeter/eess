@@ -45,7 +45,15 @@ const environment = {
 function said(request: object): unknown {
   if (judge === undefined) throw new Error('the binding exports no judge')
   const answer: unknown = JSON.parse(
-    judge(JSON.stringify({ version: 'eess-plan/1', dialect: 'eess-py', cwd: tree, ...request })),
+    judge(
+      JSON.stringify({
+        version: 'eess-plan/1',
+        dialect: 'eess-py',
+        answers: 1,
+        cwd: tree,
+        ...request,
+      }),
+    ),
   )
   if (
     typeof answer !== 'object' ||

@@ -14,7 +14,7 @@ use crate::jsre::JsRegex;
 use crate::match_identity::{Identities, NodeKind};
 use crate::project::File;
 use crate::reader::Match;
-use crate::rest::{Builtin, Found, TextTest, ValueTest};
+use crate::rest::{Builtin, TextTest, ValueTest};
 use crate::type_reads::TypeMatch;
 
 /// One subject of a rule, inside its file.
@@ -468,6 +468,7 @@ fn exported(file: &File, symbol: Option<u32>, keyword: bool) -> bool {
                 .exports
                 .iter()
                 .any(|e| e.local == Some(s) && !e.declaration)
+                || file.facts.assigned_exports.contains(&s)
         })
 }
 
@@ -1411,9 +1412,16 @@ fn property_any(
                 .at(&file.path)
                 .ok_or("a file this engine cannot place")?;
             for name in names {
-                match context.world.follow(&at, name) {
-                    Some(Found::Class(..) | Found::Interface(..)) => {}
-                    Some(Found::Alias(..)) => {
+                match context.world.follow(&at, name, crate::rest::Meaning::Type) {
+                    Some(found)
+                        if found.class().is_some()
+                            || found
+                                .at
+                                .facts()
+                                .rest
+                                .declared(found.symbol)
+                                .all(|t| t.interface) => {}
+                    Some(_) => {
                         return Err(
                             "a property typed by an alias, which only the checker resolves",
                         );
@@ -1651,7 +1659,11 @@ pub(crate) fn judge(
                     }
                 }
                 RestCond::DefaultExport(wanted) => {
-                    let has = file.facts.exports.iter().any(|e| e.name == "default");
+                    let has = file.facts.exports.iter().any(|e| e.name == "default")
+                        || file
+                            .facts
+                            .names_without_export(false)
+                            .any(|(name, _)| name == "default");
                     if has && !wanted {
                         push(file, base, 1, format!("{base} has a default export"));
                     } else if !has && *wanted {
@@ -3166,10 +3178,11 @@ fn misread_slices(
 }
 
 /// The findings of a slice rule's conditions that ask nothing, for want of a slice that `assignedFrom()`
-/// defines (bug 1208): a name in `notDependOn()` that is none, an order with fewer than two names that are one,
-/// and a condition with no name. The rule holds both the list and the names. Of an order with two or more such names
-/// nothing is said: one that is not there is passed over, as `respectLayerOrder()` has always said of itself. Nor of
-/// `matching()`: its slices are the folders there are, and one that is not may be meant.
+/// defines (bug 1208): a name in `notDependOn()` that is none, an order with fewer than two names that are one, and a
+/// condition with no name. The rule holds both the list and the names. Of an order that names two or more slices, or each
+/// that there is, nothing is said: a name that is not there is passed over, as `respectLayerOrder()` has always said of
+/// itself, so one order may be kept for several packages, one with a single layer too. Nor of `matching()`: its slices are
+/// the folders there are, and one that is not may be meant.
 fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Vec<Finding> {
     let Discovery::Assigned(entries) = discovery else {
         return Vec::new();
@@ -3206,7 +3219,9 @@ fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Ve
                 format!("{condition} names no slice, so it asks nothing and can never fail"),
                 "Name the slices that it is about, or remove the condition.",
             )
-        } else if unknown.is_empty() || (of_order && known.len() > 1) {
+        } else if unknown.is_empty()
+            || (of_order && (known.len() > 1 || known.len() == defined.len()))
+        {
             continue;
         } else {
             let (which, those) = if unknown.len() == 1 {
@@ -4377,6 +4392,25 @@ mod tests {
             let found = over(two(), &[step("respectLayerOrder", order)]);
             assert!(found.iter().all(|(own, _)| !own), "{found:?}");
         }
+        // Two layers of the three there are, which are compared.
+        let three = by(json!({ "shop": shop, "staff": staff, "gone": "src/gone/**" }));
+        let order = json!(["shop", "staf", "staff"]);
+        let found = over(three, &[step("respectLayerOrder", order)]);
+        assert!(found.iter().all(|(own, _)| !own), "{found:?}");
+        // The same order over a package with one layer, which it names.
+        for order in [json!(["ui", "shop"]), json!(["ui", "shop", "shop"])] {
+            let found = over(
+                by(json!({ "shop": shop })),
+                &[step("respectLayerOrder", order)],
+            );
+            assert!(found.iter().all(|(own, _)| !own), "{found:?}");
+        }
+        let other = by(json!({ "shop": shop }));
+        let found = own(over(other, &[step("respectLayerOrder", json!(["ui"]))]));
+        assert!(
+            found[0].contains("so no slice is left of the order"),
+            "{found:?}"
+        );
         let none = own(over(by(json!({})), &[step("notDependOn", json!(["x"]))]));
         assert!(
             none.iter()

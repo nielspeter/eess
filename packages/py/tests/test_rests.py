@@ -116,6 +116,28 @@ def test_a_project_with_nothing_to_read_says_what_was_left_out(app: pathlib.Path
         "`.made` (a hidden folder, 1 Python file)."), found.message
 
 
+def test_a_green_says_what_is_python_and_was_not_read(app: pathlib.Path) -> None:
+    """Bug 0931: eess-py reads `.py` files. What else is Python runs all the same, and a rule is green over what it did not read:
+    `eess check` names it, `.left_out` holds each file, and a rule of its absence is no pass."""
+    held = {"fast.pyx": "import socket\n", "gui.pyw": "import socket\n", "note.ipynb": "{}", "run": "#!/usr/bin/env python3\nimport socket\n",
+            "start": "#!/bin/sh\nexec python3 -m app\n", "LICENSE": "", "a.pyi": ""}
+    for name, text in held.items():
+        (app / "app" / name).write_text(text, encoding="utf-8")
+    (app / "arch_rules.py").write_text(
+        "from eess_py import modules, modules_named, project\n"
+        "RULES = [modules(project('app')).should().not_import(modules_named('socket'))]\n", encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "arch_rules.py"], cwd=app, capture_output=True, text=True)
+    assert ran.returncode == 0, ran.stderr
+    assert ("; not read, for eess-py reads only `.py` files: 1 notebook (`app/note.ipynb`), 1 Cython source (`app/fast.pyx`), "
+            "1 `.pyw` file (`app/gui.pyw`), 1 script whose first line names Python (`app/run`)\n") in ran.stderr, ran.stderr
+    p = project("app")
+    found = modules(p).should().not_import(modules_named("socket")).violations()
+    assert list(found) == [] and [left["path"] for left in found.left_out] == ["fast.pyx", "gui.pyw", "note.ipynb", "run"], found.left_out
+    with pytest.raises(ArchRuleError, match="it matches `run`, a script whose first line names Python, so nothing can be said of what is there"):
+        calls(p).that().reside_in("ru*").should().not_exist().check()
+    calls(p).that().reside_in("ru*.py").should().not_exist().check()
+
+
 def test_run_from_another_folder_than_the_projects_it_names_the_folder_it_read(
         app: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (app / "tools").mkdir()

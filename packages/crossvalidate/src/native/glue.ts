@@ -25,12 +25,14 @@ import {
   nativeList as list,
   nativeLacking,
 } from '@nielspeter/eess/internal'
-import type { NativePlanContext } from '@nielspeter/eess/internal'
+import type { NativeAsker, NativePlanContext } from '@nielspeter/eess/internal'
 import type { FileEntry } from '../files.js'
 import type { ExtractedTestCitation, TestCitationSite } from '../gherkin-ts.js'
 import type { ExtractedCitation } from '../md-gherkin.js'
 
 const DIALECT = 'eess-crossvalidate'
+/** eess-crossvalidate's engine, and the form of its answers that is read here (ADR-025 clause 3). */
+const ASKER: NativeAsker = { dialect: DIALECT, answers: 1 }
 
 /** What the host throws where the engine says the binding threw, its message kept. */
 class NativeBindingError extends Error {}
@@ -117,7 +119,7 @@ function called(
   const plan = argsOf(fn, args, defaults, hosts)
   // What the caller's function threw: thrown again, the same object (its class, message, fields).
   const { answer, thrown } = nativeAskWithHost(
-    DIALECT,
+    ASKER,
     `${fn}()`,
     { op: 'call', function: fn, args: plan },
     hosts.length === 0 ? undefined : (call) => answerHost(call, hosts, args, NAMED.has(fn)),

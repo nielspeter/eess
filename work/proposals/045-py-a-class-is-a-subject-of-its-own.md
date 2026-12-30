@@ -1,6 +1,6 @@
 # Proposal 045 — py: a class is a subject of its own
 
-**State:** Draft — filed 2026-12-30, not reviewed, no ruling. Taken out of [proposal 042](./042-py-five-things-a-rule-cannot-yet-say.md), whose ask C it was. Surveyed in eess-py's builders and engine, eess-ts's description and the records; no design spiked.
+**State:** Draft — filed 2026-12-30; reviewed the same day, Ship with changes (see "Review — 2026-12-30"): [plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md) builds it. Taken out of [proposal 042](./042-py-five-things-a-rule-cannot-yet-say.md), whose ask C it was. Surveyed in eess-py's builders and engine, eess-ts's description and the records; no design spiked.
 **Priority:** Medium — a missing capability and no false green. It is the largest thing eess-ts can say of a project that eess-py cannot.
 **Origin:** inbound · the first Python adopter's trial of eess-py 1.0.0, 2026-12-28 (ask C of [proposal 042](./042-py-five-things-a-rule-cannot-yet-say.md)); taken up again by the comparison of eess-ts and eess-py, 2026-12-30.
 **Affects:** `eess-py` (a new subject, `classes`, with its filters, conditions and record) and its engine. Nothing in the kernel.
@@ -77,3 +77,31 @@ classes(p).that().extend("sqlalchemy.orm.DeclarativeBase").and_().have_decorator
 
 One subject. Not: what a class's object is where it is used (a type), the members of a class, the binding of a diagram to Python's classes, or a call inside a
 class's methods ([proposal 046](./046-py-a-call-inside-the-functions-a-rule-selects.md)).
+
+## Review — 2026-12-30
+
+**Ruling: Ship with changes**
+
+By the session that leads the eess-py work, on three reviews (architecture, product, enforcement) that agree; the owner has not ruled on it and may overrule it. The design as changed is
+[plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md), a Draft. The submission above stands as it was filed; where a review falsified it, that is said here.
+
+**What was there already.** `classes()` is new to eess-py and is eess-py's own: three dialects walk a heritage, they share a meaning
+([ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md)) and no code, and nothing goes into the kernel. The survey missed that the engine climbs bases for `variables` too
+(`native/crates/eess-py-native/src/variables.rs:95`); a third walk is not to be written.
+
+**What the submission has wrong.**
+
+- "None of them can be written": `references(p)…should().not_read("httpx.Client")` finds a subclass's clause today. It also finds a type hint, misses a grandchild whose parent stands in an allowed file, and cannot require a base.
+- `issubclass` as the oracle. It says yes of the class itself, of a registered and of a structural class. The relation is the bases as written.
+- Its second example reports `AppError` itself, which does not extend itself. Its third cannot be written: the record it proposes holds no members.
+- "`reside_in`, as on the other subjects": as a condition no subject of eess-py has it.
+- "A name that names no class fails the rule" would refuse `Base = declarative_base()`, the base of the models in 22 of 181 applications.
+- It guards against a pass that is wrong and not against a rule nobody can use. "A package that is not installed is a cause", as written, leaves 58 % of the classes of 308 projects unjudged.
+- [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) is Proposed and binds nothing. The criterion stands on [ADR-009](../../adr/009-agent-first-failure-surfaces.md) and on what `not_call` does.
+
+**The open questions, as ruled.** How far into a package: not at all where the rule names a class of the project's own, through the source where it names one of a library or of the standard library. The words: `extend` both ways, the folder
+filters, `have_name_matching`, `not_exist`; the record and `satisfy()` wait for a rule that asks. `extend` is the word, with "subclass" in its texts. A class made by a call is no subject, and as a base it is a name like any other; one
+bound twice is known where both bindings agree. A `Protocol` or an `ABC` counts where it is written as a base.
+
+**Where the reviews differed.** The architect would refuse a builtin's name (`extend("Exception")`) in the first version; it is in, as a task of its own, since 192 of 310 projects subclass `Exception` and the commonest rule asks for it.
+The architect would leave `have_name_matching` out; it is in, since only a name selects the class that forgot its base. Product would have `reside_in` as a condition; it waits, since a filter and `not_exist()` say the same.

@@ -33,12 +33,27 @@ An import is asked by the file that it leads to and by its text, and a folder is
 
 ## Fix
 
-**What such a glob matches is as it was. A rule that passes because of it has a configuration finding**, one for each glob, which names the folder and says what to write, in the words of eess-py. No comment and no baseline takes it away ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md)). It is decided by facts:
+**What such a glob matches is as it was. A rule that passes because of it has a configuration finding**, one for each glob, which names the folder and says what to write, in the words of eess-py. No comment and no baseline takes it away ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md)).
 
-- **a folder's own path**: the glob's last name has no wildcard in it, it is met by a folder that is there, and no file has it. The folders are those of the project's files, those that its imports lead into, and the one place on disk that a glob without a wildcard names (`tools/gen`, outside `include`);
-- **a scope alone**: `@name`, `@name/` or `**/@name`, by the text.
+**It is said only where nobody can have meant the glob as it is**, for a run that is rightly green has to stay green in a 1.x. Two forms are asked:
 
-**Asked are the steps that pass when their glob finds nothing:** `notImportFrom()`, `notImportFromWithOptions()`, `onlyHaveTypeImportsFrom()` and what is built on them (`mustNotDependOn()`, `typeOnlyFrom()`, the `restrictedPackages` of `layeredArchitecture()`); a `'!…'` in `onlyImportFrom()`, which then takes nothing out of what is allowed; and `importFrom()` in `.that()`, which then selects no module.
+- **a folder's own path from the project's folder**: `src/infra`, `src/infra/`, `./src/infra`, `src/{infra,app}`. Its first and its last name are written in letters, a folder that is there meets it, and no file does. The folders are those of the project's files, those that its imports lead into, and the one place on disk that a glob without a wildcard names (`tools/gen`, outside `include`);
+- **a scope alone**: `@name` or `@name/`.
+
+**Asked are the steps that pass when their glob finds nothing:** `notImportFrom()`, `notImportFromWithOptions()`, `onlyHaveTypeImportsFrom()`, `mustNotDependOn()` and `typeOnlyFrom()`; a `'!…'` in `onlyImportFrom()`; and `importFrom()` in `.that()`, which then selects no module.
+
+**Quiet, for an import may be written that the glob finds:**
+
+- `'**/infra'`, and each glob that starts with a pattern. It finds nothing in `src/infra`, and it does find `from '@acme/kit/infra'`; `'**/events'` finds `from 'events'`, and `'**/dist'` finds `from 'kit/dist'`;
+- a path that starts as one of Node's own modules does (`stream/web`), or as a package that a file of the project may import, one in a `node_modules` or a `package.json` beside or above it (`electron/main`, `firebase/functions`);
+- a path or a scope that a key of `paths` takes (`"@*"`, `"src/*"`), that a `declare module` names (`'@env'`), or that leads to a file from `baseUrl`;
+- a glob that finds an import of the project now.
+
+**Quiet too: a thing said twice.** `notImportFrom('@acme', '@acme/**')` is right as it is, and so is the pair in two steps with `.andShould()`, in the two halves of an `or()`, and in the `restrictedPackages` of `layeredArchitecture()`. That preset makes a rule of each package, and one rule does not know what the next one says, so nothing is asked of it.
+
+**And a folder beside its own index**, `notImportFrom('src/infra', 'src/infra/index.ts')`: the index may be all that is forbidden, with an import of what is behind it allowed, and `'src/infra/**'` would forbid that too.
+
+**What to write has been tried.** A glob is offered only where the step, with it, finds a file of the folder. For `/src/infra`, `src//infra` and `src/./infra` the same glob with `/**` finds nothing, and the finding says `src/infra/**`. For `onlyImportFrom('src/**', '!src/infra')` there is no such glob: a `'!…'` beside another takes nothing out, with `/**` or without ([bug 1260](../1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md)). The finding says so, and says to take it out and to add `.andShould().notImportFrom("src/infra/**")`.
 
 **Not asked:**
 
@@ -46,30 +61,28 @@ An import is asked by the file that it leads to and by its text, and a folder is
 - `.that().notImportFrom('src/infra')`, and `not(importFrom('src/infra'))`, leave no module out, so the rule asks more than was meant and not less. What a rule leaves out is a question of [spike 1206](../../spikes/1206-a-target-that-names-nothing.md);
 - a query (`.violations()` of a selection with no condition), which no rule hangs on.
 
-**Nothing is said where the glob is right as it is**, for a run that is rightly green has to stay green:
+**Still silent.** Each of these finds nothing of what it was written for, and is as it was in 1.3.0. A 2.0 can ask them, as it can ask a folder that is not there ([spike 1206](../../spikes/1206-a-target-that-names-nothing.md)):
 
-- it finds an import of the project;
-- an import may be written that it finds. `from 'src/infra'` is one under a `baseUrl` where the folder has an index, and `'**/infra'` finds `from '@/infra'`: the names that `paths` and `baseUrl` give the folder are put to the resolver;
-- a package of that name is installed (`'**/graphql'` beside a folder `graphql`), read from the `node_modules` between the tsconfig and the repository's root;
-- another glob of the same step finds what is in the folder, or a package of the scope: `notImportFrom('@acme', '@acme/**')`;
-- it is one name with no `/`. `'infra'` is a package's name.
+- `'**/infra'` beside a folder `src/infra`, and `'**/@acme'`;
+- `'infra'` beside a folder `infra` at the project's root: it is a package's name;
+- a set that is a folder's name: `'src/inf*'`, `'src/@(infra|legacy)'`, `'@ac*'`, `'@{acme,b}'`;
+- a scope alone in `restrictedPackages`;
+- a path whose first folder has the name of a module of Node's: `'domain/entities'`, `'process/steps'`;
+- a path that a key of `paths` takes and that leads to no file through it: `'src/infra'` under `"src/*"`, where the folder has no index.
 
-**Known limits.**
+**Known limits the other way.** A path of a package that no `package.json` and no `node_modules` has, where a folder of the project has the same path, is told. An alias that only a bundler knows, `'@components'`, is read as a scope; what the finding says to write, `'@components/**'`, is what finds its imports.
 
-- `'**/gen'` for a folder that no project file is in and no import leads into is not told: the disk is not walked for it, as it is not in [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md), for what a walk gives up on would decide the rule ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)).
-- `'./'` and `'../infra'` are not asked: dots alone are [bug 1194](../1194-an-import-glob-of-dots-alone-is-silent.md), and a glob that goes up is asked by the text ([bug 1181](./1181-an-import-glob-that-starts-with-a-dot-and-has-a-star-matches-no-import-as-written.md)).
-- The `restrictedPackages` of `layeredArchitecture()` make a rule of each package, so `['@acme', '@acme/**']` there is told of the first, though the second is right beside it. The first does nothing and can go.
-- `'**/internal'`, meant for a part of a package (`from 'kit/internal'`) in a project with a folder of that name and no such import yet, is told. The package's name is the way out: `'kit/internal'`.
-- A package that is known to a lock file alone and is in no `node_modules` (Yarn's Plug'n'Play) is not seen as installed.
-- A folder that is **not** there is another question, which [spike 1206](../../spikes/1206-a-target-that-names-nothing.md) answers. Its kin among rules of absence is [bug 1042](../1042-a-glob-whose-text-can-never-match-passes-a-rule-of-absence.md).
+`'./'` and `'../infra'` are not asked: dots alone are [bug 1194](../1194-an-import-glob-of-dots-alone-is-silent.md), and a glob that goes up is asked by the text ([bug 1181](./1181-an-import-glob-that-starts-with-a-dot-and-has-a-star-matches-no-import-as-written.md)). For a project held in memory the disk is not asked for the folder.
 
 The code is `native/crates/eess-ts-native/src/eval/bare_folder.rs`.
 
 ## Verification
 
-- [x] Red test written first, through the public door: `packages/ts/tests/an-import-glob-that-names-a-folder-is-told.test.ts`, 22 of its 30 cases red on 1.3.0's engine; `check()` and `eess-ts check` with it. The glob each finding says to write finds the import that passed.
-- [x] The crate's own tests, over a project held in memory and one on disk: `native/crates/eess-ts-native/src/eval/bare_folder/tests.rs`. Each branch that decides was sabotaged by itself, 45 in all, and each turned a test red.
-- [x] The rules of three real projects and of this repository, 1,252 requests as their own runs sent them, put to the released engine and to this one. 107 hold a step that is asked here, and 83 of these could be judged again. **One turns red, rightly:** a scope alone in a list of eight packages, which had banned nothing. The other 24 run over a folder that a test makes and removes; none of their globs is a folder or a scope alone, and several are written as a pair (`'x'`, `'x/**'`), which is why a pair is quiet.
+- [x] Red test written first, through the public door: `packages/ts/tests/an-import-glob-that-names-a-folder-is-told.test.ts`, 22 of the 30 cases that it had at first were red on 1.3.0's engine; `check()` and `eess-ts check` with it.
+- [x] **Narrowed after a review** that ran 217 rules on 1.3.0 and on this, and once more after its second look. The first version told `'**/events'` and `'**/dist'`, which are live bans, offered globs that find nothing, and told a pair that says a thing twice; the second told a folder beside its index, and a package that is in `package.json` and not installed. Its cases are tests now.
+- [x] Each form that is told, with the glob it says to write put in the place of the one that is there, over an import of what is in the folder: `native/crates/eess-ts-native/src/eval/bare_folder/tests.rs`, and through the public door for the first form. So is the step it says to add for the one form that no glob mends.
+- [x] Each branch that decides, broken by itself: 65, each red. Nine were green at first: three of them decided nothing and are gone, and six have a test now.
+- [x] The rules of three real projects and of this repository, 1,252 requests, put to 1.3.0's engine and to this one: **one rule turns red, and rightly**. It forbids eight packages, and one of the eight is a scope alone. 24 of the 107 rules that hold a step this asks could not be judged again, since a test makes their folder and takes it away; their globs were read by eye.
 - [x] No recorded answer changed.
 
 Deferred: none

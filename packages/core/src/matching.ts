@@ -1,4 +1,4 @@
-import { askWithHost, kernelKept, member } from './native-seam.js'
+import { askWithHost, KERNEL, kernelKept, member } from './native-seam.js'
 import { matchedRead } from './undecided.js'
 
 /**
@@ -85,7 +85,7 @@ export function matchSelections<L, R>(
   }
   // What the caller's function threw is thrown in place of the kernel's decline or fault.
   const { answer } = askWithHost(
-    'eess',
+    KERNEL,
     'matchSelections()',
     { op: 'call', function: 'matchSelections', args: [given, idsOf(left), idsOf(right)] },
     host,
