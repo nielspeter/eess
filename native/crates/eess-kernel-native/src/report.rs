@@ -988,4 +988,58 @@ mod tests {
             assert_eq!(kept, stock.iter().collect::<Vec<_>>(), "{key}");
         }
     }
+
+    /// What rules declare missing (plan 1248) stands on the receipt whatever becomes of it: merged, found empty, or declared empty
+    /// by the preset's caller; and the run that gates it says so.
+    #[test]
+    fn what_is_declared_missing_stands_on_the_receipt_whatever_becomes_of_it() {
+        let part = |examined: i64, missing: &str| {
+            let declares = crate::missing::Declares {
+                rule: "modules should not import".into(),
+                rule_id: None,
+                examined,
+                missing: vec![missing.to_owned()],
+            };
+            let evidence = Evidence {
+                examined,
+                declared_missing: crate::missing::Declared::of(vec![declares]),
+                ..Evidence::default()
+            };
+            CollectResult::new(Vec::new(), evidence)
+        };
+        let stands = |result: &CollectResult| -> Vec<String> {
+            let evidence = result.evidence.as_ref();
+            let declared = evidence.and_then(|evidence| evidence.declared_missing.as_ref());
+            let rules = declared.unwrap().rules();
+            rules.flat_map(|rule| rule.missing.clone()).collect()
+        };
+        let both = ["src/v1/**", "src/v0/**"];
+        // One member that examined nothing has a finding; what each declares is said all the same.
+        let merged =
+            crate::collect_result::merge_collect_results(&[part(2, both[0]), part(0, both[1])]);
+        assert_eq!(
+            (merged.violations.len(), stands(&merged)),
+            (1, both.map(str::to_owned).to_vec())
+        );
+        let mut session = Session::new(String::new());
+        assert_eq!(stands(&crate::cli::gate(&mut session, merged)), both);
+        assert!(crate::notes::said(session.notes())[0].0.ends_with(
+            "`src/v1/**` (`modules should not import`); `src/v0/**` (`modules should not import`)"
+        ));
+        let gated = with_evidence_gate(part(0, both[0]));
+        assert_eq!(
+            (gated.violations.len(), stands(&gated)),
+            (1, vec![both[0].to_owned()])
+        );
+        let options = PresetReportOptions {
+            report: ReportMode::Return,
+            expect_empty: true,
+            ..PresetReportOptions::default()
+        };
+        let declared = finish_preset(&mut session, part(0, both[0]), &options).unwrap();
+        assert_eq!(
+            (declared.violations.len(), stands(&declared)),
+            (0, vec![both[0].to_owned()])
+        );
+    }
 }

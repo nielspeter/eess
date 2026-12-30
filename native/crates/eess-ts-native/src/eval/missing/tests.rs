@@ -626,3 +626,32 @@ fn another_rule_or_another_way_to_write_it_is_refused() {
         "{said}"
     );
 }
+
+/// The receipt says what a rule declares, by the rule's id or, where it has none, by its words; it says nothing of a rule that
+/// declares nothing.
+#[test]
+fn the_receipt_says_what_is_declared() {
+    let of = |missing: Option<Value>, id: Option<&str>| {
+        let mut steps = vec![
+            step("should", &json!([])),
+            step("notImportFrom", &json!(["src/old/**"])),
+        ];
+        steps.extend(missing.map(|missing| step("expectMissing", &missing)));
+        steps.extend(id.map(|id| step("rule", &json!([{ "id": id }]))));
+        answered("modules", steps)["receipt"]["declaredMissing"].clone()
+    };
+    assert_eq!(of(None, Some("no/old")), Value::Null);
+    let words = "modules should not import from \"src/old/**\"";
+    let declares = |id: Option<&str>| of(Some(json!(["src/old/**"])), id)[0].clone();
+    let named = declares(Some("no/old"));
+    assert_eq!(
+        (&named["ruleId"], &named["examined"]),
+        (&json!("no/old"), &json!(5))
+    );
+    assert_eq!(named["missing"], json!(["src/old/**"]));
+    let unnamed = declares(None);
+    assert_eq!(
+        (&unnamed["ruleId"], &unnamed["rule"]),
+        (&Value::Null, &json!(words))
+    );
+}
