@@ -56,6 +56,10 @@ slices(p)
 
 A file belongs to one slice: the first whose glob matches it. Globs that overlap (`all: 'src/**'` beside `inner: 'src/a/b/**'`) would hide the shared files from every later slice, so a rule over those slices fails with a configuration finding naming each pair of slices, their globs and a file both match, whatever the order of the keys. Make the globs disjoint: narrow the broader one (`src/!(a)/**` leaves a folder out) or merge the two slices.
 
+A condition of these slices names them by the keys of this map. `notDependOn('legasy')` names none of them, and nothing would be asked of it, so the rule fails and the finding gives the keys there are. So does a condition that names no slice at all. Where one order is kept for several packages, each with some of its layers, give the condition those that the map has: `respectLayerOrder(...order.filter((name) => name in layers))`.
+
+Of `matching()` that is not said: its slices are the folders that are there, and `notDependOn('legacy')` may be there for a folder that is gone.
+
 ## Conditions
 
 ### `beFreeOfCycles()`
