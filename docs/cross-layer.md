@@ -104,7 +104,7 @@ mapping() kept no pair of files, so this rule compared nothing and cannot fail. 
 12 between the layers "routes" and "schemas".
 ```
 
-Mend the function. If the files that are to pair are not there yet, give their layer a glob of those files alone, and declare the layer with [`.expectMissing()`](#expectmissing-name).
+Mend the function. If the files that are to pair are not there yet, give their layer a glob of those files alone, and declare the layer with [`.expectMissing()`](#expectmissing-name). If the pairs it keeps are the ones that must **not** be, keep every pair, `.mapping(() => true)`, and let the condition find them: `satisfyPairCondition()` returns a violation for such a pair, and `null` for the others.
 
 ### `.forEachPair()`
 

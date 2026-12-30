@@ -46,11 +46,17 @@ mapping() kept no pair of files, so this rule compared nothing and cannot fail. 
 4 between the layers "app" and "infra".
 ```
 
-The `Fix:` has the two ways out: mend `mapping()`; or, where the files to pair are not there yet or no longer, give their layer a glob of those files alone and declare it with `.expectMissing('infra')`. No comment, no `.excluding()` and no baseline takes the finding away ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md)).
+The `Fix:` has three ways out:
+
+- mend `mapping()`;
+- where the files to pair are not there yet, or no longer, give their layer a glob of those files alone and declare it with `.expectMissing('infra')`;
+- where `mapping()` keeps the pairs that must not be, "no file of `app` has the name of one of `infra`", no pair is the good answer, and the rule cannot say so: a slip in `mapping()` looks the same. The question goes into the condition: keep every pair, `mapping(() => true)`, and let `satisfyPairCondition()` report the one that must not be. Over two layers of 600 files, 360,000 pairs, that took 7.4 s where the first form took 5.1 s and one that keeps no pair 4.5 s: `mapping()` is asked of every pair in each. Such a rule passed `.check()` and was red at the command, so it is one whose test turns red with nothing wrong in the code.
+
+No comment, no `.excluding()` and no baseline takes the finding away ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md)).
 
 - Two layers of which one is declared missing are not named, and a rule in which each two have one is green, as it was.
 - The receipt is as it was: `examined: 0`, and `declaredEmpty` only where each two layers have a declared one.
-- The command shows this finding now in the place of the kernel's. `diagnose()`, which advised `.expectEmpty()` too, gives the same two ways out.
+- The command shows this finding now in the place of the kernel's. `diagnose()`, which advised `.expectEmpty()` too, gives the same ways out.
 
 The code is `native/crates/eess-ts-native/src/eval/unpaired.rs`.
 
@@ -58,8 +64,8 @@ The code is `native/crates/eess-ts-native/src/eval/unpaired.rs`.
 
 ## Verification
 
-- [x] Red test written first, through the public doors: `packages/ts/tests/a-mapping-that-keeps-no-pair-is-told.test.ts`. 9 of its 14 cases were red; the 5 that hold what stays were green.
-- [x] Each way out in the `Fix:` is tried as it is written, and passes.
+- [x] Red test written first, through the public doors: `packages/ts/tests/a-mapping-that-keeps-no-pair-is-told.test.ts`. 9 of its first 14 cases were red; the 5 that hold what stays were green.
+- [x] Each way out in the `Fix:` is tried as it is written, and passes; the third over a clean project and over one with a pair that must not be, which it finds.
 - [x] The crate's own test beside it, over a project in memory, and each branch that decides broken by itself: 9, each red.
 - [x] One test of the crate held a green over nothing: a condition of the host's that says it speaks of its own empty layers, and does not. The rule is told of the empty layer now. No condition written with this release's eess-ts gets there.
 

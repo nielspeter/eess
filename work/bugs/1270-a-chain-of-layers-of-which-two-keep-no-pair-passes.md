@@ -30,9 +30,9 @@ It is green at `.check()`, `.warn()`, `.violations()`, `checkAll()` and `eess-ts
 
 ## Fix
 
-Not decided. **The finding of 1262, asked of each two layers by themselves, would cover it**: the same words, with only the two layers that keep nothing in them, and the same two ways out. `native/crates/eess-ts-native/src/eval/unpaired.rs` goes over the layers two by two already, and passes over the two that have a declared layer.
+Not decided. **The finding of 1262, asked of each two layers by themselves, would cover it**: the same words, with only the two layers that keep nothing in them, and the same ways out. `native/crates/eess-ts-native/src/eval/unpaired.rs` goes over the layers two by two already, and passes over the two that have a declared layer.
 
-**What it would turn red that is right today:** a chain in which two layers hold files that are not meant to pair, and are neighbours only because a chain has an order. `routes`, `schemas`, `sdk`, where the SDK is one file written by hand: the author wanted the first comparison, and the second came with the third layer. The way out there is two rules, or the layer left out; `.expectMissing()` is wrong, for the layer has files. So the `Fix:` needs a third way out, which 1262's does not have.
+**What it would turn red that is right today:** a chain in which two layers hold files that are not meant to pair, and are neighbours only because a chain has an order. `routes`, `schemas`, `sdk`, where the SDK is one file written by hand: the author wanted the first comparison, and the second came with the third layer. The way out there is two rules, or the layer left out; `.expectMissing()` is wrong, for the layer has files. So the `Fix:` needs one more way out, which that of 1262 does not have.
 
 How many such rules there are is not known. Of the repositories at hand none uses `crossLayer()` but this one, whose own rules of that kind are tests. It is red where a rule passed, so it is a `minor` that says so first, as 1262 is.
 

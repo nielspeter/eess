@@ -61,6 +61,10 @@ fn told(found: &[Value], could: &str) {
     let fix = one["suggestion"].as_str().unwrap();
     assert!(fix.starts_with("Mend mapping()"), "{fix}");
     assert!(fix.contains(".expectMissing('infra')"), "{fix}");
+    assert!(
+        fix.contains("keep every pair and let the condition find them"),
+        "{fix}"
+    );
     assert!(!fix.contains("expectEmpty"), "{fix}");
 }
 

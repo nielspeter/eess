@@ -15,7 +15,7 @@ import {
   satisfyPairCondition,
 } from '../src/index.js'
 import type { SourceFile } from 'ts-morph'
-import type { ArchProject, PairCondition } from '../src/index.js'
+import type { ArchProject, ArchViolation, PairCondition } from '../src/index.js'
 
 /**
  * Bug 1262: a `crossLayer()` rule whose `mapping()` keeps no pair compares nothing. `.check()`, `.warn()` and
@@ -147,6 +147,34 @@ describe('what it says to do is so', () => {
     const declared = over(layers, never).expectMissing('infra')
     expect(judged(declared)).toEqual(nothing)
     expect(() => checkAll([declared])).not.toThrow()
+  })
+
+  it('or, for a pair that must not be, keep every pair and let the condition find it', () => {
+    const wanted = "no file of 'app' has the name of one of another layer"
+    // As it may be written: `mapping()` keeps what must not be, and the condition reports all that is kept.
+    const reports = (left: SourceFile, right: SourceFile): ArchViolation => ({
+      rule: wanted,
+      element: left.getBaseName(),
+      file: left.getFilePath(),
+      line: 1,
+      message: `${left.getBaseName()} is in both, ${right.getFilePath().split('/').at(-2) ?? ''} has it`,
+    })
+    const kept = satisfyPairCondition(wanted, ({ left, right }) => reports(left, right))
+    const before = over(['app', 'sdk'], byName, kept)
+    expect(judged(before)).toEqual({ own: [expect.stringContaining('kept no pair')], code: [] })
+    expect(says(before)).toContain('keep every pair and let the condition find them')
+    // As it is to be written: the question is in the condition.
+    const every: Mapping = () => true
+    const found = satisfyPairCondition(wanted, ({ left, right }) =>
+      byName(left, right) ? reports(left, right) : null,
+    )
+    const clean = over(['app', 'sdk'], every, found)
+    expect(judged(clean)).toEqual(nothing)
+    expect(clean.violations().examined).toBe(2)
+    expect(() => checkAll([clean])).not.toThrow()
+    const planted = over(['app', 'infra'], every, found)
+    expect(judged(planted)).toEqual({ own: [], code: ['a.ts is in both, infra has it'] })
+    expect(thrown(() => planted.check())).toEqual(['a.ts is in both, infra has it'])
   })
 
   it('and not a step that the engine refuses', () => {

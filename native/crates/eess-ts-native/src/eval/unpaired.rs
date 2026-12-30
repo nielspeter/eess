@@ -22,7 +22,7 @@ fn compared(rule: &Rule) -> Vec<(usize, &str, &str)> {
 pub(super) fn fix_of(rule: &Rule) -> Option<String> {
     let (_, _, layer) = *compared(rule).first()?;
     Some(format!(
-        "Mend mapping(): it is given a file of one layer and a file of the next, and returns true where the two belong together. Or, where the files to pair are not there yet, or no longer, give their layer a glob of those files alone and declare that layer, as .expectMissing({}).",
+        "Mend mapping(): it is given a file of one layer and a file of the next, and returns true where the two belong together. Or, where the files to pair are not there yet, or no longer, give their layer a glob of those files alone and declare that layer, as .expectMissing({}). If the pairs it keeps are the ones that must not be, keep every pair and let the condition find them.",
         TYPESCRIPT.text(layer)
     ))
 }
