@@ -218,10 +218,12 @@ describe('a layer', () => {
       return layers.mapping(pairs).forEachPair().should(same).expectMissing('data')
     }
     const never = () => false
-    expect(judged(of(never, 'app', 'infra', 'data')).own).toHaveLength(1)
-    expect(judged(of(() => true, 'app', 'infra', 'data'))).toEqual(nothing)
+    // The command is red over a rule that examined nothing and does not say that this is so.
+    const receipt = of(never, 'app', 'infra', 'data').violations()
+    expect([receipt.examined, receipt.declaredEmpty]).toEqual([0, undefined])
+    expect(of(() => true, 'app', 'infra', 'data').violations().examined).toBe(1)
     // Each pair has it.
-    expect(judged(of(never, 'app', 'data', 'infra'))).toEqual(nothing)
+    expect(of(never, 'app', 'data', 'infra').violations().declaredEmpty).toBe(true)
   })
 
   it('of crossLayer() is no finding of a condition that the rule file writes itself', () => {
