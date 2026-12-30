@@ -78,7 +78,9 @@ not. "Not known" is right where the two differ, and "no" where both say no.
 
 ## Tasks
 
-Each carries its recorded cases, Rust tests and a sabotage row for each branch that decides, and each is safe to merge alone: until task 6 a base outside the project that could lead to the class named is a cause.
+Each carries its recorded cases, Rust tests and a sabotage row for each branch that decides, and each is safe to merge alone, but for task 5: until task 6 a base outside the project that could lead to the class named is a cause.
+
+**5 is not released without 6 and 7:** `extend("enum.Enum")` would be red on each `IntEnum`, and nothing lowers it. So 5 waits on its branch until the release that is being made is cut, and 6 and 7 follow it in.
 
 - [x] **1. The base under a subscript is a fact.** `Repository[Order]` has the name `Repository` in `base_names` (`native/crates/eess-py-native/src/facts.rs`, `native/conformance/record/py/facts.py`), recorded on four Pythons.
 - [x] **2. `names/` says what else a name may be:** a base that stands in a class's body or in a function, which closes [bug 1233](../bugs/fixed/1233-py-a-base-in-a-classs-body-is-read-as-the-modules-class.md), red first through `variables`; and that
@@ -93,6 +95,7 @@ Each carries its recorded cases, Rust tests and a sabotage row for each branch t
 - [ ] **6. The source of an installed package and of the standard library**, with the two worlds for each base that is missing.
 - [ ] **7. The builtins' bases** from the host: the amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), the request, the engine, the evaluator.
 - [ ] **8. The kind of a word by its phase** (decision 9): `extend` and `have_name_matching` as conditions. It turns the recorded case "a filter after should narrows, and asserts nothing" (`py-rules/classes`) and a line of `packages/py/tests/fixtures/typed/wrong_chains.py`, both of task 4.
+      What a cause advises needs a text of its own here: to the filter it says to name the unread base too, which selects each class under it; a condition that took that advice would pass a class that does not extend what was asked.
 - [ ] **9. Two rules of this repository's own** in `arch_rules.py`, each with a planted class that fails it: an exception of `eess`'s extends `_Sent`
       (`packages/core/python/src/eess/_refusals.py:24` has the reason: without it a pool of processes never answers), and a dialect's hook is in its `_runtime.py`.
 - [ ] **10. The page, the README and the changesets.** A choice table (to forbid making one, any mention, a subclass; to require a base), the base itself excluded in the first example, what is not seen, and the clash of
