@@ -12,7 +12,7 @@ nothing is asked of that name and what it was written for passes. Write the name
 or define the slice there.
 ```
 
-So is an order of which fewer than two layers are in the map, `respectLayerOrder('infra', 'ap')`, where the map has another that the order does not name: nothing is compared then; and a condition that names no slice: `notDependOn()`, or `respectLayerOrder(...order)` where `order` is empty. No baseline and no `.excluding()` takes the finding away, and what the other names find is shown beside it.
+So is an order of which fewer than two layers are in the map, `respectLayerOrder('infra', 'ap')`, where the map has another that the order does not name: nothing is compared then. No baseline and no `.excluding()` takes the finding away, and what the other names find is shown beside it.
 
 You are affected where `notDependOn()` after `assignedFrom()` names something that is not in its map, or where an order has one layer in the map or none, and leaves out a layer that the map does have. In every other order a layer that is not in the map is passed over, as `respectLayerOrder()` always has: one order may be kept for several packages, one with a single layer too. A misspelt layer is passed over in the same way, so look at yours once. A slice that is in the map and holds no file is as it was, and so is every name after `matching()`, whose slices are the folders there are.
 

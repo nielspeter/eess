@@ -116,6 +116,8 @@ modules(p)
   .check()
 ```
 
+Given an empty list, `notImportFrom()` and `onlyHaveTypeImportsFrom()` forbid nothing, and the rule fails: [a rule must assert something](/violation-reporting#a-rule-must-assert-something).
+
 **Relationship with `onlyHaveTypeImportsFrom`:**
 
 - `onlyHaveTypeImportsFrom('**/infra/**')` — imports from infra MUST use `import type`
