@@ -2,7 +2,7 @@
 '@nielspeter/eess-binding': minor
 '@nielspeter/eess': minor
 '@nielspeter/eess-ts': minor
-'@nielspeter/eess-py': minor
+'eess-py': minor
 ---
 
 A run says what its rules declare missing, and eess-py declares a glob of `files()` (plan 1248).
