@@ -143,6 +143,12 @@ summary's `examined` is `null` too, and the counts are in `rules`.
 adopters a script to learn which files a rule judged before and after an upgrade: no command says it. `eess-ts check
 --format json` (1.0.7) has a field for the count, `summary.examined`, and writes `null` in it on a green run.
 
+**Added 2026-12-30: the two dialects side by side, as released.** Two rules of the same kind over a small project of each language.
+`@nielspeter/eess-ts` 1.3.0 (`@nielspeter/eess` 1.2.0, from npm) says `✓ eess-ts — 5 rules across 1 file`, where the file is the rule file, and `--format json` holds
+`"examined": null` with no `rules` and no `notes`. eess-py 1.1.2 (`eess` 1.2.0, from PyPI) says how many Python files it read, against which packages, and
+which rule looked at least, and its JSON has `examined` and `of` for each rule. What it costs: a rule of a TypeScript project looked at 4 of the
+49 methods it was written for, for months, and the run had no line that could show it; the one trace was a notice of an exclusion that excluded nothing.
+
 ## Fix
 
 Not built. `CLAUDE.md` has been corrected in the meantime to describe what the
