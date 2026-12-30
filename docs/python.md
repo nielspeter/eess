@@ -613,7 +613,7 @@ double = lambda n: n * 2  # not seen
 
 ### `typed-fields`
 
-The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`).
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`): see below.
 
 ```python
 # app/models.py
@@ -631,6 +631,26 @@ class Order:
 
 LIMIT = 10
 ```
+
+A type checker refuses a hint on a member of an enumeration, so where the base is another package's, do not write the one that the rule asks for. Name the classes in the rule, `.excluding(pattern(r"^(Status|Kind)\."))`, and add each new one; or say it in the file:
+
+```python
+# app/choices.py
+from django.db import models
+
+
+class Status(models.TextChoices):
+    OPEN = "open"  # found
+
+
+# eess-exclude-start typed-fields: a type checker refuses a hint on a member
+class Kind(models.TextChoices):
+    BOOK = "book"
+    FILM = "film"
+# eess-exclude-end
+```
+
+A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member.
 
 pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
 
