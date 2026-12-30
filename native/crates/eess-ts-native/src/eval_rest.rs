@@ -3908,6 +3908,21 @@ pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> (Vec<Finding>, usiz
     (found, WHOLE_EXAMINED.with(Cell::get))
 }
 
+/// The files of each layer of a `crossLayer()` rule, in the layers' order.
+pub(crate) fn files_of_layers<'a>(
+    context: &'a Context,
+    layers: &[(String, String)],
+) -> Vec<Vec<&'a File>> {
+    let files_of = |(_, pattern): &(String, String)| {
+        let matcher = judged_glob(pattern);
+        let files = context.project.files.iter();
+        files
+            .filter(|f| context.matches_path(&matcher, &f.path, &f.path))
+            .collect()
+    };
+    layers.iter().map(files_of).collect()
+}
+
 /// `PairFinalBuilder.collectViolations()`: the pairs `mapping(fn)` kept between consecutive layers
 /// (each pair of files asked of the caller's function, called back, where it is one), then the
 /// condition over them. A function the caller wrote is answered before the rule is judged: the
@@ -3920,18 +3935,7 @@ fn judge_cross_layer(
     mapping: &Mapping,
     cond: &PairCond,
 ) -> Vec<Finding> {
-    let resolved: Vec<Vec<&File>> = layers
-        .iter()
-        .map(|(_, pattern)| {
-            let matcher = judged_glob(pattern);
-            context
-                .project
-                .files
-                .iter()
-                .filter(|f| context.matches_path(&matcher, &f.path, &f.path))
-                .collect()
-        })
-        .collect();
+    let resolved = files_of_layers(context, layers);
     // `computePairs`: the Cartesian product of each two consecutive layers, left file by left file.
     let candidates: Vec<(usize, &File, &File)> = resolved
         .windows(2)

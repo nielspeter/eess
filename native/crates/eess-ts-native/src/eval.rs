@@ -30,6 +30,8 @@ mod held;
 mod missing;
 /// What meets each glob that a rule forbids an import by, for `diagnose()` and `doctor`.
 pub mod targets;
+/// A `crossLayer()` rule whose `mapping()` keeps no pair of files.
+mod unpaired;
 
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;

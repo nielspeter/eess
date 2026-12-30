@@ -59,11 +59,8 @@ pub(super) fn declares_no_package(rule: &Rule) -> Result<(), String> {
 /// Whether each pair of the layers of `rule` has one that it declares missing: it compares nothing then, and says why. A pair with
 /// none answers for itself. A rule with one layer, which has no pair, is not read.
 pub(super) fn compares_nothing(rule: &Rule) -> bool {
-    let Some(Whole::CrossLayer { layers, .. }) = &rule.whole else {
-        return false;
-    };
-    let declared = |pair: &[(String, String)]| pair.iter().any(|(name, _)| rule.says_missing(name));
-    layers.windows(2).all(declared)
+    matches!(rule.whole, Some(Whole::CrossLayer { .. }))
+        && super::unpaired::compared(rule).is_empty()
 }
 
 /// What of the project may meet a declared text.

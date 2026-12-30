@@ -229,9 +229,11 @@ describe('a layer', () => {
       return layers.mapping(pairs).forEachPair().should(same).expectMissing('data')
     }
     const never = () => false
-    // The command is red over a rule that examined nothing and does not say that this is so.
-    const receipt = of(never, 'app', 'infra', 'data').violations()
-    expect([receipt.examined, receipt.declaredEmpty]).toEqual([0, undefined])
+    // The pair with no declared layer has files and keeps none of them: a finding of the rule (bug 1262).
+    const bare = of(never, 'app', 'infra', 'data')
+    expect(judged(bare).own).toEqual([expect.stringContaining('mapping() kept no pair of files')])
+    expect(() => bare.check()).toThrow(ArchRuleError)
+    expect(bare.violations().declaredEmpty).toBeUndefined()
     expect(of(() => true, 'app', 'infra', 'data').violations().examined).toBe(1)
     // Each pair has it.
     expect(of(never, 'app', 'data', 'infra').violations().declaredEmpty).toBe(true)

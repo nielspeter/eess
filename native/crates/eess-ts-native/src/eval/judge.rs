@@ -91,11 +91,14 @@ pub(super) fn judge(
         return found;
     }
     let mut found = if rule.whole.is_some() {
-        let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
+        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
         counted.set(Counted {
             examined: Some(examined),
             declared_empty: examined == 0 && super::missing::compares_nothing(rule),
         });
+        if examined == 0 {
+            found.extend(super::unpaired::of(rule, &context, &found));
+        }
         found
     } else {
         judge_selected(rule, unused, &context, counted)
