@@ -213,6 +213,22 @@ impl Words {
         format!("{}({})", self.step(name), args.join(", "))
     }
 
+    /// The step `name` called with the text `arg` and the option `key`, one text or a list of them:
+    /// `expectMissing('a', { not: 'b' })`, `expect_missing("a", not_=["b", "c"])`.
+    pub fn called_with_option(&self, name: &str, arg: &str, key: &str, values: &[&str]) -> String {
+        let texts: Vec<String> = values.iter().map(|value| self.text(value)).collect();
+        let value = match texts.as_slice() {
+            [one] => one.clone(),
+            texts => format!("[{}]", texts.join(", ")),
+        };
+        let option = self.option(key, &value);
+        let option = match self.language {
+            Language::TypeScript => format!("{{ {option} }}"),
+            Language::Python => option,
+        };
+        format!("{}({}, {option})", self.step(name), self.text(arg))
+    }
+
     /// The step `name` given the option `key` the text `value`: `rule({ id: '<your-id>' })`,
     /// `rule(id="<your-id>")`.
     pub fn with_option(&self, name: &str, key: &str, value: &str) -> String {
