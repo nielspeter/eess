@@ -49,6 +49,11 @@ Next.js App Router project now has, for "what a client file imports is browser c
 with `definePredicate` ([proposal 044](./044-ts-a-module-by-its-directive-and-what-it-imports.md),
 which holds the lines). So the ask is met in two dialects.
 
+**Added 2026-12-30: one design for both dialects.** The comparison of eess-ts and eess-py looked for the condition in both and found it in neither: this record's `not_reach` and ask B of
+[proposal 044](./044-ts-a-module-by-its-directive-and-what-it-imports.md) are one walk, asked for once in each language. They are to be ruled together, with one word and one answer to each open
+question below (a deferred or a type-only import, an import that cannot be placed, how the way is told), and built by a plan for each engine. The first open question, "eess-py's alone, or the family's?", is
+answered by the two asks: the family's.
+
 ## Proposed API
 
 A shape to argue with, not a design:

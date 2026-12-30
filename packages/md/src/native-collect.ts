@@ -18,6 +18,7 @@ import {
 } from '@nielspeter/eess/internal'
 import {
   nativeAskRead,
+  nativeBareAsk,
   nativeDataCopy,
   nativeDecline,
   nativeJudged,
@@ -37,6 +38,7 @@ import {
   nativeRunState,
 } from '@nielspeter/eess/internal'
 import type { NativePlanContext, NativeStep } from '@nielspeter/eess/internal'
+import { EESS_MD } from './native-asker.js'
 import { CorpusRuleBuilder } from './builders/corpus-rule-builder.js'
 import { DocsRuleBuilder } from './builders/docs.js'
 import { LinkRuleBuilder } from './builders/links.js'
@@ -62,7 +64,7 @@ import { PointerRuleBuilder } from './builders/pointers.js'
 import type { ParsedCodeBlocks } from './model/code-block-parse.js'
 import { PARSED_FROM, isParsedCodeBlocks } from './native-functions.js'
 import { UNKNOWN } from './builders/unread.js'
-import { callMethod, engineElements, list, member, num, rec, strs } from './native-read.js'
+import { engineElements, list, member, num, rec, strs } from './native-read.js'
 
 /** What `String` writes of an answer's member, whatever JSON gave (the engine's text, as a rule). */
 function answerText(v: unknown): string {
@@ -103,11 +105,7 @@ const released = new FinalizationRegistry<{ handle: WeakRef<object>; key: string
     if (holding.users > 0) return
     map.delete(key)
     try {
-      callMethod(
-        h,
-        'judge',
-        JSON.stringify({ version: 'eess-plan/1', dialect: DIALECT, op: 'drop', id: holding.id }),
-      )
+      nativeBareAsk(h, EESS_MD, { op: 'drop', id: holding.id })
     } catch (error) {
       void error // deliberate: the handle is gone, and with it what it held
     }
@@ -137,7 +135,7 @@ function heldId(c: Corpus, subject: string): { id?: string; reason?: string } {
     let holding = map.get(key)
     if (holding === undefined) {
       const id = `c${String(next++)}`
-      const said = nativeAskRead(DIALECT, subject, { op: 'corpus', id, ...request.body })
+      const said = nativeAskRead(EESS_MD, subject, { op: 'corpus', id, ...request.body })
       if (said['ok'] === true) {
         holding = { id, users: 0 }
         map.set(key, holding)
@@ -254,7 +252,7 @@ function refusedAtCall(builder: object | undefined, name: string, args: readonly
     void error // deliberate: a step that cannot be planned is declined, by its reason, when the rule is judged
     return
   }
-  const answer = nativeAskRead(DIALECT, `${name}()`, {
+  const answer = nativeAskRead(EESS_MD, `${name}()`, {
     op: 'judge',
     kind: 'validate',
     plan: planned.plan,
@@ -414,7 +412,7 @@ function askWithHost(
 ): Record<string, unknown> {
   const { hosts, lifts, values, corpus } = planned
   const { answer, thrown } = nativeAskWithHost(
-    DIALECT,
+    EESS_MD,
     subject,
     request,
     hosts.length === 0
@@ -1240,7 +1238,7 @@ function describedByTheEngine(token: object, as: 'predicate' | 'condition'): str
     void error // deliberate: a token that cannot be planned keeps its function's name, a label no rule reads
     return undefined
   }
-  const answer = nativeAskRead(DIALECT, 'description', {
+  const answer = nativeAskRead(EESS_MD, 'description', {
     op: 'judge',
     kind: 'describe',
     plan: { ...planned.plan, as },
@@ -1275,7 +1273,7 @@ function routeDescribe(cls: { prototype: object }): void {
         )
       }
       const planned = planOfSteps(steps, subject, DIALECT, false)
-      const answer = nativeAskRead(DIALECT, subject, {
+      const answer = nativeAskRead(EESS_MD, subject, {
         op: 'judge',
         kind: 'describe',
         plan: { ...planned.plan, as: 'rule' },
@@ -1392,7 +1390,7 @@ function presetJudged(subject: string, from: string, args: unknown[]): CollectRe
     return nativeDecline(DIALECT, subject, 'value-not-data', ctx.opaque[0] ?? '')
   // What the preset writes is coloured as stock's is: the engine is told whether stdout is a
   // terminal, as the kernel's requests tell it (finding 4993).
-  const answer = nativeAskRead(DIALECT, subject, {
+  const answer = nativeAskRead(EESS_MD, subject, {
     op: 'judge',
     kind: 'preset',
     plan,

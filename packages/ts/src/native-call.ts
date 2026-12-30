@@ -8,6 +8,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import type { Node } from 'ts-morph'
+import { EESS_TS } from './native-asker.js'
 import { isNativeView, viewDescendantsNamed, viewNodeAt } from './native-view.js'
 import { callerKinds } from './native-numberings.js'
 import {
@@ -16,8 +17,6 @@ import {
   nativeHandle,
   nativeThrownOf,
 } from '@nielspeter/eess/internal'
-
-const DIALECT = 'eess-ts'
 
 /** A ts-morph source file, as a {@link NodeLike} reads it. */
 interface FileLike extends NodeLike {
@@ -148,7 +147,7 @@ export function nativeTsCallOn(fn: string, node: NodeLike, rest: readonly unknow
   }
   const ask = (send: boolean): Record<string, unknown> =>
     nativeAskRead(
-      DIALECT,
+      EESS_TS,
       `${fn}()`,
       {
         op: 'call',
@@ -209,7 +208,7 @@ export const thrownOf = nativeThrownOf
  */
 export function nativeTsCall(fn: string, args: readonly unknown[], texts?: string[]): unknown {
   const line = nativeAskRead(
-    DIALECT,
+    EESS_TS,
     `${fn}()`,
     { op: 'call', function: fn, args },
     undefined,

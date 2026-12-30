@@ -1339,7 +1339,7 @@ fn tests_each(
         return Err(reason);
     }
     let test = eval::tests_on(rule, project, world);
-    Ok(call
+    let tests = call
         .elements
         .iter()
         .map(|e| {
@@ -1352,7 +1352,8 @@ fn tests_each(
             }
             Some(test(file, &tested(head, index)))
         })
-        .collect())
+        .collect();
+    world.followed_all(Ok(tests))
 }
 
 /// [`judge`], with the host's TypeScript checker to answer the type reads of a predicate or a
@@ -1431,13 +1432,8 @@ fn judged_on(
     }
     if call.method == "test" {
         let (file, index) = located.first().ok_or("test() of no element")?;
-        return Ok(Answer::Value(eval::test_on(
-            rule,
-            project,
-            world,
-            file,
-            &tested(head, *index),
-        )));
+        let test = eval::test_on(rule, project, world, file, &tested(head, *index));
+        return world.followed_all(Ok(Answer::Value(test)));
     }
     let text = |key: &str| {
         call.context
@@ -1450,9 +1446,8 @@ fn judged_on(
     rule.suggestion = text("suggestion");
     rule.docs = text("docs");
     let found = evaluated(rule, project, world, located);
-    Ok(Answer::Violations(
-        found.iter().map(violation_value).collect(),
-    ))
+    let violations = found.iter().map(violation_value).collect();
+    world.followed_all(Ok(Answer::Violations(violations)))
 }
 
 /// The subject a predicate is asked about: the element at `index` among the subjects of `head` in

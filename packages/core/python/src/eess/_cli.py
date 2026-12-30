@@ -36,7 +36,7 @@ from typing import Any
 
 import eess_binding
 
-from eess._engine import asked, reporter, reset
+from eess._engine import KERNEL, asked, reporter, reset
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, line_of, said_of
 from eess._runtime import HOST, Terminals, one_run, rules_of
 
@@ -194,17 +194,14 @@ def baseline(files: Sequence[str], output: str = BASELINE) -> int:
         reset()
         with one_run():
             rule_files = [_rule_file(file, [], []) for file in files]
-        said = asked(reporter().judge, {
-            "version": "eess-plan/1",
-            "dialect": "eess",
-            "op": "run",
-            "run": "eess-baseline",
-            "cwd": os.getcwd(),
-            "env": eess_binding.environment(),
-            "host": HOST,
-            "ruleFiles": rule_files,
-            "output": output,
-        }, "eess baseline")
+        said = asked(reporter().judge, KERNEL.request(
+            "run",
+            run="eess-baseline",
+            env=eess_binding.environment(),
+            host=HOST,
+            ruleFiles=rule_files,
+            output=output,
+        ), "eess baseline")
     except (ArchConfigError, EngineFault) as error:
         name = error.fault if isinstance(error, EngineFault) else error.reason
         print(f"eess: the baseline could not be written ({name}): {getattr(error, 'detail', error)}", file=sys.stderr)
@@ -223,24 +220,21 @@ def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], notes
     engine that ends its dialect's rules itself (eess-py's) waived is taken in first, by the kernel's `state`."""
     run = reporter()
     if waived:
-        asked(run.judge, {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived}, "eess check")
-    return asked(run.judge, {
-        "version": "eess-plan/1",
-        "dialect": "eess",
-        "op": "run",
-        "run": "eess",
-        "cwd": os.getcwd(),
-        "env": eess_binding.environment(),
-        "stdoutIsTerminal": sys.stdout.isatty(),
-        "format": _resolved(format),
-        "started": started,
-        "host": HOST,
-        "ruleFiles": rule_files,
+        asked(run.judge, KERNEL.request("state", record=waived), "eess check")
+    return asked(run.judge, KERNEL.request(
+        "run",
+        run="eess",
+        env=eess_binding.environment(),
+        stdoutIsTerminal=sys.stdout.isatty(),
+        format=_resolved(format),
+        started=started,
+        host=HOST,
+        ruleFiles=rule_files,
         # What the rules' verdicts rest on, which the kernel says once beside the run's summary (task 42).
-        "notes": notes,
+        notes=notes,
         # The baseline's file, which the kernel reads and filters by as the run ends (plan 1063); none where none is named.
         **({} if baseline is None else {"filters": {"baseline": baseline, "changed": False}}),
-    }, "eess check")
+    ), "eess check")
 
 
 def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, Any]]) -> dict[str, Any]:
@@ -358,8 +352,7 @@ def _resolved(format: str) -> str:
     """`auto` as the kernel tells it (`detectFormat()`): GitHub's annotations in a GitHub Actions run."""
     if format != "auto":
         return format
-    request = {"version": "eess-plan/1", "dialect": "eess", "op": "call", "function": "detectFormat",
-               "args": [eess_binding.environment()], "cwd": os.getcwd()}
+    request = KERNEL.request("call", function="detectFormat", args=[eess_binding.environment()])
     try:
         said = json.loads(eess_binding.parse(eess_binding.judge(json.dumps(request)))["stdout"])
     except (KeyError, ValueError):

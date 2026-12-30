@@ -40,6 +40,10 @@ RULES = [
 
 With a `lending/desk.py` that holds `import sqlite3`: run the four commands above, and look for the imperative's text.
 
+Added 2026-12-30, on eess-py 1.1.2 (`eess` 1.2.0, from PyPI): the same. `eess explain rules.py` answers `Error: Unknown command "explain"`, and the help lists `check` and
+`baseline`. Beside it, `eess-ts explain rules.ts --format agent` (`@nielspeter/eess-ts` 1.3.0 (`@nielspeter/eess` 1.2.0, from npm)) writes the block an agent reads, with each rule's words. The block's own first
+lines have a fault, which is [bug 1243](./1243-an-eess-ts-finding-on-a-function-a-module-or-a-call-shows-no-code-and-no-fix.md)'s.
+
 ## Root cause
 
 The builders of every host are generated from one description of each dialect

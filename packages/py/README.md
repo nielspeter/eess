@@ -367,6 +367,9 @@ A rule can pass because the code is right, or because the rule saw little of it.
 - which folder was read, how many Python files it holds, and what was left out of it. A folder left out that holds more
   than 100,000 entries is not counted, and says so: "left out `web/node_modules` (node_modules, which is not the
   project's source, more than 100000 entries, not counted)";
+- what holds Python and is no `.py` file, which eess-py does not read: a notebook, a Cython source (`.pyx`), a `.pyw` file,
+  and a script with no suffix whose first line names Python. Each kind is counted, with its first three files. No rule judges
+  them ([Which files it reads](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-eess-py-judges));
 - the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
   that is not installed cannot always be judged, so run the rules where all of them are;
 - the folders the project's own modules are imported from, its roots: the first of them each with why it is one, the
@@ -416,7 +419,7 @@ installed where the rules run, or a file that does not parse. Install it, or cor
 refused with an `ArchConfigError` that gives the reason.
 
 What eess-py does not look at is another matter, and nothing is said of it: it judges your project as its source is written.
-An import by a computed name (`importlib.import_module(name)`), the putting of a module into `sys.modules` under another name, a name a
+An import by a computed name (`importlib.import_module(name)`, a `pytest_plugins` that is put together), the putting of a module into `sys.modules` under another name, a name a
 module gives itself by `globals()` or `setattr`, and code run by `exec()` or `eval()` from a text are passed over
 ([What eess-py judges](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-eess-py-judges)).
 

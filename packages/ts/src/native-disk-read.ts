@@ -2,6 +2,7 @@ import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'no
 import type { BigIntStats, Dirent } from 'node:fs'
 import { join } from 'node:path'
 import { nativeAskRead } from '@nielspeter/eess/internal'
+import { EESS } from './native-asker.js'
 import { member } from './native-read.js'
 
 /**
@@ -155,7 +156,7 @@ export class DiskRead {
       [...kept].map(([path, stamp]) => [path, how, stamp]),
     )
     try {
-      const said = nativeAskRead('eess', "a program's read", {
+      const said = nativeAskRead(EESS, "a program's read", {
         op: 'derived',
         derived: { at: this.at, torn: false, seen },
       })

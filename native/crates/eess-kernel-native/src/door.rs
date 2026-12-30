@@ -11,7 +11,7 @@
 //! No disk cache outlives one read (spike 0714 finding 3): what a dialect keeps of a read's answers it
 //! keeps beside the [`Reading`], for as long as it keeps the read.
 use std::collections::HashMap;
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -378,6 +378,17 @@ impl<'a> Door<'a> {
     pub fn read(self, path: &Path) -> io::Result<Vec<u8>> {
         self.0.stamp(path, How::Follow);
         std::fs::read(path)
+    }
+
+    /// The first `bytes` of the file at `path`, or all of a shorter one: what says which program runs it, of a file that may be
+    /// of any size (bug 0931).
+    pub fn begins(self, path: &Path, bytes: u64) -> io::Result<Vec<u8>> {
+        self.0.stamp(path, How::Follow);
+        let mut begins = Vec::new();
+        std::fs::File::open(path)?
+            .take(bytes)
+            .read_to_end(&mut begins)?;
+        Ok(begins)
     }
 
     /// `std::fs::read_to_string`: text that is not UTF-8 is an error.
@@ -849,6 +860,7 @@ mod tests {
         std::fs::create_dir_all(dir.join("folder")).unwrap();
         std::fs::write(dir.join("text.py"), "t = 1\n").unwrap();
         std::fs::write(dir.join("latin.py"), b"\xe9\n").unwrap();
+        std::fs::write(dir.join("begins"), "#!/bin/sh\n").unwrap();
         std::os::unix::fs::symlink(dir.join("text.py"), dir.join("link.py")).unwrap();
         settle();
         let read = Reading::new();
@@ -869,6 +881,11 @@ mod tests {
             door.read_to_string(&dir.join("latin.py")).is_err(),
             "not UTF-8"
         );
+        let begins = |bytes| door.begins(&dir.join("begins"), bytes).unwrap();
+        assert_eq!(
+            (&*begins(4), &*begins(400)),
+            (&b"#!/b"[..], &b"#!/bin/sh\n"[..])
+        );
         let recorder = read.recorder();
         let held = Door::recorded(&recorder);
         assert!(held.exists(&dir.join("text.py")) && held.is_file(&dir.join("text.py")));
@@ -876,8 +893,8 @@ mod tests {
         let fingerprint = read.fingerprint();
         assert_eq!(
             fingerprint.len(),
-            5,
-            "the link itself, the folder listed and asked what it is, latin.py, text.py"
+            6,
+            "the link itself, the folder listed and asked what it is, latin.py, begins, text.py"
         );
         assert_eq!(fingerprint.bytes(), read.bytes());
         assert!(fingerprint.holds() && read.holds());

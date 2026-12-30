@@ -79,6 +79,12 @@ nothing is silent by design (it may name a `.css` file), which is why this is be
 [bug 0959](./0959-an-import-into-a-folder-that-may-not-be-entered-is-an-import-of-nothing.md): there the
 resolver cannot see whether the file is there, here it sees that the name as written is not.
 
+**Added 2026-12-30: an import with no `paths` entry behind it, under a rule of imports.** On `@nielspeter/eess-ts` 1.3.0 (`@nielspeter/eess` 1.2.0, from npm): `src/ui/page.ts` begins
+with `// @ts-nocheck` and imports `'@db/client'`, for which the tsconfig has no `paths`; `src/db/client.ts` is there. The rule "`src/ui/**` does
+not import `src/db/**`" is green and nothing is said; `tsc` exits 0. The same slip in Python (`from appp.db import client`) is red under
+eess-py 1.1.2 (`eess` 1.2.0, from PyPI): "what `from appp.db import client` imports is not known: `appp.db` is neither a module of the project nor installed in this
+environment", which nothing lowers. eess-py says of an import that it cannot place what this record asks eess-ts to say.
+
 ## Fix
 
 Not decided. The reading itself stays: it is TypeScript's, and where `tsc` resolves, eess-ts follows. Open is

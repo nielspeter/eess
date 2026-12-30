@@ -6,8 +6,9 @@ export type { ImportOptions } from '../core/import-options.js'
 import type { ImportOptions } from '../core/import-options.js'
 
 /**
- * Every import in the module must match at least one of the globs — against its
- * resolved path or, for a non-relative specifier, the specifier as written.
+ * Every import in the module must match at least one of the globs — against the
+ * path it leads to or, for a non-relative specifier, the specifier as written.
+ * A stylesheet or an image has a path too: `./a.css` leads to `src/ui/a.css`.
  * Imports that match no glob produce violations.
  *
  * @example
@@ -25,8 +26,9 @@ export function onlyImportFrom(
 }
 
 /**
- * No import in the module may match any of the globs — against its resolved
- * path or, for a non-relative specifier, the specifier as written.
+ * No import in the module may match any of the globs — against the path it
+ * leads to or, for a non-relative specifier, the specifier as written. A
+ * stylesheet or an image has a path too: `'**\/*.css'` finds `./a.css`.
  * Imports that match a glob produce violations.
  *
  * @example
