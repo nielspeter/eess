@@ -212,6 +212,11 @@ fn zero_subjects_advice(rule: &Rule, target: &Target) -> String {
     } else {
         String::new()
     };
+    if let Some(fix) = super::unpaired::fix_of(rule) {
+        return format!(
+            "This rule examined 0 {noun}{context}, so it enforces nothing as written today. {fix}"
+        );
+    }
     let cause = hint.unwrap_or_else(|| {
         "Its own narrowing may have removed them — including any default it applies that you did not write.".to_string()
     });

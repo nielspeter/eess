@@ -27,7 +27,7 @@ const UNSUPPRESSABLE: &str = eess_kernel::violation::UNSUPPRESSABLE;
 pub(crate) const NO_PATTERN: &str = "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection.";
 
 /// Where a finding about a rule that asserts nothing tells its reader to read on.
-const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
+pub(super) const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
 
 /// The rule as a finding about it names it (`describeRule().rule`, [`super::described`]).
 fn rule_name(rule: &Rule) -> String {
@@ -91,7 +91,7 @@ pub(super) fn judge(
         return found;
     }
     let mut found = if rule.whole.is_some() {
-        let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
+        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
         counted.set(Counted {
             examined: Some(examined),
             // A pair of layers with one that is declared missing compares nothing: a pair with none answers for itself.
@@ -99,11 +99,15 @@ pub(super) fn judge(
                 && matches!(&rule.whole, Some(crate::eval_rest::Whole::CrossLayer { layers, .. })
                     if layers.windows(2).all(|pair| pair.iter().any(|(name, _)| rule.says_missing(name)))),
         });
+        if examined == 0 {
+            found.extend(super::unpaired::of(rule, &context, &found));
+        }
         found
     } else {
         judge_selected(rule, unused, &context, counted)
     };
     found.extend(super::missing::of(rule, &context));
+    found.extend(super::asks_nothing::of(rule));
     found
 }
 

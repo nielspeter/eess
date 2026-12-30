@@ -22,6 +22,8 @@ pub mod diagnose;
 
 /// A `!…` that takes nothing out of what an `onlyImportFrom()` allows, and leaves it nothing to find.
 mod allows_all;
+/// A condition that is given an empty list, and so finds nothing in any project.
+mod asks_nothing;
 /// An import glob that is a folder's own path, or a scope alone, and so finds no import of what is in it.
 mod bare_folder;
 /// A glob written as an import is, `./x*`, and the imports it passes over.
@@ -30,6 +32,8 @@ mod by_text;
 mod held;
 /// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
 mod missing;
+/// A `crossLayer()` rule whose `mapping()` keeps no pair of files.
+mod unpaired;
 
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;

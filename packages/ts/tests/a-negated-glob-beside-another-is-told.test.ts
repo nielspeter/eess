@@ -12,7 +12,7 @@ import type { ArchProject, ArchViolation } from '../src/index.js'
 /**
  * Bug 1260: an import is allowed where any one glob of `onlyImportFrom()` allows it, so a `!` under another glob
  * takes nothing out: `onlyImportFrom('src/**', '!src/infra/**')` was green over every import there is. It is told
- * where the text of the globs proves that the step can find nothing, and nowhere else.
+ * where another glob allows all that the `!` names, by the text of the two, and nowhere else.
  */
 const write = (root: string, files: Record<string, string>) => {
   for (const [name, text] of Object.entries(files)) {
@@ -100,72 +100,71 @@ const SRC = [
 ]
 
 describe('a `!` under another glob of onlyImportFrom() is told', () => {
-  const ALL = ['src/**', '@acme/*', 'zod', 'lodash', 'node:path']
-  const two = (first: string[], second: string) =>
-    `Write two steps: .onlyImportFrom(${first.map((glob) => `"${glob}"`).join(', ')}).andShould()${second}.`
+  const list = (globs: string[]) => globs.map((glob) => `"${glob}"`).join(', ')
+  const two = (first: string[], second: string[]) =>
+    `Write two steps: .onlyImportFrom(${list(first)}).andShould().notImportFrom(${list(second)}).`
+  const KEEPS =
+    ' The last step forbids all that it names. To keep an exception, write in its place, for each "!", .onlyImportFrom("!src/infra/**", "<the exception>").'
 
   it('with what allows all that it names', () => {
-    const rule = app().onlyImportFrom(...ALL, '!src/infra/**')
+    const rule = app().onlyImportFrom('src/**', '!src/infra/**')
     expect(rule.violations().map((v) => v.message)).toEqual([
       expect.stringContaining(
-        'A glob of this rule\'s import condition takes nothing out: an import is allowed where any one of the step\'s globs allows it. Each import that "!src/infra/**" names is allowed by "src/**", and it allows every other, so the step can find none. Write two steps:',
+        `A glob of this rule's import condition takes nothing out: an import is allowed where any one of the step's globs allows it. Each import that "!src/infra/**" names is allowed by "src/**", and it allows every other, so the step can find none. ${two(['src/**'], ['src/infra/**'])}`,
       ),
     ])
-    const not = '.notImportFrom("src/infra/**")'
     for (const again of [
       rule,
-      app()
-        .onlyImportFrom('!src/infra/**', ...ALL)
-        .because('of the order'),
-      app().satisfy(onlyImportFrom(...ALL, '!src/infra/**')),
-      app().satisfy(onlyDependOn(...ALL, '!src/infra/**')),
+      app().onlyImportFrom('!src/infra/**', 'src/**').because('of the order'),
+      app().satisfy(onlyImportFrom('src/**', '!src/infra/**')),
+      app().satisfy(onlyDependOn('src/**', '!src/infra/**')),
     ]) {
-      expect(found(again).map((says) => says?.endsWith(`.andShould()${not}.`))).toEqual([true])
+      expect(found(again)).toEqual([two(['src/**'], ['src/infra/**'])])
     }
-    expect(only(...ALL, '!src/infra/**')).toEqual([two(ALL, not)])
-    expect(
-      found(
-        app()
-          .onlyImportFrom(...ALL)
-          .andShould()
-          .notImportFrom('src/infra/**'),
-      ),
-    ).toEqual(INFRA)
   })
 
-  it.each([
-    // What the two steps find is what the `!` names, for all else is allowed.
-    [['**', '!src/infra/**'], '.notImportFrom("src/infra/**")', INFRA],
-    [['**', '!src/infra/*'], '.notImportFrom("src/infra/*")', INFRA],
-    [['**', '!zod'], '.notImportFrom("zod")', ['zod']],
-    [['**', '!**/*.test.ts'], '.notImportFrom("**/*.test.ts")', ['app/x.test']],
-    // A folder, with an index and with none, and a scope: an import is of none of them by itself (bug 1207).
-    [['**', '!src/infra'], '.notImportFrom("src/infra/**")', INFRA],
-    [['**', '!src/legacy'], '.notImportFrom("src/legacy/**")', ['legacy/api', 'legacy/old']],
-    [['**', '!@acme'], '.notImportFrom("@acme/**")', ['@acme/kit', '@acme/ui']],
-    [['**', '!src/infra', '!src/infra/**'], '.notImportFrom("src/infra/**")', INFRA],
-    // An exception stays one.
-    [
-      ['**', '!src/infra/**', 'src/infra/index.ts'],
-      '.onlyImportFrom("!src/infra/**", "src/infra/index.ts")',
-      ['infra/db'],
-    ],
-    [
-      ['**', '!src/{infra,features}/**', '**/index.ts'],
-      '.onlyImportFrom("!src/{infra,features}/**", "**/index.ts")',
-      ['infra/db', 'features/f/deep'],
-    ],
-  ])('%j, and the two steps find what passed', (globs, second, finds) => {
-    const first = globs.filter((glob) => !glob.startsWith('!'))
-    expect(only(...globs)).toEqual([two(first, second)])
+  // Whatever the `!` begins with. `**` allows all, so what the two steps find is what the `!` names.
+  it.each<[string, (root: string) => string, string[], ((root: string) => string)?]>([
+    ['from the project', () => 'src/infra/**', INFRA],
+    ['a part of a folder', () => 'src/infra/d*', ['infra/db']],
+    ['from the root of the disk', (root) => `${root}/src/infra/**`, INFRA],
+    ['from anywhere', () => '**/infra/**', INFRA],
+    ['the name of a file', () => '**/*.test.ts', ['app/x.test']],
+    ['in braces', () => 'src/{infra,legacy}/**', [...INFRA, 'legacy/api', 'legacy/old']],
+    ['a package', () => 'zod', ['zod']],
+    ['a package of a scope', () => '@acme/kit', ['@acme/kit']],
+    ['a scope', () => '@acme/**', ['@acme/kit', '@acme/ui']],
+    ['a scope alone', () => '@acme', ['@acme/kit', '@acme/ui'], () => '@acme/**'],
+    ['a folder with an index', () => 'src/infra', INFRA, () => 'src/infra/**'],
+    ['a folder with none', () => 'src/legacy', ['legacy/api', 'legacy/old'], () => 'src/legacy/**'],
+  ])('%s, and the two steps find what passed', (_, of, finds, written = of) => {
+    const root = join(dir, 'plain')
+    const steps = (glob: string) => app().onlyImportFrom('**').andShould().notImportFrom(glob)
+    expect(only('**', `!${of(root)}`)).toEqual([two(['**'], [written(root)])])
+    expect(found(steps(written(root)))).toEqual(finds)
+  })
+
+  it('and the others are forbidden as they are written, covered or not', () => {
+    const others = ['zod', './src/infra/**', '**/legacy/**']
+    expect(only('**', ...others.map((glob) => `!${glob}`))).toEqual([two(['**'], others)])
     const steps = app()
-      .onlyImportFrom(...first)
+      .onlyImportFrom('**')
       .andShould()
-    const written = [...second.matchAll(/"([^"]+)"/g)].map(([, glob]) => glob ?? '')
-    const then = second.startsWith('.not')
-      ? steps.notImportFrom(...written)
-      : steps.onlyImportFrom(...written)
-    expect(found(then)).toEqual(finds)
+      .notImportFrom(...others)
+    expect(found(steps)).toEqual([...INFRA, 'zod', 'legacy/api', 'legacy/old'])
+  })
+
+  it('beside an exception, which the two steps forbid, and how to keep one', () => {
+    const allowed = ['src/**', '**', 'src/infra/index.ts']
+    expect(only(...allowed, '!src/infra')).toEqual([two(allowed, ['src/infra/**']) + KEEPS])
+    const first = () =>
+      app()
+        .onlyImportFrom(...allowed)
+        .andShould()
+    expect(found(first().notImportFrom('src/infra/**'))).toEqual(INFRA)
+    expect(found(first().onlyImportFrom('!src/infra/**', 'src/infra/index.ts'))).toEqual([
+      'infra/db',
+    ])
   })
 
   it('with the options of the step', () => {
@@ -179,31 +178,6 @@ describe('a `!` under another glob of onlyImportFrom() is told', () => {
       .andShould()
       .notImportFromWithOptions(['src/infra/**'], options)
     expect(found(steps)).toEqual(INFRA)
-  })
-})
-
-describe('two `!` that no import meets are told', () => {
-  it.each([
-    [
-      ['!src/infra/**', '!src/legacy/**'],
-      '!{src/infra/**,src/legacy/**}',
-      [...INFRA, 'legacy/api', 'legacy/old'],
-    ],
-    [['!zod', '!lodash'], '!{zod,lodash}', ['zod', 'lodash']],
-    [['!@acme/kit', '!@acme/ui'], '!{@acme/kit,@acme/ui}', ['@acme/kit', '@acme/ui']],
-    [
-      ['!src/infra', '!src/legacy'],
-      '!{src/infra/**,src/legacy/**}',
-      [...INFRA, 'legacy/api', 'legacy/old'],
-    ],
-    [
-      ['!src/infra/**', '!src/legacy/**', '**/index.ts'],
-      '!{src/infra/**,src/legacy/**}',
-      ['infra/db', 'legacy/api', 'legacy/old'],
-    ],
-  ])('%j, and the one glob finds what passed', (globs, one, finds) => {
-    expect(only(...globs)).toEqual([`Write one glob in the place of those with a "!": "${one}".`])
-    expect(only(one, ...globs.filter((glob) => !glob.startsWith('!'))).sort()).toEqual(finds.sort())
   })
 })
 
@@ -298,7 +272,11 @@ describe('nothing is told without proof, and the rule finds what it did', () => 
     ],
     [['!src/**', 'zod'], SRC],
     [['src/**', '!zod'], ['zod']],
-    // Two names of one import, and two `!` of which one is a part of the other.
+    // Two `!`: an import has two names, and may be in both.
+    [['!src/infra/**', '!src/legacy/**'], []],
+    [['!zod', '!lodash'], []],
+    [['!src/infra/**', '!src/legacy/**', '**/index.ts'], []],
+    [['!{zod,lodash}', '!zod'], ['zod']],
     [
       ['!src/legacy/**', '!@/legacy/**'],
       ['legacy/api', 'legacy/old'],
@@ -375,15 +353,6 @@ describe('in a preset, of the globs in its options', () => {
     expect(told(layers(p, shared))).toEqual([says])
     expect(told(boundaries(p, ['**']))).toEqual([])
     expect(found(app().notImportFrom('src/infra/**'))).toEqual(INFRA)
-  })
-
-  it('two `!` in `shared` are told, and the one glob finds what passed', () => {
-    const says = 'Write one glob in the place of those with a "!": "!{src/infra/**,src/legacy/**}".'
-    expect(new Set(told(boundaries(p, ['!src/infra/**', '!src/legacy/**'])))).toEqual(
-      new Set([says]),
-    )
-    const rules = boundaries(p, ['!{src/infra/**,src/legacy/**}'])
-    expect(crossing(rules)).toEqual([...INFRA, 'legacy/api', 'legacy/old'])
   })
 })
 

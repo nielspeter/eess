@@ -10,7 +10,7 @@ use eess_kernel::words::Words;
 use crate::facts::{Facts, Handler, Reference};
 use crate::hints::reference_at;
 use crate::modules::Modules;
-use crate::names::{Asked, Asks, Meant, Names, OfItsOwn};
+use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Valued};
 
 /// The classes that every ordinary exception is one of.
 const BROAD: [&str; 2] = ["Exception", "BaseException"];
@@ -65,7 +65,9 @@ impl<'r, 'p> Broad<'r, 'p> {
                     open.get_or_insert(why);
                 }
                 Names::Open(why) => drop(open.get_or_insert(format!("{why}; {NAME_THEM}"))),
-                Names::No if meant.may_be_a_value() => {
+                // What is taken of a value is passed over (`except held.Error:`), a limit that the page states: nearly all such
+                // are a narrow exception's name already (bug 1234).
+                Names::No if meant.valued() == Valued::Itself => {
                     let why = format!("what `{}` holds is not read; {NAME_THEM}", read.name);
                     open.get_or_insert(why);
                 }

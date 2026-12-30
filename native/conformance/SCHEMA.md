@@ -1097,7 +1097,7 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 - `defs`: `line`, `name`, `qualname`, `in_class`, `decorators`, `decorator_names` (each
   decorator's dotted name once its calls are taken off, as `line`, `col` and `parts`, where its
   reference is; null for one that names nothing), `first_line` (its first decorator's, else `line`),
-  `type_params`, `kind`, and a class's `bases` and `base_names` (each base's dotted name, as a decorator's) or a function's `async`, `params` and `returns`;
+  `type_params`, `kind`, and a class's `bases` and `base_names` (each base's dotted name, as a decorator's, that of `Repository[Order]` being `Repository`) or a function's `async`, `params` and `returns`;
 - `type_aliases`: `line`, `col`, `name`, `type_params`, `value`, each `type` statement (a type
   parameter is `name`, `kind`, `bound`, `default`);
 - `variables`: `line`, `col`, `name`, `qualname`, `annotation`, `has_value`, `in_class`, `class` (the class whose field it
@@ -1142,7 +1142,10 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   there, where every assignment that gives it what no name says is a call whose callee's last name is `import_module` or `__import__`
   (left out where there is none, or where another call's value, a tuple or a parameter's is given it too); `held` beside `references`
   lists the same of the module's own names, `{ "name", "call" }`, left out where there is none. Which function the callee is is no
-  fact: it is asked where the name is read;
+  fact: it is asked where the name is read. Of a name that a class's body or a function gives (bug 1233), left out where there is none:
+  `own_defs`, the indices in `defs` of the `class` and `def` statements of that body whose name it may be (in a class's body, those that
+  have ended by then), and `in_its_class: true` where a statement directly in the class's body has bound it by then, so that it is the
+  class's and nothing around it is read;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
@@ -1190,8 +1193,8 @@ and whether it is a class field (`symtable` is asked only whether the class decl
 handler's body shape (a constant `return` as CPython's compiler folds one: a literal, a signed
 number, a tuple of constants), what it does and what it is in; what gives a name a value; that an augmented assignment reads its target; a resolution's last step, which scope's binding a
 lookup reads (a `free` one: the nearest function around that binds the name, a scope of the
-compiler's own among them; a class's names: the class, then the scope it falls back to, whose
-answer is read unless it is a local) and what that binding is (an import's origin, an import under
+compiler's own among them; a class's names: the class, then, until a statement directly in
+its body has bound the name, the scope it falls back to, whose answer is read unless it is a local) and what that binding is (an import's origin, an import under
 `global` or `nonlocal` binding the scope it names, a local, none), and its declines; the kinds of change of `__all__` (`other` for
 one eess-py does not read); and which other comments silence a type checker, and the `eess-exclude` comments.
 
@@ -1437,7 +1440,7 @@ The set `calls` is **run by Python** beside (`runs` in its `rules.json`): `sys.m
 each read what is read, by identity with what is asked for, at where it starts and where it ends (of two that start at one place, as `__import__("os").getenv("X")`
 and its `__import__("os")`, each is its own; the call that Python makes of a decorator written as a name alone is over the decorator). Where the facts and Python's tree
 disagree on how many start at a place, or Python called or read something asked for where no fact ends, the recording stops. Each is found by the evaluator and none
-besides, but for `limits`, which lists each that the paragraph above does not follow, and `wider`, the files where a name is
+besides, but for `limits`, which lists each that the paragraph above does not follow, and, of a project that `random_names.py` makes, `wider`, the files where a name is
 bound twice and the evaluator rightly says more than one run shows.
 
 `exceptHandlers()` are the `except` clauses. `catchBroadly` holds of one that catches every ordinary exception: a bare `except:`, and one

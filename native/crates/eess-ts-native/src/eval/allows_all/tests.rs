@@ -242,6 +242,29 @@ fn nothing_is_told_without_proof() {
     assert_eq!(rule(&chain).unwrap(), INFRA);
 }
 
+/// It is told in the place of what the conditions find, and beside a condition that asks nothing (bug 1271).
+#[test]
+fn it_is_told_beside_a_condition_with_an_empty_list() {
+    let steps = vec![
+        step("should", &json!([])),
+        step("notImportFrom", &json!([])),
+        step("andShould", &json!([])),
+        step("notImportFrom", &json!(["zod"])),
+        step("andShould", &json!([])),
+        step("onlyImportFrom", &json!(["**", "!src/infra/**"])),
+    ];
+    let found = Held::in_memory(&FILES, &aliased()).found(steps, Err);
+    let messages: Vec<&str> = found
+        .iter()
+        .map(|v| v["message"].as_str().unwrap())
+        .collect();
+    let [covered, empty] = messages.as_slice() else {
+        panic!("{messages:?}");
+    };
+    assert!(covered.contains("takes nothing out"), "{covered}");
+    assert!(empty.contains("names no glob"), "{empty}");
+}
+
 /// The step's own option is in what it says to write, and a preset's rule is told of the caller's globs alone.
 #[test]
 fn what_it_says_to_write_is_of_the_step_as_it_is_written() {

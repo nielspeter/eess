@@ -9,14 +9,15 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "54b5f3161759aed088623d2e32272e51ec83b25be486ad95ba8e1ae4b399cbca",
-  "fixture": "e880f690bb7edb792dee22a44413a8c05d57c2744721bbf706368be53624df32"
+  "rules.json": "716c387357b957e3041db4bd8fd5a5a3f0e137d4eb2fb119e0c55a9d1723dfbf",
+  "fixture": "783e71f519db545f03da59af61ea532fb892feffa4f24222d5b9949750ac1fec"
  },
  "rules": [
   "the fields of classes",
   "the public fields of settings",
   "fields, Any refused",
   "the members of enumerations",
+  "the members of enumerations whose base a class's body or a function names",
   "the variables of a module",
   "no hints at all",
   "names that may be another's",
@@ -31,28 +32,28 @@
  ],
  "compared": {
   "3.12": {
-   "bound": 42,
+   "bound": 48,
    "raised": 5,
    "skipped": 5,
    "excused": 0,
    "calls": 0
   },
   "3.13": {
-   "bound": 46,
+   "bound": 52,
    "raised": 5,
    "skipped": 1,
    "excused": 0,
    "calls": 0
   },
   "3.14": {
-   "bound": 46,
+   "bound": 52,
    "raised": 5,
    "skipped": 1,
    "excused": 0,
    "calls": 0
   },
   "3.15": {
-   "bound": 46,
+   "bound": 52,
    "raised": 5,
    "skipped": 1,
    "excused": 0,
@@ -992,6 +993,148 @@
        "element": "Renamed",
        "line": 21,
        "message": "`Renamed` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the members of enumerations whose base a class's body or a function names": {
+     "examined": 22,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "flag",
+       "line": 8,
+       "message": "`flag` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesTheModules.Of.ASKED",
+       "line": 24,
+       "message": "`HidesTheModules.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesAnImport.Of.ASKED",
+       "line": 32,
+       "message": "`HidesAnImport.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Here",
+       "line": 56,
+       "message": "`ByAnotherName.Here` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.NoEnumeration",
+       "line": 57,
+       "message": "`ByAnotherName.NoEnumeration` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Of.ASKED",
+       "line": 60,
+       "message": "`ByAnotherName.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Imported.Of.ASKED",
+       "line": 70,
+       "message": "`Imported.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.HidesTheModules.ASKED",
+       "line": 114,
+       "message": "`makes.<locals>.HidesTheModules.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.Held.HidesAnImport.ASKED",
+       "line": 124,
+       "message": "`makes.<locals>.Held.HidesAnImport.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Local",
+       "line": 129,
+       "message": "`Local` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Hides",
+       "line": 129,
+       "message": "`Hides` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Held",
+       "line": 129,
+       "message": "`Held` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
@@ -2419,6 +2562,148 @@
        "element": "Renamed",
        "line": 21,
        "message": "`Renamed` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the members of enumerations whose base a class's body or a function names": {
+     "examined": 22,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "flag",
+       "line": 8,
+       "message": "`flag` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesTheModules.Of.ASKED",
+       "line": 24,
+       "message": "`HidesTheModules.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesAnImport.Of.ASKED",
+       "line": 32,
+       "message": "`HidesAnImport.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Here",
+       "line": 56,
+       "message": "`ByAnotherName.Here` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.NoEnumeration",
+       "line": 57,
+       "message": "`ByAnotherName.NoEnumeration` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Of.ASKED",
+       "line": 60,
+       "message": "`ByAnotherName.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Imported.Of.ASKED",
+       "line": 70,
+       "message": "`Imported.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.HidesTheModules.ASKED",
+       "line": 114,
+       "message": "`makes.<locals>.HidesTheModules.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.Held.HidesAnImport.ASKED",
+       "line": 124,
+       "message": "`makes.<locals>.Held.HidesAnImport.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Local",
+       "line": 129,
+       "message": "`Local` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Hides",
+       "line": 129,
+       "message": "`Hides` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Held",
+       "line": 129,
+       "message": "`Held` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
@@ -3864,6 +4149,148 @@
      "red": true,
      "leftOut": []
     },
+    "the members of enumerations whose base a class's body or a function names": {
+     "examined": 22,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "flag",
+       "line": 8,
+       "message": "`flag` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesTheModules.Of.ASKED",
+       "line": 24,
+       "message": "`HidesTheModules.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesAnImport.Of.ASKED",
+       "line": 32,
+       "message": "`HidesAnImport.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Here",
+       "line": 56,
+       "message": "`ByAnotherName.Here` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.NoEnumeration",
+       "line": 57,
+       "message": "`ByAnotherName.NoEnumeration` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Of.ASKED",
+       "line": 60,
+       "message": "`ByAnotherName.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Imported.Of.ASKED",
+       "line": 70,
+       "message": "`Imported.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.HidesTheModules.ASKED",
+       "line": 114,
+       "message": "`makes.<locals>.HidesTheModules.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.Held.HidesAnImport.ASKED",
+       "line": 124,
+       "message": "`makes.<locals>.Held.HidesAnImport.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Local",
+       "line": 129,
+       "message": "`Local` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Hides",
+       "line": 129,
+       "message": "`Hides` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Held",
+       "line": 129,
+       "message": "`Held` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "the variables of a module": {
      "examined": 33,
      "sourceEmpty": false,
@@ -5301,6 +5728,148 @@
        "element": "Renamed",
        "line": 21,
        "message": "`Renamed` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the members of enumerations whose base a class's body or a function names": {
+     "examined": 22,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "flag",
+       "line": 8,
+       "message": "`flag` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesTheModules.Of.ASKED",
+       "line": 24,
+       "message": "`HidesTheModules.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "HidesAnImport.Of.ASKED",
+       "line": 32,
+       "message": "`HidesAnImport.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Here",
+       "line": 56,
+       "message": "`ByAnotherName.Here` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.NoEnumeration",
+       "line": 57,
+       "message": "`ByAnotherName.NoEnumeration` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "ByAnotherName.Of.ASKED",
+       "line": 60,
+       "message": "`ByAnotherName.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Imported.Of.ASKED",
+       "line": 70,
+       "message": "`Imported.Of.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.HidesTheModules.ASKED",
+       "line": 114,
+       "message": "`makes.<locals>.HidesTheModules.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "makes.<locals>.Held.HidesAnImport.ASKED",
+       "line": 124,
+       "message": "`makes.<locals>.Held.HidesAnImport.ASKED` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Local",
+       "line": 129,
+       "message": "`Local` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Hides",
+       "line": 129,
+       "message": "`Hides` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that reside in 'app/bases.py' should have type hints",
+       "ruleId": null,
+       "file": "runs/app/bases.py",
+       "element": "Held",
+       "line": 129,
+       "message": "`Held` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."

@@ -15,7 +15,7 @@ use std::sync::Arc;
 use super::nodes::{FileId, Id, Kept, Node};
 use super::sought::{Goal, Goals, Sought};
 use super::ways::{Gap, Reading, Stand, To, Way, Ways, Word, defines};
-use super::{Asks, OfItsOwn, last_part, plain, prefixes, spelled};
+use super::{Asks, OfItsOwn, Valued, last_part, plain, prefixes, spelled};
 use crate::modules::Modules;
 use crate::resolve::{Found, Order};
 use crate::settle::{Questions, settle};
@@ -30,7 +30,7 @@ pub(super) struct Leads {
     pub rest: bool,
     pub parted: Option<Word>,
     pub value: bool,
-    pub defined: bool,
+    pub defined: Vec<Word>,
 }
 
 /// Where a dotted name lies.
@@ -119,7 +119,7 @@ pub(super) struct Ground {
     pub besides: bool,
     /// Shared between the names that have the same, for one may reach thousands of names (`a1 = a0`, `a2 = a1`, …).
     pub gaps: Arc<BTreeSet<Gap>>,
-    pub value: bool,
+    pub value: Valued,
     /// The classes and the functions of the project that it may be, each by its file and its qualname.
     pub defined: BTreeSet<(FileId, Word)>,
     /// The last part of each name it may have, and every part of each.
@@ -141,7 +141,7 @@ impl Ground {
             && (!self.other || new.other)
             && (!self.besides || new.besides)
             && self.gaps.is_subset(&new.gaps)
-            && (!self.value || new.value)
+            && self.value <= new.value
             && self.defined.is_subset(&new.defined)
             && self.ends.grows_into(&new.ends)
             && self.parts.grows_into(&new.parts)
@@ -158,7 +158,7 @@ impl Ground {
         self.other |= other.other && stand.counts;
         self.besides |= stand.doubted || other.besides && stand.counts;
         self.take_gaps(&other.gaps);
-        self.value |= other.value;
+        self.value = self.value.max(other.value);
         self.defined.extend(other.defined.iter().cloned());
         self.ends.join(&other.ends);
         self.parts.join(&other.parts);
@@ -249,7 +249,7 @@ impl Said {
 /// What a name is under each order of the roots that can decide it.
 pub(super) struct Everywhere {
     pub gaps: Vec<Arc<BTreeSet<Gap>>>,
-    pub value: bool,
+    pub value: Valued,
     pub defined: BTreeSet<(PathBuf, Word)>,
     /// The last parts and the parts of its names, where every order was tried.
     ends: Option<(Few, Few)>,
@@ -287,7 +287,11 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Ever
     }
     let found = Arc::new(Everywhere {
         gaps: all.iter().map(|ground| ground.gaps.clone()).collect(),
-        value: all.iter().any(|ground| ground.value),
+        value: all
+            .iter()
+            .map(|ground| ground.value)
+            .max()
+            .unwrap_or_default(),
         defined,
         ends: every.then_some(ends),
     });
@@ -393,7 +397,7 @@ impl<'m, 'p> Walk<'m, 'p> {
             let node = self.kept().node(id);
             node.is_some_and(|node| {
                 let leads = self.leads(id, &node);
-                leads.value || leads.defined
+                leads.value || !leads.defined.is_empty()
             })
         })
     }
@@ -556,8 +560,9 @@ impl Grounds<'_, '_> {
             Node::Part(of, part) => {
                 let held = known(of);
                 // What is taken of a value or a definition is another, whatever the module that it may be gives.
-                let otherwise = held.value || !held.defined.is_empty();
+                let otherwise = held.value == Valued::Itself || !held.defined.is_empty();
                 (ground.other, ground.besides) = (held.other, held.besides || otherwise);
+                ground.value = held.value.min(Valued::OfOne);
                 ground.parts = held.parts.clone();
                 ground.is_called(part);
                 ground.tops.extend(held.tops.iter().cloned());
@@ -586,22 +591,25 @@ impl Grounds<'_, '_> {
                     ground.take(&known(&taken), *stand);
                 }
             }
-            Node::Read { file, first, .. } | Node::OfAModule { file, first, .. } => {
+            Node::Read { file, .. } | Node::OfAModule { file, .. } => {
                 let leads = self.0.leads(id, &node);
                 for (to, way) in &leads.ways {
                     ground.take(&known(to), way.stand);
                 }
                 ground.other |= leads.rest;
-                ground.value |= leads.value;
+                if leads.value {
+                    ground.value = Valued::Itself;
+                }
                 for gap in &leads.gaps {
                     if let Some(part) = &gap.part {
                         ground.is_called(part);
                     }
                     Arc::make_mut(&mut ground.gaps).insert(gap.clone());
                 }
-                if leads.defined {
-                    ground.defined.insert((*file, first.clone()));
-                }
+                let defined = leads.defined.iter();
+                ground
+                    .defined
+                    .extend(defined.map(|name| (*file, name.clone())));
             }
         }
         ground
@@ -690,6 +698,27 @@ impl Seeking<'_, '_, '_> {
         }
     }
 
+    /// What is said of a name that is asked for by its own: that it is it, whatever else it is given. Read before any other way is
+    /// asked, so that the answer turns on nothing that is not settled yet. One that is a class's own or the module's, by a
+    /// condition, has two such names, and is it where both are asked for.
+    fn by_its_own_name(&self, goal: GoalId, leads: &Leads) -> Option<Said> {
+        let own = leads.ways.iter().filter(|(_, way)| !way.stand.doubted);
+        let own = own.filter_map(|(_, way)| match &way.to {
+            To::Itself(names) => Some(names),
+            _ => None,
+        });
+        let own = own.map(|names| {
+            let mut own = Said::default();
+            for name in names {
+                self.name(goal, name, &mut own);
+            }
+            own
+        });
+        let own: Vec<Said> = own.collect();
+        let all = own.iter().all(|own| own.asked.is_some());
+        own.into_iter().filter(|_| all).min_by_key(|own| own.asked)
+    }
+
     fn of(&self, id: Id, goal: GoalId, known: &mut dyn FnMut(&(Id, GoalId)) -> Said) -> Said {
         let (kept, mut said) = (self.walk.kept(), Said::default());
         let Some(node) = kept.node(id) else {
@@ -746,18 +775,8 @@ impl Seeking<'_, '_, '_> {
             }
             Node::Read { .. } | Node::OfAModule { .. } => {
                 let leads = self.walk.leads(id, &node);
-                // One that is asked for by its own name is it, whatever else it is given. Read before any other way is asked, so
-                // that the answer turns on nothing that is not settled yet.
-                for (_, way) in leads.ways.iter().filter(|(_, way)| !way.stand.doubted) {
-                    if let To::Itself(names) = &way.to {
-                        let mut own = Said::default();
-                        names
-                            .iter()
-                            .for_each(|name| self.name(goal, name, &mut own));
-                        if own.asked.is_some() {
-                            return own;
-                        }
-                    }
+                if let Some(own) = self.by_its_own_name(goal, &leads) {
+                    return own;
                 }
                 for (to, way) in &leads.ways {
                     said.take(&known(&(*to, goal)), way.stand);
