@@ -200,7 +200,7 @@ describe('a ban on a package that is not installed', () => {
     ['@vendor/*', 'not-asked', 'package', 'not-asked'],
     ['@vendor/**', 'not-asked', 'package', 'not-asked'],
     ['@vendor/*/**', 'not-asked', 'package', 'not-asked'],
-    ['@ai-*/**', 'not-asked', 'package', 'not-asked'],
+    ['@ven*/**', 'not-asked', 'package', 'not-asked'],
     // One name is an import's text, whatever folder is of the name.
     ['eslint-*', 'not-asked', 'package', 'not-asked'],
     ['{knex,pg}', 'not-asked', 'package', 'not-asked'],
