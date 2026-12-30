@@ -44,6 +44,13 @@ The list above is what was probed; it is not a census. The defect is in the shar
 derivation, so every producer that leaves `identity` unset is exposed whenever its element
 and message can repeat across files.
 
+**Added 2026-12-30: still so as released, and the Python dialect is not.** On `@nielspeter/eess-ts` 1.3.0 (`@nielspeter/eess` 1.2.0, from npm), `functions(p).….should().beExported()` over
+two files: `helper` of `a.ts` is baselined, then mended, and a `helper` of `b.ts` makes the same mistake. `eess-ts check --baseline` is green, exit 0,
+and its summary does not say that an entry held anything back (which [proposal 040](../proposals/040-a-run-says-what-its-baseline-holds-in-every-format.md)
+asks for). eess-py 1.1.2 (`eess` 1.2.0, from PyPI) does the same steps with `have_type_hints()` and is red: "matched 0 of its 1 entry against 1 finding(s) in this run", and among
+the reasons it lists, "this baseline knows a finding by its file" ([plan 1063](../plans/completed/1063-a-baseline-for-rules-written-in-python.md)).
+So option E is what one host of the family does already.
+
 ## Root cause
 
 At the native cutover baseline and accepted-list matching are eess-kernel-native's

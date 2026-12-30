@@ -1,6 +1,27 @@
 {
  "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
  "cases": {
+  "conditions__bare-package-imports#659b57535f51": {
+   "record": "bug 1181",
+   "cause": "bug 1181: intended, a difference from stock: a rule that passes only because its import glob, written `../services/*` as the import is, is matched against the path the import leads to, has a finding that says so and what to write; stock 8595143 answers nothing",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "../services/*",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "A glob of this rule's import condition passes over the import it is written for: src/app/consumer.ts:6 imports \"../services/helper.js\", which leads to \"src/services/helper.ts\", and \"../services/*\" is matched against that path and not against the text (1 import is passed over so). To name \"src/services/helper.ts\", write \"**/services/*\", or \"src/services/*\" for that folder alone (each as it is written in a rule file's string). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "To name \"src/services/helper.ts\", write \"**/services/*\", or \"src/services/*\" for that folder alone (each as it is written in a rule file's string).",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null
+    }
+   ]
+  },
   "conditions__body-analysis#0aa12f7dd993": {
    "record": "finding 6086",
    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",

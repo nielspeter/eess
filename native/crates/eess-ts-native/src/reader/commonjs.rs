@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use oxc_ast::ast::*;
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
-use oxc_syntax::symbol::SymbolFlags;
+use oxc_syntax::symbol::{SymbolFlags, SymbolId};
 
 use super::exports::{require_source, symbol_number};
 use super::{CommonJsExport, CommonJsForm};
@@ -21,6 +21,9 @@ pub(super) struct Read {
     pub binds: bool,
     /// `module.exports = require('s')`, or a name bound so: `s` (finding 5857).
     pub required: Option<String>,
+    /// The declarations it exports by naming them (bug 1180), a class inside a function too, as a UMD
+    /// module has them.
+    pub named: Vec<SymbolId>,
 }
 
 /// What a JavaScript module exports by CommonJS forms ([`Read`]).
@@ -29,6 +32,7 @@ pub(super) fn exports(program: &Program, scoping: &Scoping, line_starts: &[u32])
         exports: Vec::new(),
         binds: false,
         required: None,
+        named: Vec::new(),
     };
     if program
         .body
@@ -53,6 +57,7 @@ pub(super) fn exports(program: &Program, scoping: &Scoping, line_starts: &[u32])
         exports,
         binds: true,
         required,
+        named: collector.named.into_values().flatten().collect(),
     }
 }
 
@@ -72,6 +77,9 @@ struct Collector<'s> {
     line_starts: &'s [u32],
     scoping: &'s Scoping,
     found: Vec<CommonJsExport>,
+    /// By the name of an export the binder makes an alias (`exports.a = g`, `module.exports = g`,
+    /// `module.exports = { g }`): the declaration the last of its aliases names.
+    named: HashMap<String, Option<SymbolId>>,
     import_meta: bool,
     /// Each `module.exports = …`, with the offset of its assignment.
     assigned: Vec<(Assigned, u32)>,
@@ -233,6 +241,7 @@ impl<'s> Collector<'s> {
             line_starts,
             scoping,
             found: Vec::new(),
+            named: HashMap::new(),
             import_meta: false,
             assigned: Vec::new(),
             expandos: Vec::new(),
@@ -299,6 +308,44 @@ impl<'s> Collector<'s> {
         (self.scoping.symbol_scope_id(symbol) == self.scoping.root_scope_id())
             .then(|| symbol_number(symbol))
     }
+    /// `exports.name = value`: an alias where `value` is one (bug 1180). A value beside it leaves the
+    /// alias as it is.
+    fn names(&mut self, name: &str, value: &Expression) {
+        if aliasable(value) {
+            let named = match value {
+                Expression::Identifier(id) => {
+                    self.scoping.get_reference(id.reference_id()).symbol_id()
+                }
+                _ => None,
+            };
+            self.named.insert(name.to_string(), named);
+        }
+    }
+    /// An assignment to a member of `exports` or `module.exports`, or to `module.exports` itself, by name or
+    /// by a literal key. `module.exports = exports` binds nothing.
+    fn assigned_name(&mut self, it: &AssignmentExpression) {
+        let (object, name) = match &it.left {
+            AssignmentTarget::StaticMemberExpression(member) => {
+                (&member.object, member.property.name.to_string())
+            }
+            AssignmentTarget::ComputedMemberExpression(member) => {
+                match bound_key(&member.expression) {
+                    Some(name) => (&member.object, name),
+                    None => return,
+                }
+            }
+            _ => return,
+        };
+        if is_exports(object) || is_module_exports(object) {
+            self.names(&name, &it.right);
+        } else if name == "exports"
+            && is_module(object)
+            && !is_exports(&it.right)
+            && !is_module_exports(&it.right)
+        {
+            self.names("export=", &it.right);
+        }
+    }
     /// `root.name = …` (or `Object.defineProperty(root, 'name', …)`) at `at`: an expando where the
     /// binder binds one (`bindStaticPropertyAssignment`): outside any function, on a name the module
     /// declares at its top, before the assignment (a function declaration is bound first) where
@@ -352,6 +399,14 @@ impl<'s> Collector<'s> {
                 // local), referred to in this file alone. An empty object exports nothing.
                 // The binder declares no `export=` for it (`bindModuleExportsAssignment`).
                 if let Some(names) = shorthand {
+                    for property in &object.properties {
+                        if let ObjectPropertyKind::ObjectProperty(p) = property
+                            && let Some(name) = p.key.static_name()
+                            && let Some(name) = name.as_str()
+                        {
+                            self.names(name, &p.value);
+                        }
+                    }
                     for (name, start) in names {
                         self.add(name, start, CommonJsForm::OwnFile);
                     }
@@ -511,6 +566,7 @@ impl<'a> Visit<'a> for Collector<'_> {
     fn visit_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
         let top = self.top;
         if it.operator == AssignmentOperator::Assign {
+            self.assigned_name(it);
             match &it.left {
                 AssignmentTarget::StaticMemberExpression(member) => {
                     let name = member.property.name.as_str().to_string();
@@ -722,5 +778,46 @@ mod tests {
             read("const a = 1\nmodule.exports = require('./o')\nmodule.exports = { a }\n");
         assert_eq!(shorthand, vec![("a".to_string(), 3, OwnFile)]);
         assert_eq!(kept.as_deref(), Some("./o"));
+    }
+
+    /// Bug 1180: which of `K`, `g` and `c` a module exports by naming them, as eess-ts 0.16.0 has it.
+    #[test]
+    fn a_module_exports_the_declarations_its_aliases_name() {
+        let names = |text: &str| {
+            let text = format!("class K {{}}\nfunction g() {{}}\nconst c = 1\n{text}\n");
+            let allocator = oxc_allocator::Allocator::default();
+            let parsed = oxc_parser::Parser::new(&allocator, &text, SourceType::cjs()).parse();
+            let mut names: Vec<String> = super::super::exported_names(&parsed.program, "a.js")
+                .into_iter()
+                .collect();
+            names.sort();
+            names.join(" ")
+        };
+        for (text, expected) in [
+            ("module.exports = K", "K"),
+            ("const all = module.exports = K", "K"),
+            ("module.exports = exports = K", ""),
+            ("module.exports = { K, g, c }", "K c g"),
+            ("module.exports = { K, g: g }", ""),
+            ("module.exports = { ...{}, K }", ""),
+            ("module.exports = { K, notThere }", "K"),
+            ("module.exports = { K }\nmodule.exports = g", "K g"),
+            ("module.exports = { K }\nexports.K = g", "g"),
+            ("module.exports = K\nmodule.exports = {}", "K"),
+            ("exports.g = exports.h = g\nexports.h = K", "K"),
+            ("exports[`g`] = g", "g"),
+            ("exports[g] = g", ""),
+            ("exports.g ||= g", ""),
+            ("exports.g = (g)", ""),
+            ("exports.a.b = g", ""),
+            ("{ let g = 1; exports.g = g }", ""),
+            ("if (c) { exports.g = g }", "g"),
+            ("Object.defineProperty(exports, 'g', { value: g })", ""),
+            ("export { g }", "g"),
+            ("export default K", "K"),
+            ("export {}\nmodule.exports = K", ""),
+        ] {
+            assert_eq!(names(text), expected, "{text}");
+        }
     }
 }

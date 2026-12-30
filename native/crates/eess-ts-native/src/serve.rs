@@ -982,6 +982,9 @@ impl Link {
         // answered first, below.
         if elements_of && !eval::needs_host(&rule) {
             let selected = eval::queries::select(&rule, project, &world, &mut self.sent);
+            if let Some(said) = said_instead(&world) {
+                return Ok(said.into());
+            }
             return Ok(selection_answer(
                 selected,
                 subjects,
@@ -998,7 +1001,8 @@ impl Link {
         // `{"inertAdvice": true}`: an inconsistent-siblings detector's `inertAdvice()`, the same
         // derivation its inert finding is made from (finding 4675).
         if request["inertAdvice"].as_bool() == Some(true) {
-            return Ok(match eval::queries::inert_advice(&rule, project, &world) {
+            let advice = eval::queries::inert_advice(&rule, project, &world);
+            return Ok(match world.followed_all(advice) {
                 Ok(advice) => serde_json::json!({ "judged": true, "inertAdvice": advice }),
                 Err(reason) => serde_json::json!({ "judged": false, "reason": reason }),
             }
@@ -1020,7 +1024,8 @@ impl Link {
                     Err(reason) => serde_json::json!({ "judged": false, "reason": reason }),
                 };
             }
-            match eval::queries::examined_units(rule, project, &world, unused) {
+            let examined = eval::queries::examined_units(rule, project, &world, unused);
+            match world.followed_all(examined) {
                 Ok(n) => serde_json::json!({ "judged": true, "examined": n }),
                 Err(reason) => serde_json::json!({ "judged": false, "reason": reason }),
             }
@@ -1065,10 +1070,8 @@ impl Link {
             // What eess-ts's own run throws judging the rule is its answer (finding 5704), and
             // reading the selection, every query's: `subjects()`, `select()` and `examinedUnits()`
             // read it (finding 5900).
-            if let Some(thrown) = world.thrown.get() {
-                return Ok(
-                    serde_json::json!({ "judged": true, "thrown": thrown_json(thrown) }).into(),
-                );
+            if let Some(said) = said_instead(&world) {
+                return Ok(said.into());
             }
             if elements_of {
                 let selected = eval::queries::select(&rule, project, &world, ask.sent);
@@ -1118,8 +1121,8 @@ impl Link {
         let answer = judged.answer(request, &self.run)?;
         // What eess-ts's own run throws judging the rule is the rule's answer, whatever it found
         // before the throw (finding 5513).
-        if let Some(thrown) = world.thrown.get() {
-            return Ok(serde_json::json!({ "judged": true, "thrown": thrown_json(thrown) }).into());
+        if let Some(said) = said_instead(&world) {
+            return Ok(said.into());
         }
         Ok(answer)
     }
@@ -1201,7 +1204,7 @@ pub(crate) fn selection_answered(
         let calls = eval::host_calls(rule, project, world, unused);
         // What eess-ts's own run throws judging the rule is its answer: nothing more is asked
         // (finding 5704: a type read of a file outside TypeScript's program).
-        if world.thrown.get().is_some() {
+        if world.thrown.get().is_some() || world.ran_out().is_some() {
             return Ok(calls);
         }
         let tests: Vec<(&String, &str)> = calls
@@ -1579,6 +1582,16 @@ fn call_project_key(project: &Value) -> Result<Value, String> {
         return Ok(serde_json::json!({ "chain": [{ "name": "workspace", "args": [tsconfigs] }] }));
     }
     Err("a project the native exports do not read (one built by hand, or none)".to_string())
+}
+
+/// What answers a rule in place of its judgement: what eess-ts's own run throws, or why the engine gave up
+/// on it ([`rest::World::ran_out`]).
+fn said_instead(world: &rest::World) -> Option<Value> {
+    if let Some(thrown) = world.thrown.get() {
+        return Some(serde_json::json!({ "judged": true, "thrown": thrown_json(thrown) }));
+    }
+    let reason = world.ran_out()?;
+    Some(serde_json::json!({ "judged": false, "reason": reason }))
 }
 
 /// What the host throws for what the judgement set ([`crate::rest::World::thrown`]): its class and
@@ -2692,6 +2705,43 @@ export function f() {}
         assert_eq!(again["findings"], 2, "{again}");
         assert_eq!(link.projects.len(), 1);
         assert!(Arc::ptr_eq(&held, link.projects.values().next().unwrap()));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 1191: a rule that asks for a base which is not found out in as many steps as it may take is
+    /// answered by why, whatever is asked of it: never by "none".
+    #[test]
+    fn a_base_that_is_not_found_out_refuses_the_rule_at_every_door() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-serve-1191-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let line = |i: usize| format!("const c{} = c{i}.x\n", i + 1);
+        let line = (0..1_001).map(line).collect::<String>();
+        let class = format!("class c0 {{}}\n{line}export class A extends c1001 {{}}\n");
+        for (file, text) in [
+            ("tsconfig.json", r#"{ "compilerOptions": { "types": [] } }"#),
+            ("a.ts", &class),
+        ] {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let real = std::fs::canonicalize(&dir).unwrap();
+        let mut link = Link::new(Invocation::at(real.to_string_lossy()));
+        for door in ["collect", "examined", "select", "subjects"] {
+            let mut request = serde_json::json!({ "id": "t/base", "plan": { "chain": [
+                { "name": "classes", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
+                ] }] },
+                { "name": "that", "args": [] },
+                { "name": "extend", "args": ["Root"] },
+                { "name": "should", "args": [] },
+                { "name": "notExist", "args": [] },
+            ] } });
+            request[door] = Value::Bool(true);
+            let answer = link.answer(&request);
+            assert_eq!(answer["judged"], false, "{door}: {answer}");
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.starts_with("what `c1001` in "), "{door}: {reason}");
+            assert!(reason.contains("1001 names were asked"), "{door}: {reason}");
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

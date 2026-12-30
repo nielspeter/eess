@@ -59,6 +59,8 @@ struct ExportCollector<'s> {
     javascript: bool,
     /// Names bound to a `require()` by an assignment, not a declaration (finding 5857).
     assigned_requires: Vec<u32>,
+    /// What each name of the file that is another leads to ([`super::leads`]).
+    leads: super::leads::Leads,
     /// Whether a declaration at the file's top is exported with no `export` before it (bug 1165).
     exports_what_it_declares: bool,
 }
@@ -414,7 +416,7 @@ pub(super) fn literal_text(expression: &Expression) -> Option<String> {
 }
 
 /// The specifier of `import('s')` when it is written as a literal.
-fn import_source(import: &ImportExpression) -> Option<String> {
+pub(super) fn import_source(import: &ImportExpression) -> Option<String> {
     literal_text(&import.source)
 }
 
@@ -427,7 +429,9 @@ fn as_import<'e, 'a>(expression: &'e Expression<'a>) -> Option<&'e ImportExpress
 }
 
 /// The `import('s')` an expression awaits, through parentheses: `await import('s')`.
-fn awaited_import<'e, 'a>(expression: &'e Expression<'a>) -> Option<&'e ImportExpression<'a>> {
+pub(super) fn awaited_import<'e, 'a>(
+    expression: &'e Expression<'a>,
+) -> Option<&'e ImportExpression<'a>> {
     match expression.without_parentheses() {
         Expression::AwaitExpression(awaited) => as_import(&awaited.argument),
         _ => None,
@@ -436,7 +440,7 @@ fn awaited_import<'e, 'a>(expression: &'e Expression<'a>) -> Option<&'e ImportEx
 
 /// The key of `m['k']` or ``m[`k`]``, written as a literal: a member the checker reads as `m.k`
 /// (finding 5791).
-fn literal_key(member: &ComputedMemberExpression) -> Option<String> {
+pub(super) fn literal_key(member: &ComputedMemberExpression) -> Option<String> {
     literal_text(&member.expression)
 }
 
@@ -575,6 +579,10 @@ impl<'a> Visit<'a> for ExportCollector<'_> {
         }
     }
     fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
+        // In a JavaScript file a constant is what a `require()` or an object gives (bug 1197).
+        if !self.javascript {
+            self.leads.declarator(it, self.scoping);
+        }
         self.required_declarator(it);
         // `const m: typeof import('s')` (or an alias of it) binds `m` to that module.
         if let Some(module) = self.module_type(it.type_annotation.as_deref()) {
@@ -775,6 +783,7 @@ impl<'a> Visit<'a> for ExportCollector<'_> {
         }
     }
     fn visit_ts_import_equals_declaration(&mut self, it: &TSImportEqualsDeclaration<'a>) {
+        self.leads.import_equals(it, self.scoping);
         // `import x = require('s')` binds `x` to the module's namespace (finding 5766), resolved
         // as a `require` is; one inside `declare module 'x' { … }` is not resolved here.
         if self.depth == 0
@@ -1191,9 +1200,10 @@ impl ExportCollector<'_> {
 }
 
 /// What each `declare module "x" { … }` of a module augments x with (the compiler's
-/// `mergeModuleAugmentation`): the specifier as written, and the names its block exports: those
-/// it exports explicitly, else every declaration (an ambient block with no export declaration is
-/// an export context). In a script such a block declares an ambient module, not an augmentation.
+/// `mergeModuleAugmentation`): the specifier as written, and the names its block exports: every
+/// declaration, unless the block says what it exports (`export { … }`), as a declaration file does
+/// (`exports_what_it_declares`, bug 1183). In a script such a block declares an ambient module, not an
+/// augmentation.
 fn augmentations(program: &Program) -> Vec<(String, Vec<String>)> {
     if !program.body.iter().any(Statement::is_module_declaration) {
         return Vec::new();
@@ -1215,7 +1225,10 @@ fn block_exports(block: Option<&TSModuleBlock>) -> Vec<String> {
     let Some(block) = block else {
         return Vec::new();
     };
-    let explicit = block.body.iter().any(Statement::is_module_declaration);
+    let explicit = block
+        .body
+        .iter()
+        .any(super::module_kind::says_what_is_exported);
     let mut names = Vec::new();
     for statement in &block.body {
         match statement {
@@ -1622,9 +1635,12 @@ fn led_by(
 }
 
 /// Where the file is `export = m` and `m` a namespace it declares, the members the module exports
-/// (as stock lists them, finding 5792): every declaration of an ambient namespace, the exported
-/// ones of another, its functions first (`bindEachFunctionsFirst`), each at its own line.
-fn assigned_members(program: &Program, line_starts: &[u32]) -> Vec<(String, u32, u32)> {
+/// (as stock lists them, finding 5792), its functions first (`bindEachFunctionsFirst`), each at its own line.
+fn assigned_members(
+    program: &Program,
+    scoping: &oxc_semantic::Scoping,
+    line_starts: &[u32],
+) -> Vec<(String, u32, u32)> {
     let Some(name) = program.body.iter().find_map(|s| match s {
         Statement::TSExportAssignment(assignment) => match &assignment.expression {
             Expression::Identifier(id) => Some(id.name.as_str()),
@@ -1634,74 +1650,110 @@ fn assigned_members(program: &Program, line_starts: &[u32]) -> Vec<(String, u32,
     }) else {
         return Vec::new();
     };
-    let line = |offset: u32| line_starts.partition_point(|&start| start <= offset) as u32;
-    let mut functions = Vec::new();
-    let mut others = Vec::new();
-    for statement in &program.body {
-        let Statement::TSNamespaceDeclaration(namespace) = statement else {
-            continue;
-        };
-        let TSNamespaceDeclarationBody::TSModuleBlock(block) = &namespace.body else {
-            continue;
-        };
-        if namespace.id.name != name {
-            continue;
-        }
-        for member in &block.body {
-            let (declaration, exported) = match member {
-                Statement::ExportDeclaration(export) => (&export.declaration, true),
-                other => match other.as_declaration() {
-                    Some(declaration) => (declaration, namespace.declare),
-                    None => continue,
-                },
-            };
-            if !exported {
-                continue;
-            }
-            let function = matches!(declaration, Declaration::FunctionDeclaration(_));
-            let mut ids: Vec<&BindingIdentifier> = Vec::new();
-            match declaration {
-                Declaration::VariableDeclaration(v) => {
-                    for declarator in &v.declarations {
-                        ids.extend(declarator.id.get_binding_identifiers());
-                    }
-                }
-                Declaration::FunctionDeclaration(f) => ids.extend(f.id.as_ref()),
-                Declaration::ClassDeclaration(c) => ids.extend(c.id.as_ref()),
-                Declaration::TSTypeAliasDeclaration(t) => ids.push(&t.id),
-                Declaration::TSInterfaceDeclaration(t) => ids.push(&t.id),
-                Declaration::TSEnumDeclaration(t) => ids.push(&t.id),
-                Declaration::TSNamespaceDeclaration(t) => ids.push(&t.id),
-                _ => {}
-            }
-            let into = if function {
-                &mut functions
-            } else {
-                &mut others
-            };
-            into.extend(ids.into_iter().map(|id| {
-                (
-                    id.name.as_str().to_string(),
-                    symbol_number(id.symbol_id()),
-                    line(id.span.start),
-                )
-            }));
-        }
-    }
-    functions.extend(others);
-    functions
+    let blocks = program.body.iter().filter_map(|statement| match statement {
+        Statement::TSNamespaceDeclaration(it) if it.id.name == name => Some(it),
+        _ => None,
+    });
+    let (functions, others): (Vec<_>, Vec<_>) = blocks
+        .flat_map(|it| namespace_members(it, it.declare, scoping, line_starts))
+        .partition(|(.., function)| *function);
+    let members = functions.into_iter().chain(others);
+    members
+        .map(|(name, symbol, line, _)| (name, symbol, line))
+        .collect()
 }
 
-/// The module's exports, imports and the uses of its namespaces, from one walk.
+/// What one block of a namespace exports, each name with its symbol, its line and whether it is a
+/// function's: every declaration of an ambient one, unless it says what it exports (`export { … }`) as a
+/// declaration file does, the exported ones of another.
+pub(super) fn namespace_members(
+    namespace: &TSNamespaceDeclaration,
+    ambient: bool,
+    scoping: &oxc_semantic::Scoping,
+    line_starts: &[u32],
+) -> Vec<(String, u32, u32, bool)> {
+    let line = |offset: u32| line_starts.partition_point(|&start| start <= offset) as u32;
+    let member = |id: &BindingIdentifier, function: bool| {
+        (
+            id.name.as_str().to_string(),
+            symbol_number(id.symbol_id()),
+            line(id.span.start),
+            function,
+        )
+    };
+    let block = match &namespace.body {
+        TSNamespaceDeclarationBody::TSModuleBlock(block) => block,
+        // `namespace N.M { … }`: `N` exports `M`.
+        TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) => {
+            return vec![member(&inner.id, false)];
+        }
+    };
+    let every = ambient
+        && !block
+            .body
+            .iter()
+            .any(super::module_kind::says_what_is_exported);
+    let mut members = Vec::new();
+    for statement in &block.body {
+        let (declaration, keyword) = match statement {
+            Statement::ExportDeclaration(export) => (&export.declaration, true),
+            Statement::ExportNamedDeclaration(export) => {
+                members.extend(export.specifiers.iter().filter_map(|specifier| {
+                    let ModuleExportName::IdentifierReference(local) = &specifier.local else {
+                        return None;
+                    };
+                    let symbol = scoping.get_reference(local.reference_id()).symbol_id()?;
+                    Some((
+                        export_name(&specifier.exported),
+                        symbol_number(symbol),
+                        line(specifier.span.start),
+                        false,
+                    ))
+                }));
+                continue;
+            }
+            other => match other.as_declaration() {
+                Some(declaration) if every => (declaration, false),
+                _ => continue,
+            },
+        };
+        match declaration {
+            Declaration::VariableDeclaration(v) => {
+                for declarator in &v.declarations {
+                    let ids = declarator.id.get_binding_identifiers();
+                    members.extend(ids.into_iter().map(|id| member(id, false)));
+                }
+            }
+            Declaration::FunctionDeclaration(f) => {
+                members.extend(f.id.as_ref().map(|id| member(id, true)));
+            }
+            Declaration::ClassDeclaration(c) => {
+                members.extend(c.id.as_ref().map(|id| member(id, false)));
+            }
+            Declaration::TSTypeAliasDeclaration(t) => members.push(member(&t.id, false)),
+            Declaration::TSInterfaceDeclaration(t) => members.push(member(&t.id, false)),
+            Declaration::TSEnumDeclaration(t) => members.push(member(&t.id, false)),
+            Declaration::TSNamespaceDeclaration(t) => members.push(member(&t.id, false)),
+            // An `import X = N.Y` is exported by its keyword alone.
+            Declaration::TSImportEqualsDeclaration(t) if keyword => {
+                members.push(member(&t.id, false));
+            }
+            _ => {}
+        }
+    }
+    members
+}
+
+/// The module's exports, imports and the uses of its namespaces, from one walk; and the names it exports
+/// by naming them ([`super::exported_names`]).
 pub(super) fn module_tables(
     scoping: &oxc_semantic::Scoping,
     line_starts: &[u32],
     program: &Program,
+    namespaces: &super::leads::Namespaces,
     facts: &mut Facts,
-) {
-    let javascript = [".js", ".jsx", ".mjs", ".cjs"]
-        .iter()
-        .any(|e| facts.file.ends_with(e));
+) -> std::collections::HashSet<String> {
+    let javascript = crate::project::is_javascript(&facts.file);
     let mut tables = ExportCollector {
         javascript,
         scoping,
@@ -1733,6 +1785,7 @@ pub(super) fn module_tables(
         entity_aliases: Vec::new(),
         destructured: Vec::new(),
         assigned_requires: Vec::new(),
+        leads: super::leads::Leads::default(),
         exports_what_it_declares: super::exports_what_it_declares(
             crate::project::is_declaration_file(&facts.file),
             program,
@@ -1772,13 +1825,17 @@ pub(super) fn module_tables(
     facts.typed_members = tables.typed_members;
     // A JavaScript module's CommonJS exports (finding 5826).
     let mut binds = false;
+    let mut named = Vec::new();
     if javascript {
         let read = super::commonjs::exports(program, scoping, line_starts);
         binds = read.binds;
         facts.commonjs = read.exports;
         facts.commonjs_required = read.required;
+        named = read.named;
     }
+    facts.assigned_exports = super::exported_names::assigned(program, scoping, &named);
     facts.first_token = first_token(program, scoping, !facts.commonjs.is_empty(), binds);
+    facts.leads = tables.leads.with_module(program, scoping, namespaces);
     super::declared::read_globals(
         program,
         scoping,
@@ -1791,10 +1848,11 @@ pub(super) fn module_tables(
         .body
         .iter()
         .any(|s| matches!(s, Statement::TSNamespaceExportDeclaration(_)));
-    facts.assigned_members = assigned_members(program, line_starts);
+    facts.assigned_members = assigned_members(program, scoping, line_starts);
     facts.entity_aliases = tables.entity_aliases;
     facts.destructured = tables.destructured;
     facts.escaped_aliases = tables.escaped_aliases;
     facts.unmodeled_type_imports = unmodeled;
     facts.assigned_requires = tables.assigned_requires;
+    super::exported_names::names(program, scoping, &named)
 }

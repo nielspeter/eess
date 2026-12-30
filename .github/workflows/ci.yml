@@ -688,8 +688,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: The parts' own tests
-        run: node --test native/code-coverage/parts.test.mjs
+      - name: The coverage scripts' own tests
+        run: node --test native/code-coverage/parts.test.mjs native/code-coverage/run.test.mjs
       # Nothing is built here: the toolchain brings `cargo metadata` and llvm-tools.
       - name: Rust, as native/rust-toolchain.toml pins it, and llvm-tools
         working-directory: native

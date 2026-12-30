@@ -1,7 +1,7 @@
-//! The literals eess-ts blanks before it reads a file's `eess-exclude` directives
-//! (`maskTsLiterals`, `packages/ts/src/core/ts-comment-mask.ts`): every `StringLiteral`,
-//! `NoSubstitutionTemplateLiteral`, `TemplateExpression`, `RegularExpressionLiteral` and `JsxText`
-//! node of TypeScript's parse of the file, from its `getStart()` to its end. A `.ts`, `.mts` or
+//! The literals eess-ts blanks before it reads a file's `eess-exclude` directives: every `StringLiteral`,
+//! `NoSubstitutionTemplateLiteral`, `TemplateHead`, `TemplateMiddle`, `TemplateTail`,
+//! `RegularExpressionLiteral` and `JsxText` node of TypeScript's parse of the file, from its
+//! `getStart()` to its end. What stands in the holes of a template is code (bug 1176). A `.ts`, `.mts` or
 //! `.cts` file is parsed as TypeScript, without JSX; a `.tsx` or JavaScript file with JSX, as
 //! TypeScript reads each (finding 6096: stock 8595143 parses every file as TSX, eess bug 0668, so
 //! a generic arrow or a type assertion in a `.ts` file opens JSX text that swallows its waivers).
@@ -19,7 +19,6 @@
     reason = "it masks a text for its waivers, and asks `fatal_error` first: what the parser gives up on is read by the mirror here"
 )]
 use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
 use oxc_parser::Parser as OxcParser;
 use oxc_span::SourceType;
 
@@ -55,9 +54,7 @@ pub(super) fn literals_of(source: &str, jsx: bool) -> Result<Vec<(u32, u32)>, St
         };
         let parsed = OxcParser::new(&allocator, source, kind).parse();
         if !parsed.fatal_error && parsed.diagnostics.is_empty() {
-            let mut literals = Literals::default();
-            literals.visit_program(&parsed.program);
-            return Ok(literals.spans);
+            return Ok(Literals::of(&parsed.program));
         }
     }
     recovered_literals(source, jsx)
@@ -579,8 +576,7 @@ impl<'t> Parser<'t> {
             self.token,
             scanner::STRING | scanner::NO_SUBSTITUTION_TEMPLATE | scanner::REGEX
         ) {
-            self.spans
-                .push(span(self.scanner.start(), self.scanner.end()));
+            self.literal();
         }
         self.close_unterminated();
         match self.token {
@@ -810,6 +806,12 @@ impl<'t> Parser<'t> {
         false
     }
 
+    /// The current token is masked: a literal, or a piece of a template's own text.
+    fn literal(&mut self) {
+        let literal = span(self.scanner.start(), self.scanner.end());
+        self.spans.push(literal);
+    }
+
     /// A token the recovery skips: a string or a template without substitutions is still a
     /// literal to ts-morph's walk. (Where it skips a name, that walk throws in stock 8595143; the
     /// directives are read here, finding 6096.)
@@ -819,8 +821,7 @@ impl<'t> Parser<'t> {
             self.token,
             scanner::STRING | scanner::NO_SUBSTITUTION_TEMPLATE
         ) {
-            self.spans
-                .push(span(self.scanner.start(), self.scanner.end()));
+            self.literal();
         }
         let (start, end) = (self.scanner.start(), self.scanner.end());
         if let Some(edits) = &mut self.json {

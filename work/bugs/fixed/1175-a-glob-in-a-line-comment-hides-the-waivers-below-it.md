@@ -45,7 +45,7 @@ The loop steps over a `//` comment to the end of its line: the literals are blan
 
 A run can turn red that was wrongly green: one rule, two waived regions in one file, a `/*` in a `//` comment inside the first or a mark behind a JSX tag ([bug 1174](./1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md)), and a violation between the two.
 
-**Would an error at a `-start` met inside an open region of the same rule have caught it?** No: in each of the texts of this record, of [bug 1174](./1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md) and of the review, the second `-start` was hidden together with the first `-end`, so no parser met it. Where the `-end` alone is hidden, the run is red today: "without matching end". What the three share is that a mask guesses at what a comment is: [bug 1176](../1176-eess-ts-looks-for-comments-its-parser-has-already-found.md).
+**Would an error at a `-start` met inside an open region of the same rule have caught it?** No: in each of the texts of this record, of [bug 1174](./1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md) and of the review, the second `-start` was hidden together with the first `-end`, so no parser met it. Where the `-end` alone is hidden, the run is red today: "without matching end". What the three share is that a mask guesses at what a comment is: [bug 1176](./1176-eess-ts-looks-for-comments-its-parser-has-already-found.md).
 
 ## Verification
 

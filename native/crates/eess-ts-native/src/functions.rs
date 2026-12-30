@@ -286,7 +286,7 @@ struct Collector<'s> {
     declaration_file: bool,
     /// The comment matchers, in the order their lines are kept per function.
     comment_matchers: Vec<&'s TextPat>,
-    /// Top-level names the file exports by a separate `export { a }` or `export default a`.
+    /// Top-level names the file exports by naming them (`reader::exported_names`).
     exported_names: HashSet<String>,
     /// Whether what stands at the top is exported with no `export` before it (bug 1165).
     exports_what_it_declares: bool,
@@ -915,26 +915,9 @@ pub fn collect(
     source: &str,
     line_starts: &[u32],
     declaration_file: bool,
+    exported_names: HashSet<String>,
     matchers: &[FnMatcher],
 ) -> Vec<FunctionFact> {
-    let mut exported_names = HashSet::new();
-    for statement in &program.body {
-        match statement {
-            Statement::ExportNamedDeclaration(e) => {
-                for specifier in &e.specifiers {
-                    if let ModuleExportName::IdentifierReference(local) = &specifier.local {
-                        exported_names.insert(local.name.as_str().to_string());
-                    }
-                }
-            }
-            Statement::ExportDefaultDeclaration(e) => {
-                if let ExportDefaultDeclarationKind::Identifier(local) = &e.declaration {
-                    exported_names.insert(local.name.as_str().to_string());
-                }
-            }
-            _ => {}
-        }
-    }
     let comment_matchers = matchers
         .iter()
         .filter_map(|m| match m {

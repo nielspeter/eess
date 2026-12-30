@@ -110,6 +110,7 @@ BUDGET = "crates/eess-kernel-native/src/budget.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 MASK = "crates/eess-kernel-native/src/mask.rs"
 TS_READER = "crates/eess-ts-native/src/reader.rs"
+TS_MASK = "crates/eess-ts-native/src/reader/tsx_mask"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
@@ -1617,12 +1618,20 @@ ROWS = [
     ("waivers in braces: every slash behind an attribute's value taken for a tag's", MASK, "let ends = bytes.get(at + 1) == Some(&b'>');", "let ends = true;"),
     ("waivers in braces: a spread's braces taken for a block's", MASK, 'braces.push(spread || ', 'braces.push('),
     ("waivers in braces: any brace closed taken for the value's", MASK, "value = braces.pop() == Some(true);", "value |= braces.pop() == Some(true);"),
-    # What eess-ts blanks before the kernel looks for comments (bugs 1171, 1174 and 1175).
+    # What eess-ts blanks before the kernel looks for comments (bugs 1171, 1174, 1175 and 1176).
     ("eess-ts's mask: a glob in a line comment opens a block comment", TS_READER, 'Some(b\'/\') => from(&bytes, slash, b"\\n").unwrap_or(bytes.len()),', "Some(b'/') => slash + 1,"),
     ("eess-ts's mask: block comments left to the kernel", TS_READER, "                    blank(&mut bytes, slash, close);", "                    blank(&mut bytes, slash, slash);"),
     ("eess-ts's mask: the slash of a tag left", TS_READER, "blank(&mut bytes, slash, slash + 1);", "blank(&mut bytes, slash, slash);"),
-    ("eess-ts's mask: the slash of an id blanked in a file of another language", TS_READER, "                if code {\n", "                if true {\n"),
+    ("eess-ts's mask: the slash of an id blanked in a file of another language", TS_READER, "    if !json::is_code(path) {\n", "    if json::is_json(path) {\n"),
     ("eess-ts's mask: a comment beside a literal taken for one alone in its braces", TS_READER, "jsx_waiver_ends(source.as_bytes(), slash, close)", "jsx_waiver_ends(&bytes, slash, close)"),
+    ("eess-ts's mask: what stands in a template's hole blanked with its text", TS_READER, "        let behind = if it.tail { 1 } else { 2 };", "        let behind = if it.tail { 1 } else { 40 };"),
+    ("eess-ts's mask: the backtick that opens a template left", TS_READER, "self.spans.push((it.span.start - 1, ", "self.spans.push((it.span.start, "),
+    ("eess-ts's mask: the backtick that ends a template left", TS_READER, "        let behind = if it.tail { 1 } else { 2 };", "        let behind = if it.tail { 0 } else { 2 };"),
+    ("eess-ts's mask: the line that names an interpreter read", TS_READER, 'if source.starts_with("#!") {', 'if source.starts_with("#!!") {'),
+    ("eess-ts's mask of what does not parse: a template's head left", f"{TS_MASK}/expressions.rs", "        self.literal();\n        self.next_token();", "        self.next_token();"),
+    ("eess-ts's mask of what does not parse: a template's text behind a hole left", f"{TS_MASK}/expressions.rs", "            self.literal();\n            let middle", "            let middle"),
+    ("eess-ts's mask of what does not parse: a template type's head left", f"{TS_MASK}/types.rs", "        self.literal();\n        self.token_node", "        self.token_node"),
+    ("eess-ts's mask of what does not parse: a template type's text behind a hole left", f"{TS_MASK}/types.rs", "            self.literal();\n            let middle", "            let middle"),
     ("waivers: another rule told of one that is not read", FILTERS, " && warning.rule_id != ctx.id {", " && false {"),
     ("undecided: what to do left out of a cause's fix", UNDECIDED, "u.advice.as_deref().map_or_else(", "None::<&str>.map_or_else("),
     ("undecided: `.select()` says no more what to do", UNDECIDED, "Some(advice) => format!(\"{}; {advice}\", first.message),", "Some(_) => first.message.clone(),"),
@@ -2174,7 +2183,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
-    if broken == TS_READER:
+    if broken == TS_READER or broken.startswith(TS_MASK):
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-ts-native", "--lib", "reader::tests::"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,

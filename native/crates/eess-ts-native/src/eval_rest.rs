@@ -14,7 +14,7 @@ use crate::jsre::JsRegex;
 use crate::match_identity::{Identities, NodeKind};
 use crate::project::File;
 use crate::reader::Match;
-use crate::rest::{Builtin, Found, TextTest, ValueTest};
+use crate::rest::{Builtin, TextTest, ValueTest};
 use crate::type_reads::TypeMatch;
 
 /// One subject of a rule, inside its file.
@@ -468,6 +468,7 @@ fn exported(file: &File, symbol: Option<u32>, keyword: bool) -> bool {
                 .exports
                 .iter()
                 .any(|e| e.local == Some(s) && !e.declaration)
+                || file.facts.assigned_exports.contains(&s)
         })
 }
 
@@ -1411,9 +1412,16 @@ fn property_any(
                 .at(&file.path)
                 .ok_or("a file this engine cannot place")?;
             for name in names {
-                match context.world.follow(&at, name) {
-                    Some(Found::Class(..) | Found::Interface(..)) => {}
-                    Some(Found::Alias(..)) => {
+                match context.world.follow(&at, name, crate::rest::Meaning::Type) {
+                    Some(found)
+                        if found.class().is_some()
+                            || found
+                                .at
+                                .facts()
+                                .rest
+                                .declared(found.symbol)
+                                .all(|t| t.interface) => {}
+                    Some(_) => {
                         return Err(
                             "a property typed by an alias, which only the checker resolves",
                         );
@@ -1651,7 +1659,11 @@ pub(crate) fn judge(
                     }
                 }
                 RestCond::DefaultExport(wanted) => {
-                    let has = file.facts.exports.iter().any(|e| e.name == "default");
+                    let has = file.facts.exports.iter().any(|e| e.name == "default")
+                        || file
+                            .facts
+                            .names_without_export(false)
+                            .any(|(name, _)| name == "default");
                     if has && !wanted {
                         push(file, base, 1, format!("{base} has a default export"));
                     } else if !has && *wanted {
@@ -3230,8 +3242,8 @@ fn judge_slices(
         for slice in &slices {
             for file in &slice.files {
                 for edge in slice_edges(file, cycles, ignore_type) {
-                    let Some(target) = edge.resolved_path.as_deref().and_then(|p| owner.get(p))
-                    else {
+                    // A file of the project that TypeScript calls no module is one all the same (bug 1190).
+                    let Some(target) = edge.path().and_then(|p| owner.get(p)) else {
                         continue;
                     };
                     if *target != slice.name && !edges.contains(&(slice.name.as_str(), *target)) {
@@ -3248,8 +3260,7 @@ fn judge_slices(
             for file in &slice.files {
                 for edge in slice_edges(file, cycles, ignore_type) {
                     if edge
-                        .resolved_path
-                        .as_deref()
+                        .path()
                         .and_then(|p| owner.get(p))
                         .is_some_and(|t| *t == to)
                     {
@@ -4268,6 +4279,60 @@ mod tests {
                 (kind.to_string(), v.message.clone())
             })
             .collect()
+    }
+
+    /// Bug 1190: TypeScript gives an import of a file with no `import` and no `export` no module, and the
+    /// rules that go from file to file see it all the same: each answers of `setup.ts` as it does once an
+    /// `export {}` makes a module of it. The script that nothing imports is the one said to be imported by none.
+    #[test]
+    fn an_import_of_a_script_is_a_dependency_as_one_of_a_module_is() {
+        for setup in ["console.log(1)\n", "console.log(1)\nexport {}\n"] {
+            let texts = [
+                (
+                    "/p/src/ui/u.ts",
+                    "import '../db/setup.js'\nexport const u = 1\n",
+                ),
+                ("/p/src/db/setup.ts", setup),
+                ("/p/src/db/alone.ts", "console.log(2)\n"),
+            ];
+            let held = json!({ "held": { "tsConfigPath": "/p/tsconfig.json", "options": {},
+                "files": texts.map(|(path, text)| json!({ "path": path, "text": text })) } });
+            let found = |chain: Value| -> Vec<(String, u32, String)> {
+                let outcome = evaluated("s", &held, &json!({ "chain": chain }));
+                let all = outcome.receipt.violations.into_iter();
+                all.map(|v| (v.file, v.line, v.message)).collect()
+            };
+            let u = |message: &str| ("/p/src/ui/u.ts".to_string(), 1, message.to_string());
+            let of_slices = |condition: Value| {
+                found(json!([
+                    { "name": "slices", "from": "@nielspeter/eess-ts", "args": [held] },
+                    { "name": "assignedFrom", "args": [{ "ui": "src/ui/**", "db": "src/db/**" }] },
+                    { "name": "should", "args": [] },
+                    condition,
+                ]))
+            };
+            assert_eq!(
+                of_slices(json!({ "name": "respectLayerOrder", "args": ["db", "ui"] })),
+                [u(
+                    "Layer \"ui\" imports higher layer \"db\" (allowed: none)"
+                )],
+                "{setup}"
+            );
+            assert_eq!(
+                of_slices(json!({ "name": "notDependOn", "args": ["db"] })),
+                [u("Slice \"ui\" imports forbidden slice \"db\"")],
+                "{setup}"
+            );
+            let imported = found(json!([
+                { "name": "modules", "from": "@nielspeter/eess-ts", "args": [held] },
+                { "name": "that", "args": [] },
+                { "name": "resideInFolder", "args": ["src/db/**"] },
+                { "name": "should", "args": [] },
+                { "name": "beImported", "args": [] },
+            ]));
+            let files: Vec<&str> = imported.iter().map(|(file, ..)| file.as_str()).collect();
+            assert_eq!(files, ["/p/src/db/alone.ts"], "{setup}: {imported:?}");
+        }
     }
 
     /// Eess bug 0685 (finding 6118): globs that give a file to two slices are reported in both

@@ -368,6 +368,61 @@ fn a_comment_beside_a_literal_in_its_braces_is_no_waiver() {
     }
 }
 
+/// Bug 1176: a template's own text is a literal, and what stands in its holes is code, its comments with it; so is a hole of
+/// a template type, whose text is a literal too. Two regions with a mark in a hole are two, and not one over what lies
+/// between them. The same where TypeScript's recovery reads the text.
+#[test]
+fn a_waiver_in_a_hole_of_a_template_is_read() {
+    let regions = "// eess-exclude-start r: a\nconst a = `${\n  bad(1) // eess-exclude-end\n}`\nbad(2)\nconst b = `${\n  // eess-exclude-start r: b\n  bad(3)\n}`\n// eess-exclude-end\n";
+    let one = "const a = `// eess-exclude r: text ${\n  // eess-exclude r: why\n  bad(1)\n} // eess-exclude r: text ${b} /* it's\n// eess-exclude r: text\n`\n// eess-exclude r: why\n";
+    let nested = "const a = `a${ `/* ${\n  // eess-exclude r: why\n  bad(`'${1}`)\n}` }'`\n// eess-exclude r: why\n";
+    let tagged =
+        "const a = css`a: ${\n  // eess-exclude r: why\n  bad(1)\n}/*`\n// eess-exclude r: why\n";
+    let typed = "type R = `/api/${string}/*`\n// eess-exclude r: why\ntype S = `it's ${ `${1}/*` }`\n// eess-exclude r: why\n";
+    for (text, read) in [
+        (regions, vec![(1, 3), (7, 10)]),
+        (one, vec![(2, 2), (7, 7)]),
+        (nested, vec![(2, 2), (5, 5)]),
+        (tagged, vec![(2, 2), (5, 5)]),
+        (typed, vec![(2, 2), (4, 4)]),
+    ] {
+        for path in ["/p/a.ts", "/p/a.tsx"] {
+            assert_eq!(waived(text, path), read, "{path}: {text}");
+            let broken = format!("{text}bad((\n");
+            assert_eq!(waived(&broken, path), read, "{path}: {broken}");
+        }
+    }
+}
+
+/// Bug 1176: a file that is no code is read by the kernel's own mask of its kind. TypeScript's literals are none there, and
+/// a glob opens no comment.
+#[test]
+fn a_file_that_is_no_code_is_read_by_the_kernel_alone() {
+    let regions = "<!-- eess-exclude-start r: a -->\nsee src/*.ts\n<!-- eess-exclude-end -->\nbetween\n<!-- eess-exclude-start r: b -->\nb */\n<!-- eess-exclude-end -->\n";
+    let after_a_glob = "see src/*.ts\n\n<!-- eess-exclude r: why -->\nb */\n";
+    let after_an_apostrophe = "it's here <!-- eess-exclude r: why -->\nb\n";
+    let shown = "```ts\n// eess-exclude r: an example\n```\n\n    // eess-exclude r: an example\n";
+    for path in ["/p/a.md", "/p/a.markdown", "/p/a.mdx"] {
+        assert_eq!(waived(regions, path), [(1, 3), (5, 7)], "{path}");
+        assert_eq!(waived(after_a_glob, path), [(3, 3)], "{path}");
+        assert_eq!(waived(after_an_apostrophe, path), [(1, 1)], "{path}");
+        assert_eq!(waived(shown, path), [], "{path}");
+    }
+    let two = super::waivers_read("<!-- eess-exclude a/b, c/d-e: why -->\n", "/p/a.md").unwrap();
+    let ids: Vec<_> = two.exclusions.iter().map(|c| c.rule_id.as_str()).collect();
+    assert_eq!(ids, ["a/b", "c/d-e"]);
+}
+
+/// Bug 1176: the first line that names an interpreter is no comment, whatever stands in it, and hides none.
+#[test]
+fn the_line_that_names_an_interpreter_holds_no_waiver() {
+    let text = "#!/usr/bin/env node // eess-exclude r: none /* it's `\nbad(1)\n// eess-exclude r: why\nbad(2)\n";
+    for path in ["/p/a.ts", "/p/a.js", "/p/a.mjs"] {
+        assert_eq!(waived(text, path), [(3, 3)], "{path}");
+        assert_eq!(waived(&format!("{text}bad((\n"), path), [(3, 3)], "{path}");
+    }
+}
+
 /// An id with a slash in it is read whole, in each form of comment and each kind of file eess-ts hands the kernel. The
 /// first form of bug 1174's mend blanked the slash of an id in a Markdown file, whose waiver then named another rule.
 #[test]

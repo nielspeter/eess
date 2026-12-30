@@ -446,8 +446,9 @@ impl Parser<'_> {
         Type::default()
     }
 
-    /// `parseTemplateType`: a template literal type, not masked (`TemplateLiteralType`).
+    /// `parseTemplateType`: a template literal type, masked as a template is.
     fn parse_template_type(&mut self) {
+        self.literal();
         self.token_node("TemplateHead");
         self.next_token();
         let list = self.mark();
@@ -461,6 +462,7 @@ impl Parser<'_> {
                 return;
             }
             self.token = self.scanner.rescan_template();
+            self.literal();
             let middle = self.at(TEMPLATE_MIDDLE);
             self.token_node(if middle {
                 "TemplateMiddle"

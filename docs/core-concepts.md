@@ -156,7 +156,9 @@ of every file for an absolute glob. A project built in memory from
 **A `!` negates over all the names.** `'!g'` holds for a path where `g` matches none of its
 names, so `resideInFolder('!src/**')` selects no file in or under `src/`, wherever the
 checkout sits. An import target (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`)
-is named the same way: the resolved file by these names, and a bare specifier as written.
+is named the same way: the path it leads to by these names, and a bare specifier as written. A
+stylesheet, an image or a file that is gone has such a path too: in `src/ui/button.ts`,
+`import './button.css'` leads to `src/ui/button.css`, which `'**/*.css'` and `'src/ui/**'` match.
 
 **Why the repository root is a root.** In a monorepo your rules run against one package's
 tsconfig, and `'**/apps/api/src/**'` names segments _above_ it, which the tsconfig-relative
@@ -167,6 +169,12 @@ Three spellings are deliberately **not** read from either root, because each is 
 in both readings and is reported as its own fault rather than quietly made to work:
 `'./x/**'`, `'../x/**'` and `'*/x/**'` (a single wildcard segment before the first
 literal one — write `'**/x/**'`).
+
+That holds for a glob of an import as well. An import is matched by the path it leads to, so
+`notImportFrom('./legacy*')` does not match `import './legacy-api.js'`, though it is written the
+same. A rule that would pass for that reason alone fails, and the finding names the import and the
+glob to write: `'**/legacy*'`. (An import that leads to no source file is matched by its text too,
+so `'./button.css'` does find `import './button.css'`.)
 
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
