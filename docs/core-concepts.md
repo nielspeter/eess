@@ -192,8 +192,8 @@ To allow its index, write `.onlyImportFrom('!src/infra/**', 'src/infra/index.ts'
 does what it says, and so does one with exceptions to it.
 
 This is told only where another glob ends in `/**` and stands above the `!`, and where both are made of plain
-names, `*` and `**` between the slashes, and at most one `{a,b}`. `'**', '!**/*.test.ts'` finds nothing either,
-and is not told.
+names, `*` and `**` between the slashes, and at most one `{a,b}`. The `!` may have a `*` beside letters too:
+`'**', '!**/*.test.ts'` is told. `'**', '!**/*.{test,spec}.ts'` finds nothing either, and is not.
 
 Two more forms find less than they read as, and say nothing. `'!src/infra/**', '!src/old/**'` allows everything
 between them: write `.notImportFrom('src/infra/**', 'src/old/**')`. `'src/shared/**', '!src/infra/**'` finds an

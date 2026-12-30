@@ -88,6 +88,8 @@ describe('a `!` under another glob of onlyBeImportedVia() is told', () => {
     ['a file', 'src/old/way.ts', [WAY]],
     ['from anywhere', '**/old/**', [INDEX, WAY]],
     ['the name of a file', '**/run.ts', [RUN]],
+    ['the end of a name', '**/*n.ts', [RUN]],
+    ['a part of a folder', 'src/old/w*', [WAY]],
     ['in braces', '{src/old,tools}/**', [INDEX, WAY, RUN]],
     ['a folder', 'src/old', [INDEX, WAY], 'src/old/**'],
     ['a folder of one name', 'tools', [RUN], 'tools/**'],
@@ -147,7 +149,6 @@ it.each([
     [INDEX, WAY],
   ],
   [['src/**', '!**/way.ts'], []],
-  [['src/**', '!src/old/w*'], []],
 ])('nothing is told without proof: %j', (globs, finds) => {
   expect(via(...globs)).toEqual(finds)
 })

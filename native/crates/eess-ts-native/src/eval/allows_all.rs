@@ -34,13 +34,20 @@ fn plain(name: &str) -> bool {
     !name.is_empty() && name != "." && !name.contains("..") && name.chars().all(known)
 }
 
+/// Whether `name` is letters that stand for themselves and a star beside them, `*.test.ts`. Such a star crosses no slash, and one
+/// that is first takes no dot (`.*` may be `..`), so what it matches is one name that a `**` matches too.
+fn starred(name: &str) -> bool {
+    !name.contains("**") && !name.starts_with('.') && plain(&name.replace('*', "x"))
+}
+
 /// The names between the slashes of `glob`, or of each glob that its braces make of it. Nothing is made of a glob that is not
 /// among those that are let in here, and nothing is told by it.
 ///
 /// Between two slashes those have a plain name, `*` or `**`, or a pair of braces, one in the glob, with plain names in it. A `/`
 /// before it all is an absolute path's. It is a list of what is known, for each letter has a meaning of its own beside another: a
-/// star after a brace crosses no slash, `{src/,lib/}**`, and one inside a brace may match a dot before a name.
-fn read(glob: &str) -> Vec<Vec<String>> {
+/// star after a brace crosses no slash, `{src/,lib/}**`, and one inside a brace may match a dot before a name. In a `!…` a star may
+/// be beside letters too ([`starred`]): only of the glob that allows it is asked what it matches.
+fn read(glob: &str, negated: bool) -> Vec<Vec<String>> {
     let braces = glob.split_once('{').and_then(|(before, rest)| {
         let (parts, after) = rest.split_once('}')?;
         let whole = (before.is_empty() || before.ends_with('/'))
@@ -56,7 +63,10 @@ fn read(glob: &str) -> Vec<Vec<String>> {
     });
     let globs: Vec<String> = braces.unwrap_or_else(|| vec![glob.to_string()]);
     let known = |(at, name): (usize, &str)| {
-        plain(name) || matches!(name, "*" | "**") || (at == 0 && glob.starts_with('/'))
+        plain(name)
+            || matches!(name, "*" | "**")
+            || (negated && starred(name))
+            || (at == 0 && glob.starts_with('/'))
     };
     if !globs
         .iter()
@@ -85,12 +95,15 @@ fn covering<'g>(thing: Thing, forbidden: &str, allowed: &[&'g str]) -> Option<Ve
     let whole = |of: &Vec<String>| {
         let mut allowed = allowed.iter().copied();
         allowed.find(|glob| {
-            read(negation(glob).0)
+            read(negation(glob).0, false)
                 .iter()
                 .any(|glob| covers(thing, glob, of))
         })
     };
-    let mut by: Vec<&str> = read(forbidden).iter().map(whole).collect::<Option<_>>()?;
+    let mut by: Vec<&str> = read(forbidden, true)
+        .iter()
+        .map(whole)
+        .collect::<Option<_>>()?;
     by.sort_unstable();
     by.dedup();
     (!by.is_empty()).then_some(by)
