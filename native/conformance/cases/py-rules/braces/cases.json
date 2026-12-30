@@ -10,7 +10,7 @@
  },
  "inputs": {
   "rules.json": "587bfe14fa9b09126ece37195f67d65b976510215674645fbe9d3fe3fc2c7570",
-  "fixture": "e680b067549d41c4f9c70edd7eac80d7695424a9486eb2d478699ff093004a67"
+  "fixture": "f48ec1c2ecc67526d5fa42f7426eb2ad4a4ffaaec692aaf08d6711d5dc01012c"
  },
  "rules": [
   "both folders in the braces are there",
@@ -973,7 +973,7 @@
      ]
     },
     "a negated glob leaves out one folder that is there": {
-     "examined": 22,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
@@ -2781,7 +2781,7 @@
      ]
     },
     "a negated glob leaves out one folder that is there": {
-     "examined": 22,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
@@ -4599,7 +4599,7 @@
      ]
     },
     "a negated glob leaves out one folder that is there": {
-     "examined": 22,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
@@ -6425,7 +6425,7 @@
      ]
     },
     "a negated glob leaves out one folder that is there": {
-     "examined": 22,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [

@@ -473,7 +473,7 @@ ROWS = [
     ("braces: a brace that a plus repeats asked", GLOB_SYNTAX, "                        if !repeated {", "                        if true || repeated {"),
     ("braces: a range asked as a list", GLOB_SYNTAX, "                    if halves.len() > 1 {", "                    if !halves.is_empty() {"),
     ("braces: a half of a filter passed over", GLOBS, "        for half in dead_halves(glob, &lives)? {", "        for half in dead_halves(glob, &lives)?.into_iter().take(0) {"),
-    ("braces: a half that may be in an unreadable folder told", GLOBS, "        for half in dead_halves(glob, &lives)? {", "        for half in dead_halves(glob, &|half: &str| matches_any(half, paths))? {"),
+    ("braces: a half that may be in an unreadable folder told", GLOBS, "        for half in dead_halves(glob, &lives)? {", "        for half in dead_halves(glob, &|half: &str| lives(half).and_then(|_| matches_any(half, paths)))? {"),
     ("braces: a half of a target passed over", IMPORTS, "                        NamesNothing::Halves(halves) => {\n", "                        NamesNothing::Halves(_) if true => {}\n                        NamesNothing::Halves(halves) => {\n"),
     ("braces: a half that selects nothing passed over", JUDGE, "        violations.extend(self.halves_that_select_nothing(&dead));\n", ""),
     ("braces: a half told of a rule declared to select nothing", JUDGE, "        if self.steps.expect_empty == Some(true) || self.asserts_cardinality() {\n            return Vec::new();", "        if self.asserts_cardinality() {\n            return Vec::new();"),

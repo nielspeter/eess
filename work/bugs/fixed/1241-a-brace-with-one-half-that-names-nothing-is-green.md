@@ -68,7 +68,8 @@ apart. What was decided:
   there ([bug 1044](../1044-a-green-rule-of-absence-over-a-dead-glob-says-nothing-to-a-person.md),
   [bug 1242](../1242-expect-empty-over-a-misspelt-folder-is-silent-in-eess-py-and-red-in-eess-ts.md)). A half at fault, as a folder's name without
   `/**`, reds a rule of absence that examined nothing.
-- **A half that may match in a folder that cannot be read** is not told: that it matches nothing is not known.
+- **A half that may match in a folder that cannot be read** is not told in a selector or in `ignore`: that it matches nothing is not known. In
+  `files(…)` it is told, as a whole glob is.
 
 **Not asked:** the halves of a group, `app/@(domian|legacy)/**`. `docs/python.md` says so. And a slip in a name of three letters whose two letters
 changed places (`sbu`) is told with no near name.
