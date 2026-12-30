@@ -659,7 +659,9 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     every = sorted(rules.python_paths(base))
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
     facts = rules.facts_of(python, oracle, driver, every)
-    ran = rules.ran_as_caught(python, base, runs, environment, facts) + rules.ran_as_hinted(python, base, runs, environment, facts)
+    # `unknown` is of handlers to the one and of enumerations to the other: a recorded set gives each its own.
+    ran = rules.ran_as_caught(python, base, runs, environment, facts) + rules.ran_as_hinted(python, base, {**runs, "unknown": runs["enumerations"]}, environment, facts)
+    ran["enumerations not known"] = len(runs["enumerations"])
     environment = {**environment, "sys_path": []}
     resolved = rules.resolutions(python, base, runs["roots"], environment, facts, [])
     asked, receipts = [], []
@@ -913,16 +915,19 @@ def main() -> int:
           f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
     print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables, comments and classes over {args.projects} projects that run; "
           f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
-          f"{held['enumerations']} enumerations, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
+          f"{held['enumerations']} enumerations, {held['enumerations not known']} of them not known, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
     failures += names + others
     if args.only_names or args.only_elements:
         print("\n".join((names + others)[:8]))
         return 1 if names or others else 0
-    if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations")):
-        print("  Python ran too few handlers of some kind, or has too few names of one: the projects say too little")
-        return 1
-    if ran["calls"] < args.projects or ran["references"] < args.projects:
-        print("  Python ran too few calls or reads of what is asked for: the projects say too little")
+    too_little = None
+    if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations", "enumerations not known")):
+        too_little = "Python ran too few handlers of some kind, or has too few names of one: the projects say too little"
+    elif ran["calls"] < args.projects or ran["references"] < args.projects:
+        too_little = "Python ran too few calls or reads of what is asked for: the projects say too little"
+    if too_little:
+        # A project that stopped ran nothing, so what stopped it is said first.
+        print("\n".join(["  " + failure for failure in (names + others)[:2]] + ["  " + too_little]))
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "

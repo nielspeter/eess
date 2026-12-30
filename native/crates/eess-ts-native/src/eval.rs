@@ -20,6 +20,8 @@ pub mod queries;
 /// that name no rule (what `doctor` reports).
 pub mod diagnose;
 
+/// A `!…` that takes nothing out of what an `onlyImportFrom()` allows, and leaves it nothing to find.
+mod allows_all;
 /// A condition that is given an empty list, and so finds nothing in any project.
 mod asks_nothing;
 /// An import glob that is a folder's own path, or a scope alone, and so finds no import of what is in it.

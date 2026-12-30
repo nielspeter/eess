@@ -53,7 +53,7 @@ An import is asked by the file that it leads to and by its text, and a folder is
 
 **And a folder beside its own index**, `notImportFrom('src/infra', 'src/infra/index.ts')`: the index may be all that is forbidden, with an import of what is behind it allowed, and `'src/infra/**'` would forbid that too.
 
-**What to write has been tried.** A glob is offered only where the step, with it, finds a file of the folder. For `/src/infra`, `src//infra` and `src/./infra` the same glob with `/**` finds nothing, and the finding says `src/infra/**`. For `onlyImportFrom('src/**', '!src/infra')` there is no such glob: a `'!…'` beside another takes nothing out, with `/**` or without ([bug 1260](../1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md)). The finding says so, and says to take it out and to add `.andShould().notImportFrom("src/infra/**")`.
+**What to write has been tried.** A glob is offered only where the step, with it, finds a file of the folder. For `/src/infra`, `src//infra` and `src/./infra` the same glob with `/**` finds nothing, and the finding says `src/infra/**`. For `onlyImportFrom('src/**', '!src/infra')` there is no such glob: a `'!…'` beside another takes nothing out, with `/**` or without ([bug 1260](./1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md)). The finding says so, and gives two steps to write, the second of them `.notImportFrom("src/infra/**")`.
 
 **Not asked:**
 
