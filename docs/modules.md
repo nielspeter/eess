@@ -64,12 +64,42 @@ An import of a package, or of a module of Node's own, is matched by its name as 
 | `'knex'`                | `from 'knex'`, and not `from 'knex/lib/client'`                                            |
 | `'knex/**'`             | both                                                                                       |
 | `'fs'`, `'node:fs'`     | each finds `from 'fs'` and `from 'node:fs'`, which are one module, and not `'fs/promises'` |
+| `'**/events/**'`        | your folder `src/events`, and `from 'events'`; not `from 'node:events'`                    |
 | `'fs/**'`               | `fs` and `fs/promises`, by both names                                                      |
 | `'node:*', 'node:*/**'` | every module of Node's own, also where the file writes `from 'fs'`                         |
 
 So a rule that a folder reads no files is `notImportFrom('fs/**')`. Node has some modules with the prefix alone: `node:test`, `node:sqlite`, `node:sea`. There `'test'` is a package, and `'node:test'` is Node's. A name that an alias or a `baseUrl` leads to a file of your project (`constants`, `events`) is that file, and not Node's module.
 
-Code for a browser may use npm's `buffer` or `events`, and a bundler takes the package. So where the nearest `package.json` asks for a package of that name, `from 'buffer'` is the package, and `'node:*'` passes it. `from 'node:buffer'` is always Node's, and so is `from 'buffer'` where the package is only installed because another one needs it.
+A folder of your project may have the name of such a module. The name that a file does not write is asked only of a glob that begins with a module's name, in letters or as a pattern: `fs`, `node:fs`, `fs/**`, `node:*`, `{fs,path}`, each also after a `!`. `'**/events/**'`, `'**/events'` and `'./events/**'` are paths, and a ban on your folder `src/events` does not find `from 'node:events'`. With a slash after it, `'events/**'` is a path too where your project has one that begins so: a folder `events` at its root or in `baseUrl`, or a key of `paths`. In braces, each half counts by itself. To forbid the module there, write `'node:events'`.
+
+Code for a browser may use npm's `buffer` or `events`, and a bundler takes the package. So where the nearest `package.json` asks for a package of that name, `from 'buffer'` is the package, and `'node:*'` and `'node:buffer'` pass it. `from 'node:buffer'` is always Node's, and so is `from 'buffer'` where the package is only installed because another one needs it. A ban on `'buffer'` finds both.
+
+#### To have the prefix written
+
+`notImportFrom('fs')` finds the file that writes `node:fs` too, so it cannot say how the name is to be written. A condition of your own over the text of an `import` or an `export … from` can:
+
+```typescript
+import { isBuiltin } from 'node:module'
+import { createViolation, defineCondition, modules, project } from '@nielspeter/eess-ts'
+import type { SourceFile } from 'ts-morph'
+
+const p = project('tsconfig.json')
+
+const writeThePrefix = defineCondition<SourceFile>(
+  'write a module of Node with "node:"',
+  (files, context) =>
+    files.flatMap((file) =>
+      [...file.getImportDeclarations(), ...file.getExportDeclarations()].flatMap((found) => {
+        const name = found.getModuleSpecifierValue()
+        if (name === undefined || name.startsWith('node:') || !isBuiltin(name)) return []
+        const message = `${file.getBaseName()} writes "${name}": write "node:${name}"`
+        return [createViolation(found, message, context)]
+      }),
+    ),
+)
+
+modules(p).should().satisfy(writeThePrefix).check()
+```
 
 ## Real-World Examples
 

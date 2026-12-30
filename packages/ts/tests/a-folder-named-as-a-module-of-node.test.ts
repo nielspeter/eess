@@ -1,9 +1,11 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { isBuiltin } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { Project } from 'ts-morph'
+import type { SourceFile } from 'ts-morph'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { modules, project } from '../src/index.js'
+import { createViolation, defineCondition, modules, project, workspace } from '../src/index.js'
 import { dependOn } from '../src/conditions/dependency.js'
 import { layeredArchitecture } from '../src/presets/index.js'
 import type { ArchProject } from '../src/index.js'
@@ -95,6 +97,8 @@ const FORMS: [string, string[]][] = [
   ['./events', ['events-bare']],
   ['*/events/**', ['events-own']],
   ['src/events/**', ['events-own']],
+  ['??/**', ['fs-bare']],
+  ['*:events', ['events-node']],
   ['!**/events/**', but('events-bare', 'events-own')],
   ['!**/events', but('events-bare')],
   // The module, whichever name the glob has
@@ -113,6 +117,7 @@ const FORMS: [string, string[]][] = [
   ['{fs,**/events/**}', ['events-own', 'fs-bare', 'fs-node']],
   ['{**/crypto,{fs,./events}}', ['fs-bare', 'fs-node']],
   ['{fs,src/events}/**', ['events-own', 'fs-bare', 'fs-node']],
+  ['{node:*,zod}/**', but('crypto-own', 'events-own')],
   ['!{fs,**/events/**}', but('events-own', 'fs-bare', 'fs-node')],
   // Every name but one is no name of a module
   ['!(events)', but('events-bare', 'events-own', 'crypto-own')],
@@ -186,6 +191,12 @@ describe('events/**', () => {
     expect(found(p, 'events')).toEqual(['events-bare', 'events-node'])
     expect(found(p, 'node:events/**')).toEqual(['events-bare', 'events-node'])
   })
+  it('a folder at the root of another project of the workspace', () => {
+    const [one, other] = [onDisk(), onDisk({ 'src/a.ts': V, 'events/x.json': '{}' })]
+    const both = workspace([one.tsConfigPath, other.tsConfigPath])
+    expect(found(both, 'events/**')).toEqual(['events-bare'])
+    expect(found(both, 'fs/**')).toEqual(['fs-bare', 'fs-node'])
+  })
   it('a key of paths that is the whole name', () => {
     const p = onDisk(files(OTHER), { paths: { events: ['./src/other/a.ts'] } })
     // What `events` leads to is a file of the project, and no module of Node's
@@ -220,4 +231,31 @@ it('a declaration that a folder is missing does not expire by an import of node:
       ),
     ]),
   )
+})
+
+// `notImportFrom('fs')` finds `node:fs` too, so to have the prefix written a rule reads the text, as docs/modules.md shows.
+it('a rule that wants the prefix written', () => {
+  const writeThePrefix = defineCondition<SourceFile>(
+    'write a module of Node with "node:"',
+    (all, context) =>
+      all.flatMap((file) =>
+        [...file.getImportDeclarations(), ...file.getExportDeclarations()].flatMap((found) => {
+          const name = found.getModuleSpecifierValue()
+          if (name === undefined || name.startsWith('node:') || !isBuiltin(name)) return []
+          const message = `${file.getBaseName()} writes "${name}": write "node:${name}"`
+          return [createViolation(found, message, context)]
+        }),
+      ),
+  )
+  const p = onDisk({
+    'src/right.ts':
+      "import 'node:fs'\nimport 'zod'\nexport * from 'node:path'\nexport const v = 1\n",
+    'src/wrong.ts':
+      "import type { Stats } from 'fs'\nexport * from 'path'\nexport type S = Stats\n",
+  })
+  const said = modules(p).should().satisfy(writeThePrefix).violations()
+  expect(said.map((v) => v.message).sort()).toEqual([
+    'wrong.ts writes "fs": write "node:fs"',
+    'wrong.ts writes "path": write "node:path"',
+  ])
 })
