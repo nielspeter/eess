@@ -1004,23 +1004,28 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
     );
 }
 
+/// The findings of a rule over the modules of a project of `files` whose one source root is `src`.
+fn told_from_src(name: &str, files: &[(&str, &str)], steps: Value) -> Vec<Value> {
+    let dir = project(name, files);
+    let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+    request["roots"] = json!([{ "path": "src", "reason": "the test's" }]);
+    let cwd = dir.to_string_lossy().into_owned();
+    let answer = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+    let (rule, collected, held) = answer.judged.unwrap();
+    let at = ("violations", &*held, &*answer.notes);
+    let said = terminal_answer(&rule, collected, at, OutputFormat::Terminal, &cwd).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    said["result"]["violations"].as_array().unwrap().clone()
+}
+
 /// A project whose code moved into `src` says that nothing is to be at the old place by the text that an import is written by, so a
 /// rule of absence stands where its glob is written from a source root, as it did before targets were told of that (bug 1264).
 #[test]
 fn a_rule_of_absence_stands_where_the_code_has_moved_into_the_source_root() {
     let moved = ("src/shop/legacy/db.py", "x = 1\n");
     let absent = |name: &str, glob: &str, beside: &[(&str, &str)]| {
-        let dir = project(name, &[&[moved], beside].concat());
         let steps = that(json!([["resideIn", [glob]]]), "notExist", json!([]));
-        let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
-        request["roots"] = json!([{ "path": "src", "reason": "the test's" }]);
-        let cwd = dir.to_string_lossy().into_owned();
-        let answer = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
-        let (rule, collected, held) = answer.judged.unwrap();
-        let at = ("violations", &*held, &*answer.notes);
-        let said = terminal_answer(&rule, collected, at, OutputFormat::Terminal, &cwd).unwrap();
-        std::fs::remove_dir_all(&dir).unwrap();
-        said["result"]["violations"].as_array().unwrap().clone()
+        told_from_src(name, &[&[moved], beside].concat(), steps)
     };
     for (name, glob) in [
         ("moved-whole", "shop/**"),
@@ -1030,8 +1035,13 @@ fn a_rule_of_absence_stands_where_the_code_has_moved_into_the_source_root() {
     ] {
         assert!(absent(name, glob, &[]).is_empty(), "{glob}");
     }
-    let half = absent("moved-half", "{shop,lib}/legacy/**", &[("lib/a.py", "")]);
-    assert!(half.is_empty(), "{half:?}");
+    let half = absent(
+        "moved-half",
+        "{shop,lib}/legacy/**",
+        &[("lib/legacy/a.py", "")],
+    );
+    let [message, _] = one(&half);
+    assert_eq!(message, "`lib/legacy/a.py` should not exist");
     let text = [("shop/legacy/README.md", "gone\n")];
     assert!(absent("moved-text", "shop/legacy/**", &text).is_empty());
     // What is at the old place is found, and a module's name of it is no glob, whatever `src` has by that name.
@@ -1044,6 +1054,36 @@ fn a_rule_of_absence_stands_where_the_code_has_moved_into_the_source_root() {
         message.contains("it is a module's name, and a glob is a path from the project's root: write 'shop/legacy/**'"),
         "{message}"
     );
+}
+
+/// A target that is written from a source root is at fault, declared missing or not, and a text at the old place, which the glob
+/// matches, makes it no name of what is not there.
+#[test]
+fn a_target_written_from_a_source_root_is_told_beside_a_text_at_the_old_place() {
+    let moved = ("src/shop/legacy/db.py", "x = 1\n");
+    let glob = "shop/legacy/**";
+    let ban = json!([
+        { "name": "should", "args": [] },
+        { "name": "notImport", "args": [{ "chain": [{ "name": "files", "args": [glob] }] }] },
+    ]);
+    let mut declared = ban.as_array().unwrap().clone();
+    declared.push(json!({ "name": "expectMissing", "args": [glob] }));
+    for (name, beside) in [
+        ("root-alone", None),
+        ("root-text", Some(("shop/legacy/README.md", "gone\n"))),
+    ] {
+        let files: Vec<(&str, &str)> = [moved].into_iter().chain(beside).collect();
+        for (of, steps) in [("ban", ban.clone()), ("declared", json!(declared))] {
+            let found = told_from_src(&format!("{name}-{of}"), &files, steps);
+            let [message, _] = one(&found);
+            assert!(
+                message.contains(
+                    "not from `src`, which modules are imported from: write 'src/shop/legacy/**'"
+                ),
+                "{name} {of}: {message}"
+            );
+        }
+    }
 }
 
 /// The folder's fault and the separator's are asked of what the walk left out as of what it kept (bug 1053): a folder left
