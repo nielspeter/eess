@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Confirmed by a run of the release 1.1.3 and of the engine of task 3 of [plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md): they answer alike. Which way to mend it is to be decided.
+- **State:** Draft. Confirmed by a run of the release 1.1.3 and of the engine of task 3 of [plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md): they answer alike. How to mend it is decided ([below](#decided)), and not built.
 - **Severity:** High. No false pass, but a wrong red whose advice cannot be followed: 599 findings in 16 of 185 open-source applications.
 - **Origin:** a question on `StrEnum` with a fallback, asked in the review of that task, 2026-12-30
 - **Reported:** 2026-12-30
@@ -98,9 +98,28 @@ is then the project's, or a framework package's.
 
 The ways do not exclude each other: a with b3 leaves the wrong red only to those who run without the packages, and c takes it from them.
 
+## Decided
+
+By the lead of the eess-py work, 2026-12-30, open to be overruled. For the release after the next one.
+
+- **The names come from the rule.** `have_type_hints()` takes the classes that are enumerations beside `enum`'s, by their dotted names. [ADR-006](../../adr/006-framework-rules-architecture.md) is kept: what Django calls its enumerations is the project's to say, not the engine's.
+- **The engine knows the two `strenum` backports itself** (`strenum.StrEnum`, `backports.strenum.StrEnum`), as it knows `typing_extensions`.
+- **An installed package's source answers by itself** once task 6 of the plan is in.
+- **b is out.** 81,064 findings that go quiet, or 1,453 causes that nobody can lower, are worse than the fault.
+
+Proposed for the word, not decided: an option, as `refuse_any` is one, that takes a list, as `script_dirs` does.
+
+```python
+.should().have_type_hints(enumerations=["django.db.models.TextChoices", "django.db.models.IntegerChoices"])
+```
+
+An option and no plain arguments: `have_type_hints("a.B")` would read as if hints were asked of `a.B` alone. A name that names nothing is a finding, as for each name that a rule writes
+([ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)); what is said of a name whose package is not installed is to be settled with the build, since that is the case the option is for.
+
 ## Verification
 
-- [ ] Red first, by `violations()` and by `eess check`: a member of a class under `TextChoices` is not asked.
-- [ ] The version idiom, with the backport not installed, is not asked, or has a way out that a type checker accepts.
+- [ ] Red first, by `violations()` and by `eess check`: with `TextChoices` named in the rule, a member of a class under it is not asked, and without the name it is.
+- [ ] A name in the option that names nothing is a finding.
+- [ ] The version idiom, with the backport not installed, is not asked, and names nothing in the rule.
 - [ ] The findings over the 185 applications are compared before and after, and each that goes is one of these.
 - [ ] The page no longer states the limit, or states what is left of it with the line that an adopter writes.
