@@ -1841,7 +1841,16 @@ mod tests {
         );
         assert_eq!(owned["judged"], true, "{owned}");
         assert_eq!(asked, 1, "{owned}");
-        assert_eq!(owned["receipt"]["violations"], serde_json::json!([]));
+        // It says that it diagnoses them, and did not: the rule compared nothing, and is told so (bug 1262).
+        let found = owned["receipt"]["violations"].as_array().unwrap();
+        let said: Vec<&Value> = found.iter().map(|v| &v["message"]).collect();
+        assert_eq!(
+            said,
+            [
+                "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob."
+            ],
+            "{owned}"
+        );
         // Its `describeRule()` (`eess-ts explain`) names it as its gates do: `unnamed`, the
         // instruction falling back to its reason (finding 5562).
         let mut asked_facts = rule(false);

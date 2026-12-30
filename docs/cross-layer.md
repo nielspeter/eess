@@ -97,6 +97,15 @@ Provide a function that determines whether two files form a pair. The function r
 
 For 3+ layers, pairs are computed between consecutive layers: `routes <-> schemas`, `schemas <-> sdk`.
 
+A `mapping()` that returns `true` for no pair at all fails the rule, for there is nothing to compare:
+
+```
+mapping() kept no pair of files, so this rule compared nothing and cannot fail. What it could have kept:
+12 between the layers "routes" and "schemas".
+```
+
+Mend the function. If the files that are to pair are not there yet, give their layer a glob of those files alone, and declare the layer with [`.expectMissing()`](#expectmissing-name).
+
 ### `.forEachPair()`
 
 Returns a builder for attaching conditions to the matched pairs.

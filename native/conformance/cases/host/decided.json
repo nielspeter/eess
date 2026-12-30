@@ -1853,6 +1853,112 @@
     ],
     "stderr": ""
    }
+  },
+  "eess-ts.json#zeroSubjectsAdvice-of-rules-that-examine-something": {
+   "record": "bug 1262",
+   "cause": "bug 1262: intended, a difference from stock: what `diagnose()` advises of a `crossLayer()` rule that keeps no pair is what mends it, `mapping()`, or a layer declared with `.expectMissing()`; stock 8595143 advises `.expectEmpty()`, which `crossLayer()` refuses. The advice of every other rule in the case is stock's",
+   "answer": {
+    "typesHaveProperty": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "typesHavePropertyOfType": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "typesExtendType": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "typesHavePropertyType": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "typesReadonly": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "classesReadonly": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "classesMaxProperties": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "classesNotAcceptParameterOfType": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "functionsHaveReturnType": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "functionsHaveParameterOfType": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "functionsHaveReturnTypeMatching": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "functions": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "classes": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "classesDeclared": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with overrides.classes.expectEmpty — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "modules": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "calls": {
+     "value": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "duplicateBodies": {
+     "value": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(5) — minLines defaults to 5, a default you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "duplicateBodiesNarrowed": {
+     "value": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(3), ignoreTests(). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "inconsistentSiblings": {
+     "value": "This rule examined 0 sibling files (the project loaded 15 files), so it enforces nothing as written today. Its narrowing was: minLines(2). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "crossLayer": {
+     "value": "This rule examined 0 layer pairs (the project loaded 6 files), so it enforces nothing as written today. Mend mapping(): it is given a file of one layer and a file of the next, and returns true where the two belong together. Or, where the files to pair are not there yet, or no longer, give their layer a glob of those files alone and declare that layer, as .expectMissing('schemas').",
+     "stderr": ""
+    },
+    "slices": {
+     "value": "This rule examined 0 subjects (the project loaded 8 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "tsconfig": {
+     "value": "This rule examined 0 subjects, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "crossProject": {
+     "value": "This rule examined 0 keys, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty(sideName) for each side — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "resolvers": {
+     "value": "This rule examined 0 resolvers (the project loaded 5 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    },
+    "schema": {
+     "value": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match.",
+     "stderr": ""
+    }
+   }
   }
  }
 }
