@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use super::nodes::{FileId, Id, Kept, Node};
-use super::sought::{Goal, Goals, Sought};
+use super::sought::{Goal, Goals, NONE, Sought};
 use super::ways::{Gap, Reading, Stand, To, Way, Ways, Word, defines};
 use super::{Asks, OfItsOwn, Valued, last_part, plain, prefixes, spelled};
 use crate::modules::Modules;
@@ -206,6 +206,9 @@ pub(super) struct Said {
     /// Whether it may be another thing: a module that is found, or something else.
     pub module: bool,
     pub other: bool,
+    /// The classes and the functions of the project's own that it may be, each by its file and its qualname, where they are
+    /// asked for too ([`Asks::ItOrOurs`]): none of them is `other` then.
+    pub ours: BTreeSet<(FileId, Word)>,
     tops: Tops,
 }
 
@@ -220,6 +223,7 @@ impl Said {
             && (!self.doubted || new.doubted)
             && (!self.module || new.module)
             && (!self.other || new.other)
+            && self.ours.is_subset(&new.ours)
             && self.tops.is_subset(&new.tops)
     }
 
@@ -231,6 +235,9 @@ impl Said {
             self.asked = self.asked.into_iter().chain(other.asked).min();
         }
         self.doubted |= other.doubted;
+        if stand.counts {
+            self.ours.extend(other.ours.iter().cloned());
+        }
         self.module |= other.module && stand.counts;
         self.other |= other.other && stand.counts;
         self.tops.extend(other.tops.iter().cloned());
@@ -667,7 +674,7 @@ impl Seeking<'_, '_, '_> {
         let lasts = &self.goals.borrow().lasts;
         names.ends.as_ref().is_none_or(|(ends, parts)| {
             let parts = match self.asks {
-                Asks::It => ends,
+                Asks::It | Asks::ItOrOurs => ends,
                 Asks::WhatItHolds => parts,
             };
             parts.may_hold(lasts)
@@ -683,7 +690,7 @@ impl Seeking<'_, '_, '_> {
     pub(super) fn named(&self, goal: GoalId, name: &str) -> Option<(usize, Option<Word>)> {
         let name = plain(name);
         let alone = self.goal(goal).names.get(name).cloned();
-        if alone.is_some() || self.asks == Asks::It {
+        if alone.is_some() || self.asks != Asks::WhatItHolds {
             return alone;
         }
         let all = self.goal(ALL);
@@ -760,11 +767,16 @@ impl Seeking<'_, '_, '_> {
                     let taken = kept.dotted(&format!("{module}.{part}"));
                     said.take(&known(&(taken, goal)), *stand);
                 }
-                match self.left(goal, part) {
+                // Of a class of the project's own what it holds is asked, whether one that is asked for ends so or not.
+                let nothing = (self.asks == Asks::ItOrOurs).then_some(NONE);
+                match self.left(goal, part).or(nothing) {
                     Some(left) => {
                         let before = known(&(*of, left));
-                        // What a module holds is asked of above.
+                        let ours = self.within(&before.ours, part);
                         let before = Said {
+                            other: before.other || ours.len() < before.ours.len(),
+                            ours,
+                            // What a module holds is asked of above.
                             module: false,
                             ..before
                         };
@@ -773,18 +785,43 @@ impl Seeking<'_, '_, '_> {
                     None => said.other |= held.other,
                 }
             }
-            Node::Read { .. } | Node::OfAModule { .. } => {
+            Node::Read { file, .. } | Node::OfAModule { file, .. } => {
                 let leads = self.walk.leads(id, &node);
                 if let Some(own) = self.by_its_own_name(goal, &leads) {
                     return own;
                 }
-                for (to, way) in &leads.ways {
+                // A definition counts where the name itself does: not beside an alias of the name (`Enum = _Enum` for a type
+                // checker, and a class of the name for the run).
+                let is_ours = self.asks == Asks::ItOrOurs && !leads.defined.is_empty();
+                let (own, others): (Vec<_>, Vec<_>) = leads.ways.iter().partition(|(_, way)| {
+                    is_ours && matches!(way.to, To::Itself(_)) && way.stand == Stand::SURE
+                });
+                for (to, way) in others {
                     said.take(&known(&(*to, goal)), way.stand);
                 }
-                said.other |= leads.rest;
+                // One that nothing but its definition gives has no way: a module's own, as others take it.
+                let alone = is_ours && leads.ways.is_empty() && leads.parted.is_none();
+                if alone || !own.is_empty() {
+                    let ours = leads.defined.iter().map(|name| (*file, name.clone()));
+                    said.ours.extend(ours);
+                    said.other |= leads.value;
+                }
+                said.other |= leads.rest && !alone;
             }
         }
         said
+    }
+
+    /// The definitions `part` that each of `ours` holds, where it does.
+    fn within(&self, ours: &BTreeSet<(FileId, Word)>, part: &Word) -> BTreeSet<(FileId, Word)> {
+        let kept = self.walk.kept();
+        let within = ours.iter().filter_map(|(file, name)| {
+            let within = format!("{name}.{part}");
+            let read = kept.file(*file)?;
+            let is_there = defines(read.facts.as_ref()?, &within);
+            is_there.then(|| (*file, within.into()))
+        });
+        within.collect()
     }
 
     /// What is left of what is asked for once `part` is taken off the end of each that ends so; where what is under a name is

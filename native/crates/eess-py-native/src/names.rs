@@ -18,7 +18,7 @@ mod ways;
 
 use std::collections::BTreeSet;
 
-pub(crate) use meant::{Asked, Meant};
+pub(crate) use meant::{Asked, ItOrOurs, Meant};
 pub(crate) use nodes::Kept;
 
 use crate::facts::{Call, Reference, Resolution};
@@ -60,6 +60,9 @@ const MORE: &str = "it may be more than one thing";
 pub(crate) enum Asks {
     It,
     WhatItHolds,
+    /// It, or a class or a function of the project's own, which is another for every other word: for a rule that goes on from
+    /// what defines the name ([`Meant::it_or_ours`]). What of all that binds a name counts is the same for every word.
+    ItOrOurs,
 }
 
 /// The last part of a dotted name.

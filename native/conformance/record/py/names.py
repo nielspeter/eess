@@ -14,8 +14,9 @@ import os
 
 # What a name may be: the names of it that what is asked for begins with, the module it is or none, whether it may be
 # something else instead, whether it counts as another where it is none of what is asked for, and the names that it was come
-# to by: where one of those is asked for, that is what it is.
-Thing = collections.namedtuple("Thing", "names module doubted counts by")
+# to by: where one of those is asked for, that is what it is. `ours`: the classes and functions of the project's that it is one
+# of, each by its file and its qualname, and `more` whether it may be another thing beside them; for a rule that goes on from those.
+Thing = collections.namedtuple("Thing", "names module doubted counts by ours more", defaults=[frozenset(), False])
 # One way that a name is given what it is: what it leads to, (`("dotted", name)`, `("itself", names)` or `("read", at)`),
 # whether it is doubted, whether it counts, and why it is doubted.
 Way = collections.namedtuple("Way", "to doubted counts why")
@@ -190,7 +191,8 @@ class Meaning:
             else:
                 names += its_own
             names += [first] if bound == "none" or opaque or as_written else []
-            ways += [itself._replace(to=("itself", tuple(names)))] if names or of_the_module else []
+            # In a file that no module's name is of, a definition has no name, and is one all the same.
+            ways += [itself._replace(to=("itself", tuple(names)))] if names or of_the_module or own_defs else []
             if of_the_module and starred:
                 # Which of the two it is turns on their order, which is not read.
                 why = f"`{first}` is bound here, and a `*` import binds it too"
@@ -447,10 +449,14 @@ class Meaning:
             by = self.names_of(name for way in ways.ways if way.to[0] == "itself" and not way.doubted for name in way.to[1])
             for way in ways.ways:
                 if way.to[0] == "itself":
-                    add({**NOTHING, "things": {OTHER._replace(names=self.names_of(way.to[1]))}}, way.doubted, way.counts)
+                    # The name by its own statements: what they define, and a value that another of them gives it.
+                    ours = {"ours": ways.defined, "more": ways.value} if ways.defined and way.counts and not way.doubted else {}
+                    add({**NOTHING, "things": {OTHER._replace(names=self.names_of(way.to[1]), **ours)}}, way.doubted, way.counts)
                 else:
                     add(self.of_way(way, get), way.doubted, way.counts, by)
-            out["things"] |= {OTHER._replace(by=by)} if ways.rest else set()
+            # What a module defines, and gives by no other statement, is said by no way.
+            alone = {"ours": ways.defined, "more": ways.value} if not ways.ways and ways.parted is None else {}
+            out["things"] |= {OTHER._replace(by=by, **alone)} if ways.rest else set()
             out["gaps"] |= set(ways.gaps)
             out["value"] = out["value"] or ways.value
             out["defined"] |= ways.defined
@@ -477,7 +483,8 @@ class Meaning:
         after = lambda names: self.names_of(f"{name}.{part}" for name in names)  # noqa: E731
         for thing in held["things"]:
             if thing.module is None:
-                things.add(thing._replace(names=after(thing.names), by=after(thing.by)))
+                ours = frozenset((path, f"{name}.{part}") for path, name in thing.ours if self.defines(path, f"{name}.{part}"))
+                things.add(thing._replace(names=after(thing.names), by=after(thing.by), ours=ours, more=thing.more or len(ours) < len(thing.ours)))
                 continue
             within = get(("dotted", f"{thing.module}.{part}"))
             things |= {each._replace(doubted=each.doubted or thing.doubted, counts=each.counts and thing.counts, by=each.by | after(thing.by))
@@ -485,9 +492,12 @@ class Meaning:
             gaps, defined, value = gaps | within["gaps"], defined | within["defined"], value or within["value"]
         gaps |= {gap._replace(parts=gap.parts | {part}, last=part) for gap in held["gaps"] if not gap.of_a_module}
         for path, name in held["defined"]:
-            if any(each["qualname"] == f"{name}.{part}" for each in self.project.read_at_path(path)["defs"]):
+            if self.defines(path, f"{name}.{part}"):
                 defined.add((path, f"{name}.{part}"))
         return {"things": frozenset(things), "gaps": frozenset(gaps), "defined": frozenset(defined), "value": value}
+
+    def defines(self, path: str, qualname: str) -> bool:
+        return any(each["qualname"] == qualname for each in self.project.read_at_path(path)["defs"])
 
     def of_read(self, read: dict, path: str, own, as_written=False) -> dict:
         held = self.solve(self.node(read, path, own, as_written))
@@ -525,6 +535,16 @@ class Meaning:
         certain_ = {plain(name) for thing in things if not thing.doubted for name in thing.names if plain(name) in sure}
         may = any(is_(thing, doubted) or thing.doubted and is_(thing, sure) for thing in things)
         return certain_, may, any(thing.counts and not is_(thing, sure) and not is_(thing, doubted) for thing in things)
+
+    def it_or_ours(self, things, sure, doubted) -> tuple:
+        """Whether some things may be one of some names; the classes and functions of the project's that they may be beside it; and
+        whether they may be anything else."""
+        named = lambda thing: any(plain(name) in sure or plain(name) in doubted for name in thing.names)  # noqa: E731
+        things = [thing for thing in things if not any(plain(name) in sure for name in thing.by)]
+        others = [thing for thing in things if thing.counts and not named(thing)]
+        ours = frozenset().union(*(thing.ours for thing in others))
+        certain_, may, _ = self.said(things, sure, doubted)
+        return bool(certain_) or may, ours, any(thing.more or not thing.ours for thing in others) or not (certain_ or ours)
 
     # Why it is not known.
 
