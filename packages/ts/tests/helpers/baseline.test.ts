@@ -88,6 +88,8 @@ describe('generateBaseline', () => {
     const dir = createTmpDir()
     const outputPath = path.join(dir, 'baseline.json')
     const violations = [mv({ file: path.join(dir, 'src', 'services', 'product.ts') })]
+    // A repository of its own: another program may mark the temporary folder (bug 1261).
+    fs.mkdirSync(path.join(dir, '.git'))
 
     generateBaseline(violations, outputPath)
 

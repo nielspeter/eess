@@ -1470,6 +1470,8 @@ mod tests {
     /// TypeScript outside `apps/api`'s tsconfig, and `generated-output/` dominates the walk.
     /// Answers the tsconfig's path.
     fn fixture(repo: &std::path::Path) -> String {
+        // A repository of its own: another program may mark the temporary folder (bug 1261).
+        std::fs::create_dir_all(repo.join(".git")).unwrap();
         std::fs::create_dir_all(repo.join("apps/api/src")).unwrap();
         std::fs::create_dir_all(repo.join("apps/legacy/src")).unwrap();
         for i in 0..40 {
@@ -1645,6 +1647,8 @@ mod tests {
     fn a_walk_that_gave_up_says_so_and_names_what_consumed_it_first() {
         let dir = std::env::temp_dir().join(format!("eess-ts-0359-a-{}", std::process::id()));
         let tsconfig = fixture(&dir.join("repo"));
+        // The recorded answer counts the folder's entries, and a `.git` was none of them.
+        std::fs::remove_dir(dir.join("repo/.git")).unwrap();
         let control = ratchet(&tsconfig, "test/0359", None);
         assert!(!control.is_empty() && walk_findings(&control).is_empty());
         let found = ratchet(&tsconfig, "test/0359", Some(120));

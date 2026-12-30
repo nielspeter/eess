@@ -109,9 +109,29 @@ fn mask_generated_at(text: &str) -> String {
     }
 }
 
+/// [`generate_baseline_once`], asked while no `.git` lies in the temporary folder or above it, as
+/// the recording found none. Another program may put one there for a moment (bug 1261), longer
+/// than one call takes, so a look before and after sees it.
+fn generate_baseline(input: &[Value], case: &Value) -> Result<Value, String> {
+    let unmarked = || {
+        let folder = stage_root::temp_dir();
+        folder.ancestors().all(|at| !at.join(".git").exists())
+    };
+    for _ in 0..100 {
+        if unmarked() {
+            let answer = generate_baseline_once(input, case);
+            if unmarked() {
+                return answer;
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    panic!("a `.git` lies in or above the temporary folder: remove it, or set TMPDIR to another");
+}
+
 /// `generateBaseline(violations, outputPath)`, staged: every path under the folders the call wrote
 /// to is moved under a staging folder, the written files read back with the folder taken out.
-fn generate_baseline(input: &[Value], case: &Value) -> Result<Value, String> {
+fn generate_baseline_once(input: &[Value], case: &Value) -> Result<Value, String> {
     if case["reads"]
         .as_array()
         .into_iter()
