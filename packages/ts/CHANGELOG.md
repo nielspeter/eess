@@ -1,5 +1,208 @@
 # @nielspeter/eess-ts
 
+## 2.0.0
+
+### Major Changes
+
+- 9f47de8: **Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, between two JSX tags `{/* eess-exclude … */}`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment excuses the next violation written under it. In 1.x that was told to nobody, or by a line on stderr.
+
+  **Upgrade the eess packages together, and delete the comment, unless another run needs it.** [Migrating to 2.0](https://github.com/nielspeter/eess/blob/main/docs/migrating-to-2.0.md) says in which order to go and shows what a run says. [The guide](https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#inline-exclusion-comments) has each way it comes about with its way out, when a comment is in use and only this run does not know it, and which files are searched.
+
+  Beside it:
+  - The line `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr is gone; the error is said in its place.
+  - A waiver with no reason that waives nothing is this one error. It was said as "This exclusion states no reason … it is silently suppressing a real finding", which was not true of it. A waiver with no reason over a finding is the error it was.
+  - eess-md's `adrEnforcement` (Python: `adr_enforcement`) now tells the run what its waiver comments removed: those findings are counted in the run's "N findings suppressed" and in the JSON report's `commentSuppressed`, as every other rule's are.
+
+- f84fd3f: **Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. In 1.x that was a line on stderr, `Unused exclusion '…'`, and the run passed.
+
+  **Run 2.0 before you write a single reason.** An entry with a reason is told to nobody again, true or not, so whoever begins with the reasons keeps every dead entry. [Migrating to 2.0](https://github.com/nielspeter/eess/blob/main/docs/migrating-to-2.0.md) says in which order to go, and shows what a run says, how to see that the entry is right and the rule looks at too little, and what to do with one list for several packages. [The guide](https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#an-exclusion-that-excludes-nothing) has each way it comes about, with its way out.
+
+  **`silent(pattern, reason)`.** The reason is required. `silent('x')` no longer type-checks, in TypeScript or in Python; it still runs, declares nothing, and the entry is judged like any other.
+
+  Beside it:
+  - An entry that matches a finding another entry of the list takes first is in use. It was called unused.
+  - An exclusion of a finding that nothing may suppress is no longer called stale.
+  - eess-md reads `silent()`, which it refused. On Node, `silent` is now exported by each package whose rules take `.excluding()`; `@nielspeter/eess-md`, `@nielspeter/eess-gherkin` and the entries of `@nielspeter/eess-crossvalidate` that export `correspondence` did not.
+  - `.expectAllExcluded()` is as it was. With this, a rule that declares it and passes has an exact list: every finding is excused, and every entry excuses one.
+
+### Minor Changes
+
+- 7be9f1b: A condition or a predicate of your own may ask a node for its modifiers one by one, and for its JSDoc (bug 1274). `prop.isStatic()`, `prop.isReadonly()` and `method.getJsDocs()` were refused, and the rule failed with "the native view does not answer this method", though TypeScript accepts them. The guide's own examples asked all three.
+
+  Answered now, each as ts-morph 27 and 28 answer it:
+  - **modifiers**, of any node that ts-morph gives the method: `isStatic()`, `isReadonly()`, `isAmbient()`, `isParameterProperty()`, `hasModifier()`, `getFirstModifierByKind()`, the `has…Keyword()` of `export`, `default`, `override`, `accessor` and a scope, and the `get…Keyword()` of each. `getModifiers()` is answered for an index signature, a namespace, a type parameter, a constructor type and `import x = …` too, where it was refused;
+  - **JSDoc**: `getJsDocs()`; of a comment `getTags()`, `getDescription()`, `getInnerText()`, `getComment()`, `getCommentText()` and `isMultiLine()`; of a tag `getTagName()`, `getTagNameNode()`, `getComment()` and `getCommentText()`.
+
+  What the view does not answer is refused by name, as before: a refusal fails the rule and never passes it.
+
+- 602c9bd: **A check that was green can turn red**: any import met `dependOn('!src/log')`, one of a file in `src/log` too, and the rule said nothing (bug 1282). An import leads to a file, and no file has the path of a folder. A selection by `.that().notImportFrom('!src/log')` left out each module that imports anything for the same reason. Both fail now, as `onlyImportFrom('!src/log')` does:
+
+  ```
+  A glob of this rule's import condition names a folder, and an import leads to a file: "!src/log" matches the folder
+  "src/log", which exists, and no file, so any import meets it. To name what is in it, write "!src/log/**".
+  ```
+
+  A scope alone, `'!@acme'`, is told in the same way. No baseline or comment takes the finding away. Write the glob that it gives. What the rule finds then was there before, and the rule did not see it.
+
+- 64d1556: **A check that was green can turn red**: `onlyBeImportedVia('!src/old')` let every importer in, those in `src/old` too, and said nothing (bug 1224). The globs are asked of the path of each file that imports, and no file has the path of a folder. Such a rule now fails, as `notImportFrom('src/old')` does:
+
+  ```
+  A glob of this rule's importer condition names a folder, and an importer is a file: "!src/old" matches the folder
+  "src/old", which exists, and no file, so it lets every importer in. To name what is in it, write "!src/old/**".
+  ```
+
+  It is told of `'!src/old/'`, `'!old'` and `'!**/old'` too, where the folder exists, and beside any other glob. No baseline or comment takes the finding away. Write the glob that it gives. If the rule then finds importers, they were there before, and the rule did not see them.
+
+- 6598711: **A check that was green can turn red**: any import met `dependOn('src/log/**', '!src/log/old/**')`, one of the old log or of `zod` too, and the rule said nothing (bug 1223). One glob that matches is enough, and a `'!…'` matches all that it does not name. A selection reads its globs in the same way: `.that().notImportFrom('src/infra/**', '!src/infra/pub.ts')` left out each module that imports anything, so its rule judged next to none. Both are told now, as `onlyImportFrom('src/**', '!src/infra/**')` is:
+
+  ```
+  A glob of this rule's dependOn() takes nothing out: an import meets it where any one of its globs matches.
+  Each import that "!src/log/old/**" names is matched by "src/log/**", and it matches every other, so every
+  import meets it, and it finds only a module that imports nothing. Write two steps:
+  .satisfy(dependOn("src/log/**")).andShould().notImportFrom("src/log/old/**"). They also find a module that
+  imports both: something that counts, and something that a "!" names.
+  ```
+
+  For the selection it says to write `.satisfy(or(predicateNotImportFrom("src/infra/**"), importFrom("src/infra/pub.ts")))`, which also selects a module that imports both.
+
+  The finding stands in the place of what the rule found, a module that imports nothing among it: that is found again by the steps to write. No baseline or comment takes the finding away. What the rule finds then was there before, and the rule did not see it. A `'!…'` alone is as it was, and so is one with exceptions to it, `dependOn('!src/log/**', 'src/log/index.ts')`. What a glob matches is as it was too.
+
+- 2e28a45: **A check that was green can turn red** (bug 1281): `notImportFrom('**/node_modules/express/**')`, which our documentation taught, passed over `import express from 'express'`. The types of `express` are in `@types/express`, and that was the only folder the import was known by. A package with no types was found by no glob on a folder at all. And without the `**/`, `'node_modules/zod/**'` found no package that lies at the root of a repository or in pnpm's store. An import of an installed package is now found by its folder, `node_modules/<package>/…`, wherever the package manager put it:
+
+  ```ts
+  // finds `from 'express'`, with its types in `@types/express` or with none
+  modules(p)
+    .that()
+    .resideInFolder('src/domain/**')
+    .should()
+    .notImportFrom('**/node_modules/express/**')
+  ```
+
+  The same goes for `onlyHaveTypeImportsFrom()`, for a `!…` in `onlyImportFrom()`, and for `importFrom()` as a filter, which selects more modules, as `notImportFrom()` there selects fewer. In 33 configurations at hand, 29 of 382 such bans were blind to an import that the package's name finds, and 271 of those with no `**/`. Each finding names an import that the rule forbids. If one is meant to be there, exclude it.
+
+  **A finding of `onlyImportFrom()` can go quiet.** `onlyImportFrom('src/**', '**/node_modules/**')` reported an import of a package with no types, and of a package's stylesheet. It lets them in now. An import of a name that is not installed is still reported.
+
+  **A finding of `dependOn()` can go quiet.** `dependOn('**/node_modules/express/**')` reported a module that does import `express`.
+
+  Only a glob that names the folder `node_modules` is asked of this name, so no other rule changes. A ban on a package is best written by its name, `'express/**'`, and the documentation says so now: that finds an import of a package that is not installed too, and of one in your own workspace, which its folder in `node_modules` does not.
+
+  `doctor` called a ban by the folder of a workspace's own package "met by a package", and the ban finds nothing. It is a finding now, with what to write. For a package that is not installed `doctor` lists what to write, and exits as before.
+
+  A finding that was there is told in the same words, so a baseline keeps its entries.
+
+- 811cb60: **Each run says some lines more**: how much each rule looked at. A rule whose glob had come to match 2 files, where it matched 200, passed in the same words as one that looked at all of them (bug 0174). `eess-ts check` and `eess check` write now, after the summary:
+
+  ```
+  ✓ eess-ts — 3 rules across 1 file · 0 failing (0.4s)
+    what each rule looked at:
+      1 of 214 modules: `api/no-express`
+      38 of 214 modules: `domain/no-infra`
+      all 1290 functions: `no-eval`
+  ```
+
+  It is no finding and no exit code changes: a rule about one file looks at one, and that is right. A run of more than eight rules names eight at most, those that looked at the smallest part. Where every rule looked at everything it is one line, `every rule looked at everything: all 214 modules`, and the number is worth reading: a `tsconfig.json` that has come to load 3 files gives a green run too. A rule that does not say it, one of eess-md or of a builder class that you wrote, is counted: `(1 other rule does not say)`. With hundreds of rules the lines cannot tell you which one shrank. The guide says how to compare the JSON of two runs for that.
+
+  In `--format json`, `rules` has an entry for each rule, with `rule`, `ruleId`, `examined`, `unit`, and `of` where there is a whole. It stands after `violations` now, and it is there in each run of eess-ts, where it was there only for a rule with `.expectMissing()`. The keys that were there are as they were. In `--format github` the lines are in the log, and no annotation.
+
+  What `.violations()` answers has `looked`, the same entries, in a merged receipt one for each of its rules; the type is `LookedAt`.
+
+  For eess-py: it said the one rule that looked at least, and says the lines above now. Each entry of `rules` has `unit` as well.
+
+  Under a test runner nothing more is printed. You have to update eess-ts for the lines: an eess-ts that you do not update writes what it wrote.
+
+- 05f114b: **A check that was green can turn red**: `haveFields()` and `acceptArgs()` of a GraphQL `schema()` rule passed where they were given an empty list, whatever the schema is (bug 1272). Nobody writes that by hand; a list that is spread into the call, and has become empty, does. It is a finding of the rule now, as it is for `notImportFrom()` and `notDependOn()`:
+
+  ```
+  acceptArgs() names no argument, so it asks nothing and can never fail. Name the arguments that it is about.
+  Where the list is rightly empty, leave this condition out while it is, and the whole rule if it has no other.
+  ```
+
+  It is told also where the rule has other conditions, beside what those find, and `eess-ts doctor` tells it where it has none. No baseline, no comment and no `.excluding()` takes it away. A rule with `.expectEmpty()` is as it was.
+
+- 614dd17: **A check that was green can turn red**: `onlyImportFrom('**', '!**/*.test.ts')` passed over every import there is, and said nothing (bug 1227). The `'**'` allows what the `'!…'` was to take out, for an import is allowed where any one of the globs allows it. eess-ts said so already of a `'!…'` made of whole names, `'**', '!src/infra/**'`. It says so now where a `*` stands beside letters too, `'!**/*.test.ts'`, `'!src/infra/d*'`, `'!node:*'`, in `onlyImportFrom()`, `onlyImportFromWithOptions()`, `onlyDependOn()` and `onlyBeImportedVia()`, and in the `shared` of `layeredArchitecture()` and `strictBoundaries()`:
+
+  ```
+  A glob of this rule's import condition takes nothing out: an import is allowed where any one of the step's
+  globs allows it. Each import that "!**/*.test.ts" names is allowed by "**", and it allows every other,
+  so the step can find none. Write two steps: .onlyImportFrom("**").andShould().notImportFrom("**/*.test.ts").
+  ```
+
+  No baseline or comment takes the finding away. Write the steps that it gives. If the rule then finds imports, they were there before, and the rule did not see them. What a glob matches is as it was, and a rule that finds an import is not told this.
+
+- 90de00a: **A check that was green can turn red, though you changed nothing.** A path glob with braces finds what each of its halves finds by itself (bug 1225). `{src/infra/**,src/old/**}` is `src/infra/**` and `src/old/**`. It was read as one text, and passed over files and imports that each half names:
+
+  | in braces                       | what was passed over                                                                                                 |
+  | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+  | `'{/work/p/a/**,/work/p/b/**}'` | everything: a glob that begins with `{` was asked of paths from the tsconfig's folder                                |
+  | `'{**/infra/**,**/old/**}'`     | a folder `infra/` or `old/` directly beside the tsconfig                                                             |
+  | `'{src/infra/**,src/old/**}'`   | in `resideInFolder()`, the files directly in the two folders; of packages, `'{zod/**,pg/**}'`, `import 'zod'` itself |
+  | `'{src/infra/**,../old/**}'`    | everything: `..` was read as a range of letters                                                                      |
+
+  So a ban finds more imports, a selection more files, and `scope` of `diagramMatchesCode()` and `embeddedDiagramsMatchCode()` more classes.
+
+  **A finding can go quiet**, by the same: `onlyImportFrom('{zod/**,pg/**}')` was red for `import 'zod'`, and allows it now. So do `dependOn()`, `shared` of `layeredArchitecture()`, and `should().resideInFolder()`, which held a file directly in the folder to be outside it, and a glob with a `!` before its braces.
+  - **A half that can find nothing is told.** In a selection, in `inFolder()` of `smells` and in `strictBoundaries()` that is one that begins with `./`, `../` or `*/`, as `'./src/old/**'` in `'{src/infra/**,./src/old/**}'`. In an import condition or filter it is one written as the import is, `'{../infra/*,zod}'`, or a folder without its stars, `'{src/infra,zod}'`. Each fails the rule, as it does by itself, and the finding names the half and what to write.
+  - **A `!` that takes nothing out is told beside braces too.** `onlyImportFrom('{src/**,lib/**}', '!src/infra/**')` can find nothing, for `'src/**'` allows all that the `!` names, and so of `onlyBeImportedVia()`, `dependOn()` and a selection by `notImportFrom()`. The finding says what to write.
+  - **One glob may make 256 so.** One that makes more is refused with their number: write two rules, or braces with fewer halves.
+  - What a glob with braces found before, it finds still. Braces in the middle, `'src/{infra,old}/**'`, `{a}`, `{1..3}` and a glob without braces are as they were.
+
+  If a rule turns red, each finding is a file or an import that one of the halves names, or a half that can find nothing. To forbid what is below a package and let its own name through, write `'{zod/**/*,pg/**/*}'`.
+
+  Not yet: `resolvers()` and `schema()`, and the other dialects, read braces as before (bug 1283).
+
+- 96226fa: **The rules of eess-md, eess-gherkin, eess-mermaid and eess-crossvalidate say how much they looked at too**, in the lines that a run ends with and in `rules` of `--format json`. A rule over documents whose folder had been renamed, so that it found one document of 164, passed in the same words as before:
+
+  ```
+  ✓ eess-ts — 3 rules across 1 file · 0 failing (0.4s)
+    what each rule looked at:
+      1 of 164 documents: `plans/have-a-state`
+      3 of 214 rows: `plans/board-is-linked`
+      ADR index row (28) and ADR file (28): `spec/adr-index`
+  ```
+
+  - **A rule that compares two sides says how many each holds**, by the label that you gave it: `correspondence()`, `crossProject()`, `adrCitationsResolve()` and `diagramMatchesCode()`. Look at it where a rule asks one direction: that the other side has fallen to one is no finding, and here it shows. In the JSON the entry has `sides`, `[{ "label", "count" }, …]`, beside `examined`.
+  - **`rows()` says of how many rows there are in all tables**, for a table that has lost its heading is not in what the rule names.
+  - `adrEnforcement()` and `honestyAtClose()` have an entry for each of their rules, by the id that its findings have.
+  - **`eess-mermaid check` ends with the lines as well.** Its `--format json` writes a document for each rule that fails, and that has the rule's own entry.
+  - `(1 other rule does not say)` is now a rule of a builder class that you wrote.
+
+  No finding and no exit code changes. Update the eess packages together for it.
+
+- dc57d9b: **The run right after an edit costs what any run costs** (bug 1085). A file's time is not trusted until it is two seconds old, so until then each rule read the whole project again. Now eess compares what the changed files hold with what it read, and reads the project once.
+
+  | right after one file changed        | before | now   | at rest |
+  | ----------------------------------- | ------ | ----- | ------- |
+  | eess-py, 14 rules over 200 modules  | 2.3 s  | 0.4 s | 0.4 s   |
+  | eess-py, 2 rules over 3,000 modules | 5.6 s  | 3.2 s | 3.1 s   |
+  | eess-ts, 14 rules over 200 modules  | 0.6 s  | 0.2 s | 0.2 s   |
+
+  That is the run a coding agent makes after each edit, and the one a CI job makes after a checkout. A second change to a file within its clock's grain is still seen, by what the file holds.
+
+  No rule's answer changes, and there is nothing to do.
+
+### Patch Changes
+
+- 628b10b: `onlyBeImportedVia('src/**', '!src/old/*')` was told that it can find no importer over a project in which it finds one, a file whose name holds a line break (bug 1226). It says which file that is now. For any other name nothing changes.
+- 9a5f9a5: `eess-ts doctor` and `diagnose()` no longer tell you to write a glob that the same rule has already (bug 1278).
+  - **A module in each of its endings** is no finding: `notImportFrom('**/src/db/db.js', '**/src/db/db.ts')` where `db.ts` is there. A glob is read against the file that an import leads to, so the first of them meets nothing, and the second does the work. `'**/db.{js,ts}'` was no finding either. In `targets` the ground of such a glob is `not-asked`.
+  - **Any other glob that nothing meets** is a finding as before. Where the rule forbids what it would offer already, it says that this one can go: `"src/infra" is there (src/infra), and the rule forbids "src/infra/**" too: if it is meant, this glob can go.`
+
+  A glob counts as beside another only where its step is as strict: one in `onlyHaveTypeImportsFrom()` does not stand for one in `notImportFrom()`. What `check` finds is as it was.
+
+- 58c4235: **The first example of the README runs.** eess-mermaid's was refused, as a rule that asserts nothing: the words about a name select classes there, and assert nothing. It says now that every class named `…Repository` is marked `<<repository>>`. eess-md's named two frozen folders, and was refused in a project that has none. eess-ts's had no import, and the report under it was not what a run prints.
+- Updated dependencies [602c9bd]
+- Updated dependencies [64d1556]
+- Updated dependencies [6598711]
+- Updated dependencies [811cb60]
+- Updated dependencies [05f114b]
+- Updated dependencies [614dd17]
+- Updated dependencies [9f47de8]
+- Updated dependencies [f84fd3f]
+- Updated dependencies [628b10b]
+- Updated dependencies [96226fa]
+- Updated dependencies [dc57d9b]
+  - @nielspeter/eess@2.0.0
+
 ## 1.5.0
 
 ### Minor Changes
