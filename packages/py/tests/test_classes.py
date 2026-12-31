@@ -194,9 +194,8 @@ def test_what_is_left_over_beside_extend_is_said_only_where_each_base_is_followe
         said = [each.message for each in failed.value.violations]
     if followed:
         entry, waiver = sorted(said)
-        assert entry.startswith("This exclusion excludes nothing: 'Gone' matches no finding of 'shop/no-model'.") or entry.startswith(
-            'This exclusion excludes nothing: "Gone" matches no finding of "shop/no-model".'), entry
-        assert waiver.startswith("This waiver waives nothing"), waiver
+        assert entry.startswith("This exclusion excludes nothing: \"Gone\" matches no finding of 'shop/no-model'."), entry
+        assert waiver.startswith("This waiver waives nothing: "), waiver
     else:
         assert said == [OF_A_VALUE.replace("(2 classes wait on it: `app.shop.Row` and `app.shop.Line`)", "(1 class waits on it: `app.shop.Row`)")]
 
