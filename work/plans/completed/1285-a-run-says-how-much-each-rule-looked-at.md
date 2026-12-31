@@ -2,15 +2,16 @@
 
 ## Status
 
-- **State:** Ready — **phases 1 to 4 and 6 are built (2026-12-31); phase 5 is open.** The design is decided (2026-12-31, by the session that leads this work, under the owner's delegation) and its
+- **State:** Done — 2026-12-31, all six phases, in two pull requests: 1 to 4 and 6, then 5. The design is decided (2026-12-31, by the session that leads this work, under the owner's delegation) and its
   numbers stand below. What the owner may want to overrule: **each run of a command says some lines more** ("What a run says").
 - **Priority:** High — a rule that looks at 4 files of 300 is green in the same words as one that looks at all of them.
 - **Effort:** Medium — six phases, each reviewed in one sitting, in two pull requests: phases 1 to 4 and 6, then phase 5.
 - **Created:** 2026-12-31
-- **Closes:** [bug 0174](../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md), its second half.
-- **Context:** [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md) and
-  [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) for the receipt;
-  [plan 1248](./completed/1248-expect-missing-names-a-glob-and-a-layer.md) for the road that `declaredMissing` takes, which this follows.
+- **Deferred:** none. What it leaves out on purpose is under "Out of scope".
+- **For:** [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md), its second half. The record itself closes with the owner's text for `CLAUDE.md` (phase 6).
+- **Context:** [ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) and
+  [ADR-014](../../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) for the receipt;
+  [plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md) for the road that `declaredMissing` takes, which this follows.
 
 ## Problem
 
@@ -36,15 +37,15 @@ So this is no new mechanism: the dialects give the note that eess-py gives.
 
 ## What `examined` counts
 
-| Rule                                                               | What it counts                                                       | Of how many                             |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------- | --------------------------------------- |
-| `modules`, `classes`, `functions`, `types`, `calls`, `jsxElements` | what the selection keeps, once however many conditions               | all of the kind in the rule's project   |
-| the same with `.notExist()` or `.expectEmpty()`                    | 0, and that is the pass                                              | the same, and the one number that tells |
-| `within(calls).functions()`                                        | the callbacks in the selected calls                                  | not known without another walk          |
-| `slices`, `crossLayer`, `smells.*`                                 | the slices that hold a file, the pairs, the bodies or files compared | none                                    |
-| `correspondence()`                                                 | both sides together: 28 rows and 28 files are 56                     | none                                    |
-| `tsconfig()`                                                       | the settings it requires (read in the code, not run)                 | none                                    |
-| a preset or `checkAll()`, in one receipt                           | the sum of its rules: `recommended()` says 25 over five files        | none                                    |
+| Rule                                                               | What it counts                                                                        | Of how many                             |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | --------------------------------------- |
+| `modules`, `classes`, `functions`, `types`, `calls`, `jsxElements` | what the selection keeps, once however many conditions                                | all of the kind in the rule's project   |
+| the same with `.notExist()` or `.expectEmpty()`                    | 0, and that is the pass                                                               | the same, and the one number that tells |
+| `within(calls).functions()`                                        | the callbacks in the selected calls                                                   | not known without another walk          |
+| `slices`, `crossLayer`, `smells.*`                                 | the slices that hold a file, the pairs, the bodies or files compared                  | none                                    |
+| `correspondence()`                                                 | both sides together, 28 rows and 28 files are 56; since phase 5 each side by its name | none                                    |
+| `tsconfig()`                                                       | the settings it requires (read in the code, not run)                                  | none                                    |
+| a preset or `checkAll()`, in one receipt                           | the sum of its rules: `recommended()` says 25 over five files                         | none                                    |
 
 - **One word is true for all of them: `examined`.** What was examined is said beside it, `modules` or `pairs`, and only the dialect
   knows it. "Files" would be false for most.
@@ -52,7 +53,7 @@ So this is no new mechanism: the dialects give the note that eess-py gives.
   receipt keeps an entry for each of its rules.
 - **It does not say that a rule can find anything.** A ban on a folder that nothing meets looks at every module it selects: that is
   `doctor`'s. A condition that searches inside a call counts the call
-  ([bug 0332](../bugs/0332-the-callback-conditions-carry-no-callback-level-denominator.md)).
+  ([bug 0332](../../bugs/0332-the-callback-conditions-carry-no-callback-level-denominator.md)).
 
 Counting all of a kind costs nothing: 9,624 calls in about 1 ms, once the project is read.
 
@@ -239,6 +240,7 @@ findings a baseline held back. That is right only while a test of the command th
 | `eess-ts check` over a `correspondence()`   | new, with phase 5: `packages/crossvalidate/tests/what-a-binding-looked-at.test.ts`                                                                                       | the same                                                 | the same                                                |
 | `eess check` over eess-py's rules           | `packages/py/tests/test_rests.py`, the whole of what a run rests on                                                                                                      | the same, the whole of `rules`                           | the same, the whole of the log                          |
 | `eess check` over a `correspondence()`      | new, with phase 5: a case in `packages/crossvalidate/python/tests/test_correspondence.py`                                                                                | the same                                                 | the same                                                |
+| `eess-mermaid check`                        | new, with phase 5: `packages/mermaid/tests/cli/what-each-rule-looked-at.test.ts`, and `github`                                                                           | the same, one report for each failing rule               |
 | what the kernel writes, whoever hands it on | `native/crates/eess-kernel-native/src/notes.rs`, each text above                                                                                                         | `native/crates/eess-seam/tests/seam/py.rs`, with `rules` | `native/crates/eess-seam/tests/seam/py.rs`, and its log |
 
 eess-py's recorded cases go through no `Check`, so nothing is taken from them.
@@ -273,7 +275,7 @@ ships, `packages/mermaid/tests/cli/what-each-rule-looked-at.test.ts` for eess-me
    rule" is true of a run of any of them.
 6. **The guide:** `docs/cli.md` and eess-py's README, with what the lines cannot tell at 300 rules, the `jq` and `diff` lines, and that
    under a test runner `.violations().examined` is the number to assert on. The text of the instruction in `CLAUDE.md` that
-   [bug 0174](../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) began with is handed to the owner, whose file it is.
+   [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) began with is handed to the owner, whose file it is.
 
 Phase 5 came after phase 6 in the order of the pull requests, so the guide said "each rule of eess-ts and eess-py" between them.
 
@@ -295,7 +297,7 @@ Phase 5 came after phase 6 in the order of the pull requests, so the guide said 
 ## Out of scope
 
 - **A rule that shrank since the last run.** One run cannot know it. It needs a number to hold the run to: one kept from an earlier run
-  ([plan 0073](./0073-violation-telemetry-rule-staleness.md) is about keeping runs), or one that the author writes in the rule.
+  ([plan 0073](../0073-violation-telemetry-rule-staleness.md) is about keeping runs), or one that the author writes in the rule.
 - **A flag that lists every rule on the terminal.** The JSON has them.
 - **What a green `.check()` in a test says.** It says nothing, and stays so. Most rules that could be counted, by the text of rule files
   in other projects, are run so: about ten projects, beside about five that hand their rules to the command.
