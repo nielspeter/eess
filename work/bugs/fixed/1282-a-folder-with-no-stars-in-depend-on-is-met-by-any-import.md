@@ -38,7 +38,7 @@ The code is in `native/crates/eess-ts-native/src/eval/bare_folder.rs`.
 
 ## Verification
 
-- [x] Red first, through the public door: 11 of the 12 tests of it in `packages/ts/tests/a-negated-glob-in-depend-on-is-told.test.ts`, on the engine with bug 1223 mended. The twelfth holds what is told nothing.
+- [x] Red first, through the public door: 11 of the 12 tests of it in `packages/ts/tests/a-negated-glob-in-depend-on-is-told.test.ts`, on the engine with the one above mended. The twelfth holds what is told nothing.
 - [x] Over 1,400 random lists with such a glob, 656 are told in each word, by the engine as built. By eess-ts 1.4.0 any import passes each glob that is told, and what is said to write finds one in all 1,312: the glob in 1,082, the other steps in 230.
 - [x] Each branch that decides, broken by itself: 10 of 10 red, and 13 of the bugs before in the functions that changed.
 - [x] No recorded answer changed: eess-ts's crate with its recorded cases, 30 targets.
