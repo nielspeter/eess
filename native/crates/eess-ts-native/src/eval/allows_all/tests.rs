@@ -280,15 +280,21 @@ fn it_is_told_beside_a_condition_with_an_empty_list() {
     assert!(empty.contains("names no glob"), "{empty}");
 }
 
-/// `src/app/order.ts` alone, with `text`: whether the rule with `globs` is told that it can find nothing.
-fn told_of(text: &str, globs: &[&str]) -> bool {
+/// `src/app/order.ts` alone, with `text`: what the rule with `globs` says.
+fn said_of(text: &str, globs: &[&str]) -> Vec<String> {
     let steps = vec![
         step("should", &json!([])),
         step("onlyImportFrom", &json!(globs)),
     ];
     let found = Held::in_memory(&[("/p/src/app/order.ts", text)], &json!({})).found(steps, Err);
-    let told = |v: &Value| v["message"].as_str().unwrap().contains("takes nothing out");
-    found.iter().any(told)
+    let message = |v: &Value| v["message"].as_str().unwrap().to_string();
+    found.iter().map(message).collect()
+}
+
+/// Whether it says that it can find nothing.
+fn told_of(text: &str, globs: &[&str]) -> bool {
+    let mut said = said_of(text, globs).into_iter();
+    said.any(|message| message.contains("takes nothing out"))
 }
 
 /// No `**` holds a line break, and `*` does. A rule that finds an import says so, whatever is known of its text.
@@ -300,6 +306,32 @@ fn a_rule_that_finds_an_import_is_not_told_that_it_can_find_none() {
         "import { a } from 'zod/a\\nb'\nexport const b = a\n",
         &globs
     ));
+}
+
+/// A module of Node's is asked by the name that nobody wrote of a glob that names it, and not of `**/fs/**` (bug 1279). So a `!…` may name
+/// one that a folder beside it does not allow, and such a rule is told in no project. One that is told finds none where it is imported.
+#[test]
+fn a_module_of_node_that_no_folder_allows_is_found_and_the_rule_is_not_told() {
+    for (globs, import, told) in [
+        (["**/fs/**", "!fs/p*"], "node:fs/promises", false),
+        (["**/fs/**", "!f*/promises"], "node:fs/promises", false),
+        (["**/fs/**", "!node:f*"], "node:fs", false),
+        (["**/fs", "!f*"], "node:fs", false),
+        (["**/events/**", "!event*"], "node:events", false),
+        (["fs/**", "!fs/p*"], "node:fs/promises", true),
+        (["node:fs/**", "!node:fs/p*"], "fs/promises", true),
+        (["**", "!event*"], "node:events", true),
+    ] {
+        let without = said_of("export const b = 1\n", &globs);
+        let with = said_of(&format!("import '{import}'\n"), &globs);
+        if told {
+            assert!(without[0].contains("takes nothing out"), "{globs:?}");
+            assert_eq!(with, without, "{globs:?}");
+        } else {
+            assert_eq!(without, [""; 0], "{globs:?}");
+            assert!(with[0].contains(&format!("imports \"{import}\"")));
+        }
+    }
 }
 
 /// And one that finds a file that imports says so: here the line break is in the name of the file.
