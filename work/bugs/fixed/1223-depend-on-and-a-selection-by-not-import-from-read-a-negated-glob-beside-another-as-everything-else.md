@@ -85,7 +85,8 @@ The code is in `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 
 - [x] Red first, through the public door: 14 of the 23 tests of `packages/ts/tests/a-negated-glob-in-depend-on-is-told.test.ts` on the engine before. The nine others hold what is right today, and the known limits, and passed there too.
 - [x] What a finding prints is run by `eess-ts check` as it is printed, put into a rule file, for both words and with their options.
-- [x] ROWS
-- [x] RECORDED
+- [x] As built, over 3,000 more random lists: 532 are told, the same in both words and in `onlyImportFrom()`. eess-ts 1.4.0 ran what each prints, as it is printed, over modules that import one thing and two: none passes what is not meant, and none leaves out what is.
+- [x] Each branch that decides, broken by itself: 17 of 17 red, and the 3 of [bug 1222](./1222-a-negated-glob-beside-another-in-only-be-imported-via-lets-in-what-it-names.md) and [bug 1226](./1226-only-be-imported-via-is-told-it-can-find-none-of-an-importer-with-a-line-break-in-its-name.md) in the functions that changed.
+- [x] No recorded answer changed: eess-ts's crate with its recorded cases, 30 targets.
 
 Deferred: none
