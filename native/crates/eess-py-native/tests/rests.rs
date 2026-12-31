@@ -61,6 +61,12 @@ fn notes(answer: &RuleAnswer) -> Vec<String> {
     texts(&answer.notes)
 }
 
+/// The rule's own entry, as a program reads it.
+fn entry(answer: &RuleAnswer) -> Value {
+    let mut notes = answer.notes.iter().map(Note::for_host);
+    notes.find_map(|note| note.get("looked").cloned()).unwrap()
+}
+
 /// `.should()` and the step `name` with `args`.
 fn should(name: &str, args: Value) -> Value {
     json!([{ "name": "should", "args": [] }, { "name": name, "args": args }])
@@ -481,6 +487,51 @@ fn a_long_list_is_counted_past_its_eighth() {
     );
 }
 
+/// A class that the rule names an enumeration, and that nothing here holds, is taken for one on the rule's word: how often, by which
+/// name, is said beside the verdict and on the rule's entry. A base may be either of two; what a call gives counts where it gives a
+/// member; one that no class is under is told of too; and one that is held is not on the rule's word.
+#[test]
+fn a_rule_says_which_class_it_takes_for_an_enumeration_on_its_word() {
+    let source = "from gone import Choices, Numbers, Others\nimport enum\n\
+        class A(Choices):\n    ONE = 1\n    TWO = 2\n\
+        class B(Numbers):\n    ONE = 1\n\
+        class C(Others):\n    ONE = enum.auto()\n\
+        class D(enum.Enum):\n    ONE = 1\n\
+        if A:\n    from enum import Enum as Either\nelse:\n    from gone import Choices as Either\n\
+        class E(Either):\n    ONE = 1\n\
+        if A:\n    from gone import Choices as Two\nelse:\n    from gone import Others as Two\n\
+        class F(Two):\n    ONE = 1\n";
+    let held = "import enum\nclass Kind(enum.Enum): ...\n";
+    let files = [
+        ("app/a.py", source),
+        ("site/site-packages/held.py", held),
+        ("site/pyvenv.cfg", ""),
+    ];
+    let dir = project("on-its-word", &files);
+    let names = json!([
+        "gone.Choices",
+        "gone.Numbers",
+        "gone.Others",
+        "gone.Never",
+        "held.Kind"
+    ]);
+    let steps = json!([
+        { "name": "should", "args": [] }, { "name": "haveTypeHints", "args": [{ "enumerations": names }] },
+        { "name": "rule", "args": [{ "id": "app/hints", "because": "read" }] },
+    ]);
+    let answer = asked(&dir, "variables", json!({ "root": "." }), steps);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(answer.said["findings"], json!([]), "{}", answer.said);
+    assert_eq!(
+        notes(&answer).last().map(String::as_str),
+        Some(
+            "`app/hints` takes a class for an enumeration on the rule's word, for nothing in this environment holds it, and asks its members no hint: `gone.Choices` (4), `gone.Never` (0), `gone.Numbers` (1), `gone.Others` (2)"
+        )
+    );
+    let counts = json!({ "gone.Choices": 4, "gone.Never": 0, "gone.Numbers": 1, "gone.Others": 2 });
+    assert_eq!(entry(&answer)["declaredMissing"], counts);
+}
+
 #[test]
 fn a_rule_says_of_how_many_variables_it_asks_no_hint() {
     let dir = project(
@@ -537,13 +588,6 @@ fn a_rule_says_which_imports_it_passed_as_declared_missing() {
     let line = "the rules declare missing";
     assert!(!said.iter().any(|note| note.contains(line)), "{said:?}");
     // A program reads it on the rule's own entry, and a rule that rests on no declaration has no such member.
-    let entry = |answer: &RuleAnswer| -> Value {
-        let notes = answer.notes.iter().map(Note::for_host);
-        notes
-            .filter_map(|note| note.get("looked").cloned())
-            .next()
-            .unwrap()
-    };
     assert_eq!(
         entry(&answer)["declaredMissing"],
         json!({ "MySQLdb": 2, "psycopg2": 1 })

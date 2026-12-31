@@ -535,6 +535,21 @@ pub(super) fn passed_as_declared(named: &str, passed: &BTreeMap<String, usize>) 
     })
 }
 
+/// What the rule `named` is taken at its word for: each class that it names an enumeration and nothing here holds, with how many
+/// variables no hint is asked of for it.
+pub(super) fn on_its_word(named: &str, names: &BTreeMap<String, usize>) -> Option<Note> {
+    let each = names
+        .iter()
+        .map(|(name, count)| format!("`{name}` ({count})"));
+    let each: Vec<String> = each.collect();
+    (!each.is_empty()).then(|| {
+        Note::says(format!(
+            "`{named}` takes a class for an enumeration on the rule's word, for nothing in this environment holds it, and asks its members no hint: {}",
+            listed(&each, ", ")
+        ))
+    })
+}
+
 /// Of how many of the variables examined the rule `named` asks no hint.
 pub(super) fn asked_no_hint(named: &str, none: usize, examined: usize) -> Option<Note> {
     (none > 0).then(|| {

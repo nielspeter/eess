@@ -717,6 +717,8 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",)), ("exceptHandlers", ("should",), ("notBeSilent",)),
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",), ("expectEmpty",)), ("exceptHandlers", ("catchBroadly",), ("should",)),
                             ("variables", ("should",), ("haveTypeHints",)), ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"refuseAny": True})),
+                            # Named enumerations: one of the project's own, some of Python's, and one that only an import says there is.
+                            ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"enumerations": [*named[:1], *OF_PYTHON, "nowhere.Kind"]})),
                             # That none is selected (plan 0686, task 94): each that is, and what leaves one undecided.
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notExist",)), ("comments", ("areTypeIgnores",), ("should",), ("notExist",)),
                             ("classes", ("should",), ("notExist",)), ("classes", ("haveNameMatching", {"regex": "[aeiou].*[0-9]$", "flags": "i"}), ("should",), ("notExist",)),

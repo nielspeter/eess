@@ -134,6 +134,8 @@ def test_the_steps_asking_for_names_are_the_engines() -> None:
               for kind in ("definition", "class")}
     assert _environment.DEFINITION_STEPS == marked["definition"] | marked["class"]
     assert _environment.CLASS_STEPS == marked["class"] == {"extend"}
+    options = [option for step in steps if isinstance(step["args"], dict) for option in step["args"].get("options", [])]
+    assert _environment.DEFINITION_OPTIONS == {option["name"] for option in options if isinstance(option["takes"], dict) and "names" in option["takes"]} == {"enumerations"}
 
 
 def test_a_rule_reads_the_names_its_plan_asks_for() -> None:

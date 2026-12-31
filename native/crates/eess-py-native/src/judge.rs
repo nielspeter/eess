@@ -36,11 +36,11 @@ use crate::imports::{self, Condition, Declared, Fault};
 use crate::missing;
 use crate::modules::{Memo, Modules};
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
-use crate::plan::{Kind, NOT_EXIST, PyArgs, PyRule, PyStep, read};
+use crate::plan::{ENUMERATIONS, Kind, NOT_EXIST, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::request::Run;
 use crate::resolve::{Environment, Resolver, Root};
-use crate::variables::{self, Hinted};
+use crate::variables::{self, Hinted, NoneAsked};
 use crate::words::{cause, on_one_line, or_else, or_listed};
 use eess_kernel::bounded::BoundedMap;
 
@@ -601,7 +601,7 @@ struct Judged {
     /// What no source says of the names it asks for, and the variables it asked for no hint (`rests`): each once, however
     /// many conditions and runs ask.
     not_checked: Vec<Unchecked>,
-    none_asked: BTreeSet<variables::At>,
+    none_asked: NoneAsked,
     /// The names it asks for that it found used.
     used: BTreeSet<String>,
     /// What its import conditions met of the names the rule declares missing.
@@ -826,7 +826,8 @@ impl PyRule {
             }
             _ => None,
         };
-        let hinted = (self.subject == "variables").then(|| Hinted::new(modules));
+        let hinted = (self.subject == "variables")
+            .then(|| Hinted::new(modules, condition.names(ENUMERATIONS)));
         for element in selected {
             if let (What::Module(_), Some((cycles, fix))) = (element.what, &cycles) {
                 for said in cycles.judge(element.file) {
@@ -1140,8 +1141,23 @@ impl PyRule {
                 extended: step.name == "extend",
                 as_written: step.name == "haveDecorator",
                 missing: self.missing().any(|missing| missing == name),
+                option: None,
             })
         });
+        let in_options = self.of_kind(Kind::Condition).flat_map(|step| {
+            let names = step.names(ENUMERATIONS);
+            names.into_iter().map(move |name| (step.name, name))
+        });
+        let in_options: Vec<(&str, String)> = in_options.collect();
+        let wanted = wanted.chain(in_options.iter().map(|(step, name)| Wanted {
+            step,
+            name,
+            called: true,
+            extended: true,
+            as_written: false,
+            missing: false,
+            option: Some(ENUMERATIONS),
+        }));
         let named: Vec<Fault> = wanted
             .flat_map(|wanted| {
                 imports::of_the_runs(runs, |run| defined::fault(wanted, run, &self.words))
@@ -1443,7 +1459,7 @@ impl PyRule {
         }
         let (mut undecided, mut waiting) = (Vec::new(), Waiting::new());
         let (mut examined, mut files) = (Vec::new(), BTreeSet::new());
-        let (mut none_asked, mut used) = (BTreeSet::new(), BTreeSet::new());
+        let (mut none_asked, mut used) = (NoneAsked::new(), BTreeSet::new());
         let mut declared = Declared::default();
         for (modules, picked) in runs.iter().zip(picked) {
             let selected = picked.selected;
@@ -1508,21 +1524,51 @@ impl PyRule {
                 used.insert(name.clone());
             }
         }
-        // Each text the rule declares, and how often an import was let by on it.
-        let mut let_by = declared.passed.clone();
-        for missing in self.declared() {
-            let_by.entry(missing.text.clone()).or_default();
-        }
+        let on_its_word = self.on_its_word(runs, &none_asked);
+        let let_by = self.let_by(&declared, &on_its_word);
         let (looked, no_hint) =
             self.looked(project, (examined, files.len(), none_asked.len()), &let_by)?;
+        let named = self.steps.id.clone().unwrap_or_else(|| self.description());
         let rests = [looked]
             .into_iter()
             .chain(rests::not_checked(&not_checked, &used))
             .chain(self.passed_as_declared(&declared))
             .chain(self.declares(examined, &declared))
             .chain(no_hint)
+            .chain(rests::on_its_word(&named, &on_its_word))
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
+    }
+
+    /// Each text the rule declares, and how often an import was let by on it; and what it is taken at its word for.
+    fn let_by(
+        &self,
+        declared: &Declared,
+        on_its_word: &BTreeMap<String, usize>,
+    ) -> BTreeMap<String, usize> {
+        let mut let_by = declared.passed.clone();
+        for missing in self.declared() {
+            let_by.entry(missing.text.clone()).or_default();
+        }
+        let_by.extend(on_its_word.clone());
+        let_by
+    }
+
+    /// Each class that the rule names and nothing here holds, with how many variables it is taken at its word for.
+    fn on_its_word(&self, runs: &[Modules<'_>], none_asked: &NoneAsked) -> BTreeMap<String, usize> {
+        let named = self.of_kind(Kind::Condition);
+        let named = named.flat_map(|step| step.names(ENUMERATIONS));
+        let mut on_its_word: BTreeMap<String, usize> = named
+            .filter(|name| {
+                let mut runs = runs.iter();
+                runs.any(|run| defined::is_taken_at_its_word(name, run))
+            })
+            .map(|name| (name, 0))
+            .collect();
+        for name in none_asked.values().flatten() {
+            *on_its_word.entry(name.clone()).or_insert(0) += 1;
+        }
+        on_its_word
     }
 
     /// What is found of the dead globs whatever the rule examined: each that leaves nothing out, then each half that selects nothing.

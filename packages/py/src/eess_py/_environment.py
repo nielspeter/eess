@@ -11,7 +11,7 @@ no user site, so a request never depends on the caller's shell):
 - `pth_import_lines`: the lines of the site folders' `.pth` files that run code, and `pth_import_files` those files' names;
 - `builtin_names`: `dir(builtins)`;
 - `named_stdlib_modules`: for each dotted name a rule asks for of what a module defines (the steps
-  `DEFINITION_STEPS` names) whose first part is the standard library's, each module it lies in, by
+  `DEFINITION_STEPS` names, and the options `DEFINITION_OPTIONS` does) whose first part is the standard library's, each module it lies in, by
   its dotted name, with `dir()` of it and the next part of the name where the module serves it;
   `None` for one that cannot be imported here (another platform's). Never a module of anybody
   else's: importing one runs its code;
@@ -38,7 +38,7 @@ from eess.internal import refusing
 
 from eess_py import _steps
 
-__all__ = ["CLASS_STEPS", "DEFINITION_STEPS", "CompiledClasses", "Environment", "EnvironmentNotRead", "asks_what_classes_extend", "for_rule",
+__all__ = ["CLASS_STEPS", "DEFINITION_OPTIONS", "DEFINITION_STEPS", "CompiledClasses", "Environment", "EnvironmentNotRead", "asks_what_classes_extend", "for_rule",
            "names_asked", "read", "read_classes"]
 
 __tracebackhide__ = refusing
@@ -46,6 +46,9 @@ __tracebackhide__ = refusing
 #: The steps whose arguments name what a module defines (`"names": "definition"`, or `"class"`): what
 #: `named_stdlib_modules` is read for. Generated from eess-py's description (`eess_py._steps`).
 DEFINITION_STEPS: Final = _steps.DEFINITION_STEPS
+
+#: The options of a step that do, each a list of names.
+DEFINITION_OPTIONS: Final = _steps.DEFINITION_OPTIONS
 
 #: Those of them that ask whose base it is (`"names": "class"`): what `compiled_classes` is read for.
 CLASS_STEPS: Final = _steps.CLASS_STEPS
@@ -212,17 +215,18 @@ def dotted(text: object) -> bool:
 
 def names_asked(plan: Mapping[str, Any]) -> list[str]:
     """The dotted names a rule's plan asks for of what modules define: each argument of a step of
-    `DEFINITION_STEPS` that is one, in the plan's order."""
+    `DEFINITION_STEPS` that is one, and each in an option of `DEFINITION_OPTIONS`, in the plan's order."""
     chain = plan.get("chain")
     if not isinstance(chain, list):
         raise ValueError("a plan with no `chain`")
-    return [
-        text
-        for step in chain[1:]
-        if isinstance(step, Mapping) and step.get("name") in DEFINITION_STEPS
-        for text in step.get("args", [])
-        if dotted(text)
-    ]
+    asked: list[Any] = []
+    for step in chain[1:]:
+        if isinstance(step, Mapping):
+            args = step.get("args", [])
+            asked += args if step.get("name") in DEFINITION_STEPS else []
+            options = [option for arg in args if isinstance(arg, Mapping) for option in arg.items()]
+            asked += [text for name, texts in options if name in DEFINITION_OPTIONS and isinstance(texts, list) for text in texts]
+    return [text for text in asked if dotted(text)]
 
 
 def asks_what_classes_extend(plan: Mapping[str, Any]) -> bool:

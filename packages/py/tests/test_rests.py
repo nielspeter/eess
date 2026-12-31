@@ -14,7 +14,7 @@ import warnings
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, calls, modules, modules_named, project, stdlib
+from eess_py import ArchRuleError, ArchWarning, calls, modules, modules_named, project, stdlib, variables
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -144,6 +144,51 @@ def test_a_green_says_what_is_python_and_was_not_read(app: pathlib.Path) -> None
     with pytest.raises(ArchRuleError, match="it matches `run`, a script whose first line names Python, so nothing can be said of what is there"):
         calls(p).that().reside_in("ru*").should().not_exist().check()
     calls(p).that().reside_in("ru*.py").should().not_exist().check()
+
+
+def test_a_rule_names_the_enumerations_of_a_package_that_is_not_installed(app: pathlib.Path) -> None:
+    """Bug 1214: a type checker refuses a hint on a member. Where the package is not here, the rule names its class, and the run says
+    that it is taken at its word. The fallback for an older Python needs no name."""
+    (app / "app/a.py").write_text(textwrap.dedent("""
+        import sys
+
+        from nobodys_package.db import models
+
+        if sys.version_info >= (3, 11):
+            from enum import StrEnum
+        else:
+            from backports.strenum import StrEnum
+
+
+        class Status(models.TextChoices):
+            OPEN = "open"
+            DONE = "done"
+
+
+        class Level(StrEnum):
+            HIGH = "high"
+    """), encoding="utf-8")
+    fields = variables(project()).that().are_class_fields().should()
+    without = [each.element for each in fields.have_type_hints().violations()]
+    assert without == ["Status.OPEN", "Status.DONE"]
+    name = "nobodys_package.db.models.TextChoices"
+    fields.have_type_hints(enumerations=[name]).check()
+    [found] = fields.have_type_hints(enumerations=[name, "another.db.Kind"]).violations()
+    assert found.message.startswith('this rule\'s target have_type_hints(enumerations=["another.db.Kind"]) names nothing: '), found.message
+    assert "expect_missing" not in f"{found.message} {found.suggestion}"
+    (app / "arch_rules.py").write_text(textwrap.dedent(f"""
+        from eess_py import project, variables
+        fields = variables(project()).that().are_class_fields()
+        RULES = [fields.should().have_type_hints(enumerations=["{name}", "{name}s"]).rule(id="app/hints")]
+    """), encoding="utf-8")
+    check = [sys.executable, "-m", "eess", "check", "--format", "json", "arch_rules.py"]
+    ran = subprocess.run(check, cwd=app, capture_output=True, text=True)
+    assert ran.returncode == 0, ran
+    document = json.loads(ran.stdout)
+    assert document["notes"][-1]["text"] == (
+        "`app/hints` takes a class for an enumeration on the rule's word, for nothing in this environment holds it, and asks its members "
+        f"no hint: `{name}` (2), `{name}s` (0)")
+    assert document["rules"][0]["declaredMissing"] == {name: 2, f"{name}s": 0}
 
 
 def test_run_from_another_folder_than_the_projects_it_names_the_folder_it_read(

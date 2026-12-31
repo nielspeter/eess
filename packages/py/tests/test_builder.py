@@ -84,7 +84,8 @@ def args_of(params: list[dict[str, Any]]) -> Any:
 
 
 def takes_of(kind: dict[str, Any]) -> Any:
-    return kind["is"] if set(kind) == {"is"} else kind
+    # An option of names is a list of them, in the engine's table and in the builder.
+    return kind["is"] if set(kind) == {"is"} else kind.get("list", kind)
 
 
 def test_the_description_is_plan_rs_step_list() -> None:
@@ -237,6 +238,8 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
     "extends: as a condition": (NOT_OFFERED, "extend", "extend() after should(), which is no condition yet"),
     "variables: an option of functions": (NO_SIGNATURE, "ignore_star_args", "an option of functions(), on variables()"),
     "variables: another option of functions": (NO_SIGNATURE, "ignore_init_return", "an option of functions(), on variables()"),
+    "variables: an enumeration that is no list": (NO_SIGNATURE, "one text", "one text where a list of names is meant"),
+    "variables: enumerations named of functions": (NO_SIGNATURE, "enumerations", "an option of variables(), on functions()"),
 }
 #: What the engine judges, and the builder writes another way: the same rule, in the builder's order or form.
 WRITTEN_OTHERWISE: dict[str, tuple[type[Exception], str, str]] = {

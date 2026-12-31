@@ -17,13 +17,15 @@ use crate::classes::{Under, under_a_class};
 use crate::facts::DefKind;
 
 use crate::compiled::{OfPython, of_python};
+use crate::heritage::Extends;
 use crate::imports::Fault;
 use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing, only_another_run_finds};
 use crate::names::{Asked, Asks, Meant, Other, Valued, prefixes};
 use crate::project::Read;
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 use crate::scopes::Scope;
-use crate::words::{listed, or_declared, or_its_folder, parted};
+use crate::variables;
+use crate::words::{declared_where, listed, or_declared, or_else, or_its_folder, parted};
 
 /// How many names of a module a fix names, the nearest to what was written first.
 const NAMED: usize = 5;
@@ -41,6 +43,8 @@ pub(crate) struct Wanted<'r> {
     pub as_written: bool,
     /// Whether the rule declares that it names nothing (`.expectMissing()`).
     pub missing: bool,
+    /// The option of the step that names it, where it is no argument of its own. A rule declares none missing.
+    pub option: Option<&'r str>,
 }
 
 impl Wanted<'_> {
@@ -174,9 +178,19 @@ pub(crate) fn found_of(name: &str, modules: &Modules<'_>) -> usize {
 /// may serve its module is not read, as a `modulesNamed`'s is.
 pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) -> Option<Fault> {
     let Wanted { step, name, .. } = wanted;
-    let target = words.called(step, &[name]);
+    let target = wanted.option.map_or_else(
+        || words.called(step, &[name]),
+        |option| words.with_list(step, option, &[name]),
+    );
     let declared = words.called("expectMissing", &[name]);
-    match (is_there(wanted, modules, &declared), wanted.missing) {
+    let may_declare = wanted.option.is_none().then_some(&*declared);
+    if wanted.option.is_some() && is_taken_at_its_word(name, modules) {
+        return None;
+    }
+    match (is_there(wanted, modules, may_declare), wanted.missing) {
+        (Is::There(..) | Is::Unsaid(_), false) if wanted.option.is_some() => {
+            no_enumeration(&target, name, modules)
+        }
         (Is::Nowhere(why, fix, _), false) => Some(Fault::Dead {
             message: format!("{target} names nothing: {why}"),
             fix,
@@ -224,6 +238,51 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
     }
 }
 
+/// Whether nothing here holds `name`, whose package the project imports: what it names only an environment with the package says.
+pub(crate) fn is_taken_at_its_word(name: &str, modules: &Modules<'_>) -> bool {
+    found_of(name, modules) == 0
+        && !modules.imports_module(name)
+        && prefixes(name).any(|over| modules.imports_module(over))
+}
+
+/// What is wrong with `name`, which something here holds, as an enumeration that the rule's `target` names: that it is known to be
+/// none, or not known to be one.
+fn no_enumeration(target: &str, name: &str, modules: &Modules<'_>) -> Option<Fault> {
+    let held = longest(name, modules);
+    let found = found_of(name, modules);
+    if held.is_some_and(|(_, found)| is_ours(&found, modules)) {
+        return Some(Fault::Dead {
+            message: format!(
+                "{target} names no class of a package: `{name}` is the project's own, and what that extends is read"
+            ),
+            fix: "Take it out. Where it extends an enumeration of a package that is not installed, name that one.".to_owned(),
+            found,
+        });
+    }
+    match variables::is_an_enumeration(name, modules) {
+        (Extends::Yes, _) => None,
+        (Extends::No, _) => Some(Fault::Dead {
+            message: format!(
+                "{target} names no enumeration: `{name}` does not extend `enum.Enum`"
+            ),
+            fix: "Take it out: what is bound in a class under it is asked for its hint, as in any other.".to_owned(),
+            found,
+        }),
+        (Extends::NotKnown, why) => {
+            let why = why.unwrap_or_else(|| {
+                format!("`{name}` may be more than one thing, and not each of them extends `enum.Enum`")
+            });
+            let why = match parted(&why).1 {
+                Some(_) => why,
+                None => or_else(&why, "take it out"),
+            };
+            Some(Fault::Open(format!(
+                "whether the target {target} names an enumeration is not known: {why}"
+            )))
+        }
+    }
+}
+
 /// That the rule's `declared` has expired, for `name` is `what`.
 pub(crate) fn expired(declared: &str, name: &str, what: &str) -> Fault {
     Fault::Expired(format!(".{declared} has expired: `{name}` is {what}."))
@@ -237,7 +296,7 @@ pub(crate) fn declared_module(name: &str, modules: &Modules<'_>) -> Option<Unche
     (!modules.imports_module(name)).then(|| Unchecked::declared(name, module))
 }
 
-fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
+fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: Option<&str>) -> Is {
     let name = wanted.name;
     let builtin = name.strip_prefix("builtins.").unwrap_or(name);
     let known = &modules.resolver.environment().builtin_names;
@@ -312,7 +371,7 @@ fn called_itself(wanted: Wanted<'_>, module: &str, such: Option<String>, what: S
 
 /// That nothing holds the module `absent`, with what of the project's bears the name, and what to do: only here may the rule
 /// declare that its name is another environment's.
-fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, String) {
+fn of_nobody(absent: &str, modules: &Modules<'_>, declared: Option<&str>) -> (String, String) {
     let other = modules.held_elsewhere(absent);
     if !other.is_empty() {
         // Only where that run is not asked, for the rule selects no file there ([`crate::imports::of_the_runs`]).
@@ -321,8 +380,10 @@ fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, St
                 "{}, and this rule selects no file there",
                 only_another_run_finds(absent, &other)
             ),
-            format!(
-                "Correct the name, or select files of that run too. Where no module this rule selects is meant to find it, declare it with .{declared}."
+            declared_where(
+                "Correct the name, or select files of that run too.".to_owned(),
+                "no module this rule selects is meant to find it",
+                declared,
             ),
         );
     }
@@ -333,8 +394,7 @@ fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, St
     });
     let folder = borne.as_ref().and_then(|borne| borne.folder.as_deref());
     let to_do = advised(&or_its_folder(INSTALL_OR_CORRECT, folder, modules.words));
-    let fix =
-        format!("{to_do} Where no environment is meant to hold it, declare it with .{declared}.");
+    let fix = declared_where(to_do, "no environment is meant to hold it", declared);
     (why, fix)
 }
 
@@ -343,10 +403,9 @@ fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, St
 const ONLY_A_FOLDER: &str = "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing.";
 
 /// What to do about a name that nothing here could hold, installed or not.
-fn meant_for_nothing(declared: &str) -> String {
-    format!(
-        "Correct the name. Where it is meant to name nothing here, declare it with .{declared}."
-    )
+fn meant_for_nothing(declared: Option<&str>) -> String {
+    let that = "it is meant to name nothing here";
+    declared_where("Correct the name.".to_owned(), that, declared)
 }
 
 /// What is wrong with the name `name` of a `modulesNamed`, which no module has, and what to do.
@@ -370,7 +429,7 @@ pub(crate) fn no_module(name: &str, modules: &Modules<'_>, declared: &str) -> (S
                 || first_name(name),
                 |(module, _)| format!("{module}.{}", part_past(name, module)),
             );
-            of_nobody(&absent, modules, declared)
+            of_nobody(&absent, modules, Some(declared))
         }
     }
 }
@@ -384,7 +443,7 @@ pub(crate) fn perhaps_a_module(
     declared: &str,
 ) -> String {
     let Some((module, found)) = longest(name, modules) else {
-        return or_declared(why, declared);
+        return or_declared(why, Some(declared));
     };
     let (why, to_do) = parted(why);
     let correct = correct((module, &found), part_past(name, module), true, modules);
@@ -510,7 +569,7 @@ fn of_the_module(
     wanted: Wanted<'_>,
     (module, found): (&str, &Found),
     modules: &Modules<'_>,
-    declared: &str,
+    declared: Option<&str>,
 ) -> Is {
     let first = part_past(wanted.name, module);
     // What the standard library's hold, the interpreter says: much of it is compiled, or put together as it runs.
@@ -574,12 +633,10 @@ fn of_the_module(
         Some(false) => {
             let fix = advised(&correct((module, found), first, false, modules));
             // What the interpreter says of the standard library is of this platform's (`os.startfile`).
-            let of_another = of_python.then(|| {
-                format!(" Where another platform's Python has it, declare it with .{declared}.")
-            });
+            let of_another = declared.filter(|_| of_python);
             Is::Nowhere(
                 format!("`{module}` binds no `{first}`"),
-                fix + &of_another.unwrap_or_default(),
+                declared_where(fix, "another platform's Python has it", of_another),
                 Part::Holder(module.to_owned()),
             )
         }

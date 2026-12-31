@@ -296,6 +296,18 @@
            "is": "flag"
           },
           "optional": true
+         },
+         {
+          "name": "enumerations",
+          "type": {
+           "list": {
+            "names": "class"
+           }
+          },
+          "optional": true,
+          "subjects": [
+           "variables"
+          ]
          }
         ]
        },
@@ -1645,6 +1657,18 @@
            "is": "flag"
           },
           "optional": true
+         },
+         {
+          "name": "enumerations",
+          "type": {
+           "list": {
+            "names": "class"
+           }
+          },
+          "optional": true,
+          "subjects": [
+           "variables"
+          ]
          }
         ]
        },

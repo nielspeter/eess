@@ -92,6 +92,9 @@ impl Over {
     }
 }
 
+/// A class whose chains are still to be read, and what the way to it says for it.
+type Waiting = (ClassAt, Needs);
+
 /// The classes of the project, asked whether they extend one of some names.
 pub(crate) struct Heritage<'p> {
     asked: Asked,
@@ -261,6 +264,33 @@ impl<'p> Heritage<'p> {
         }
     }
 
+    /// Whether the class that `name` is, as a rule writes it, is one of the names or extends one, and why that is not known, where a
+    /// chain above it breaks.
+    pub(crate) fn of_a_name(&self, name: &str) -> (Extends, Option<String>) {
+        let meant = Meant::of_a_name(name, &self.modules);
+        let base = meant.it_or_ours(&self.asked);
+        let said = self.by(&base, None, &mut |class| settle(self, class));
+        match (said.does, said.may) {
+            (true, _) => return (Extends::Yes, None),
+            (false, false) => return (Extends::No, None),
+            (false, true) => {}
+        }
+        // What breaks is said of the name, wherever it is.
+        let nowhere = || (PathBuf::new(), 0, String::new());
+        let (mut breaks, mut waiting) = (BTreeSet::new(), Vec::new());
+        for (path, defined) in &base.ours {
+            let places = self.places(path, defined, None).into_iter();
+            waiting.extend(places.map(|at| ((path.clone(), at), Needs::default())));
+        }
+        self.breaks_above(waiting, &mut breaks);
+        let others = base.others.iter().filter(|other| self.is_not_read(other));
+        breaks.extend(
+            others.map(|other| self.broken(other, &meant, &format!("`{name}`"), nowhere())),
+        );
+        let why = breaks.into_iter().map(|broken| broken.why).next();
+        (Extends::NotKnown, why)
+    }
+
     /// The base `name` of the class `below`, as its file reads it, and what it may be; `None` for one that no name says
     /// (`make()`).
     fn base(
@@ -298,14 +328,19 @@ impl<'p> Heritage<'p> {
     pub(crate) fn breaks(&self, file: &Path, at: usize) -> BTreeSet<Break> {
         let mut breaks = BTreeSet::new();
         let start = (file.to_path_buf(), at);
-        let (mut met, mut waiting) = (HashSet::new(), vec![(start, Needs::default())]);
+        self.breaks_above(vec![(start, Needs::default())], &mut breaks);
+        breaks
+    }
+
+    /// Takes in where the chains of bases of the classes `waiting` break, each with what the way to it says for it.
+    fn breaks_above(&self, mut waiting: Vec<Waiting>, breaks: &mut BTreeSet<Break>) {
+        let mut met = HashSet::new();
         while let Some((class, below)) = waiting.pop() {
             let open = self.of(&class.0, class.1) == Extends::NotKnown;
             if open && met.insert(class.clone()) {
-                self.breaks_at(&class, below, &mut breaks, &mut waiting);
+                self.breaks_at(&class, below, breaks, &mut waiting);
             }
         }
-        breaks
     }
 
     /// Whether the file at `path` is the project's own, so that a finding may stand there.
@@ -334,7 +369,7 @@ impl<'p> Heritage<'p> {
         class: &ClassAt,
         below: Needs,
         breaks: &mut BTreeSet<Break>,
-        waiting: &mut Vec<(ClassAt, Needs)>,
+        waiting: &mut Vec<Waiting>,
     ) {
         let (file, at) = class;
         let Some(facts) = self.modules.facts_at(file) else {
@@ -371,7 +406,7 @@ impl<'p> Heritage<'p> {
                 });
                 continue;
             };
-            let said = self.by(&base, (class, def), &mut |above| settle(self, above));
+            let said = self.by(&base, Some((class, def)), &mut |above| settle(self, above));
             // None of its bases extends one for certain, or the class would.
             if !said.may {
                 continue;
@@ -387,7 +422,7 @@ impl<'p> Heritage<'p> {
                 .map(|other| self.broken(other, &meant, &base_of(meant.written()), here()))
                 .collect();
             let above = base.ours.iter().flat_map(|(path, name)| {
-                let places = self.places(path, name, (class, def)).into_iter();
+                let places = self.places(path, name, Some((class, def))).into_iter();
                 places.map(|at| (path.clone(), at))
             });
             let open = above.filter(|(path, at)| self.of(path, *at) == Extends::NotKnown);
@@ -559,16 +594,18 @@ impl<'p> Heritage<'p> {
         })
     }
 
-    /// What is said of a class with the base `base`, the class `below`, by what is `known` of the classes that the base may be.
+    /// What is said of a class with the base `base`, the class `below` where a statement has it, by what is `known` of the classes
+    /// that the base may be.
     fn by(
         &self,
         base: &ItOrOurs,
-        below: (&ClassAt, &Def),
+        below: Option<(&ClassAt, &Def)>,
         known: &mut dyn FnMut(&ClassAt) -> Climbed,
     ) -> Climbed {
         let above = base.ours.iter().flat_map(|class| {
             let (path, name) = class;
-            let is_its_own = *path == below.0.0 && **name == below.1.qualname;
+            let is_its_own =
+                below.is_some_and(|(class, def)| *path == class.0 && **name == def.qualname);
             let named = self.named.get(class).filter(|_| !is_its_own);
             let places = self.places(path, name, below).into_iter();
             places.map(move |at| ((path.clone(), at), named))
@@ -634,12 +671,12 @@ impl<'p> Heritage<'p> {
 
     /// The place of each definition `name` in the file at `path`. Of the class `below` itself, of those above it:
     /// `class Order(Order)` has the earlier one as its base, and never itself.
-    fn places(&self, path: &Path, name: &str, ((file, at), def): (&ClassAt, &Def)) -> Vec<usize> {
+    fn places(&self, path: &Path, name: &str, below: Option<(&ClassAt, &Def)>) -> Vec<usize> {
         let facts = self.modules.facts_at(path);
         let defs = facts.iter().flat_map(|facts| facts.defs.iter().enumerate());
         let of_the_name = defs.filter(|(_, each)| each.qualname == name);
-        let is_its_own = path == file && name == def.qualname;
-        let above = of_the_name.filter(|(each, _)| !is_its_own || each < at);
+        let its_own = below.filter(|((file, _), def)| path == file && name == def.qualname);
+        let above = of_the_name.filter(|(each, _)| its_own.is_none_or(|((_, at), _)| each < at));
         above.map(|(each, _)| each).collect()
     }
 }
@@ -737,7 +774,7 @@ impl Questions for Heritage<'_> {
         };
         for name in base_names {
             let base = self.base(name.as_ref(), &facts, (class, def));
-            let said = base.map(|(_, base)| self.by(&base, (class, def), known));
+            let said = base.map(|(_, base)| self.by(&base, Some((class, def)), known));
             // A base that no name says may be anything.
             climbed.does |= said.is_some_and(|said| said.does);
             climbed.may |= said.is_none_or(|said| said.may);
