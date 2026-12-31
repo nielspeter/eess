@@ -4,7 +4,7 @@
 
 - **State:** Draft. Confirmed by a run on Python 3.12 to 3.15; no project that meets it is known.
 - **Severity:** Low: `extend` misses a class and says nothing, for a rule that names the class by such a module's name. No application of the 185 that the review scanned has `exceptiongroup.ExceptionGroup` as a base. 12 of 6,662 names under which 178 installed libraries hand on a class are of this form, none of them a class that an application would name (`urllib3.connection.ConnectionError`, `requests.compat.str`).
-- **Origin:** met · 2026-12-31, the review of [plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md), tasks 5 to 7
+- **Origin:** met · 2026-12-31, the review of [plan 1235](../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md), tasks 5 to 7
 - **Reported:** 2026-12-31
 
 ## Symptom

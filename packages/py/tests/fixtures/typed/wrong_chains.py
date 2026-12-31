@@ -24,7 +24,6 @@ from eess_py import (
     functions,
     modules,
     modules_named,
-    pattern,
     project,
     references,
     rules_of,
@@ -90,11 +89,11 @@ rules_of([modules(p)])  # E: Value of type variable "Rule" of "rules_of" cannot 
 rules_test([modules(p)])  # E: Value of type variable "Rule" of "rules_test" cannot be "Modules"  [type-var]
 
 
-# A class's name is asked by a pattern, and what it extends by at least one dotted name, before `should()`.
+# A class's name is asked by a pattern, and what it extends by at least one dotted name, before `should()` and after it.
 classes(p).that().have_name_matching("Repository$")  # E: Argument 1 to "have_name_matching" of "ClassesFilters" has incompatible type "str"; expected "Pattern"  [arg-type]
-classes(p).should().have_name_matching(pattern("Repository$"))  # E: "ClassesConditions" has no attribute "have_name_matching"  [attr-defined]
+classes(p).should().have_name_matching("Repository$")  # E: Argument 1 to "have_name_matching" of "ClassesConditions" has incompatible type "str"; expected "Pattern"  [arg-type]
 classes(p).that().extend()  # E: Too few arguments for "extend" of "ClassesFilters"  [call-arg]
-classes(p).should().extend("app.orm.Model")  # E: "ClassesConditions" has no attribute "extend"  [attr-defined]
+classes(p).should().extend()  # E: Too few arguments for "extend" of "ClassesConditions"  [call-arg]
 
 
 # What an author writes by hand, asked of `functions` and of `calls` (spike 0875's wrong uses).

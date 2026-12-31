@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed: a rule names the enumerations of a package that is not installed (`have_type_hints(enumerations=[…])`), `StrEnum` of the two backports is known, and an installed package is read ([task 6 of the plan](../../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md)). Over the 185 applications with nothing installed, the 591 on Django's two go where the rule names them, the 8 on `strenum.StrEnum` go without a name, and no other finding moves
+- **State:** Fixed: a rule names the enumerations of a package that is not installed (`have_type_hints(enumerations=[…])`), `StrEnum` of the two backports is known, and an installed package is read ([task 6 of the plan](../../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md)). Over the 185 applications with nothing installed, the 591 on Django's two go where the rule names them, the 8 on `strenum.StrEnum` go without a name, and no other finding moves
 - **Severity:** High. No false pass, but a wrong red whose advice cannot be followed: 599 findings in 16 of 185 open-source applications.
 - **Origin:** a question on `StrEnum` with a fallback, asked in the review of that task, 2026-12-30
 - **Reported:** 2026-12-30 · **Fixed:** 2026-12-31
@@ -80,7 +80,7 @@ eess-py does not read: 81,663 findings in 137 applications are on the fields of 
 | **b3.** Not known: red, as today                            | none              | 599                  | nothing                              |
 | **c.** The engine knows the names of a few enumerations     | the 599, no other | 0                    | nothing                              |
 
-**a. The package's source.** Task 6 of [plan 1235](../../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md) reads installed packages for the bases of their classes, and `have_type_hints()` asks the same climb. It does nothing where the rules run without the packages, nor for a backport, which is usually not installed on the newer Python. What it does where they are installed is [measured below](#where-the-packages-are-installed).
+**a. The package's source.** Task 6 of [plan 1235](../../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md) reads installed packages for the bases of their classes, and `have_type_hints()` asks the same climb. It does nothing where the rules run without the packages, nor for a backport, which is usually not installed on the newer Python. What it does where they are installed is [measured below](#where-the-packages-are-installed).
 
 **b. What is said of a class that is not known.**
 
@@ -99,7 +99,7 @@ The ways do not exclude each other: a with b3 leaves the wrong red only to those
 
 ## Where the packages are installed
 
-Measured 2026-12-31, with way a built by [task 6 of the plan](../../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md): the same 185 applications on Python 3.13, in one environment that holds 184 libraries, Django among them, by the release 1.4.0 and by the build of tasks 5 to 7.
+Measured 2026-12-31, with way a built by [task 6 of the plan](../../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md): the same 185 applications on Python 3.13, in one environment that holds 184 libraries, Django among them, by the release 1.4.0 and by the build of tasks 5 to 7.
 
 |                                      | Release 1.4.0 | With task 6 |
 | ------------------------------------ | ------------- | ----------- |

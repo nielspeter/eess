@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Confirmed by a run of the release 1.1.3 and of the engine of task 3 of [plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md): they answer alike.
+- **State:** Draft. Confirmed by a run of the release 1.1.3 and of the engine of task 3 of [plan 1235](../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md): they answer alike.
 - **Severity:** Low. No false pass. A wrong red whose advice a type checker refuses: 23 findings in 2 of 185 open-source applications.
 - **Origin:** the count of [bug 1214](./fixed/1214-py-the-members-of-another-packages-enumeration-are-asked-for-hints.md), 2026-12-30
 - **Reported:** 2026-12-30

@@ -308,6 +308,8 @@ struct Extending<'r, 'p> {
     heritage: Heritage<'p>,
     words: &'r Words,
     needed: &'r Needed,
+    /// Whether the rule asserts it of the classes it selects, and does not select them by it.
+    asserts: bool,
 }
 
 impl Extending<'_, '_> {
@@ -330,6 +332,8 @@ impl Extending<'_, '_> {
         let (path, line, element) = at;
         let asked = or_listed(&self.names.iter().map(String::as_str).collect::<Vec<_>>());
         let said = format!("whether a class extends {asked} is not known: {why}");
+        // A condition that named the unread base too would pass the classes under it, whatever they extend.
+        let name_it = name_it.filter(|_| !self.asserts);
         let said = name_it.map_or(said.clone(), |name| {
             let name_it = format!("name `{name}` too, and each class under it is selected");
             or_else(&said, &name_it)
@@ -556,6 +560,31 @@ fn told_as(cause: &Undecided) -> [(String, u32, String); 2] {
     ]
 }
 
+/// Counts `element` among those that wait on each of `causes`.
+fn wait_on(
+    waiting: &mut Waiting,
+    causes: &[Undecided],
+    element: &Element<'_>,
+    (needed, modules): (&Needed, &Modules<'_>),
+) {
+    for cause in causes {
+        let [here, anywhere] = told_as(cause);
+        let is_needed = needed.borrow().contains(&cause.message);
+        let told = if is_needed { anywhere } else { here };
+        let waits = waiting.entry(told).or_insert_with(|| {
+            let place = (cause.file.clone(), cause.line, cause.element.clone());
+            Waits {
+                first: (element.nth, place, cause.advice.clone()),
+                each: BTreeMap::new(),
+            }
+        });
+        let (name, _) = named(element, modules);
+        let module = modules.name_of(&element.file.absolute);
+        let full = module.map_or(name.clone(), |module| format!("{module}.{name}"));
+        waits.each.insert(element.nth, full);
+    }
+}
+
 /// Takes the classes that wait in another run into those of the runs before it.
 fn wait_too(waiting: &mut Waiting, on: Waiting) {
     for (cause, waits) in on {
@@ -594,11 +623,21 @@ fn say_who_waits(undecided: &mut [Undecided], waiting: &Waiting) {
     }
 }
 
+/// The name that `step` asks for, where it is one: which of several is met, nothing says.
+fn the_one_name(step: &PyStep) -> Option<&String> {
+    match &step.args {
+        PyArgs::Names(names) if names.len() == 1 => names.first(),
+        _ => None,
+    }
+}
+
 /// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
 #[derive(Default)]
 struct Judged {
     violations: Vec<Violation>,
     causes: Vec<Undecided>,
+    /// The classes that wait on each of the causes that are of several.
+    waiting: Waiting,
     /// What no source says of the names it asks for, and the variables it asked for no hint (`rests`): each once, however
     /// many conditions and runs ask.
     not_checked: Vec<Unchecked>,
@@ -668,19 +707,7 @@ impl PyRule {
                     only_if_silent: self.asks_only_of_the_silent(),
                 }),
                 ("extend", PyArgs::Names(names)) => {
-                    let heritage = Heritage::new(names, self.missing(), modules);
-                    if heritage.asks_for_every_class() {
-                        return Err(format!(
-                            "{} asks for `object`, which every class extends, so it leaves none out: name the class that is meant, or take the step out",
-                            self.words.called("extend", &names.iter().map(String::as_str).collect::<Vec<_>>())
-                        ));
-                    }
-                    Box::new(Extending {
-                        names,
-                        heritage,
-                        words: &self.words,
-                        needed,
-                    })
+                    Box::new(self.extending(names, false, modules, needed)?)
                 }
                 ("haveDecorator" | "call", PyArgs::Names(names)) => Box::new(ByName {
                     names,
@@ -691,6 +718,36 @@ impl PyRule {
             });
         }
         Ok(predicates)
+    }
+
+    /// `extend(...names)`, by which the rule selects classes, or which it `asserts` of those it selects.
+    fn extending<'s, 'm>(
+        &'s self,
+        names: &'s [String],
+        asserts: bool,
+        modules: &'s Modules<'m>,
+        needed: &'s Needed,
+    ) -> Result<Extending<'s, 's>, String> {
+        let heritage = Heritage::new(names, self.missing(), modules);
+        if heritage.asks_for_every_class() {
+            let names: Vec<&str> = names.iter().map(String::as_str).collect();
+            return Err(format!(
+                "{} asks for `object`, which every class extends, so it {}: name the class that is meant, or take the step out",
+                self.words.called("extend", &names),
+                if asserts {
+                    "finds none"
+                } else {
+                    "leaves none out"
+                }
+            ));
+        }
+        Ok(Extending {
+            names,
+            heritage,
+            words: &self.words,
+            needed,
+            asserts,
+        })
     }
 
     /// The subject's elements over `project`, in the walk's order and each file's source order: a
@@ -785,6 +842,9 @@ impl PyRule {
         selected: &[Element<'_>],
         modules: &Modules<'_>,
     ) -> Result<Judged, String> {
+        if let Some(judged) = self.evaluate_classes(condition, selected, modules)? {
+            return Ok(judged);
+        }
         let mut judged = Judged::default();
         let missing = self.missing().collect();
         let only = match condition.name {
@@ -874,6 +934,63 @@ impl PyRule {
         );
         judged.none_asked = hinted.map(Hinted::none_asked).unwrap_or_default();
         Ok(judged)
+    }
+
+    /// What a condition that only classes have says of each of `selected`; nothing for any other condition.
+    fn evaluate_classes(
+        &self,
+        condition: &PyStep,
+        selected: &[Element<'_>],
+        modules: &Modules<'_>,
+    ) -> Result<Option<Judged>, String> {
+        let classes = selected.iter().filter_map(|element| match element.what {
+            What::Class(def, at) => Some((element, def, at)),
+            _ => None,
+        });
+        let mut judged = Judged::default();
+        match (condition.name, &condition.args) {
+            ("haveNameMatching", PyArgs::Pattern { source, flags }) => {
+                let pattern = JsRegex::new(source, flags)?;
+                for (element, def, _) in classes.filter(|(_, def, _)| !pattern.is_match(&def.name))
+                {
+                    let shown = self.words.pattern(source, flags);
+                    let message =
+                        format!("`{}` does not have a name matching `{shown}`", def.qualname);
+                    let fix = "Rename the class, or change the pattern where the name is right.";
+                    judged
+                        .violations
+                        .push(self.found_of(element, message, fix, modules));
+                }
+            }
+            ("extend", PyArgs::Names(names)) => {
+                let needed = Needed::default();
+                let heirs = self.extending(names, true, modules, &needed)?;
+                let names: Vec<&str> = names.iter().map(String::as_str).collect();
+                let asked = or_listed(&names);
+                for (element, def, at) in classes {
+                    match heirs.judge(at, element.file) {
+                        Extends::Yes => judged.used.extend(the_one_name(condition).cloned()),
+                        Extends::No => {
+                            let message = format!("`{}` does not extend {asked}", def.qualname);
+                            let fix = format!(
+                                "Write {asked} as a base of the class, or of one that it extends."
+                            );
+                            judged
+                                .violations
+                                .push(self.found_of(element, message, &fix, modules));
+                        }
+                        Extends::NotKnown => {
+                            let causes = heirs.undecided(element);
+                            wait_on(&mut judged.waiting, &causes, element, (&needed, modules));
+                            judged.causes.extend(causes);
+                        }
+                    }
+                }
+            }
+            _ => return Ok(None),
+        }
+        self.ran_out(modules.imports_by_name_ran_out(), &mut judged);
+        Ok(Some(judged))
     }
 
     /// What a condition of its author's said of each of `selected`: a finding where it said no, on the element's line and in the
@@ -1070,18 +1187,27 @@ impl PyRule {
             ),
             (name, ..) => return Err(format!("{name}() is judged on no such element")),
         };
+        Ok(found.map(|message| self.found_of(element, message, fix, modules)))
+    }
+
+    /// What a condition finds of `element`, on its line.
+    fn found_of(
+        &self,
+        element: &Element<'_>,
+        message: String,
+        fix: &str,
+        modules: &Modules<'_>,
+    ) -> Violation {
         let (name, line) = named(element, modules);
-        Ok(found.map(|message| {
-            let mut found = self.found(&name, file, line, message, fix);
-            // What is decorated is found at its first decorator, and read, and waived, at its `def` or `class` as well.
-            if let What::Function(def, _) | What::Class(def, _) = element.what
-                && def.line > line
-            {
-                found.to_line = line_of(def.line);
-                found.code_frame = file.code_frame_to(found.line, found.to_line);
-            }
-            found
-        }))
+        let mut found = self.found(&name, element.file, line, message, fix);
+        // What is decorated is found at its first decorator, and read, and waived, at its `def` or `class` as well.
+        if let What::Function(def, _) | What::Class(def, _) = element.what
+            && def.line > line
+        {
+            found.to_line = line_of(def.line);
+            found.code_frame = element.file.code_frame_to(found.line, found.to_line);
+        }
+        found
     }
 
     /// What an import condition said of one module: a finding for each import, on its line (spike 0695,
@@ -1295,22 +1421,7 @@ impl PyRule {
                 if let (What::Class(..), Membership::Undecided(causes)) =
                     (element.what, membership(&predicates, Op::All, element))
                 {
-                    for cause in causes {
-                        let [here, anywhere] = told_as(&cause);
-                        let is_needed = needed.borrow().contains(&cause.message);
-                        let told = if is_needed { anywhere } else { here };
-                        let waits = waiting.entry(told).or_insert_with(|| {
-                            let place = (cause.file.clone(), cause.line, cause.element.clone());
-                            Waits {
-                                first: (element.nth, place, cause.advice.clone()),
-                                each: BTreeMap::new(),
-                            }
-                        });
-                        let (name, _) = named(element, modules);
-                        let module = modules.name_of(&element.file.absolute);
-                        let full = module.map_or(name.clone(), |module| format!("{module}.{name}"));
-                        waits.each.insert(element.nth, full);
-                    }
+                    wait_on(&mut waiting, &causes, element, (&needed, modules));
                 }
             }
         }
@@ -1459,6 +1570,7 @@ impl PyRule {
             not_checked = faults.not_checked;
         }
         let (mut undecided, mut waiting) = (Vec::new(), Waiting::new());
+        let mut asked_waiting = Waiting::new();
         let (mut examined, mut files) = (Vec::new(), BTreeSet::new());
         let (mut none_asked, mut used) = (NoneAsked::new(), BTreeSet::new());
         let mut declared = Declared::default();
@@ -1483,6 +1595,7 @@ impl PyRule {
             }
             // A cause is said once however many runs give it (`told`).
             causes.extend(said.causes);
+            wait_too(&mut asked_waiting, said.waiting);
             undecided.extend(picked.undecided);
         }
         violations.extend(self.declared_globs_findings(project)?);
@@ -1496,6 +1609,7 @@ impl PyRule {
             violations.extend(self.asks_of_none_kept(runs));
         }
         say_who_waits(&mut undecided, &waiting);
+        say_who_waits(&mut causes, &asked_waiting);
         let subjects = self.told(&undecided, &violations, project);
         // What the kernel says of a rule that examined nothing, where nothing else is why (`terminal::evidenced`).
         let unexplained = examined == 0
@@ -1569,11 +1683,7 @@ impl PyRule {
 
     /// The names that stand alone in a filter of the rule.
     fn names_alone(&self) -> impl Iterator<Item = &String> {
-        let filters = self.of_kind(Kind::Filter);
-        filters.flat_map(|filter| match &filter.args {
-            PyArgs::Names(names) if names.len() == 1 => &names[..],
-            _ => &[],
-        })
+        self.of_kind(Kind::Filter).filter_map(the_one_name)
     }
 
     /// What is found of the dead globs whatever the rule examined: each that leaves nothing out, then each half that selects nothing.
@@ -1627,6 +1737,7 @@ impl PyRule {
             };
             said.violations.extend(judged.violations);
             said.causes.extend(judged.causes);
+            wait_too(&mut said.waiting, judged.waiting);
             said.none_asked.extend(judged.none_asked);
             said.used.extend(judged.used);
             said.declared.merge(judged.declared);

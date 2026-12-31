@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "6efa4a48121dbc36a3656771b1737e2d07bce308d6057bb3c4fe3fcddd31c36b",
+  "rules.json": "1d640a09660992a86e8d2bfcf528e21b0499b2968bd5adc9e09dbd051c312f0d",
   "fixture": "70517f04f1357858d3c4e8e045db843813eb37bc562715e420d7bd619a1a8ead"
  },
  "rules": [
@@ -32,6 +32,12 @@
   "no condition, so it asserts nothing",
   "no should, so it asserts nothing",
   "a filter after should narrows, and asserts nothing",
+  "each class of a folder has a name that matches",
+  "each class of a folder has a name that matches, but in small letters",
+  "the name asked of a class is its own, and not of what holds it",
+  "a name asked again after a second that selects",
+  "a name asked beside a filter written after should",
+  "a name asked of no class",
   "a filter that keeps none of the classes",
   "a filter that keeps none of the classes, with a flag",
   "a filter that does not keep the only class",
@@ -1283,11 +1289,251 @@
      ]
     },
     "a filter after should narrows, and asserts nothing": {
+     "examined": 14,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/repositories/**' should have name matching /Repository$/",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` does not have a name matching `/Repository$/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches, but in small letters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "the name asked of a class is its own, and not of what holds it": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked again after a second that selects": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked beside a filter written after should": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked of no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `resideIn('bare/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -2657,11 +2903,251 @@
      ]
     },
     "a filter after should narrows, and asserts nothing": {
+     "examined": 14,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/repositories/**' should have name matching /Repository$/",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` does not have a name matching `/Repository$/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches, but in small letters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "the name asked of a class is its own, and not of what holds it": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked again after a second that selects": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked beside a filter written after should": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked of no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `resideIn('bare/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -4041,11 +4527,251 @@
      ]
     },
     "a filter after should narrows, and asserts nothing": {
+     "examined": 14,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/repositories/**' should have name matching /Repository$/",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` does not have a name matching `/Repository$/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches, but in small letters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "the name asked of a class is its own, and not of what holds it": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked again after a second that selects": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked beside a filter written after should": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked of no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `resideIn('bare/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -5433,11 +6159,251 @@
      ]
     },
     "a filter after should narrows, and asserts nothing": {
+     "examined": 14,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/repositories/**' should have name matching /Repository$/",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepositoryError",
+       "line": 5,
+       "message": "`OrderRepositoryError` does not have a name matching `/Repository$/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "each class of a folder has a name that matches, but in small letters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "the name asked of a class is its own, and not of what holds it": {
+     "examined": 12,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta",
+       "line": 19,
+       "message": "`OrderRepository.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository.Meta.Deep",
+       "line": 22,
+       "message": "`OrderRepository.Meta.Deep` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Order.Meta",
+       "line": 27,
+       "message": "`Order.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row",
+       "line": 32,
+       "message": "`make_row.<locals>.Row` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_row.<locals>.Row.Meta",
+       "line": 35,
+       "message": "`make_row.<locals>.Row.Meta` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "make_later.<locals>.Later",
+       "line": 42,
+       "message": "`make_later.<locals>.Later` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Published",
+       "line": 51,
+       "message": "`Published` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 57,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Reader",
+       "line": 62,
+       "message": "`Reader` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'app/domain/**' should have name matching /^Order/",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "Boxrepository",
+       "line": 66,
+       "message": "`Boxrepository` does not have a name matching `/^Order/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked again after a second that selects": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/domain/orders.py",
+       "element": "OrderRepository",
+       "line": 10,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that have name matching /Repository$/ should not exist",
+       "ruleId": null,
+       "file": "app/repositories/orders.py",
+       "element": "OrderRepository",
+       "line": 1,
+       "message": "`OrderRepository` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked beside a filter written after should": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "broken/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a name asked of no class": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 15 classes in the 7 Python files read passes `resideIn('bare/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,

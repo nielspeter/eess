@@ -713,6 +713,9 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     resolved = rules.resolutions(python, base, runs["roots"], environment, facts, [*asks_for], asks_for)
     asked, receipts = [], []
     extends = [("classes", ("extend", *names), ("should",), ("notExist",)) for names in (*([name] for name in named), named, *([name] for name in OF_PYTHON), ["enum.Enum", "ValueError"]) if names]
+    # The same two words as conditions, alone and of the classes that one of them selects.
+    extends += [("classes", ("should",), ("extend", *names)) for names in ([OF_PYTHON[0]], named) if names]
+    extends += [("classes", ("extend", *OF_PYTHON), ("should",), ("extend", *named), ("andShould",), ("haveNameMatching", {"regex": "[aeiou]", "flags": ""}))] if named else []
     for subject, *steps in (*extends, ("classes", ("extend", "nowhere.Kind"), ("should",), ("notExist",), ("expectMissing", "nowhere.Kind")),
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",)), ("exceptHandlers", ("should",), ("notBeSilent",)),
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",), ("expectEmpty",)), ("exceptHandlers", ("catchBroadly",), ("should",)),

@@ -1,7 +1,7 @@
 """Architecture rules over this repository's Python, written in Python and judged by eess-py: what `arch.rules.ts`
 is for its TypeScript. From the repository's root, where eess-py is installed: `eess check arch_rules.py`."""
 
-from eess_py import files, modules, modules_named, project, stdlib
+from eess_py import classes, files, modules, modules_named, project, stdlib
 
 kernel = project("packages/core/python")
 md = project("packages/md/python")
@@ -60,5 +60,15 @@ RULES = [
         id="py/eess-crossvalidate-reads-eess-md-by-its-doors",
         because="it asks for a range of eess-md with no upper bound, so a private name that a later eess-md renames breaks every installed eess-crossvalidate (bug 1033)",
         suggestion="import it from `eess_md` or from `eess_md.internal`, and add it there if it is not",
+    ),
+    *(
+        # A warning takes no more than its message, for `warnings.warn` makes it from that alone.
+        classes(each).that().reside_in("src/**").and_().extend("Exception").should().extend("eess._refusals._Sent", "Warning")
+        .rule(
+            id="py/an-exception-comes-out-of-a-worker",
+            because="Python makes an exception again from its message alone, so one that takes more breaks the pool of processes it was raised in: `multiprocessing.Pool` never answers",
+            suggestion="write `_Sent` first among its bases, or a refusal of eess's own that has it (`ArchConfigError`)",
+        )
+        for each in (kernel, p)
     ),
 ]

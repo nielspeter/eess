@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "18d72ed5b9af07c393c4e7305f0d6238eb68dd6636b80515858957bbce5b590c",
+  "rules.json": "932f4a47bbdef2e2d91a63f59926454e4c485137da42f7d31f44479475cbf6a9",
   "fixture": "1be0362963296956c896b36a734a7740ae453c076ccb704010bfec774bd10928"
  },
  "rules": [
@@ -83,6 +83,20 @@
   "no name",
   "what is no dotted name",
   "as a condition",
+  "asked of each class",
+  "asked of each class, and each does",
+  "asked for either of two names",
+  "asked of classes under a value",
+  "a value named beside, where it is asked",
+  "selected by one name and asked for another",
+  "a name of the classes under another",
+  "both asked of each class",
+  "a filter again, after a second that",
+  "asked for a class of a package that is not installed",
+  "asked for a class that an object has",
+  "asked for a name that nothing binds",
+  "asked for what every class extends",
+  "asked for no name",
   "a declaration that has expired",
   "a declaration of a package in the middle of a chain",
   "a class of a package's, through its own modules",
@@ -4905,8 +4919,523 @@
      "path": "\"app/core.py\""
     },
     "as a condition": {
-     "refusedFor": "is no condition yet",
-     "path": "`extend()`"
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class, and each does": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "asked for either of two names": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Made|Repository)$/ should extend 'shop.models.Audited', 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Audited` or `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Audited` or `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of classes under a value": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Model` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (3 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `Either` is defined more than once, and not each of them does (1 class waits on it: `shop.given.OfEither`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a value named beside, where it is asked": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "selected by one name and asked for another": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Audited` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (4 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name `shop.given.Base` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `Either` is defined more than once, and not each of them does (2 classes wait on it: `shop.given.OfEither` and `shop.given.Both`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of the classes under another": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Order.Line",
+       "line": 25,
+       "message": "`Order.Line` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "makes.<locals>.Local",
+       "line": 73,
+       "message": "`makes.<locals>.Local` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "both asked of each class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not have a name matching `/^of/i`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a filter again, after a second that": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class of a package that is not installed": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `absent.orm.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `absent.orm.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "whether a class extends `absent.orm.Model` is not known: what `elsewhere.Base` extends is not read: `elsewhere`, which it comes from, is no module eess-py finds (2 classes wait on it: `app.gone.OfOther` and `app.gone.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class that an object has": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/tables.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/ext.py",
+       "element": "db",
+       "line": 5,
+       "message": "whether a class extends `app.core.Model` is not known: `app.ext.db` is a value, and which class `app.ext.db.Model` is, its source does not say (3 classes wait on it, among them `app.tables.User` and `app.tables.Admin`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a name that nothing binds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "open/app/core.py",
+       "element": "Command",
+       "line": 12,
+       "message": "`Command` does not extend `app.core.Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Modle` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "",
+       "element": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "line": 0,
+       "message": "this rule's target extend('app.core.Modle') names nothing: `app.core` binds no `Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name: `app.core` has `Model`, `Fault`, `Port`, `build` and `Unused`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for what every class extends": {
+     "refusedFor": "asks for `object`, which every class extends",
+     "path": "extend('object')"
+    },
+    "asked for no name": {
+     "refusedFor": "takes at least one name",
+     "path": "extend()"
     },
     "a declaration that has expired": {
      "examined": 1,
@@ -10359,8 +10888,523 @@
      "path": "\"app/core.py\""
     },
     "as a condition": {
-     "refusedFor": "is no condition yet",
-     "path": "`extend()`"
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class, and each does": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "asked for either of two names": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Made|Repository)$/ should extend 'shop.models.Audited', 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Audited` or `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Audited` or `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of classes under a value": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Model` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (3 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `Either` is defined more than once, and not each of them does (1 class waits on it: `shop.given.OfEither`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a value named beside, where it is asked": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "selected by one name and asked for another": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Audited` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (4 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name `shop.given.Base` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `Either` is defined more than once, and not each of them does (2 classes wait on it: `shop.given.OfEither` and `shop.given.Both`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of the classes under another": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Order.Line",
+       "line": 25,
+       "message": "`Order.Line` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "makes.<locals>.Local",
+       "line": 73,
+       "message": "`makes.<locals>.Local` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "both asked of each class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not have a name matching `/^of/i`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a filter again, after a second that": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class of a package that is not installed": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `absent.orm.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `absent.orm.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "whether a class extends `absent.orm.Model` is not known: what `elsewhere.Base` extends is not read: `elsewhere`, which it comes from, is no module eess-py finds (2 classes wait on it: `app.gone.OfOther` and `app.gone.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class that an object has": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/tables.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/ext.py",
+       "element": "db",
+       "line": 5,
+       "message": "whether a class extends `app.core.Model` is not known: `app.ext.db` is a value, and which class `app.ext.db.Model` is, its source does not say (3 classes wait on it, among them `app.tables.User` and `app.tables.Admin`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a name that nothing binds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "open/app/core.py",
+       "element": "Command",
+       "line": 12,
+       "message": "`Command` does not extend `app.core.Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Modle` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "",
+       "element": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "line": 0,
+       "message": "this rule's target extend('app.core.Modle') names nothing: `app.core` binds no `Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name: `app.core` has `Model`, `Fault`, `Port`, `build` and `Unused`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for what every class extends": {
+     "refusedFor": "asks for `object`, which every class extends",
+     "path": "extend('object')"
+    },
+    "asked for no name": {
+     "refusedFor": "takes at least one name",
+     "path": "extend()"
     },
     "a declaration that has expired": {
      "examined": 1,
@@ -15831,8 +16875,523 @@
      "path": "\"app/core.py\""
     },
     "as a condition": {
-     "refusedFor": "is no condition yet",
-     "path": "`extend()`"
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class, and each does": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "asked for either of two names": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Made|Repository)$/ should extend 'shop.models.Audited', 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Audited` or `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Audited` or `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of classes under a value": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Model` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (3 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `Either` is defined more than once, and not each of them does (1 class waits on it: `shop.given.OfEither`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a value named beside, where it is asked": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "selected by one name and asked for another": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Audited` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (4 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name `shop.given.Base` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `Either` is defined more than once, and not each of them does (2 classes wait on it: `shop.given.OfEither` and `shop.given.Both`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of the classes under another": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Order.Line",
+       "line": 25,
+       "message": "`Order.Line` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "makes.<locals>.Local",
+       "line": 73,
+       "message": "`makes.<locals>.Local` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "both asked of each class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not have a name matching `/^of/i`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a filter again, after a second that": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class of a package that is not installed": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `absent.orm.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `absent.orm.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "whether a class extends `absent.orm.Model` is not known: what `elsewhere.Base` extends is not read: `elsewhere`, which it comes from, is no module eess-py finds (2 classes wait on it: `app.gone.OfOther` and `app.gone.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class that an object has": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/tables.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/ext.py",
+       "element": "db",
+       "line": 5,
+       "message": "whether a class extends `app.core.Model` is not known: `app.ext.db` is a value, and which class `app.ext.db.Model` is, its source does not say (3 classes wait on it, among them `app.tables.User` and `app.tables.Admin`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a name that nothing binds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "open/app/core.py",
+       "element": "Command",
+       "line": 12,
+       "message": "`Command` does not extend `app.core.Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Modle` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "",
+       "element": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "line": 0,
+       "message": "this rule's target extend('app.core.Modle') names nothing: `app.core` binds no `Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name: `app.core` has `Model`, `Fault`, `Port`, `build` and `Unused`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for what every class extends": {
+     "refusedFor": "asks for `object`, which every class extends",
+     "path": "extend('object')"
+    },
+    "asked for no name": {
+     "refusedFor": "takes at least one name",
+     "path": "extend()"
     },
     "a declaration that has expired": {
      "examined": 1,
@@ -21355,8 +22914,523 @@
      "path": "\"app/core.py\""
     },
     "as a condition": {
-     "refusedFor": "is no condition yet",
-     "path": "`extend()`"
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Invoice|Repository|Again)$/ should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of each class, and each does": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "asked for either of two names": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Order|Made|Repository)$/ should extend 'shop.models.Audited', 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Repository",
+       "line": 33,
+       "message": "`Repository` does not extend `shop.models.Audited` or `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Audited` or `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked of classes under a value": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Model` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (3 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that reside in 'shop/given.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Model` is not known: its base `Either` is defined more than once, and not each of them does (1 class waits on it: `shop.given.OfEither`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a value named beside, where it is asked": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "selected by one name and asked for another": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Either",
+       "line": 42,
+       "message": "`Either` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Base",
+       "line": 12,
+       "message": "whether a class extends `shop.models.Audited` is not known: `shop.given.Base` is a value, and which class that is, its source does not say (4 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name `shop.given.Base` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "Called",
+       "line": 27,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `make()` is no name (1 class waits on it: `shop.given.Called`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/{models,given}.py' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/given.py",
+       "element": "OfEither",
+       "line": 46,
+       "message": "whether a class extends `shop.models.Audited` is not known: its base `Either` is defined more than once, and not each of them does (2 classes wait on it: `shop.given.OfEither` and `shop.given.Both`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of the classes under another": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Order.Line",
+       "line": 25,
+       "message": "`Order.Line` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Model' and reside in 'shop/models.py' should have name matching /^(Of|Order|Invoice)/",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "makes.<locals>.Local",
+       "line": 73,
+       "message": "`makes.<locals>.Local` does not have a name matching `/^(Of|Order|Invoice)/`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "both asked of each class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not have a name matching `/^of/i`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Rename the class, or change the pattern where the name is right."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and have name matching /^(Made|OfAlias)$/ should have name matching /^of/i and extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a filter again, after a second that": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Made",
+       "line": 56,
+       "message": "`Made` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 60,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "Again",
+       "line": 64,
+       "message": "`Again` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'shop/models.py' and extend 'shop.models.Audited' should extend 'shop.models.Model'",
+       "ruleId": null,
+       "file": "runs/shop/models.py",
+       "element": "OfAgain",
+       "line": 68,
+       "message": "`OfAgain` does not extend `shop.models.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `shop.models.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class of a package that is not installed": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `absent.orm.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `absent.orm.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'absent.orm.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "whether a class extends `absent.orm.Model` is not known: what `elsewhere.Base` extends is not read: `elsewhere`, which it comes from, is no module eess-py finds (2 classes wait on it: `app.gone.OfOther` and `app.gone.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a class that an object has": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/tables.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/ext.py",
+       "element": "db",
+       "line": 5,
+       "message": "whether a class extends `app.core.Model` is not known: `app.ext.db` is a value, and which class `app.ext.db.Model` is, its source does not say (3 classes wait on it, among them `app.tables.User` and `app.tables.Admin`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for a name that nothing binds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "open/app/core.py",
+       "element": "Command",
+       "line": 12,
+       "message": "`Command` does not extend `app.core.Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Modle` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "ruleId": null,
+       "file": "",
+       "element": "classes that reside in 'app/core.py' and have name matching /^Command$/ should extend 'app.core.Modle'",
+       "line": 0,
+       "message": "this rule's target extend('app.core.Modle') names nothing: `app.core` binds no `Modle`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name: `app.core` has `Model`, `Fault`, `Port`, `build` and `Unused`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "asked for what every class extends": {
+     "refusedFor": "asks for `object`, which every class extends",
+     "path": "extend('object')"
+    },
+    "asked for no name": {
+     "refusedFor": "takes at least one name",
+     "path": "extend()"
     },
     "a declaration that has expired": {
      "examined": 1,

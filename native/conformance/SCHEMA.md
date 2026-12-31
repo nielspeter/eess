@@ -1472,7 +1472,7 @@ with its codes, where the comment or what follows another `#` in it begins so). 
 where a letter or a digit is left of the comment once the instructions to tools are taken off: these, `noqa` and `nosec` with their codes, a waiver of eess's with its reason, and
 `<tool>: <word>` where the tool knows the word, with the list it is given (`pylint: disable=…`, `fmt: skip`, `mypy: ignore-errors`, …: `TOOLS` in `src/comments.rs`), before them or after. What a string holds is no comment, and a line above is no reason.
 
-`classes()` are the `class` statements, one in a class or in a function too, each for itself where a file has two of one name ([plan 1235](../../work/plans/1235-eess-py-a-class-is-a-subject-of-its-own.md)). A finding names a class by
+`classes()` are the `class` statements, one in a class or in a function too, each for itself where a file has two of one name ([plan 1235](../../work/plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md)). A finding names a class by
 Python's `__qualname__` (`Order.Meta`, `make.<locals>.Row`, and `Row` alone for one that a `global Row` of the function sends to the module) and stands at its first decorator, or at its `class` where it has none; its waiver is read at either.
 `haveNameMatching` takes one pattern (`{ "regex": "Repository$", "flags": "" }`) and asks it of the class's own name, the word after `class`: `Meta` of `Order.Meta`. What only makes a class (`type("Row", (), {})`, `namedtuple(…)`) is a call, and none of these.
 `extend` holds of a class that has one of the names as a base, at any depth and never itself, by what each base that is written resolves to (ADR-017 rule 8). What a base outside the project means turns on whose class the names are: a builtin's, the standard
@@ -1482,6 +1482,8 @@ the project's that is not found or not read are one cause each, however many cla
 Python's, the sources of the installed packages and of the standard library are read for what is between. What no source says, the interpreter does: `compiled_classes` of the environment is each class of `builtins` and of the compiled modules of its own standard library, with
 its `__mro__`, a class by its own name however it is reached (`typing.Generic` is `_typing.Generic`); a module that cannot be imported is the reason, and a cause. A `*` import of such a module gives each class of it, and none by the name of a builtin class that it has not. The recorder asks its Python by
 a script of its own, which eess-py's tests hold against the host's, and keeps in `cases.json` the modules that the rules of the set ask of. A rule with `extend` whose environment has none is refused by name, as is `object`, which every class extends.
+Both words select before `should` and ask after it, by the phase they stand in: a class that does not extend one of the names, or whose name the pattern is not found in, is a finding then. A cause of a condition does not say to name
+the unread base too, for a condition that did would pass each class under it.
 
 The sets `handlers` and `variables` are **run by Python** beside. `catches` in `rules.json` names modules whose functions are each called with one that raises, for an
 exception no handler names among others: the instructions Python ran say which handlers it brought Python into, and whether one raised, called or

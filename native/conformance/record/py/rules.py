@@ -75,12 +75,14 @@ JUDGED = {
     "classes": {"resideIn", "doNotResideIn", "haveNameMatching", "extend", "expectMissing", "notExist"},
 }
 # The steps that ask for what a module defines, by its name.
-DEFINED = ("call", "haveDecorator", "extend", "notCall", "notRead")
+DEFINED = ("call", "haveDecorator", "extend", "extend!", "notCall", "notRead")
 SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments", "classes")
 SHARED = {"that", "and", "should", "andShould", "because", "rule", "excluding", "expectEmpty",
           "expectNonEmpty", "expectAllExcluded"}
 FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator", "call",
            "areClassFields", "catchBroadly", "areTypeIgnores", "haveNameMatching", "extend"}
+# The words that ask of a class after `.should()` what they select it by before it: a step that asks has `!` after its name here.
+ASKED_TOO = {"haveNameMatching", "extend"}
 
 # Runs in the interpreter being recorded: for each file of a list (read from standard input), whether
 # it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`compile` of the
@@ -732,13 +734,10 @@ def read_rule(plan):
                 return None, {"refusedFor": "takes dotted names", "path": f'"{misnamed[0]}"'}
             if name == "haveNameMatching" and [type(arg) for arg in step["args"]] != [dict]:
                 return None, {"refusedFor": "takes one pattern", "path": f"{name}()"}
-            # No condition yet (plan 1235, task 8).
-            if name == "extend" and asserting:
-                return None, {"refusedFor": "is no condition yet", "path": "`extend()`"}
             # A condition asserts, so it is written after `.should()`: before it, it is refused.
             if name not in FILTERS and name != "expectMissing" and not asserting:
                 return None, {"refusedFor": "written before .should()", "path": f"`{name}()`"}
-            rule["steps"].append((name, step["args"]))
+            rule["steps"].append((f"{name}!" if asserting and name in ASKED_TOO else name, step["args"]))
         else:
             return None, {"notJudged": f"{name}()"}
     if subject == "comments" and not any(name == "areTypeIgnores" for name, _ in rule["steps"]):
@@ -1074,7 +1073,9 @@ def sentence(rule) -> str:
     for name, args in rule["steps"]:
         if name in ("that", "should"):
             asserting = name == "should"
-        elif name in ("notImport", "onlyImport"):
+            continue
+        name = name.removesuffix("!")
+        if name in ("notImport", "onlyImport"):
             said[asserting].append(f"{words(name)} " + " or ".join(
                 target_said(arg["chain"][0]["name"], arg["chain"][0]["args"]) for arg in args))
         elif name == "haveNameMatching":
@@ -1258,6 +1259,7 @@ FIXES = {
     "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
     "beFreeOfCycles, deferred": "Break the cycle: move what its modules share to a module that imports none of them, or import it inside the function that uses it.",
     "notExist": "Remove it, or change it so that the rule's filters no longer select it.",
+    "haveNameMatching!": "Rename the class, or change the pattern where the name is right.",
 }
 # A silent handler's: a waiver is offered by the rule's id, for one of a rule that has none waives nothing.
 RAISE, NARROW = "Log the exception or raise it again", "catch only the exceptions the code has an answer to"
@@ -1277,6 +1279,12 @@ def parted(said: str) -> tuple:
         if not quoted and said.startswith("; ", at):
             return said[:at], said[at + 2:]
     return said, None
+
+
+def or_listed(names) -> str:
+    """Names as a sentence lists them: `a`, `b` or `c`."""
+    each = [f"`{name}`" for name in names]
+    return " or ".join(filter(None, [", ".join(each[:-1]), each[-1]]))
 
 
 def or_else(said: str, other: str) -> str:
@@ -3626,15 +3634,14 @@ class Heritage:
         why = why_not_found(full)
         return Break(here, False, f"what `{full}` extends is not read: {why}" if why else f"no statement that is read says what `{full}` is", None)
 
-    def causes(self, start: tuple, first: dict) -> list:
-        """A cause for each, told where it is, and where no statement is it, at the class that first needs it, by what to do for that."""
-        asked = [f"`{name}`" for name in self.names]
-        listed = " or ".join(filter(None, [", ".join(asked[:-1]), asked[-1]]))
-        out = []
+    def causes(self, start: tuple, first: dict, selects: bool = True) -> list:
+        """A cause for each, told where it is, and where no statement is it, at the class that first needs it, by what to do for
+        that. A rule that asks it of the classes, and does not select them by it, would pass by a name of what is not read whatever is under that."""
+        listed, out = or_listed(self.names), []
         for broken in self.breaks(start):
             (path, line, name), _, _, name_it = broken if broken.there else first.setdefault(broken.why, broken)
             said = f"whether a class extends {listed} is not known: {broken.why}"
-            if name_it:
+            if name_it and selects:
                 said = or_else(said, f"name `{name_it}` too, and each class under it is selected")
             said = or_else(said, "leave the classes that wait on it out with `doNotResideIn(…)`")
             shown = self.project.kept.get(path, [self.project.inside(pathlib.Path(path), self.project.real)])[0]
@@ -4495,6 +4502,7 @@ def names_faults(rule, project: Project):
     missing = missing_of(rule)
     for step, args in rule["steps"]:
         for name in args if step in DEFINED else ():
+            step = step.removesuffix("!")
             is_there, said, *as_far = project.is_defined(name, step != "notRead", step == "haveDecorator", step == "extend")
             if is_there in (True, OF_AN_OBJECT) and name in missing:
                 far = as_far[0]
@@ -4965,13 +4973,8 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                 undecided.append({
                     "file": from_cwd(project, path), "element": element["qualname"], "line": element["first_line"],
                     "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
-    for cause in undecided if rule["subject"] == "classes" and not rule["select"] else []:
-        # One break is one finding, which says how many wait on it; a file that is not read is none.
-        wait = [f"`{name}`" for name in waiting.get((cause["file"], cause["line"], cause["message"]), {}).values()]
-        if wait:
-            why, advice = parted(cause["message"])
-            first_of = f"{', among them' if len(wait) > 2 else ':'} {' and '.join(wait[:2])}"
-            cause["message"] = f"{why} ({'1 class waits' if len(wait) == 1 else f'{len(wait)} classes wait'} on it{first_of}); {advice}"
+    if rule["subject"] == "classes" and not rule["select"]:
+        say_who_waits(undecided, waiting)
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
     selecting, excluding, broken, halves = dead_globs(rule, root, files, left_out, seen)
@@ -4994,6 +4997,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     if not asserts_nothing and conditions:
         for name, args in conditions:
             cycles = deferred = None
+            first, waiting, asked = {}, collections.defaultdict(dict), []
             if name == "beFreeOfCycles" and selected:
                 deferred = bool(given(name, args))
                 cycles = Cycles(imports).built(reads, deferred, tuple(resolved[1]["version_info"][:2]))
@@ -5015,6 +5019,17 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     held, which = imports.asks(element, str(root / path), own, args, name == "notRead", lacked=True) if element["parts"] else (False, None)
                     message = f"`{which}` is used here, which the rule forbids" if held is True and named == which else f"`{named}` {verb} `{which}`, which the rule forbids" if held is True else f"what `{named}` {verb} is not known: {held}"
                     found = [(named.removesuffix("()").removeprefix("@"), element["line"], message, held is not True)] if held else []
+                elif name == "haveNameMatching!":
+                    message = f"`{element['qualname']}` does not have a name matching `{pattern_said(args[0])}`"
+                    found = [] if name_matches(element["qualname"].rpartition(".")[2], args[0]) else [(element["qualname"], element["first_line"], message, False)]
+                elif name == "extend!":
+                    heritage = imports.heritage(tuple(args))
+                    place = os.path.realpath(root / path), next(at for at, each in enumerate(read["defs"]) if each is element)
+                    for cause in heritage.causes(place, first, selects=False) if heritage.said[place] == UNKNOWN else []:
+                        waiting[cause["file"], cause["line"], cause["message"]][place] = heritage.called(place)
+                        asked.append(cause)
+                    message, fix = f"`{element['qualname']}` does not extend {or_listed(args)}", f"Write {or_listed(args)} as a base of the class, or of one that it extends."
+                    found = [(element["qualname"], element["first_line"], message, False, fix)] if heritage.said[place] == NO else []
                 elif rule["subject"] == "variables":
                     messages = variable_hints(element, read, given(name, args), [text for *_, text in names_in_options([(name, args)]) if imports.is_at_its_word(text)],
                                               imports, str(root / path), own) if name == "haveTypeHints" else (
@@ -5039,8 +5054,10 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": element_name, "line": line,
                                      "message": message, **meant,
                                      "suggestion": rule["suggestion"] or (fix or [fix_of(name, rule, False)])[0]})
+            say_who_waits(asked, waiting)
+            causes += asked
     if imports:
-        for args in [args for name, args in rule["steps"] if name == "extend"]:
+        for args in [args for name, args in rule["steps"] if name in ("extend", "extend!")]:
             if "object" in imports.heritage(tuple(args)).compiled:
                 texts = ", ".join(f"'{name}'" for name in args)
                 return {"refusedFor": "asks for `object`, which every class extends", "path": f"extend({texts})"}
@@ -5097,6 +5114,16 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     outcome += [f"dead-exclusion: {site}" for site in excluding]
     return {"examined": examined, "sourceEmpty": source_empty, "undecided": len(counted), "kernel": outcome,
             "findings": findings, "red": bool(outcome or findings), "leftOut": left_out}
+
+
+def say_who_waits(causes: list, waiting: dict) -> None:
+    """One break is one finding, which says how many wait on it; a file that is not read is none."""
+    for cause in causes:
+        wait = [f"`{name}`" for name in waiting.get((cause["file"], cause["line"], cause["message"]), {}).values()]
+        if wait:
+            why, advice = parted(cause["message"])
+            first_of = f"{', among them' if len(wait) > 2 else ':'} {' and '.join(wait[:2])}"
+            cause["message"] = f"{why} ({'1 class waits' if len(wait) == 1 else f'{len(wait)} classes wait'} on it{first_of}); {advice}"
 
 
 def not_to_exist(subject: str, element, module: str) -> tuple:

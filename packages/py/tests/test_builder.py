@@ -9,6 +9,7 @@ import json
 import keyword
 import pathlib
 from collections.abc import Callable
+from itertools import dropwhile
 from typing import Any
 
 import eess_binding
@@ -212,7 +213,8 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
     "absence: an absence before should": (NOT_OFFERED, "not_exist", "a condition before should()"),
     "calls: no name given": (NO_SIGNATURE, "not_call", "not_call() with no name"),
     "calls: a condition of another subject": (NOT_OFFERED, "not_read", "a condition of references(), on calls()"),
-    "classes: a filter after should narrows, and asserts nothing": (NOT_OFFERED, "have_name_matching", "a filter after should(): asserts nothing"),
+    "classes: a filter after should narrows, and asserts nothing": (NOT_OFFERED, "reside_in", "a filter after should(): asserts nothing"),
+    "classes: a name asked beside a filter written after should": (NOT_OFFERED, "reside_in", "a filter after should(): asserts nothing"),
     "comments: a reason asked of what is no comment": (NOT_OFFERED, "have_a_reason", "a condition of comments(), on modules()"),
     "cycles: an option it does not read": (NO_SIGNATURE, "only", "an option be_free_of_cycles() does not take"),
     "filters: a filter after should, by name": (NOT_OFFERED, "are_async", "a filter after should(): asserts nothing"),
@@ -235,7 +237,7 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
     "shape: a filter after should, then that": (NOT_OFFERED, "that", "that() after should(): asserts nothing"),
     "shape: a condition not judged yet": (NOT_OFFERED, "satisfy", "satisfy(): a caller's condition, a capability to come (tasks 84 and 85)"),
     "extends: no name": (NO_SIGNATURE, "name", "extend() with no name"),
-    "extends: as a condition": (NOT_OFFERED, "extend", "extend() after should(), which is no condition yet"),
+    "extends: asked for no name": (NO_SIGNATURE, "name", "extend() with no name"),
     "variables: an option of functions": (NO_SIGNATURE, "ignore_star_args", "an option of functions(), on variables()"),
     "variables: another option of functions": (NO_SIGNATURE, "ignore_init_return", "an option of functions(), on variables()"),
     "variables: an enumeration that is no list": (NO_SIGNATURE, "one text", "one text where a list of names is meant"),
@@ -243,6 +245,8 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
 }
 #: What the engine judges, and the builder writes another way: the same rule, in the builder's order or form.
 WRITTEN_OTHERWISE: dict[str, tuple[type[Exception], str, str]] = {
+    "classes: a name asked again after a second that selects": (NOT_OFFERED, "that", "a second that() after a condition: the builder writes the filter before should()"),
+    "extends: a filter again, after a second that": (NOT_OFFERED, "that", "a second that() after a condition: the builder writes the filter before should()"),
     "cycles: two conditions": (NOT_OFFERED, "not_import", "two conditions with no andShould() between: the builder writes and_should()"),
     "identity: a package that takes all of what two roots hold, asked of twice": (NOT_OFFERED, "not_import", "two conditions with no andShould() between: the builder writes and_should()"),
     "imports: a declaration before should": (NOT_OFFERED, "expect_missing", "expectMissing() before the filters: the builder writes it after the condition"),
@@ -319,7 +323,9 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
     asserting = conditions | {"expectEmpty", "expectNonEmpty"}
     plans = dict(recorded_plans())
     written_plans = [name for name in plans if name not in unwritten and name not in WRITTEN_ANOTHER_WAY]
-    no_condition = sorted(n for n in written_plans if not any(s["name"] in asserting for s in plans[n]["chain"]))
+    # A word that selects before `should()` asks after it, so what a chain asks is what stands after it.
+    asks = {n: [s["name"] for s in dropwhile(lambda s: s["name"] != "should", plans[n]["chain"])] for n in written_plans}
+    no_condition = sorted(n for n in written_plans if not asserting & set(asks[n]))
     assert sorted(no_terminal) == no_condition
     selections = recorded_selections()
     # Both kinds are among them: the selections, and the rules that assert nothing. How many of each is not

@@ -265,6 +265,19 @@ pub const STEPS: &[StepDef] = &[
         subjects: &["classes"],
         args: Args::Pattern,
     },
+    // The same two words after `.should()`: a word's kind is its phase's ([`of_its_phase`]).
+    StepDef {
+        name: "extend",
+        kind: Kind::Condition,
+        subjects: &["classes"],
+        args: Args::Names(NameKind::Class),
+    },
+    StepDef {
+        name: "haveNameMatching",
+        kind: Kind::Condition,
+        subjects: &["classes"],
+        args: Args::Pattern,
+    },
     StepDef {
         name: author::SATISFY,
         kind: Kind::Filter,
@@ -732,6 +745,27 @@ fn which_comments(subject: &str, steps: &RuleSteps<PyStep>, words: &Words) -> Re
     ))
 }
 
+/// Gives each word that is a filter and a condition the kind of the phase it stands in: `.that().extend(…)` selects the classes that
+/// `.should().extend(…)` asks (plan 1235, decision 9). A function of the author's says itself which it is, and stays so.
+fn of_its_phase(steps: &mut RuleSteps<PyStep>) {
+    let mut kind = Kind::Filter;
+    for step in &mut steps.steps {
+        match step {
+            RuleStep::Should => kind = Kind::Condition,
+            RuleStep::That => kind = Kind::Filter,
+            RuleStep::Dialect(step) => {
+                let is_both = |step: &PyStep| {
+                    let defs = STEPS.iter().filter(|def| def.name == step.name);
+                    defs.count() > 1 && !matches!(step.args, PyArgs::Written(_))
+                };
+                if is_both(step) {
+                    step.kind = kind;
+                }
+            }
+        }
+    }
+}
+
 /// A condition is written after `.should()`, which is what makes it assert: one written before it, or
 /// after a second `.that()`, is refused by name rather than counted as asserting (the re-checks of
 /// tasks 30 to 32).
@@ -744,13 +778,6 @@ fn conditions_assert(steps: &RuleSteps<PyStep>, words: &Words) -> Result<(), Str
             RuleStep::Dialect(step) if step.kind == Kind::Condition && !asserting => {
                 return Err(format!(
                     "`{}()` is a condition, written before .should(): a condition asserts, so write .should() before it",
-                    words.step(step.name)
-                ));
-            }
-            // After `.should()` it will be a condition (plan 1235, task 8), and no rule may mean another thing by it until then.
-            RuleStep::Dialect(step) if step.name == "extend" && asserting => {
-                return Err(format!(
-                    "`{}()` is a filter, written after .should(): it is no condition yet, so write it after .that()",
                     words.step(step.name)
                 ));
             }
@@ -808,9 +835,10 @@ pub fn read(chain: &[Value], words: &Words) -> Result<PyRule, String> {
             ));
         }
     };
-    let steps = read_rule_steps(steps, &mut |name, args| {
+    let mut steps = read_rule_steps(steps, &mut |name, args| {
         read_step(subject, name, args, words)
     })?;
+    of_its_phase(&mut steps);
     which_comments(subject, &steps, words)?;
     conditions_assert(&steps, words)?;
     one_call_filter(&steps, words)?;
@@ -1202,6 +1230,55 @@ pub(crate) mod tests {
         assert!(
             refused("functions", pattern("a", ""))
                 .contains("haveNameMatching() reads on classes(), not on functions()")
+        );
+    }
+
+    /// A word that is a filter and a condition is the one or the other by where it stands, also after a second `.that()`, and one
+    /// that only filters is a filter wherever it stands (plan 1235, decision 9).
+    #[test]
+    fn a_word_of_both_kinds_has_the_kind_of_its_phase() {
+        let name = || step("haveNameMatching", json!([{ "regex": "^A", "flags": "" }]));
+        let steps = json!([
+            name(),
+            step("should", json!([])),
+            name(),
+            step("andShould", json!([])),
+            step("extend", json!(["app.B"])),
+            step("resideIn", json!(["app/**"])),
+            step("that", json!([])),
+            step("extend", json!(["app.C"])),
+        ]);
+        let rule = read(&chain("classes", steps)).unwrap();
+        let kinds =
+            |kind: Kind| -> Vec<&str> { rule.of_kind(kind).map(|step| step.name).collect() };
+        assert_eq!(kinds(Kind::Condition), ["haveNameMatching", "extend"]);
+        assert_eq!(
+            kinds(Kind::Filter),
+            ["haveNameMatching", "resideIn", "extend"]
+        );
+        assert_eq!(rule.misplaced(), ["reside in 'app/**'"]);
+        assert_eq!(
+            rule.description(),
+            "classes that have name matching /^A/ and extend 'app.C' should have name matching /^A/ and extend 'app.B' and reside in 'app/**'"
+        );
+    }
+
+    /// A function of the author's is what it was written as, wherever it stands: a predicate after `should` asserts nothing, and a
+    /// condition before it is refused.
+    #[test]
+    fn a_function_of_the_authors_is_what_it_was_written_as() {
+        let short = json!([{ "host": 0, "as": "predicate", "description": "are short" }]);
+        let new =
+            json!([{ "host": 0, "as": "condition", "description": "be new", "each": "is old" }]);
+        let after = json!([step("should", json!([])), step("satisfy", short)]);
+        let rule = read(&chain("functions", after)).unwrap();
+        assert_eq!(rule.of_kind(Kind::Condition).count(), 0);
+        assert_eq!(rule.misplaced(), ["are short"]);
+        let before = json!([step("satisfy", new), step("should", json!([]))]);
+        let refused = read(&chain("functions", before)).unwrap_err();
+        assert!(
+            refused.contains("`satisfy()` is a condition, written before .should()"),
+            "{refused}"
         );
     }
 
