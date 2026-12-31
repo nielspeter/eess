@@ -271,7 +271,7 @@ comments, read once the run's own list, "N findings suppressed by inline … ees
 ## What else is in 2.0
 
 **These too can turn a green run red.** Each finding was there before, and the rule did not see it. All are about the globs or
-lists of eess-ts, and the finding says what to write:
+lists of eess-ts. The finding names the import or the file that was passed over, or says what to write:
 
 - **A `!` that takes nothing out,** as in `onlyImportFrom('**', '!**/*.test.ts')` or `dependOn('src/log/**', '!src/log/old/**')`, and a
   `!` before a folder without its stars, `'!src/old'`, let everything through. They are [told now](./core-concepts.md#how-a-path-glob-is-matched).
