@@ -2,10 +2,9 @@
 
 ## Status
 
-- **State:** Draft — both halves are built: the summary line (2026-08-21), and how much each rule looked at, in each dialect
-  ([plan 1285](../plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md), 2026-12-31). **One box is open:** the instruction in
-  `CLAUDE.md` that this record is about. Its new text is written and handed to the owner, whose file it is, and this record closes in the
-  change that takes it in. The link there is to this file, so the two move together.
+- **State:** Fixed — 2026-12-31, by [plan 1285](../../plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md). A run of each
+  dialect says how much each of its rules looked at, on the terminal and in `--format json`. The first half, the summary line, was
+  restored on 2026-08-21.
 - **Found:** 2026-08-20, enforcement review of the `fold-audit-0154-0160` branch
   (finding M4). The reviewer's stated cause was wrong — it concluded no emitter
   existed anywhere — which is why this record leads with the measurement.
@@ -98,7 +97,7 @@ A rule whose selector matches nothing still counts as one rule. So:
 > "If a count reads zero or far lower than expected, the gate matched nothing"
 
 cannot be acted on with a rule count. The number that answers vacuity is
-`examined` — the [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md) evidence quantity the floor already reads. It is not
+`examined` — the [ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) evidence quantity the floor already reads. It is not
 reachable from the CLI today: `RuleBuilderLike` (`packages/core/src/rule-builder-like.ts:9`)
 declares only `violations()`, deliberately, so presets can satisfy it without
 depending on CLI types.
@@ -116,14 +115,14 @@ built here:
 Whichever is chosen applies to `eess-mermaid` too — its existing line has the
 same blind spot.
 
-**Added 2026-10-18: eess-md inherits it.** [Plan 0457](../plans/completed/0457-a-rule-limited-to-the-documents-the-caller-chooses.md)'s
+**Added 2026-10-18: eess-md inherits it.** [Plan 0457](../../plans/completed/0457-a-rule-limited-to-the-documents-the-caller-chooses.md)'s
 `inDocuments` scope reports its counts (documents matched, elements examined) only when a rule
 examined zero, inside the finding. On a green run no CLI prints them, which is this bug's open half.
-The plan narrows [proposal 017](../proposals/017-md-blocks-to-check-a-documents-shape.md)'s "reports both counts" to the zero path and leaves the green-path
+The plan narrows [proposal 017](../../proposals/017-md-blocks-to-check-a-documents-shape.md)'s "reports both counts" to the zero path and leaves the green-path
 counts here, together with consumer-feedback decision 3's count of frozen documents a selection
 excluded, which no plan computes yet.
 
-**Added 2026-12-23: eess-py says it.** Since [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+**Added 2026-12-23: eess-py says it.** Since [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
 task 42 a run of eess-py ends with the rule that looked at the smallest part of what it is about, with the count of what it
 examined, how many there are and in how many of the files read ("the rule that looked at least: `one-config`, 10 of the 489
 Python files read"), and `--format json` gives each rule's id, what it examined and of how many (`rules`). The dialect tells the
@@ -142,7 +141,7 @@ through the note a dialect gives of its rule (`looked`), which eess-py gives and
 summary's `examined` is `null` too, and the counts are in `rules`.
 
 **Evidence of the open half, 2026-12-29:** the changeset of
-[bug 1126](./fixed/1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md) had to hand
+[bug 1126](./1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md) had to hand
 adopters a script to learn which files a rule judged before and after an upgrade: no command says it. `eess-ts check
 --format json` (1.0.7) has a field for the count, `summary.examined`, and writes `null` in it on a green run.
 
@@ -154,7 +153,7 @@ which rule looked at least, and its JSON has `examined` and `of` for each rule. 
 
 ## Fix
 
-[Plan 1285](../plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md) has the design, the measurements and the phases. None
+[Plan 1285](../../plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md) has the design, the measurements and the phases. None
 of the three ways above: the count goes with the rule's receipt, `looked` in its evidence, so the kernel's own builders and each preset
 give it without a wider `RuleBuilderLike`. It is said as what a rule looked at, "2 of 293 modules", and not as a finding: how much is enough
 only the author knows.
@@ -169,7 +168,7 @@ only the author knows.
       matches nothing is a finding of its own and was one before.
 - [x] `--format json` and `github` on stdout stay machine-clean: the JSON is one document, `rules` a member of it. In `github` the lines
       stand on stdout, as notes do there; none is a workflow command.
-- [ ] `CLAUDE.md` restored to describing the real behaviour. The text is written, and is with the owner.
+- [x] `CLAUDE.md` describes the real behaviour, in the change that closed this record.
 - [x] A run of eess-md's rules, through `eess check` and `eess-ts check`, says what each rule examined, on the terminal and in
       `--format json` (the 2026-12-28 entry above): `packages/crossvalidate/tests/what-a-binding-looked-at.test.ts`, and
       `test_eess_check_says_how_many_each_side_holds` in `packages/crossvalidate/python/tests/test_correspondence.py`.

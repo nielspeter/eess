@@ -223,7 +223,7 @@ rediscover them.
     `packages/ts/src/cli/commands/check.ts:186` and `:304` aggregate
     `builder.violations()` and exit on the result. Not a lie — each `violations()`
     is terminal-gated, so a vacuous rule arrives as a finding — but the
-    denominator is dropped, which is [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s open half. Noted under D1.
+    denominator is dropped, which is [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s open half. Noted under D1.
 
 **Corrections to this plan's own measurement**, recorded rather than edited away
 so the next reader knows the table was wrong once:
@@ -279,7 +279,7 @@ sets its exit code without any emitter (`packages/ts/src/cli/commands/check.ts:1
 `:304`). The verdict there stays honest, because every `violations()` was
 evidence-gated at the terminal before the CLI saw it, so a vacuous rule arrives
 as a finding and reds. What is lost is the denominator — which is the open half
-of [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md),
+of [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md),
 already filed, and not this plan's to close.
 
 **D2 — `reportViolations` returns the receipt, and the three default paths route
@@ -684,7 +684,7 @@ As D1, D2, D4, D5 and D6 decide it. The parts the review left standing:
   memoized;
 - **`formatViolationsJson` carries `examined` by hand**, one line, because
   `JSON.stringify` drops an array's own properties. Otherwise `--format json`
-  forecloses [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s machine-readable half;
+  forecloses [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s machine-readable half;
 - the finding is produced **before** delivery is chosen, so it is in the
   returned value, rides the throw, and is written under `warn`;
 - a value already carrying a finding passes through untouched;
@@ -787,7 +787,7 @@ Three sites the first census did not hold:
   (`packages/ts/src/helpers/baseline-generator.ts:20`) and
   `packages/crossvalidate/src/md-mermaid.ts:153` all `flatMap` over
   `violations()` and would drop every receipt's evidence on the floor. Each
-  goes through the merge instead, so the denominator survives to wherever [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) decides to print it — and, per D7, so that a bare member reds. This is
+  goes through the merge instead, so the denominator survives to wherever [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) decides to print it — and, per D7, so that a bare member reds. This is
   the site for pile-one finding 11, with its own non-vacuity fixture: a rule
   file exporting `{ violations: () => [] }` must red `eess-ts check`.
 - **Four more structural `violations()` shapes are retyped to the receipt**, or

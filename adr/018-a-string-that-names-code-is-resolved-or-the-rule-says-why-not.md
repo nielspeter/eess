@@ -1,6 +1,6 @@
 # ADR-018: A string that names code is resolved, or the rule says why not
 
-- **Status:** Rules 1 to 3 are Accepted (2026-12-30), by the ruling of the session that leads this work. **The owner has not ruled on them, and may overrule them at the merge.** Rule 4 is as it was, Proposed (2026-10-05).
+- **Status:** Rules 1 to 3 are Accepted (2026-12-31), by the owner. The session that leads this work had ruled on them on 2026-12-30, and they were released in v1.4.0 before the owner was asked. Rule 4 is as it was, Proposed (2026-10-05).
 - **Rules 1 to 3 were written anew on 2026-12-30** after [spike 1206](../work/spikes/1206-a-target-that-names-nothing.md) and its review. The first text was not ready to rule: a review found that it said more than was measured, and that it contradicted
   [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) and the kernel's position logic ([spike 0386](../work/spikes/0386-strings-that-name-code.md), Review).
 - **Narrowed (2026-12-28, and 2026-12-29):** the stale half of rule 1 is decided by [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md), Proposed, for an

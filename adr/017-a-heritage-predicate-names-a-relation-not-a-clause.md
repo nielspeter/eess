@@ -3,8 +3,8 @@
 - **Status:** Accepted (2026-10-04)
 - **Context:** [bug 0295](../work/bugs/fixed/0295-extend-and-implement-read-only-the-direct-clause.md),
   [bug 0296](../work/bugs/fixed/0296-heritage-predicates-compare-the-clause-text.md)
-- **Amended:** 2026-12-30, by the ruling of the session that leads the eess-py work, on the review of
-  [proposal 045](../work/proposals/045-py-a-class-is-a-subject-of-its-own.md) (the owner has not ruled on it, and may overrule it): rule 8, what `extend` is in eess-py.
+- **Amended:** 2026-12-30, on the review of
+  [proposal 045](../work/proposals/045-py-a-class-is-a-subject-of-its-own.md): rule 8, what `extend` is in eess-py. Accepted by the owner on 2026-12-31.
 - **Supersedes nothing.** Decides a question of DSL semantics under
   [ADR-003](./003-fluent-builder-dsl.md), using the fail-closed test of
   [ADR-009](./009-agent-first-failure-surfaces.md).

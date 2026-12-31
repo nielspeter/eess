@@ -6,7 +6,7 @@
 - **Origin:** self-found · same measurement (from the board's row, 2026-12-23)
 - **Severity:** Medium. Filed Low, raised on review: this record argues the
   impossible ratio is _worse_ than printing no denominator, ties it to CLAUDE.md's
-  instruction that agents read these lines as evidence and to [bug 0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — and then
+  instruction that agents read these lines as evidence and to [bug 0174](./fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — and then
   filed at Low, which contradicts its own argument. [Bug 0199](./fixed/0199-a-bare-preset-call-throws-before-baseline-filtering.md)'s fix also pushes a
   second finding onto this same path, so the impossible `1 of 0` now prints beside
   a larger violation count than before.
@@ -29,7 +29,7 @@ itself, which is not one of them.
 ## Why it matters here more than it looks
 
 This repo's own `CLAUDE.md` instructs agents to read these denominators as
-evidence of non-vacuity, and [bug 0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)
+evidence of non-vacuity, and [bug 0174](./fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)
 is the record for exactly that. A denominator that can print an impossible ratio
 teaches the reader to discount it — which is worse than not printing one, because
 a discounted denominator is still displayed as if it were evidence.

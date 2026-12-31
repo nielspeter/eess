@@ -45,7 +45,7 @@ directive is inert and silent, which is the shape this repo files bugs about.
 **Case B** is worse than silence: eess-ts sends the author to the `-end` line for
 a fault that is on the `-start` line. A `Fix:` pointing at the wrong directive is
 worse than no `Fix:` — that is [ADR-009](../../../adr/009-agent-first-failure-surfaces.md)'s
-own argument, and [bug 0174](../0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) is filed about a status line naming the wrong fault.
+own argument, and [bug 0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) is filed about a status line naming the wrong fault.
 
 ## Root cause
 
