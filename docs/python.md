@@ -697,7 +697,7 @@ class Kind(models.TextChoices):
 # eess-exclude-end
 ```
 
-A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member.
+A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member. Where the rules run with the package too, such a comment waives nothing there, which fails the rule: name the class in the rule instead.
 
 pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
 

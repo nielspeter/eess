@@ -132,7 +132,7 @@ An option and no plain arguments: `have_type_hints("a.B")` would read as if hint
 ([ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)).
 
 **Why it is not `.excluding(…)`, nor a declaration such as `.expect_missing(…)`.** An exclusion takes findings away after the judging: it names each class of the project, so that a new enumeration is red until it is added, or a pattern that hides the constants of ordinary classes too; the option names the package's class once, and the engine finds the members under it.
-And both hold in one environment only (tried with Django installed and without): where Django is there, the exclusion is told to be unused and an `.expect_missing("django.db.models.TextChoices")` to have expired, while the option says what the class is, which is true in both, and is checked where the package is.
+And both hold in one environment only (tried with Django installed and without): where Django is there, the exclusion is told to be unused (from 2.0 it fails the rule, [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)) and an `.expect_missing("django.db.models.TextChoices")` to have expired, while the option says what the class is, which is true in both, and is checked where the package is.
 
 A name whose package is not installed is accepted, since that is the case the option is for, and the run says that it is taken at its word: a note beside the verdict with a count, and on the rule's entry in
 `--format json`, as a rule says that let an import by on `.expect_missing(…)`. The exact words of the note are for the build.
