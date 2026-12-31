@@ -14,7 +14,6 @@ import re
 import subprocess
 import sys
 import textwrap
-import warnings
 from collections.abc import Callable, Mapping
 
 import eess_binding
@@ -294,10 +293,8 @@ def test_a_wrong_declaration_of_a_glob_is_lowered_by_nothing(at: Write, glob: st
         with pytest.raises(ArchRuleError) as failed:
             judge()
         assert message in [each.message for each in failed.value.violations], failed.value
-    for waived in (message, silent(message)):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ArchWarning)
-            assert message in [each.message for each in rule.excluding(waived).violations()]
+    for waived in (message, silent(message, "to try it")):
+        assert message in [each.message for each in rule.excluding(waived).violations()]
 
 
 #: A project whose modules are imported from `src`, and one of which is imported from `lib`.

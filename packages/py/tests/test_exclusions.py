@@ -15,7 +15,7 @@ import textwrap
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, Pattern, Rule, SilentExclusion, modules, pattern, project, silent, stdlib
+from eess_py import ArchRuleError, Pattern, Rule, SilentExclusion, files, modules, pattern, project, silent, stdlib
 
 ID = "app/no-stdlib"
 SAID = "This exclusion excludes nothing: "
@@ -144,6 +144,17 @@ def test_a_rule_that_did_not_judge_says_nothing_of_its_list(app: pathlib.Path) -
     assert said(excluding("app.a", folder="ap/**")) == ([], 1)
     undeclared = modules(project()).that().reside_in("app/**").should().not_import(stdlib()).excluding("app.a", "app.gone").rule(id=ID)
     assert said(undeclared) == ([], 1)
+
+
+def test_a_list_beside_a_declaration_is_read_as_any_other(app: pathlib.Path) -> None:
+    """`.expect_missing()` says that what the rule forbids is not there. It excuses no entry left over, and while it is wrong the
+    rule is told of that alone."""
+    def rule(target: str, declared: str) -> Rule:
+        forbids = modules(project()).that().reside_in("app/**").should().not_import(files(target), stdlib()).excluding("app.a", "app.gone")
+        return forbids.expect_all_excluded().expect_missing(declared).rule(id=ID)
+
+    assert said(rule("app/old/**", "app/old/**")) == (['"app.gone"'], 0)
+    assert said(rule("tools/**", "tools/**")) == ([], 1)
 
 
 SHARED = '''

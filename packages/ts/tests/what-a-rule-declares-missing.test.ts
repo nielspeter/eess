@@ -16,6 +16,7 @@ import {
   modules,
   project,
   satisfyPairCondition,
+  silent,
   slices,
 } from '../src/index.js'
 import type { SourceFile } from 'ts-morph'
@@ -394,5 +395,57 @@ describe('what rests on a declaration says so', () => {
         { ruleId: 'no/old', examined: 3, declaredMissing: { 'src/old/**': 0 } },
       ],
     })
+  })
+})
+
+/** ADR-028 clause 6: an entry of `.excluding()` that matches no finding of its rule is an error of that rule. */
+describe('a list beside a declaration', () => {
+  const says = 'This exclusion excludes nothing: '
+  const listed = (rule: Rule) => judged(rule).own.filter((message) => message.startsWith(says))
+
+  it('is read as any other: what is declared missing excuses no entry left over', () => {
+    const rule = () => forbids('src/old/**').expectMissing('src/old/**').excluding('order.ts')
+    expect(judged(rule())).toEqual({
+      own: [expect.stringContaining(`${says}'order.ts' matches no finding of`)],
+      code: [],
+    })
+    expect(() => rule().check()).toThrow(ArchRuleError)
+    // One way out for an entry that is to stay until the folder is there.
+    const kept = silent('order.ts', 'it moves to src/old in March')
+    expect(judged(forbids('src/old/**').expectMissing('src/old/**').excluding(kept))).toEqual(
+      nothing,
+    )
+  })
+
+  it('and an entry that is in use is, for another glob of the same ban', () => {
+    const both = forbids('src/old/**', 'src/infra/**').expectMissing('src/old/**')
+    expect(judged(both).code).toHaveLength(1)
+    expect(judged(both.excluding(/order\.ts/).expectAllExcluded())).toEqual(nothing)
+  })
+
+  it('is not spoken of while the declaration is wrong, and is once that is mended', () => {
+    const list = (rule: ReturnType<typeof forbids>) => rule.excluding(/order\.ts/, 'left-over')
+    const wrong = list(forbids('src/infra/**').expectMissing('src/infra/**'))
+    expect(judged(wrong).own).toEqual([expect.stringContaining('src/infra/**')])
+    expect(listed(wrong)).toEqual([])
+    expect(listed(list(forbids('src/infra/**')).expectAllExcluded())).toEqual([
+      expect.stringContaining("'left-over'"),
+    ])
+  })
+
+  it('of a crossLayer() that compares nothing for it is spoken of in words that are true', () => {
+    const rule = crossLayer(p)
+      .layer('app', 'src/app/**')
+      .layer('data', 'src/data/**')
+      .mapping(() => false)
+      .forEachPair()
+      .should(haveMatchingCounterpart())
+      .expectMissing('data')
+      .excluding('order.ts')
+    const [message, ...others] = listed(rule)
+    expect(others).toEqual([])
+    expect(message).toContain('it examined 0 subjects')
+    // That it looks at nothing is what .expectEmpty() says, which this rule does not have.
+    expect(message).not.toContain('expectEmpty')
   })
 })

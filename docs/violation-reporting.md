@@ -266,7 +266,9 @@ It comes about in one of five ways:
   slices or sides it was given) has stopped to match, after a move, say. Mend the selection and keep the entry, which is what
   showed it.
 - **The violation it was written for is gone**, mended or with the code it was in. Take the entry out. A rule that ends in
-  `.notExist()` then examines 0 subjects, which is what it asks for.
+  `.notExist()` then examines 0 subjects, which is what it asks for. If you kept the entry to say that a folder is not there,
+  not yet or no longer, say it on the rule that forbids the folder: [`.expectMissing()`](/modules#a-folder-that-is-not-there-yet-or-no-longer)
+  fails the day the folder is there, and `silent()` does not.
 - **It is not written as the violation names itself.** A string must be the whole of the violation's element, its file or its
   message, and a violation's file is an absolute path. So `'src/legacy-bridge.ts'` matches nothing. Write the end of the
   path as a pattern: `/\/src\/legacy-bridge\.ts$/`.

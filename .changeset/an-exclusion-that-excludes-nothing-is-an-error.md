@@ -9,7 +9,7 @@
 'eess-py': major
 ---
 
-**Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. Up to 1.1.1 (eess-ts 1.2.0) that was a line on stderr, `Unused exclusion '…'`, and the run passed.
+**Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. Up to 1.4.0 (eess-ts 1.5.0, eess-py 1.2.0) that was a line on stderr, `Unused exclusion '…'`, and the run passed.
 
 **How to upgrade: run 2.0 before you write a single reason.**
 
@@ -24,6 +24,7 @@ An entry with a reason is told to nobody again, true or not, so an author who be
 
 - **It is in the code, and the rule does not look at it any more.** What the rule selects (its `.that()`, or the folders, slices or sides it was given) has stopped to match, after a move, say, and it examines fewer subjects than you expect. Mend the selection and **keep the entry**: it is what showed you. In the project above six right entries were red for this, over a rule that looked at 4 methods of 49.
 - **It is not in use:** its finding was mended, or what it was for is renamed or gone, as a rule that ends in `.notExist()` asks. Take it out of the list. Your run was right about the code, and is green again with no code changed.
+- **You kept it to say that something is not there,** not yet or no longer. Take it out, and say that on the rule, of what it forbids or, in eess-ts, of a layer: `.expectMissing('src/legacy/**')`, in Python `.expect_missing("app/legacy/**")`. Both are in the last releases of 1.x, so you can write them before you upgrade. The rule forbids what it did, and fails the day the folder is there. An entry in `silent()` would stay quiet that day.
 - **It never matched.** A text is compared whole with a finding's element, its file and its message, and a file is an absolute path, so `'src/legacy.ts'` matches nothing. Write the end of the path as a pattern: `/\/src\/legacy\.ts$/`, in Python `pattern(r"/src/legacy\.py$")`.
 - **It is in use, but not by this rule or not in this run.** Do not delete it there:
   - _one list is given to rules of different ids:_ give each rule the entries it uses;
