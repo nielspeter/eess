@@ -349,7 +349,7 @@ fn of_selections(context: &Context, preds: &[Pred], told: &mut Vec<Told>) {
 
 /// What is told of each step of the rule in which a `!…` takes nothing out, the selections first.
 ///
-/// The two presets that have the first write the folder of the rule before the caller's `shared`. Of `shared:
+/// The two presets that have an `onlyImportFrom()` write the folder of the rule before the caller's `shared`. Of `shared:
 /// ['!src/features/**']` the rule of `src/features` finds nothing, and those of the others find each import of it. So the
 /// folder is not asked: what is told is told of the caller's own globs.
 pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Told> {
