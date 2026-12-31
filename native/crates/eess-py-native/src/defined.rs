@@ -80,8 +80,9 @@ fn is_no_class(name: &str, modules: &Modules<'_>) -> Option<&'static str> {
         Other::Named(name) => of_python(name, modules),
         _ => None,
     };
+    // A name that ends at none of the project's or a package's classes ends at something else, if only at itself.
     let mut others = ends.others.iter().map(of_python);
-    let is_none = !ends.others.is_empty() && others.all(|other| other == Some(OfPython::Another));
+    let is_none = others.all(|other| other == Some(OfPython::Another));
     (ends.ours.is_empty() && is_none).then_some(NO_CLASS)
 }
 

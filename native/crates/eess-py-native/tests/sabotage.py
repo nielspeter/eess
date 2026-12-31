@@ -1540,7 +1540,6 @@ ROWS = [
     ("compiled: why a module is not imported not said", HERITAGE, "        if let Some(OfPython::NotImported(module, why)) = of_python(name, &self.modules) {", "        if let (Some(OfPython::NotImported(module, why)), false) = (of_python(name, &self.modules), true) {"),
     ("compiled: one of theirs that is no class asked for", DEFINED, "    (ends.ours.is_empty() && is_none).then_some(NO_CLASS)", "    (false && ends.ours.is_empty() && is_none).then_some(NO_CLASS)"),
     ("compiled: what may be a class of the project's is none of theirs", DEFINED, "    (ends.ours.is_empty() && is_none).then_some(NO_CLASS)", "    is_none.then_some(NO_CLASS)"),
-    ("compiled: a name that ends nowhere is no class", DEFINED, "let is_none = !ends.others.is_empty() && others", "let is_none = others"),
     ("compiled: what may be a class of theirs is none", DEFINED, "others.all(|other| other == Some(OfPython::Another));", "others.any(|other| other == Some(OfPython::Another));"),
     ("compiled: a builtin that is no class asked for", DEFINED, "        if let Some(nothing) = under_nothing(wanted, modules) {\n            return nothing;\n        }\n        let as_far", "        let as_far"),
     ("compiled: a rule whose host does not say them is judged", REQUEST, "plan::asks_what_classes_extend(plan).then_some(", "(plan::asks_what_classes_extend(plan) && false).then_some("),

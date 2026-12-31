@@ -921,6 +921,15 @@ mod tests {
             of("class Root: pass\nclass Of(make()): pass\n"),
             ["m.py:2 there Of: its base `make()` is no name | -"]
         );
+        // A function's own name is the function's, whatever the file has of that name.
+        assert_eq!(
+            of(
+                "class Root: pass\nBase = make()\ndef run():\n    Base = make()\n    class Of(Base): pass\n"
+            ),
+            [
+                "m.py:5 needed by Of: `Base` is a value, and which class that is, its source does not say | -"
+            ]
+        );
         // One break is one, by whichever way it is met; and what is a yes breaks nothing.
         assert_eq!(
             of("class Root: pass\nBase = make()\nclass A(Base): pass\nclass B(Base): pass\nclass Of(A, B): pass\n").len(),
@@ -945,8 +954,9 @@ mod tests {
         use Extends::{No, NotKnown, Yes};
         let files = [(
             "m.py",
-            "import gone.deep\nfrom absent import Other\nfrom os import Kind\nclass Own: pass\n\
-             class OfGone(gone.deep.Base): pass\nclass OfOther(Other): pass\nclass OfKind(Kind): pass\nclass OfOpen(open): pass\nclass OfOwn(Own): pass\n",
+            "import builtins, gone.deep\nfrom absent import Other\nfrom os import Kind\nclass Own: pass\n\
+             class OfGone(gone.deep.Base): pass\nclass OfOther(Other): pass\nclass OfKind(Kind): pass\nclass OfOpen(open): pass\n\
+             class OfBuiltin(builtins.open): pass\nclass OfOwn(Own): pass\n",
         )];
         // A class of the project's: nothing outside extends it.
         let own = [
@@ -955,6 +965,7 @@ mod tests {
             ("OfOther", No),
             ("OfKind", No),
             ("OfOpen", No),
+            ("OfBuiltin", No),
             ("OfOwn", Yes),
         ];
         holds(&files, &["m.Own"], &own);
@@ -965,6 +976,7 @@ mod tests {
             ("OfOther", NotKnown),
             ("OfKind", No),
             ("OfOpen", No),
+            ("OfBuiltin", No),
             ("OfOwn", No),
         ];
         holds(&files, &["gone.deep.Base"], &gone);
@@ -975,6 +987,7 @@ mod tests {
             ("OfOther", NotKnown),
             ("OfKind", NotKnown),
             ("OfOpen", No),
+            ("OfBuiltin", No),
             ("OfOwn", No),
         ];
         holds(&files, &["os.Root"], &library);
@@ -985,6 +998,7 @@ mod tests {
             ("OfOther", NotKnown),
             ("OfKind", NotKnown),
             ("OfOpen", No),
+            ("OfBuiltin", No),
             ("OfOwn", Yes),
         ];
         holds(&files, &["m.Own", "os.Root"], &both);
@@ -1053,6 +1067,29 @@ mod tests {
         ];
         let own = [("Own", Extends::No), ("OfPart", Extends::NotKnown)];
         holds(&files, &["m.Own"], &own);
+        // Nor who has the module that a file of the project's bears the name of, in a folder that is no root.
+        let files = [
+            (
+                "m.py",
+                "import part.deep\nclass Own: pass\nclass OfPart(part.deep.Base): pass\n",
+            ),
+            ("inner/part/deep.py", "class Base: pass\n"),
+        ];
+        holds(&files, &["m.Own"], &own);
+    }
+
+    /// The lowest rank counts of what one name may be too: the standard library's extends no package's, and may extend its own.
+    #[test]
+    fn a_name_that_may_be_a_librarys_or_a_packages_is_asked_of_both() {
+        let files = [
+            ("m.py", "import os\nclass Of(os.Root): pass\n"),
+            (
+                "n.py",
+                "try:\n    from gone import Kind\nexcept ImportError:\n    from os import Kind\n",
+            ),
+        ];
+        holds(&files, &["n.Kind"], &[("Of", Extends::NotKnown)]);
+        holds(&files, &["gone.Kind"], &[("Of", Extends::No)]);
     }
 
     /// A name that no statement gives is of what the module takes all of: that is whose the base is, and one break, not two.
@@ -1085,6 +1122,15 @@ mod tests {
                 ["m.py:3 needed by Of: no statement that is read says what `m.Base` is | -"]
             );
         }
+        // Of a builtin's name it is the module's or the builtin's, where nothing says whether the module has one.
+        holds(
+            &[(
+                "m.py",
+                "from gone import *\nclass Of(open): pass\nclass OfBase(Base): pass\n",
+            )],
+            &["gone.open", "gone.Base"],
+            &[("Of", Extends::NotKnown), ("OfBase", Extends::Yes)],
+        );
         // A class of a module that takes all of another is the module's own.
         holds(
             &[

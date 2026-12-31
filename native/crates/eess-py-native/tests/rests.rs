@@ -1348,6 +1348,14 @@ fn a_function_that_is_given_a_value_too_may_be_a_class() {
         both.len() == 1 && both[0][0] == "`Of` should not exist",
         "{both:?}"
     );
+    // So may one that is a class in one branch and a function in the other: where it is a base, it is the class.
+    let branches =
+        "if made:\n    class Base: ...\nelse:\n    def Base(): ...\nclass Of(Base): ...\n";
+    let either = extended(branches, "app.b.Base");
+    assert!(
+        either.len() == 1 && either[0][0] == "`Of` should not exist",
+        "{either:?}"
+    );
     let function = extended("def Base(): ...\nclass Of(Base): ...\n", "app.b.Base");
     let is_none = "`app.b.Base` is a function, which no class extends";
     assert!(
