@@ -23,4 +23,4 @@ What `.violations()` answers has `looked`, the same entries, in a merged receipt
 
 For eess-py: it said the one rule that looked at least, and says the lines above now. Each entry of `rules` has `unit` as well.
 
-Under a test runner nothing more is printed. You have to update eess-ts for the lines: an eess-ts that you do not update writes what it wrote, on this kernel too.
+Under a test runner nothing more is printed. You have to update eess-ts for the lines: an eess-ts that you do not update writes what it wrote.

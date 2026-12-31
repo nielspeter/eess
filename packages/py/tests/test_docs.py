@@ -243,6 +243,97 @@ def test_the_readmes_rules_of_what_a_call_is_given_find_the_lines_it_marks(tmp_p
     assert len(functions) == 2 and all(f"{function}\n\n\n" in guide for function in functions), functions
 
 
+#: The page of 2.0's errors. Its TypeScript half is run by `packages/ts/tests/docs/the-migration-to-2-0-runs.test.ts`.
+MIGRATION = (REPO / "docs/migrating-to-2.0.md").read_text(encoding="utf-8")
+
+
+def of_the_migration(heading: str, language: str, begins: str) -> str:
+    """The one block of the section in this language that begins so."""
+    section = MIGRATION.partition(f"\n## {heading}\n")[2].partition("\n## ")[0]
+    blocks: list[str] = re.findall(rf"^```{language}\n(.*?)^```$", section, re.M | re.S)
+    block, = [text for text in blocks if text.lstrip().startswith(begins)]
+    return block
+
+
+def run_in(folder: pathlib.Path, *command: str) -> tuple[int, str]:
+    ran = subprocess.run([sys.executable, "-m", *command], cwd=folder, capture_output=True, text=True)
+    return ran.returncode, ran.stdout + ran.stderr
+
+
+def assert_said(shown: str, said: str) -> None:
+    """Each line that the page shows is a line of the run, and where the page cuts it with `…`, a part of one."""
+    def timed(text: str) -> str:
+        return re.sub(r"\([\d.]+m?s\)", "(T)", text)
+    lines = timed(said).split("\n")
+    for line in filter(None, timed(shown).split("\n")):
+        part = line.removesuffix("…").rstrip()
+        assert any(part in run for run in lines) if line.endswith("…") else line in lines, f"the run does not say: {line}\n\n{said}"
+
+
+def test_the_migration_to_2_0_shows_what_the_runs_say_and_each_way_out_is_green(tmp_path: pathlib.Path) -> None:
+    looks, too_little = "What the errors look like", "The entry is right, and the rule looks at too little"
+    rules = of_the_migration(looks, "python", "# arch_rules.py")
+    comment, orders = of_the_migration(looks, "python", "# eess-exclude"), "from shop.service import orders\n\npage = orders\n"
+    check = ("eess", "check", "arch_rules.py", "--format", "terminal")
+    mypy = ("mypy", "--config-file=", "--no-incremental", "--no-error-summary", "arch_rules.py")
+    reads_the_database = "from shop.db.orders import all_orders\n\nadmin = all_orders\n"
+    write(tmp_path, {
+        "arch_rules.py": rules,
+        "shop/db/orders.py": "def all_orders() -> list[str]:\n    return []\n",
+        "shop/service.py": "from shop.db.orders import all_orders\n\norders = all_orders\n",
+        "shop/web/orders.py": comment + orders,
+        "shop/web/report.py": "from shop.service import orders\n\nreport = orders\n",
+        "shop/web/admin.py": reads_the_database,
+    })
+    status, said = run_in(tmp_path, *check)
+    assert status == 1 and "admin" not in said
+    assert_said(of_the_migration(looks, "text", "This exclusion excludes nothing: pattern("), said)
+    assert run_in(tmp_path, *mypy) == (1, of_the_migration(looks, "text", "arch_rules.py:"))
+
+    # The comment and the entry go, and `silent()` comes off.
+    entry = re.compile(r"^ +\.excluding\(.*\n", re.M)
+    mended = entry.sub(lambda _: of_the_migration(looks, "python", ".excluding("), rules).replace(", silent", "")
+    write(tmp_path, {"arch_rules.py": mended, "shop/web/orders.py": orders})
+    assert run_in(tmp_path, *mypy) == (0, "")
+    assert run_in(tmp_path, *check)[0] == 0
+
+    # The page moves a folder down, and the rule still looks at one level.
+    (tmp_path / "shop/web/admin.py").unlink()
+    chain = of_the_migration(too_little, "python", "modules(p)").strip()
+    narrow = re.sub(r"modules\(p\).*?(?=\n    \.expect_all)", lambda _: chain, mended, flags=re.S)
+    write(tmp_path, {"shop/web/admin/page.py": reads_the_database, "arch_rules.py": narrow})
+    status, said = run_in(tmp_path, *check)
+    assert status == 1
+    assert_said(of_the_migration(too_little, "text", "Either the rule"), said)
+    # Without the entry, over the same selection, nothing is said of the page that reads the database.
+    write(tmp_path, {"arch_rules.py": re.sub(r"\.excluding\(.*\n +\.expect_all_excluded\(\)", "", narrow)})
+    assert run_in(tmp_path, *check)[0] == 0
+    write(tmp_path, {"arch_rules.py": narrow.replace("shop/web/*.py", "shop/web/**")})
+    status, said = run_in(tmp_path, *check)
+    assert status == 0 and "looked at 3 of the 6 Python files read" in said, said
+
+
+def test_the_migrations_one_list_for_several_packages_is_green_in_one_run_and_where_it_is_declared(tmp_path: pathlib.Path) -> None:
+    several = "One list for several packages"
+    rules = of_the_migration(several, "python", "# all_rules.py")
+    apart = rules.replace("project(name)", "project()").replace('    for name in ("api", "web")\n', "")
+    declared = re.sub(r"^ +\.excluding\(.*\n", lambda _: of_the_migration(several, "python", ".excluding(silent("), apart, flags=re.M)
+    write(tmp_path, {
+        "all_rules.py": rules,
+        "each_rules.py": apart,
+        "declared_rules.py": declared.replace(", project", ", project, silent"),
+        "api/worker.py": "import sqlite3\n",
+        "api/main.py": "",
+        "web/main.py": "",
+    })
+    assert run_in(tmp_path, "eess", "check", "all_rules.py")[0] == 0
+    told = {file: [run_in(tmp_path / name, "eess", "check", f"../{file}")[0] for name in ("api", "web")] for file in ("each_rules.py", "declared_rules.py")}
+    assert told == {"each_rules.py": [0, 1], "declared_rules.py": [0, 0]}
+    (tmp_path / "api/worker.py").unlink()
+    assert run_in(tmp_path, "eess", "check", "all_rules.py")[0] == 1
+    assert run_in(tmp_path, "mypy", "--config-file=", "--no-incremental", "--no-error-summary", "declared_rules.py") == (0, "")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as made:
         given = report(pathlib.Path(made))

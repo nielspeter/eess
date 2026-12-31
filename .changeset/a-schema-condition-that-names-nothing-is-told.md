@@ -12,5 +12,3 @@ Where the list is rightly empty, leave this condition out while it is, and the w
 ```
 
 It is told also where the rule has other conditions, beside what those find, and `eess-ts doctor` tells it where it has none. No baseline, no comment and no `.excluding()` takes it away. A rule with `.expectEmpty()` is as it was.
-
-In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.

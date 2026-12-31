@@ -13,5 +13,3 @@ so the step can find none. Write two steps: .onlyImportFrom("**").andShould().no
 ```
 
 No baseline or comment takes the finding away. Write the steps that it gives. If the rule then finds imports, they were there before, and the rule did not see them. What a glob matches is as it was, and a rule that finds an import is not told this.
-
-In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
