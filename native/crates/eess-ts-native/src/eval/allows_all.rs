@@ -55,10 +55,10 @@ fn starred(name: &str) -> bool {
 /// for each letter has a meaning of its own beside another, and nothing is told by a glob that is not among those let in here.
 ///
 /// A glob holds for what each of those that its braces make holds for by itself, so one that is `negated` false is read by those that
-/// are known, whatever the others are: `{src/,lib/}**` allows all that `src/**` does (bug 1225). Of a `!…` all are to be known, and it
-/// holds for what it does as written too, where a star in braces may match a dot before a name. So it has one pair of braces at the
-/// most, between two slashes and with plain names in it: those match as written what they do by themselves. In a `!…` a star may be
-/// beside letters too ([`starred`]): only of the glob that allows it is asked what it matches.
+/// are known, whatever the others are: `{src/,lib/}**` allows all that `src/**` does (bug 1225). A `!…` holds for what it does as
+/// written too, where a star in braces may match a dot before a name. So it has one pair of braces at the most, between two slashes
+/// and with plain names in it: those match as written what they do by themselves, and all of them are known or none is. In a `!…` a
+/// star may be beside letters too ([`starred`]): only of the glob that allows it is asked what it matches.
 fn read(glob: &str, negated: bool) -> Vec<Vec<String>> {
     let globs = globs_of_braces(glob).unwrap_or_default();
     let known = |one: &&String| {
@@ -71,7 +71,7 @@ fn read(glob: &str, negated: bool) -> Vec<Vec<String>> {
     };
     let read: Vec<&String> = globs.iter().filter(known).collect();
     let has_braces = globs != [glob];
-    if negated && (read.len() < globs.len() || (has_braces && !has_plain_braces(glob))) {
+    if negated && has_braces && !has_plain_braces(glob) {
         return Vec::new();
     }
     let names = |one: &String| one.split('/').map(str::to_string).collect();
