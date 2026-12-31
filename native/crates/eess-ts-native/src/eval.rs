@@ -850,10 +850,11 @@ pub(crate) fn targets(globs: &[String]) -> Result<Vec<Target>, String> {
     globs.iter().map(|g| Target::import(g)).collect()
 }
 
-/// An import target's glob (finding 6139), and what of it names a module (bug 1279).
+/// An import target's glob (finding 6139), and what of it names a module (bug 1279) or the folder of a package (bug 1281).
 pub struct Target {
     glob: eess_kernel::path_universe::PathGlob,
     modules: crate::node_names::Modules,
+    folders: crate::package_names::Folders,
 }
 
 impl Target {
@@ -862,6 +863,7 @@ impl Target {
         Ok(Target {
             glob: eess_kernel::path_universe::PathGlob::import(glob)?,
             modules: crate::node_names::Modules::of(eess_kernel::glob::negation(glob).0)?,
+            folders: crate::package_names::Folders::of(eess_kernel::glob::negation(glob).0)?,
         })
     }
     /// Whether it holds for an import that is written `text` and leads to no file.
@@ -2031,7 +2033,8 @@ impl Context<'_> {
     /// importing module's root and from the repository's, whether or not that is a source file (`./a.css`,
     /// bug 1189); and its specifier unless that is the path of one. One with a query or a fragment is a path
     /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168). A module of Node's own
-    /// has two ([`ModuleEdge::other_name`]).
+    /// has two ([`ModuleEdge::other_name`]). A package has one more, by its folder, that [`Context::target`] asks of the globs that
+    /// name such a folder ([`ModuleEdge::by_folder`]).
     fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
         use eess_kernel::path_universe::name_under;
         let leads_to = edge.path();
@@ -2073,14 +2076,25 @@ impl Context<'_> {
             other,
             leads_to,
         } = self.import_names(file, edge);
+        let folders_named = globs.iter().any(|g| !g.folders.is_empty());
+        let by_folder = folders_named.then(|| edge.by_folder()).flatten();
+        let by_folder = by_folder.as_deref();
         let by = globs
             .iter()
             .filter_map(|g| {
                 let ours = |first: &_| self.world.begins_a_path(first);
                 let other = other.filter(|name| g.modules.hold(name, ours));
-                g.glob.target(leads_to, specifier.into_iter().chain(other))
+                let texts = specifier.into_iter().chain(other);
+                let by = g.glob.target(leads_to, texts.clone());
+                let Some(folder) = by_folder.filter(|name| g.folders.hold(name)) else {
+                    return by.map(|by| (false, by));
+                };
+                // One that holds by another name too is told by that, as it was before: a baseline knows a finding by its text.
+                let or_by_folder = g.glob.target(leads_to, texts.chain([folder]))?;
+                Some(by.map_or((true, or_by_folder), |by| (false, by)))
             })
-            .min()?;
+            .min()?
+            .1;
         let (path, from_root) = leads_to.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(
             match by {
