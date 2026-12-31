@@ -973,7 +973,6 @@ impl Seeking<'_, '_, '_> {
         if alone || !own.is_empty() {
             let ours = leads.defined.iter().map(|name| (file, name.clone()));
             said.ours.extend(ours);
-            said.other |= leads.value;
         }
         said.other |= leads.rest && !alone;
         if leads.value && (alone || !own.is_empty()) {

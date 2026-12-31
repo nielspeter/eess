@@ -1595,7 +1595,6 @@ ROWS = [
     ("ours: what a class of the project's own holds is not asked", WALK_OF_NAMES, "self.left(goal, part).or(nothing)", "self.left(goal, part)"),
     ("ours: a class that does not hold the name is passed over", WALK_OF_NAMES, "other: before.other || ours.len() < before.ours.len(),", "other: before.other,"),
     ("ours: a definition that nothing else gives is anything", WALK_OF_NAMES, "let alone = is_ours\n", "let alone = false && is_ours\n"),
-    ("ours: a value beside a definition is nothing", WALK_OF_NAMES, "            said.other |= leads.value;\n", ""),
     ("ours: a definition beside an alias of the name is what the name may be", WALK_OF_NAMES, "is_ours && way.to.is_its_own() && way.stand == Stand::SURE", "is_ours && way.to.is_its_own() && !way.stand.doubted"),
     ("ours: what an import overrules is what the name may be", WALK_OF_NAMES, "        if stand.counts {\n            self.ours", "        if true {\n            self.ours"),
     ("ours: what no source says is none of the names for certain", MEANT, "untold |= said.module || !is_told || ", "untold |= said.module || "),
