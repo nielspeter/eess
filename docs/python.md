@@ -1669,7 +1669,7 @@ Architecture Violation [1 of 3]
 
 "Every route asks for a login." First look at how your project asks. **A login that a parameter or the router asks for is no decorator**: FastAPI's `Depends(…)` and `dependencies=[…]`, a blueprint's `before_request`. A rule on decorators is red there over right code. Test it through the framework's own route table instead: one test that goes over `app.routes` (in Flask over `app.url_map`) and calls each without a login.
 
-Where the login is a decorator, `have_decorator` keeps the functions that have it, and eess-py has no word yet for "must have it". A function of your own asks:
+Where the login is a decorator, `have_decorator` keeps the functions that have it, and eess-py has no word yet for "must have it". A function of your own asks. In this shop `web/fakes.py` holds another `login_required`, for the tests, which hands the view back as it is:
 
 ```python
 # web/orders.py
@@ -1717,12 +1717,6 @@ def totals(): ...
 
 
 def as_text(order): ...
-```
-
-```python
-# web/fakes.py
-def login_required(view):
-    return view
 ```
 
 ```python
@@ -1793,7 +1787,7 @@ It goes by the last name of each decorator, as the file writes it:
 
 | the route has                                                             | the rule   |                           |
 | ------------------------------------------------------------------------- | ---------- | ------------------------- |
-| `@login_required`, `@flask_login.login_required`, `@login_required(…)`    | passes     | right                     |
+| `@login_required` or `@flask_login.login_required`, called or not         | passes     | right                     |
 | no login                                                                  | finds      | right                     |
 | the login above it (`totals`): Flask registers the function without one   | finds      | right                     |
 | the login under another name (`late`), or one with no name (`@guards[0]`) | finds      | wrong, and you see it     |

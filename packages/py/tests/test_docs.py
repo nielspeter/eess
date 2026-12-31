@@ -114,7 +114,8 @@ def test_the_rule_that_asks_for_a_decorator_finds_the_lines_the_page_marks_and_p
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     here = files_of(part("Ask that a function has a decorator"))
-    write(tmp_path, here)
+    # `web/fakes.py` is as the page says it: it hands the view back as it is.
+    write(tmp_path, {**here, "web/fakes.py": "def login_required(view):\n    return view\n"})
     monkeypatch.chdir(tmp_path)
     orders = here["web/orders.py"]
     marked = [at for at, line in enumerate(orders.splitlines(), 1) if FOUND.search(line)]
