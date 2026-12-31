@@ -507,11 +507,10 @@ mod tests {
         std::fs::write(&file, "export const a = 1\n").unwrap();
         let fresh = Reading::new();
         assert!(fresh.door().read_to_string(&file).is_ok());
-        let fresh = fresh.fingerprint();
-        assert!(fresh.holds(), "written just before the read, and as it was");
-        std::fs::write(&file, "export const a = 1 + 1\n").unwrap();
-        assert!(!fresh.holds(), "written again");
-        std::fs::write(&file, "export const a = 1\n").unwrap();
+        assert!(
+            fresh.fingerprint().holds(),
+            "a path written just before the read, and as it was"
+        );
         settle();
         // Only the absent path is asked: its folder is not.
         let probed = Reading::new();

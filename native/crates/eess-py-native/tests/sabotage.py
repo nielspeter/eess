@@ -227,7 +227,7 @@ ROWS = [
     ("derived: a listing asked as what the folder is", DERIVED, 'Some("listed") => Seen::Listed,', 'Some("listed") => Seen::Follow,'),
     ("derived: a path read from the engine's own folder", DERIVED, "let path: PathBuf = cwd.join(parts[0].as_str().ok_or_else(not_one)?);", "let path: PathBuf = PathBuf::from(parts[0].as_str().ok_or_else(not_one)?);"),
     ("door: what a host saw kept without the racily-clean rule", DOOR, "|(_, known): &(&Asked, &Known)| !known.asked.is_empty();", "|_: &(&Asked, &Known)| true;"),
-    ("door: a host's two stamps of one path not compared", DOOR, "        let torn = first.stamp != stamp;", "        let torn = false;"),
+    ("door: a host's two stamps of one path not compared", DOOR, "            self.torn |= first.stamp != stamp;\n", "            let _ = first;\n"),
     ("door: a host's stamp of a folder kept with its times", DOOR, "            let stamp = stamp.map(|stamp| asked.seen(stamp));", "            let stamp = stamp;"),
     ("door: a host's path asked of itself asked through its link", DOOR, "            Seen::Unfollowed => How::Unfollowed,", "            Seen::Unfollowed => How::Follow,"),
     ("door: a file whose beginning was read is not recorded", DOOR, "        self.0.ask(path, How::Follow, Question::Begins(bytes), read)", "        read(path)"),

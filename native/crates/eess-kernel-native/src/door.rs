@@ -200,12 +200,15 @@ impl Kept {
 
     /// The path is recorded with `stamp` where it was not before. One that was is as it was then, or the read met a change.
     fn stamped(&mut self, asked: &Asked, stamp: Option<Stamp>) {
-        let first = self.asked.entry(asked.clone()).or_insert_with(|| Known {
-            stamp: stamp.clone(),
+        if let Some(first) = self.asked.get(asked) {
+            self.torn |= first.stamp != stamp;
+            return;
+        }
+        let known = Known {
+            stamp,
             asked: Vec::new(),
-        });
-        let torn = first.stamp != stamp;
-        self.torn |= torn;
+        };
+        self.asked.insert(asked.clone(), known);
     }
 
     /// `question` is asked of a path that is recorded: whether its answer is to be recorded too.
