@@ -2434,8 +2434,8 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--test", "pool_started"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
-    if broken == DOOR:
-        # The kernel's own tests of the door first: they hold most of its rows, and end in seconds.
+    if broken in (DOOR, DERIVED):
+        # The kernel's own tests of the two first: they hold nearly all of their rows and end in seconds, and the laws take minutes.
         door = subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "door::", "derived::"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
