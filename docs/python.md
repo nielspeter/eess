@@ -1477,6 +1477,121 @@ Architecture Violation [1 of 1]
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (50ms)
 ```
 
+### A call that a function of one kind may not make
+
+"No `async` function reads the store": a call that waits stops every other task of the event loop with it. For the calls that Python and its known libraries make so, take ruff and not a rule of your own: its [`ASYNC` rules](https://docs.astral.sh/ruff/rules/#flake8-async-async) know `time.sleep`, `requests`, `subprocess` and `open`, under another name too. What ruff cannot know is a function of your own project that waits, such as `store.fetch` here:
+
+```python
+# app/pages.py
+import asyncio
+
+from app.db import store
+from app.db import store as items
+
+
+async def direct():
+    return store.fetch("clerk", "select 1")  # found
+
+
+async def by_another_name():
+    return items.fetch("clerk", "select 1")  # found
+
+
+async def in_a_list():
+    return [store.fetch("clerk", each) for each in ("select 1", "select 2")]  # found
+
+
+def not_async():
+    return store.fetch("clerk", "select 1")
+
+
+async def in_a_thread():
+    def work():
+        return store.fetch("clerk", "select 1")
+
+    return await asyncio.to_thread(work)
+
+
+async def in_a_thread_by_a_lambda():
+    return await asyncio.to_thread(lambda: store.fetch("clerk", "select 1"))
+
+
+async def by_a_default(rows=store.fetch("clerk", "select 1")):
+    return rows
+
+
+async def called_in_place():
+    def work():
+        return store.fetch("clerk", "select 1")  # not seen
+
+    return work()
+
+
+async def through_another():
+    return not_async()  # not seen
+```
+
+eess-py says which function each call is of, and Python's own `ast` says which function the call stands in:
+
+```python
+# async_rules.py
+import ast
+from functools import cache
+from pathlib import Path
+
+from eess_py import Call, calls, define_condition, each, project
+
+
+@cache
+def functions_of(file: str) -> list[ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda]:
+    tree = ast.parse(Path(file).read_bytes())
+    return [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda)]
+
+
+def is_in_no_async_function(call: Call) -> bool:
+    innermost = None
+    for function in functions_of(call.file):  # an outer one before those in it
+        body = function.body if isinstance(function.body, list) else [function.body]
+        if body[0].lineno <= call.line <= (body[-1].end_lineno or 0):
+            innermost = function
+    return not isinstance(innermost, ast.AsyncFunctionDef)
+
+
+RULES = [
+    calls(project()).that().call("app.db.store.fetch")
+    .should().satisfy(define_condition("be made by no async function", each(is_in_no_async_function, "is made by an async function")))
+    .rule(id="store/not-in-async", because="the store waits for the database, and every task of the loop with it"),
+]
+```
+
+```sh
+eess check async_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: store/not-in-async — calls that call 'app.db.store.fetch' should be made by no async function
+
+  is made by an async function
+  app/pages.py:9 — store.fetch
+…
+  is made by an async function
+  app/pages.py:13 — items.fetch
+…
+  is made by an async function
+  app/pages.py:17 — store.fetch
+…
+```
+
+- **A call belongs to the innermost function whose body it stands in.** So a function that is handed to a thread is right, and one that is called where it stands is not seen, as ruff does not see it either. A parameter's default is made when the module is read, and by no `async` function.
+- **What a function does through another one is not seen**, by this rule or by ruff: `through_another` waits for the store as `direct` does.
+- **It goes by lines.** Two functions on one line are not told apart.
+- **Ask for another kind in the last line:** the function's `name`, its `decorator_list`, or whether `innermost` is `None`, for a call that no function makes.
+- **A call whose name eess-py cannot settle is a finding**, as in every rule. eess-py asks that first, and your function is not asked about such a call.
+
+**Do not write a duty this way.** "Every page calls `authorize`" looks like the same rule turned round: take the findings of a rule over `calls`, and ask of each page whether one of them stands in it. But a call that eess-py cannot settle is among these findings too, so a page whose only call may be another `authorize` counts as one that has it, and the rule passes. eess-py has no word for such a duty yet.
+
 ### Classes
 
 `classes(p)` is each `class` statement of your files, one in another class or in a function too. `have_name_matching` takes `pattern("…")`, a regular expression, and asks it of the class's own name, so a kind of class can be held to its folder:
