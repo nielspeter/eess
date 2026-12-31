@@ -2341,6 +2341,17 @@ struct Counted {
     words: Option<String>,
 }
 
+impl Counted {
+    /// So many examined, by a rule whose words judging it does not make.
+    fn of(examined: usize, declared_empty: bool) -> Counted {
+        Counted {
+            examined: Some(examined),
+            declared_empty,
+            words: None,
+        }
+    }
+}
+
 /// The subjects a selection matches, as a finding about each would name it and as a key reads it.
 fn subjects_of(
     rule: &Rule,
