@@ -156,7 +156,8 @@ of every file for an absolute glob. A project built in memory from
 **A `!` negates over all the names.** `'!g'` holds for a path where `g` matches none of its
 names, so `resideInFolder('!src/**')` selects no file in or under `src/`, wherever the
 checkout sits. An import target (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`)
-is named the same way: the path it leads to by these names, and a bare specifier as written. A
+is named the same way: the path it leads to by these names, and a bare specifier as written. (A package
+has one more name, [by its folder](/modules#a-package-by-its-folder), for a glob that names `node_modules`.) A
 stylesheet, an image or a file that is gone has such a path too: in `src/ui/button.ts`,
 `import './button.css'` leads to `src/ui/button.css`, which `'**/*.css'` and `'src/ui/**'` match.
 
