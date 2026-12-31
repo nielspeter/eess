@@ -15,9 +15,7 @@ npm install -D @nielspeter/eess-md
 ```typescript
 import { corpus, links, pointers } from '@nielspeter/eess-md'
 
-// `frozen` names the folders that hold history; nothing is frozen unless named
-// (historical: links still checked, pointers not)
-const c = corpus({ roots: ['docs/**'], frozen: ['**/completed/**', '**/archived/**'] })
+const c = corpus({ roots: ['docs/**'] })
 
 // markdown-to-markdown links resolve
 links(c).that().areInternal().should().resolve().check()
@@ -25,6 +23,10 @@ links(c).that().areInternal().should().resolve().check()
 // `path:line` code pointers ground against real files
 pointers(c).that().areLive().should().resolve().check()
 ```
+
+A folder that holds history is named in `frozen`, and nothing is frozen unless named:
+`corpus({ roots: ['docs/**'], frozen: ['**/completed/**'] })`. Its links are still checked, its pointers
+are not. A name that marks no document is refused, so name the folders that you have.
 
 ## What did the corpus actually load?
 
