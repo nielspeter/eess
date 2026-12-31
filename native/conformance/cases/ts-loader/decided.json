@@ -18,36 +18,44 @@
      "sha256": "6d8c4dc8c0ba16f8ba19c35cfaa8d2b1d81ace73d96ef65f10c6f2ad535648d0"
     }
    },
-   "classic-amd-allow-js-jsx · check · loader/classic-targets": {
-    "record": "bug 1189",
-    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+   "bundler-type-roots · check · loader/type-root-targets": {
+    "record": "bug 1281",
+    "cause": "bug 1281: intended, a difference from stock: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `nmjs`, which has JavaScript alone. Every finding of stock is there",
     "answer": {
-     "count": 14,
-     "sha256": "c4e7958d9659e0c8f0890bcb007067e552f96bd56abecf31b6d06e6bdaf53980"
+     "count": 9,
+     "sha256": "c498a8440ba0546e25f1f65030701245b738b44a772768b3b8b42eddfb8b0bc7"
+    }
+   },
+   "classic-amd-allow-js-jsx · check · loader/classic-targets": {
+    "record": "bug 1281",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. And bug 1281: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `pkg`, for `classic` looks there for no types. Every finding of stock is there",
+    "answer": {
+     "count": 15,
+     "sha256": "3fd3464c4c0a6ca64fc9b389983a75e42981de21bfd6bb5dc8af1e33cefd426b"
     }
    },
    "classic-implied-by-module · check · loader/classic-targets": {
-    "record": "bug 1189",
-    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "record": "bug 1281",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. And bug 1281: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `pkg`, for `classic` looks there for no types. Every finding of stock is there",
     "answer": {
-     "count": 14,
-     "sha256": "912eb772944bad6e9589f4d7f9b180b4321509c7e7d862038b3b7fd9e4fa7f43"
+     "count": 15,
+     "sha256": "f698f3a05993028f6f09cd9a607abf8099274c8229b3fc50dec80eee8b653ee5"
     }
    },
    "classic-implied-by-target · check · loader/classic-targets": {
-    "record": "bug 1189",
-    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "record": "bug 1281",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. And bug 1281: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `pkg`, for `classic` looks there for no types. Every finding of stock is there",
     "answer": {
-     "count": 14,
-     "sha256": "912eb772944bad6e9589f4d7f9b180b4321509c7e7d862038b3b7fd9e4fa7f43"
+     "count": 15,
+     "sha256": "f698f3a05993028f6f09cd9a607abf8099274c8229b3fc50dec80eee8b653ee5"
     }
    },
    "classic-module-none-json · check · loader/classic-targets": {
-    "record": "bug 1189",
-    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "record": "bug 1281",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. And bug 1281: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `pkg`, for `classic` looks there for no types. Every finding of stock is there",
     "answer": {
-     "count": 14,
-     "sha256": "912eb772944bad6e9589f4d7f9b180b4321509c7e7d862038b3b7fd9e4fa7f43"
+     "count": 15,
+     "sha256": "f698f3a05993028f6f09cd9a607abf8099274c8229b3fc50dec80eee8b653ee5"
     }
    },
    "classic-other-extensions · check · loader/other-extension-targets": {
@@ -67,11 +75,11 @@
     }
    },
    "classic-written-allow-js · check · loader/classic-targets": {
-    "record": "bug 1189",
-    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "record": "bug 1281",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. And bug 1281: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `pkg`, for `classic` looks there for no types. Every finding of stock is there",
     "answer": {
-     "count": 14,
-     "sha256": "c4e7958d9659e0c8f0890bcb007067e552f96bd56abecf31b6d06e6bdaf53980"
+     "count": 15,
+     "sha256": "3fd3464c4c0a6ca64fc9b389983a75e42981de21bfd6bb5dc8af1e33cefd426b"
     }
    },
    "commonjs-case-clauses-and-import-meta · check · loader/unused-exports": {
@@ -170,12 +178,36 @@
      "sha256": "6d8c4dc8c0ba16f8ba19c35cfaa8d2b1d81ace73d96ef65f10c6f2ad535648d0"
     }
    },
+   "node10-reads-no-exports · check · loader/own-name-targets": {
+    "record": "bug 1281",
+    "cause": "bug 1281: intended, a difference from stock: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `pexp`, whose types are in `exports` alone, which `node10` does not read; twice, as an import and as `typeof import()`. Every finding of stock is there",
+    "answer": {
+     "count": 6,
+     "sha256": "6f766828584d8c4302359f7dc3029839f45b688e6ad7f84d74c6c81974a27c08"
+    }
+   },
    "node10-typescript-first · check · loader/any-targets": {
     "record": "bug 1189",
     "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
     "answer": {
      "count": 4,
      "sha256": "a3b8f625c490b41608da820bb444de67fc045bb4b9df9c8a1e01f5d6d2c3257f"
+    }
+   },
+   "nodenext-import-call-forms · check · loader/package-targets": {
+    "record": "bug 1281",
+    "cause": "bug 1281: intended, a difference from stock: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `nmjs` and `pjsonly`, which have JavaScript alone, `psub/sub`, written without its ending, `pmod`, whose main file an `import()` does not find so, and `pexp/nosuch`, which the package's `exports` do not have. Every finding of stock is there",
+    "answer": {
+     "count": 21,
+     "sha256": "1a975bfcbdaf9ab2327bef7738582aea9962aa8fad8411cb62592262a4ab29d3"
+    }
+   },
+   "nodenext-import-call-type-roots · check · loader/type-root-targets": {
+    "record": "bug 1281",
+    "cause": "bug 1281: intended, a difference from stock: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `nmjs`, which has JavaScript alone. Every finding of stock is there",
+    "answer": {
+     "count": 3,
+     "sha256": "9c48973b9b225ae95854a60d7484d5f93173ffef0f6664d46dedb2e0bfacdbae"
     }
    },
    "nodenext-module-files · check · loader/files": {
@@ -232,6 +264,22 @@
     "answer": {
      "count": 13,
      "sha256": "a38c3e0e51e5fa5efba17bf860eb866446c0638fee9bff0d61cbd6924cc6e66d"
+    }
+   },
+   "nodenext-type-roots · check · loader/type-root-targets": {
+    "record": "bug 1281",
+    "cause": "bug 1281: intended, a difference from stock: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `nmjs`, which has JavaScript alone. Every finding of stock is there",
+    "answer": {
+     "count": 9,
+     "sha256": "c498a8440ba0546e25f1f65030701245b738b44a772768b3b8b42eddfb8b0bc7"
+    }
+   },
+   "own-name-cached-answer-not-taken · check · loader/own-name-targets": {
+    "record": "bug 1281",
+    "cause": "bug 1281: intended, a difference from stock: an import of a package that is installed in `node_modules` and that TypeScript gives no file is found by a glob that names that folder: `selfpkg/x` from `q/main.ts`, which is in no package of that name. From `p`, the package `selfpkg` itself, it is that package's own, and is not found. Every finding of stock is there",
+    "answer": {
+     "count": 1,
+     "sha256": "8fe3f361e9ab585a7da47e0d20650305e65314b646c6e4873c8bb76371bcb089"
     }
    },
    "own-name-past-its-exports-nodenext · check · loader/own-name-targets": {

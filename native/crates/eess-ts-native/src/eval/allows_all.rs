@@ -15,6 +15,7 @@
 use std::collections::HashSet;
 
 use eess_kernel::glob::negation;
+use eess_kernel::glob_syntax::globs_of_braces;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::bare_folder::{as_folder, as_folder_of_importers, as_scope, meets_importer};
@@ -48,42 +49,49 @@ fn starred(name: &str) -> bool {
     !name.contains("**") && !name.starts_with('.') && plain(&name.replace('*', "x"))
 }
 
-/// The names between the slashes of `glob`, or of each glob that its braces make of it. Nothing is made of a glob that is not
-/// among those that are let in here, and nothing is told by it.
+/// The names between the slashes of `glob`, or of each glob that its braces make of it, which is no more than they stand for.
 ///
-/// Between two slashes those have a plain name, `*` or `**`, or a pair of braces, one in the glob, with plain names in it. A `/`
-/// before it all is an absolute path's. It is a list of what is known, for each letter has a meaning of its own beside another: a
-/// star after a brace crosses no slash, `{src/,lib/}**`, and one inside a brace may match a dot before a name. In a `!…` a star may
-/// be beside letters too ([`starred`]): only of the glob that allows it is asked what it matches.
+/// Between two slashes those have a plain name, `*` or `**`. A `/` before it all is an absolute path's. It is a list of what is known,
+/// for each letter has a meaning of its own beside another, and nothing is told by a glob that is not among those let in here.
+///
+/// A glob holds for what each of those that its braces make holds for by itself, so one that is `negated` false is read by those that
+/// are known, whatever the others are: `{src/,lib/}**` allows all that `src/**` does (bug 1225). A `!…` holds for what it does as
+/// written too, where a star in braces may match a dot before a name. So it has one pair of braces at the most, between two slashes
+/// and with plain names in it: those match as written what they do by themselves, and all of them are known or none is. In a `!…` a
+/// star may be beside letters too ([`starred`]): only of the glob that allows it is asked what it matches.
 fn read(glob: &str, negated: bool) -> Vec<Vec<String>> {
-    let braces = glob.split_once('{').and_then(|(before, rest)| {
-        let (parts, after) = rest.split_once('}')?;
-        let whole = (before.is_empty() || before.ends_with('/'))
-            && (after.is_empty() || after.starts_with('/'));
-        // With a brace before it `C:/p` is no absolute path.
-        let known = |part: &str| !part.contains(':') && part.split('/').all(plain);
-        let made = || {
-            parts
-                .split(',')
-                .map(|part| format!("{before}{part}{after}"))
-        };
-        (whole && parts.contains(',') && parts.split(',').all(known)).then(|| made().collect())
-    });
-    let globs: Vec<String> = braces.unwrap_or_else(|| vec![glob.to_string()]);
-    let known = |(at, name): (usize, &str)| {
-        plain(name)
-            || matches!(name, "*" | "**")
-            || (negated && starred(name))
-            || (at == 0 && glob.starts_with('/'))
+    let globs = globs_of_braces(glob).unwrap_or_default();
+    let known = |one: &&String| {
+        one.split('/').enumerate().all(|(at, name)| {
+            plain(name)
+                || matches!(name, "*" | "**")
+                || (negated && starred(name))
+                || (at == 0 && one.starts_with('/'))
+        })
     };
-    if !globs
-        .iter()
-        .all(|one| one.split('/').enumerate().all(known))
-    {
+    let read: Vec<&String> = globs.iter().filter(known).collect();
+    let has_braces = globs != [glob];
+    if negated && has_braces && !has_plain_braces(glob) {
         return Vec::new();
     }
     let names = |one: &String| one.split('/').map(str::to_string).collect();
-    globs.iter().map(names).collect()
+    read.into_iter().map(names).collect()
+}
+
+/// Whether `glob` has one pair of braces, between two slashes, with plain names in it.
+fn has_plain_braces(glob: &str) -> bool {
+    let braces = glob.split_once('{').and_then(|(before, rest)| {
+        let (parts, after) = rest.split_once('}')?;
+        Some((before, parts, after))
+    });
+    braces.is_some_and(|(before, parts, after)| {
+        // With a brace before it `C:/p` is no absolute path.
+        let known = |part: &str| !part.contains(':') && part.split('/').all(plain);
+        (before.is_empty() || before.ends_with('/'))
+            && (after.is_empty() || after.starts_with('/'))
+            && !after.contains('{')
+            && parts.split(',').all(known)
+    })
 }
 
 /// Whether `glob` matches each name that `of` does: it closes in `/**`, and `of` goes on from what stands before that. No star

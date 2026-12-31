@@ -745,6 +745,11 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if rule.queried {
         return Vec::new();
     }
+    // One of the globs that a selector's braces make can never match, whatever the others select (eess bug 1225).
+    let found = crate::vacuity::at_fault_in_braces(&rule.trees);
+    if !found.is_empty() {
+        return dead(rule, found);
+    }
     let ground = context.world.ground();
     // A selector glob that can never match: the rule has no subjects, and the finding names the
     // glob and why.

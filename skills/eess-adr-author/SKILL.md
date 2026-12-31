@@ -75,7 +75,7 @@ modules(p)
   .that()
   .resideInFolder('**/packages/*/src/**')
   .should()
-  .notImportFrom('**/node_modules/typescript/**')
+  .notImportFrom('typescript/**')
   .rule({ id: 'adrNNN-no-raw-ts' })
 
 // Body/hygiene via a condition: "no `as` casts, no eval, no console in source"

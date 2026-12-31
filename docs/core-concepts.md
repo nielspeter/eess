@@ -156,7 +156,8 @@ of every file for an absolute glob. A project built in memory from
 **A `!` negates over all the names.** `'!g'` holds for a path where `g` matches none of its
 names, so `resideInFolder('!src/**')` selects no file in or under `src/`, wherever the
 checkout sits. An import target (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`)
-is named the same way: the path it leads to by these names, and a bare specifier as written. A
+is named the same way: the path it leads to by these names, and a bare specifier as written. (A package
+has one more name, [by its folder](/modules#a-package-by-its-folder), for a glob that names `node_modules`.) A
 stylesheet, an image or a file that is gone has such a path too: in `src/ui/button.ts`,
 `import './button.css'` leads to `src/ui/button.css`, which `'**/*.css'` and `'src/ui/**'` match.
 
@@ -224,6 +225,26 @@ dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name
 literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,
 where the dot is ordinary text. A dot-segment in the path the project sits under (a worktree
 manager's layout, a cache directory, some CI workspaces) decides nothing: it is no name.
+
+### Several globs in braces
+
+Braces with a comma in them write several globs as one, and the glob finds what each of them finds by itself:
+
+| glob                         | is                                     |
+| ---------------------------- | -------------------------------------- |
+| `'src/{infra,old}/**'`       | `'src/infra/**'` and `'src/old/**'`    |
+| `'{src/infra/**,**/old/**}'` | `'src/infra/**'` and `'**/old/**'`     |
+| `'{zod/**,pg/**}'`           | `'zod/**'` and `'pg/**'`, in an import |
+
+So each may begin in its own way: with a name, with `**/`, or as an absolute path. With a `!` before the
+braces the glob finds what none of them does.
+
+One whose text can match no path in any project, as `'./src/old/**'` in `'{src/infra/**,./src/old/**}'`, fails
+a selection, `inFolder()` of a detector and `strictBoundaries()`, as it does by itself. One that names a folder
+that is not there is not told where another finds something.
+
+Braces may stand in braces, and one glob may make 256 so: one that makes more is refused with their number.
+`{a}` is a name, as no comma is in it, and `{1..3}` is `1`, `2` or `3`.
 
 ### Which files a folder glob selects
 

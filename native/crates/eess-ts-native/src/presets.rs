@@ -1247,8 +1247,9 @@ impl<'c> Expander<'c, '_> {
             "strictBoundaries discovers its boundaries in the project, which was not loaded",
         )?;
         let matcher = Discovery::new(project, crate::eval::folder_glob(folders)?);
+        let at_fault = folders_at_fault(folders);
         let mut boundaries: Vec<String> = Vec::new();
-        for file in &project.files {
+        for file in project.files.iter().filter(|_| at_fault.is_empty()) {
             let dir = match file.path.rfind('/') {
                 Some(i) if i + 1 < file.path.len() => &file.path[..i],
                 _ => file.path.as_str(),
@@ -1271,12 +1272,17 @@ impl<'c> Expander<'c, '_> {
             .iter()
             .map(|dir| crate::misread::as_glob(dir))
             .collect();
+        let sought = if at_fault.is_empty() {
+            folders.to_string()
+        } else {
+            at_fault.join("', '")
+        };
         let mut out = Self::assert_discovered(
             !boundaries.is_empty(),
             "preset/boundaries/discovery",
-            folders,
+            &sought,
             &format!(
-                "Boundary discovery tried '{folders}' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it)."
+                "Boundary discovery tried '{sought}' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it)."
             ),
         );
         for glob in &shared {
@@ -1417,6 +1423,13 @@ impl<'c> Expander<'c, '_> {
         out.append(&mut self.built);
         Ok(out)
     }
+}
+
+/// The globs in the braces of `strictBoundaries`' `folders` that can match no folder. With one of them it finds none, as it does
+/// of that one by itself, for a boundary would be left out and nothing would say so (eess bug 1225).
+pub(crate) fn folders_at_fault(folders: &str) -> Vec<String> {
+    let at_fault = crate::vacuity::halves_at_fault(folders, crate::vacuity::Kind::ParentDir);
+    at_fault.into_iter().map(|(half, _)| half).collect()
 }
 
 /// `matchesPath(pathGlobMatcher(glob), sourceFile, path, p.tsConfigPath)` (core/project-relative.ts):

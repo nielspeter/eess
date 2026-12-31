@@ -59,12 +59,7 @@ describe('The Dependency Rule', () => {
 
 describe('Domain Layer', () => {
   it('no framework imports in domain', () => {
-    modules(p)
-      .that()
-      .resideInFolder('**/domain/**')
-      .should()
-      .notImportFrom('**/node_modules/express/**')
-      .check()
+    modules(p).that().resideInFolder('**/domain/**').should().notImportFrom('express/**').check()
   })
 
   it('entities must be exported', () => {

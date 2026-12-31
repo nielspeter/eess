@@ -132,7 +132,7 @@ pub(super) fn package<Fs: FileSystem + 'static>(
 
 /// `@types/<name>` of a package name, a scoped one mangled (`@scope/name` is `scope__name`), with
 /// its subpath.
-fn types_name(specifier: &str) -> String {
+pub(super) fn types_name(specifier: &str) -> String {
     let mangled = match specifier.strip_prefix('@') {
         Some(scoped) => scoped.replacen('/', "__", 1),
         None => specifier.to_string(),
@@ -197,7 +197,7 @@ fn nearest_package<Fs: FileSystem + 'static>(
 }
 
 /// The package a bare name names: its first segment, or its first two where it is scoped.
-fn package_name(specifier: &str) -> &str {
+pub(super) fn package_name(specifier: &str) -> &str {
     let segments = if specifier.starts_with('@') { 2 } else { 1 };
     match specifier.match_indices('/').nth(segments - 1) {
         Some((at, _)) => &specifier[..at],

@@ -7,14 +7,14 @@
 use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashSet};
 
-use eess_kernel::glob::{expand, negation};
-use eess_kernel::glob_syntax::{dead_halves, halves_of_the_first_name};
+use eess_kernel::glob::negation;
+use eess_kernel::glob_syntax::{dead_halves, globs_of_braces, halves_of_the_first_name};
 use eess_kernel::missing::{folder_met, near};
 use eess_kernel::words::TYPESCRIPT;
 use serde_json::{Value, json};
 
 use super::{Context, Rule, Target, bare_folder, missing};
-use crate::vacuity::{Kind, is_left_out};
+use crate::vacuity::is_left_out;
 
 /// A glob that a rule forbids an import by.
 pub struct Forbidden {
@@ -81,6 +81,8 @@ pub enum Met {
     Disk(String),
     /// None of these, and it is no question: why.
     NotAsked(&'static str),
+    /// It is by the folder of a package that is not installed: the same by the package's name.
+    NotInstalled(String),
     /// It is not known, for the disk could not be read to the end: why.
     Unknown(String),
     /// None of these.
@@ -96,6 +98,12 @@ impl Met {
             Met::Package(at) => ("package", Some(at)),
             Met::Disk(at) => ("disk", Some(at)),
             Met::NotAsked(why) => ("not-asked", Some(why)),
+            Met::NotInstalled(_) => (
+                "not-asked",
+                Some(
+                    "the folder of a package that is not installed: an import of it is found by its name alone",
+                ),
+            ),
             Met::Unknown(why) => ("not-determined", Some(why)),
             Met::Nothing => ("none", None),
         }
@@ -104,7 +112,7 @@ impl Met {
 
 /// A target with what is said of it.
 pub struct Said {
-    /// `{"glob", "ground", "at"}`: what a program reads of it.
+    /// `{"glob", "ground", "at"}`: what a program reads of it; `"write"`: a glob that finds what this one does not.
     pub entry: Value,
     /// What is wrong with it.
     pub dead: Vec<Dead>,
@@ -126,6 +134,8 @@ pub struct Targets<'c, 'p> {
     context: &'c Context<'p>,
     /// The packages that a file of the project may import, by name.
     packages: OnceCell<Vec<String>>,
+    /// Those in a `node_modules`, and whether each is installed there ([`bare_folder::in_modules`]).
+    in_modules: OnceCell<Vec<(String, bool)>>,
     /// Every name of what is there, in which a near one is looked for.
     names: OnceCell<BTreeSet<String>>,
 }
@@ -135,6 +145,7 @@ impl<'c, 'p> Targets<'c, 'p> {
         Targets {
             context,
             packages: OnceCell::new(),
+            in_modules: OnceCell::new(),
             names: OnceCell::new(),
         }
     }
@@ -142,7 +153,7 @@ impl<'c, 'p> Targets<'c, 'p> {
     /// What is said of `of`, one of what its rule `forbids`.
     ///
     /// # Errors
-    /// The glob is none.
+    /// The glob is none, or its braces make more than are read of one.
     pub fn ask(&self, of: &Forbidden, forbids: &[Forbidden]) -> Result<Said, String> {
         let entry = |ground: &str, at: Option<&str>| match at {
             Some(at) => json!({ "glob": of.glob, "ground": ground, "at": at }),
@@ -157,7 +168,8 @@ impl<'c, 'p> Targets<'c, 'p> {
         // What the rule finds of all that this glob would.
         let as_strict = |one: &&Forbidden| of.passes_types || !one.passes_types;
         let beside = forbids.iter().filter(as_strict);
-        let beside: Vec<String> = beside.flat_map(|one| expand(&one.glob)).collect();
+        let beside = beside.map(|one| globs_of_braces(&one.glob));
+        let beside: Vec<String> = beside.collect::<Result<Vec<_>, _>>()?.concat();
         let met = match self.meets(&of.glob) {
             Met::Nothing if self.is_written_beside(&of.glob, &beside) => {
                 Met::NotAsked("the rule forbids the same module in another ending, which is there")
@@ -184,26 +196,31 @@ impl<'c, 'p> Targets<'c, 'p> {
             }
         };
         let (ground, at) = met.named();
-        Ok(Said {
-            entry: entry(ground, at),
-            dead,
-        })
+        let mut entry = entry(ground, at);
+        if let Met::NotInstalled(by_name) = &met
+            && !beside.iter().any(|one| one == by_name)
+        {
+            entry["write"] = json!(by_name);
+        }
+        Ok(Said { entry, dead })
     }
 
     /// Whether something is there that `glob` finds.
     fn is_met(&self, glob: &str) -> bool {
-        !matches!(self.meets(glob), Met::Nothing | Met::NotAsked(_))
+        let met = self.meets(glob);
+        !matches!(met, Met::Nothing | Met::NotAsked(_) | Met::NotInstalled(_))
     }
 
     /// Whether `beside`, what the rule forbids, has a module that `glob` names in another ending, and it is there: `src/db.ts` for
     /// `src/db.js` and for `src/db`. A module that is written in each of its endings is told no more than braces are that have them
     /// all ([`dead_halves`]). A folder of the name is another thing, which the module does not stand for.
     fn is_written_beside(&self, glob: &str, beside: &[String]) -> bool {
-        expand(glob).iter().any(|one| {
+        let is_beside = |one: &String| {
             let mut beside = beside.iter();
             beside.any(|other| module_of(other) == module_of(one) && self.is_met(other))
                 && !self.is_met(&format!("{one}/**"))
-        })
+        };
+        globs_of_braces(glob).is_ok_and(|globs| globs.iter().any(is_beside))
     }
 
     /// What meets `glob`.
@@ -225,6 +242,13 @@ impl<'c, 'p> Targets<'c, 'p> {
             let met = unknown.or_else(|| each.iter().position(|met| *met != Met::Nothing));
             return met.map_or(Met::Nothing, |at| each.swap_remove(at));
         }
+        if let Some((by_name, there)) = self.by_a_folder(glob) {
+            return match there {
+                None => Met::NotInstalled(by_name.to_string()),
+                Some((_, false)) => Met::Nothing,
+                Some((_, true)) => Met::NotAsked(NOT_LOOKED_INTO),
+            };
+        }
         if missing::is_a_package(glob) {
             return Met::NotAsked("a package's name");
         }
@@ -243,7 +267,7 @@ impl<'c, 'p> Targets<'c, 'p> {
                 .all(|name| matches!(*name, "**" | "." | ""))
         };
         if left_out.is_some_and(by_itself) {
-            return Met::NotAsked("a folder that eess does not look into");
+            return Met::NotAsked(NOT_LOOKED_INTO);
         }
         // A ban on a package is never dead: it finds the package on the day that it comes. `moment/locale/**` is a path in one,
         // installed or not, `@acme/*` is each of a scope, and so is `scr/infra/**` to a reader that knows no folder of the name. One
@@ -277,24 +301,39 @@ impl<'c, 'p> Targets<'c, 'p> {
         }
     }
 
-    /// The package that `glob` meets: by its name or its folder in a `node_modules`, or by a path in it where the glob begins
-    /// with the package's name, in letters or in part.
+    /// Those in a `node_modules`.
+    fn in_modules(&self) -> &[(String, bool)] {
+        self.in_modules
+            .get_or_init(|| bare_folder::in_modules(self.context).collect())
+    }
+
+    /// `glob`, one of a package's folder, by the package's name, and the package of that name that is in a `node_modules`: an
+    /// installed one before a link to its source.
+    fn by_a_folder<'g>(&self, glob: &'g str) -> Option<(&'g str, Option<&(String, bool)>)> {
+        let by_name = crate::package_names::by_name(glob)?;
+        let first = Target::import(package_of(by_name)?).ok()?;
+        let named = self.in_modules().iter();
+        let named = named.filter(|(package, _)| first.finds(package));
+        Some((by_name, named.max_by_key(|(_, installed)| *installed)))
+    }
+
+    /// The package that `glob` meets: by its name, by a path in it where the glob begins with the package's name, in letters or in
+    /// part, or by its folder where it is installed (bug 1281).
     fn package(&self, glob: &str) -> Option<&str> {
         let whole = Target::import(glob).ok()?;
         let first = package_of(glob).and_then(|name| Target::import(name).ok());
-        let ground = self.context.world.ground();
-        let in_modules = ground.matcher(glob, Kind::Other);
-        let root = self.context.project.roots.first();
-        let root = root.map_or("", String::as_str);
         let packages = self.packages.get_or_init(|| {
             let of_node = crate::node_names::names().map(str::to_string);
             of_node.chain(bare_folder::packages(self.context)).collect()
         });
-        let packages = packages.iter().map(String::as_str);
-        packages.into_iter().find(|package| {
-            whole.finds(package)
-                || first.as_ref().is_some_and(|first| first.finds(package))
-                || in_modules(&format!("{root}/node_modules/{package}/package.json"))
+        let mut packages = packages.iter().map(String::as_str);
+        let by_name = packages.find(|package| {
+            whole.finds(package) || first.as_ref().is_some_and(|first| first.finds(package))
+        });
+        by_name.or_else(|| {
+            let mut installed = self.in_modules().iter().filter(|(_, installed)| *installed);
+            let (package, _) = installed.find(|(package, _)| whole.finds_in_modules(package))?;
+            Some(package)
         })
     }
 
@@ -351,7 +390,19 @@ impl<'c, 'p> Targets<'c, 'p> {
             true => (", which the rule forbids too,", format!("{this} can go")),
             false => ("", "write it".to_string()),
         };
-        let meant = if let Some(there) = &hidden {
+        let linked = self.by_a_folder(glob);
+        let linked = linked.and_then(|(by_name, there)| Some((by_name, &there?.0)));
+        let linked = linked.filter(|(by_name, _)| self.is_met(by_name));
+        let meant = if let Some((by_name, package)) = linked {
+            let there = format!(
+                " \"{package}\" is in a node_modules as a link to its source, and an import of it leads there"
+            );
+            if has(by_name) {
+                format!("{there}. The rule forbids \"{by_name}\" too: {this} can go.")
+            } else {
+                format!("{there}: write \"{by_name}\".")
+            }
+        } else if let Some(there) = &hidden {
             let (too, then) = or_go(&there.written);
             format!(
                 " A glob is read from the project's folder, and \"{}\"{too} reaches {}: if that is meant, {then}.",
@@ -397,6 +448,9 @@ impl<'c, 'p> Targets<'c, 'p> {
         Ok(dead(false, advice))
     }
 }
+
+/// Why a glob in a folder that the walk of the disk leaves out is not asked.
+const NOT_LOOKED_INTO: &str = "a folder that eess does not look into";
 
 /// What `glob` begins with that may be the name of a package, whole or in part, a scope with the name after it: `moment` of
 /// `moment/locale/**`, `eslint-*` of `eslint-*/lib/**`, `@acme/*` of `@acme/*/internal/**`.

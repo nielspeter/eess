@@ -114,11 +114,11 @@ const FORMS: [string, string[]][] = [
   ['!node:events', but('events-bare', 'events-node')],
   // Each half of its braces by itself
   ['{fs,events}', ['events-bare', 'events-node', 'fs-bare', 'fs-node']],
-  ['{fs,**/events/**}', ['events-own', 'fs-bare', 'fs-node']],
-  ['{**/crypto,{fs,./events}}', ['fs-bare', 'fs-node']],
+  ['{fs,**/events/**}', ['events-bare', 'events-own', 'fs-bare', 'fs-node']],
+  ['{**/crypto,{fs,./events}}', ['crypto-bare', 'events-bare', 'fs-bare', 'fs-node']],
   ['{fs,src/events}/**', ['events-own', 'fs-bare', 'fs-node']],
   ['{node:*,zod}/**', but('crypto-own', 'events-own')],
-  ['!{fs,**/events/**}', but('events-own', 'fs-bare', 'fs-node')],
+  ['!{fs,**/events/**}', but('events-bare', 'events-own', 'fs-bare', 'fs-node')],
   // Every name but one is no name of a module
   ['!(events)', but('events-bare', 'events-own', 'crypto-own')],
   ['[^e]*', but('events-bare', 'events-own', 'crypto-own')],

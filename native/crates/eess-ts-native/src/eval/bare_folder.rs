@@ -14,10 +14,11 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use eess_kernel::glob::negation;
+use eess_kernel::glob_syntax::globs_beside_the_braces;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::allows_all::{self, Thing};
-use super::by_text::Told;
+use super::by_text::{Told, in_its_place, of_the_braces};
 use super::{Cond, Context, Pred, Rule, Target, path_glob};
 use crate::eval_rest::RestCond;
 use crate::misread::{as_glob, quoted};
@@ -38,6 +39,25 @@ const INDEX: [&str; 9] = [
     "index.mjs",
     "index.cjs",
 ];
+
+/// What is asked of a step's glob: the glob without its `!`, or one that its braces make (bug 1225).
+struct Asked<'g> {
+    /// The glob as written.
+    glob: &'g str,
+    pattern: &'g str,
+    is_half: bool,
+}
+
+impl Asked<'_> {
+    /// It as a finding names it.
+    fn shown(&self) -> String {
+        if self.is_half {
+            of_the_braces(self.pattern, self.glob)
+        } else {
+            quoted(self.glob)
+        }
+    }
+}
 
 /// A step that passes modules or imports over where its globs find nothing.
 struct Silent<'r> {
@@ -68,39 +88,48 @@ impl<'r> Silent<'r> {
         self.passes == Some(Thing::Importer)
     }
     /// What comes of a glob that no import can meet; `none`: that it finds none, as a step has it that is about what is forbidden or allowed.
-    fn so<'t>(&self, none: &'t str) -> &'t str {
+    /// Of one of those in braces, that it takes nothing out, for another of them may.
+    fn so<'t>(&self, asked: &Asked, none: &'t str) -> &'t str {
         match self.passes {
+            Some(Thing::Importer) if asked.is_half => "it keeps no importer out",
+            Some(Thing::Importer) => "it lets every importer in",
+            Some(Thing::Needed { .. } | Thing::LeftOut { .. }) if asked.is_half => {
+                "it takes nothing out"
+            }
             Some(Thing::Needed { .. }) => "any import meets it",
             Some(Thing::LeftOut { .. }) => "any import leaves its module out",
             _ => none,
         }
     }
-    /// What to do about `glob`, which names `what`, and that as the message has it: to write the first of `ways` with which
+    /// What to do about `asked`, which names `what`, and that as the message has it: to write the first of `ways` with which
     /// the step finds each of `things`; `meets`: whether a pattern matches one. In `onlyImportFrom()` a `!…` beside another
     /// glob takes nothing out, however it is written (bug 1260), so there it is another step that is offered.
     fn remedy(
         &self,
-        glob: &str,
+        asked: &Asked,
         ways: &[String],
         what: &str,
         things: &[String],
         meets: impl Fn(&str, &str) -> bool,
     ) -> (Option<String>, String) {
-        let bang = if self.passes.is_some() { "!" } else { "" };
-        let mut written = ways.iter().map(|way| format!("{bang}{way}"));
-        let finds = |way: &String| {
+        let finds = |way: &&String| {
             let mut things = things.iter();
-            things.all(|thing| self.finds(glob, way, |one| meets(one, thing)))
+            things.all(|thing| self.finds(asked, way, |one| meets(one, thing)))
         };
-        if let Some(way) = written.find(finds) {
+        if let Some(way) = ways.iter().find(finds) {
+            let way = if asked.is_half {
+                format!("{}{}", quoted(way), in_its_place(asked.pattern))
+            } else {
+                let bang = if self.passes.is_some() { "!" } else { "" };
+                quoted(&format!("{bang}{way}"))
+            };
             let package = if self.of_importers() {
                 ""
             } else {
                 " If a package is meant, write its name."
             };
             let remedy = format!(
-                "To name {what}, write {} (as it is written in a rule file's string).{package}",
-                quoted(&way)
+                "To name {what}, write {way} (as it is written in a rule file's string).{package}"
             );
             return (Some(remedy.clone()), remedy);
         }
@@ -111,7 +140,7 @@ impl<'r> Silent<'r> {
             return (None, none.to_string());
         };
         if let Some(thing @ (Thing::Needed { .. } | Thing::LeftOut { .. })) = self.passes {
-            let remedy = self.without(glob, way, thing);
+            let remedy = self.without(asked, way, thing);
             let why = "Its \"!\" takes nothing out with \"/**\" either: another glob matches what it names, and any one is enough.";
             return (Some(remedy.clone()), format!("{why} {remedy}"));
         }
@@ -121,35 +150,55 @@ impl<'r> Silent<'r> {
         } else {
             ("import", format!("notImportFrom({})", quoted(way)))
         };
+        let (out, of_what) = if asked.is_half {
+            (
+                asked.pattern,
+                format!("the braces of {}", quoted(asked.glob)),
+            )
+        } else {
+            (asked.glob, "the step".to_string())
+        };
         let remedy = format!(
-            "Take {} out of the step, and add .andShould().{step}.",
-            quoted(glob)
+            "Take {} out of {of_what}, and add .andShould().{step}.",
+            quoted(out)
         );
         let why = format!(
             "Its \"!\" takes nothing out with \"/**\" either: an {word} is allowed where any one of the step's globs allows it."
         );
         (Some(remedy.clone()), format!("{why} {remedy}"))
     }
-    /// What to write for the step where a `!` takes nothing out ([`allows_all::to_write`]), with `way` in the place of `glob`.
-    fn without(&self, glob: &str, way: &str, thing: Thing) -> String {
+    /// What to write for the step where a `!` takes nothing out ([`allows_all::to_write`]), with `way` in the place of `asked`.
+    fn without(&self, asked: &Asked, way: &str, thing: Thing) -> String {
         let all = self.all.iter().map(String::as_str);
         let (negated, allowed): (Vec<&str>, Vec<&str>) = all.partition(|one| negation(one).1);
-        let of = |one: &str| if one == glob { way } else { negation(one).0 }.to_string();
-        let forbidden: Vec<String> = negated.into_iter().map(of).collect();
+        let of = |one: &str| {
+            let pattern = negation(one).0;
+            if one != asked.glob {
+                return vec![pattern.to_string()];
+            }
+            // The others that the braces make are globs of their own beside it.
+            let mut halves = globs_beside_the_braces(pattern).unwrap_or_default();
+            halves.retain(|half| asked.is_half && half != asked.pattern);
+            halves.insert(0, way.to_string());
+            halves
+        };
+        let forbidden: Vec<String> = negated.into_iter().flat_map(of).collect();
         allows_all::to_write(thing, false, &allowed, &forbidden, None)
     }
-    /// Whether the step finds a thing with `way` in the place of `glob`; `hits`: whether a pattern matches it.
-    fn finds(&self, glob: &str, way: &str, hits: impl Fn(&str) -> bool) -> bool {
+    /// Whether the step finds a thing with `way`, a pattern, in the place of `asked`; `hits`: whether a pattern matches it.
+    fn finds(&self, asked: &Asked, way: &str, hits: impl Fn(&str) -> bool) -> bool {
         if self.passes.is_none() {
             return hits(way);
         }
-        let mut read = self
-            .all
-            .iter()
-            .map(|one| if one == glob { way } else { one });
-        !read.any(|one| {
+        !self.all.iter().any(|one| {
             let (pattern, negated) = negation(one);
-            hits(pattern) != negated
+            let hit = if one == asked.glob {
+                // The others that the braces make stay as they are.
+                hits(way) || asked.is_half && hits(pattern)
+            } else {
+                hits(pattern)
+            };
+            hit != negated
         })
     }
 }
@@ -355,23 +404,45 @@ fn is_a_package(context: &Context, first: &str) -> bool {
 
 /// The names of the packages that a file of the project may import ([`is_a_package`]), a folder read when it is come to.
 pub(super) fn packages(context: &Context) -> impl Iterator<Item = String> {
-    let mut seen = HashSet::new();
-    let files = context.project.files.iter();
-    let folders = files.flat_map(move |file| {
-        let above = Path::new(&file.path).ancestors();
-        let new = above.take_while(|folder| seen.insert(*folder));
-        new.collect::<Vec<_>>()
-    });
-    let packages = folders.flat_map(|folder| {
+    let packages = folders_above(context).flat_map(|folder| {
         let installed = packages_in(&folder.join("node_modules"));
         installed.into_iter().chain(packages_asked_for(folder))
     });
-    // The types of a package that is imported by its own name: `@types/acme__kit` is `@acme/kit`.
-    packages.map(|package| {
-        let of = package.strip_prefix("@types/");
-        let scoped = of.and_then(|of| of.split_once("__"));
-        let name = scoped.map(|(scope, of)| format!("@{scope}/{of}"));
-        name.unwrap_or_else(|| of.unwrap_or(&package).to_string())
+    packages.map(|package| imported_name(&package))
+}
+
+/// The folders that a file of the project is in or below, each once.
+fn folders_above<'p>(context: &Context<'p>) -> impl Iterator<Item = &'p Path> {
+    let mut seen = HashSet::new();
+    context.project.files.iter().flat_map(move |file| {
+        let above = Path::new(&file.path).ancestors();
+        let new = above.take_while(|folder| seen.insert(*folder));
+        new.collect::<Vec<_>>()
+    })
+}
+
+/// The name that `package`, one in a `node_modules`, is imported by: the types in `@types/acme__kit` are of `@acme/kit`.
+fn imported_name(package: &str) -> String {
+    let of = package.strip_prefix("@types/");
+    let scoped = of.and_then(|of| of.split_once("__"));
+    let name = scoped.map(|(scope, of)| format!("@{scope}/{of}"));
+    name.unwrap_or_else(|| of.unwrap_or(package).to_string())
+}
+
+/// The name of each package in a `node_modules` where a file of the project looks for one, and whether it is installed there. One
+/// that is a link to a folder in no `node_modules`, as a workspace's own is, is its source (bug 1281).
+pub(super) fn in_modules(context: &Context) -> impl Iterator<Item = (String, bool)> {
+    // The link is followed by no path then, so an import leads to a file in `node_modules`.
+    let not_followed = context.project.takes_js.preserve_symlinks;
+    folders_above(context).flat_map(move |folder| {
+        let modules = folder.join("node_modules");
+        let packages = packages_in(&modules).into_iter();
+        let packages = packages.filter(|package| !package.starts_with('.'));
+        packages.map(move |package| {
+            let real = std::fs::canonicalize(modules.join(&package)).unwrap_or_default();
+            let installed = not_followed || real.to_string_lossy().contains("/node_modules/");
+            (imported_name(&package), installed)
+        })
     })
 }
 
@@ -415,10 +486,10 @@ fn is_live_path(context: &Context, pattern: &str, folders: &[(String, String)]) 
 /// What is told of a glob, and the remedy where there is one.
 type Said = (String, Option<String>);
 
-/// What is said of `glob` where it is the path of a folder. What it says to write has been tried: the glob with `/**`,
+/// What is said of `asked` where it is the path of a folder. What it says to write has been tried: the glob with `/**`,
 /// or else the folder's own path with it, over a file of each folder.
-fn folder(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
-    let (pattern, _) = negation(glob);
+fn folder(context: &Context, step: &Silent, asked: &Asked) -> Option<Said> {
+    let pattern = asked.pattern;
     let named = as_folder(pattern)?;
     let ground = context.world.ground();
     let paths = context.project.files.iter().flat_map(|file| &file.edges);
@@ -446,13 +517,13 @@ fn folder(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let of_each: Vec<String> = of_each.collect();
     let meets = |one: &str, file: &str| ground.matcher(one, Kind::Other)(file);
     let ways = [format!("{named}/**"), format!("{}/**", as_glob(shown))];
-    let (remedy, what_to_do) = step.remedy(glob, &ways, "what is in it", &of_each, meets);
+    let (remedy, what_to_do) = step.remedy(asked, &ways, "what is in it", &of_each, meets);
     let message = format!(
         "A glob of this rule's import {} names a folder, and an import leads to a file: {} matches the folder {}, which exists, and no file, so {}. {what_to_do} {UNSUPPRESSABLE}",
         step.of,
-        quoted(glob),
+        asked.shown(),
         quoted(shown),
-        step.so("it finds no import of what is in it"),
+        step.so(asked, "it finds no import of what is in it"),
     );
     Some((message, remedy))
 }
@@ -463,10 +534,10 @@ pub(super) fn meets_importer(context: &Context, pattern: &str, file: &str) -> bo
     path_glob(pattern).is_ok_and(|glob| context.matches_path(&glob, file, file))
 }
 
-/// What is said of `glob` where it is the path of a folder and is asked of files that import: no file has that path, so its `!`
+/// What is said of `asked` where it is the path of a folder and is asked of files that import: no file has that path, so its `!`
 /// lets each of them in, whatever stands beside it.
-fn importers(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
-    let named = as_folder_of_importers(negation(glob).0)?;
+fn importers(context: &Context, step: &Silent, asked: &Asked) -> Option<Said> {
+    let named = as_folder_of_importers(asked.pattern)?;
     let ground = context.world.ground();
     let mut folders = ground.folders_named(named, &HashSet::new());
     let meets = |one: &str, file: &str| meets_importer(context, one, file);
@@ -483,19 +554,20 @@ fn importers(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let (_, shown) = folders.first()?;
     let ways = [way];
     let of_each: Vec<String> = folders.iter().map(|(folder, _)| inside(folder)).collect();
-    let (remedy, what_to_do) = step.remedy(glob, &ways, "what is in it", &of_each, meets);
+    let (remedy, what_to_do) = step.remedy(asked, &ways, "what is in it", &of_each, meets);
     let message = format!(
-        "A glob of this rule's importer {} names a folder, and an importer is a file: {} matches the folder {}, which exists, and no file, so it lets every importer in. {what_to_do} {UNSUPPRESSABLE}",
+        "A glob of this rule's importer {} names a folder, and an importer is a file: {} matches the folder {}, which exists, and no file, so {}. {what_to_do} {UNSUPPRESSABLE}",
         step.of,
-        quoted(glob),
+        asked.shown(),
         quoted(shown),
+        step.so(asked, "it finds none"),
     );
     Some((message, remedy))
 }
 
-/// What is said of `glob` where it is a scope alone.
-fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
-    let (pattern, _) = negation(glob);
+/// What is said of `asked` where it is a scope alone.
+fn scope(context: &Context, step: &Silent, asked: &Asked) -> Option<Said> {
+    let pattern = asked.pattern;
     let named = as_scope(pattern)?;
     let package = format!("{named}/x");
     let meets = |one: &str, package: &str| Target::import(one).is_ok_and(|to| to.finds(package));
@@ -503,14 +575,25 @@ fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
         return None;
     }
     let ways = [format!("{named}/**")];
-    let (remedy, what_to_do) = step.remedy(glob, &ways, "the packages of it", &[package], meets);
+    let (remedy, what_to_do) = step.remedy(asked, &ways, "the packages of it", &[package], meets);
     let message = format!(
         "A glob of this rule's import {} names a scope, and an import names a package of one: no import is written {}, so {}. {what_to_do} {UNSUPPRESSABLE}",
         step.of,
-        quoted(glob),
-        step.so("it finds none"),
+        asked.shown(),
+        step.so(asked, "it finds none"),
     );
     Some((message, remedy))
+}
+
+/// What is said of `asked`, whichever it is.
+fn of_one(context: &Context, step: &Silent, asked: &Asked) -> Option<Said> {
+    if step.of_importers() {
+        importers(context, step, asked)
+    } else if as_scope(asked.pattern).is_some() {
+        scope(context, step, asked)
+    } else {
+        folder(context, step, asked)
+    }
 }
 
 /// What is told of the rule's globs that are a folder or a scope and nothing more, once for each text.
@@ -526,20 +609,45 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Told> {
     for step in silent(rule) {
         let word = step.passes.as_ref().map(std::mem::discriminant);
         for glob in step.asked() {
-            let found = if step.of_importers() {
-                importers(context, &step, glob)
-            } else if as_scope(negation(glob).0).is_some() {
-                scope(context, &step, glob)
-            } else {
-                folder(context, &step, glob)
-            };
-            if let Some((message, remedy)) = found.filter(|_| said.insert((word, glob))) {
-                told.push(Told {
-                    glob: glob.to_string(),
-                    message,
-                    remedy,
-                });
+            if said.contains(&(word, glob)) {
+                continue;
             }
+            let of = |pattern: &str, is_half: bool| {
+                let asked = Asked {
+                    glob,
+                    pattern,
+                    is_half,
+                };
+                of_one(context, &step, &asked)
+            };
+            let pattern = negation(glob).0;
+            let halves = globs_beside_the_braces(pattern).unwrap_or_default();
+            // As one text where each of them is such a path: `{src/inf*,*/old}` only looks like one.
+            let is_path = |half: &String| {
+                if step.of_importers() {
+                    as_folder_of_importers(half).is_some()
+                } else {
+                    as_folder(half).or(as_scope(half)).is_some()
+                }
+            };
+            let whole = if halves.iter().all(is_path) {
+                of(pattern, false)
+            } else {
+                None
+            };
+            let mut found = Vec::from_iter(whole);
+            // Alive by one of the globs that its braces make, it may have another that is a folder.
+            if found.is_empty() {
+                found.extend(halves.iter().filter_map(|half| of(half, true)));
+            }
+            if !found.is_empty() {
+                said.insert((word, glob));
+            }
+            told.extend(found.into_iter().map(|(message, remedy)| Told {
+                glob: glob.to_string(),
+                message,
+                remedy,
+            }));
         }
     }
     told

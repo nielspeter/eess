@@ -103,6 +103,11 @@ fn grounds(dir: &std::path::Path, globs: &[&str]) -> Vec<(String, String)> {
         .collect()
 }
 
+const LEFT_OUT: &str = "a folder that eess does not look into";
+const IN_LEFT_OUT: &str = "in a folder that eess does not look into";
+const NOT_INSTALLED: &str =
+    "the folder of a package that is not installed: an import of it is found by its name alone";
+
 #[test]
 fn each_ground_keeps_a_target_alive_by_itself() {
     let dir = repository("grounds");
@@ -118,7 +123,18 @@ fn each_ground_keeps_a_target_alive_by_itself() {
         ("@acme/kit/internal/**", "package", "@acme/kit"),
         ("typed/**", "package", "typed"),
         ("asked-for/**", "package", "asked-for"),
+        // By its folder, a package that is installed, from any folder and from the project's own (bug 1281).
         ("**/node_modules/lodash/**", "package", "lodash"),
+        ("node_modules/lodash/**", "package", "lodash"),
+        ("**/node_modules/@acme/**", "package", "@acme/kit"),
+        ("**/node_modules/typed/**", "package", "typed"),
+        ("**/node_modules/lodash/fp/**", "not-asked", LEFT_OUT),
+        ("**/a/node_modules/lodash/**", "not-asked", IN_LEFT_OUT),
+        ("a/node_modules/lodash/**", "none", ""),
+        // One that is not is found by its name alone, one that is asked for and one of Node's own too.
+        ("**/node_modules/moment/**", "not-asked", NOT_INSTALLED),
+        ("**/node_modules/asked-for/**", "not-asked", NOT_INSTALLED),
+        ("**/node_modules/events/**", "not-asked", NOT_INSTALLED),
         ("**/events", "package", "events"),
         ("generated/**", "disk", "generated/api.ts"),
         ("**/b/**", "disk", "b/src/other.ts"),
@@ -128,21 +144,9 @@ fn each_ground_keeps_a_target_alive_by_itself() {
             "not-asked",
             "a path that goes up, which an import's text alone can meet",
         ),
-        (
-            "**/out/**",
-            "not-asked",
-            "a folder that eess does not look into",
-        ),
-        (
-            "dist/**",
-            "not-asked",
-            "a folder that eess does not look into",
-        ),
-        (
-            "generated/dist/**",
-            "not-asked",
-            "in a folder that eess does not look into",
-        ),
+        ("**/out/**", "not-asked", LEFT_OUT),
+        ("dist/**", "not-asked", LEFT_OUT),
+        ("generated/dist/**", "not-asked", IN_LEFT_OUT),
         ("tools/gne/dist/**", "none", ""),
         ("src/infar/**", "none", ""),
         // A path in a package that is not installed, and a slip in the first folder is read so too.
