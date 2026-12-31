@@ -149,7 +149,7 @@ guide has them all, [for an entry](./violation-reporting.md#an-exclusion-that-ex
 - **You kept the entry to say that a folder is gone.** Say it on the rule that forbids the folder:
   [`.expectMissing('src/legacy/**')`](./modules.md#a-folder-that-is-not-there-yet-or-no-longer), in Python
   [`.expect_missing("shop/legacy/**")`](./python.md#a-folder-that-is-not-there-yet-or-no-longer). It fails the day the folder is there, and
-  the last 1.x releases have it already.
+  the last 1.x release, `v1.4.0`, has it.
 - **The entry never matched.** A text is compared whole, and a file is an absolute path, so `'src/web/admin.ts'` matches
   nothing. Write the end of the path as a pattern, as above.
 - **A comment and an entry excuse one finding.** The entry takes it first. Keep one of the two.
