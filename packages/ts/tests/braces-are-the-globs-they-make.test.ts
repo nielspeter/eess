@@ -289,6 +289,38 @@ describe('each half is asked for the faults of its text', () => {
     expect(told(but.should().notImportFrom('**/none/**'))).toEqual([])
     expect(told(app().should().notImportFrom('{../gone/**,zod}'))).toEqual([])
   })
+
+  // A glob written as the import is (bug 1181), and one of a folder or a scope alone (bug 1207).
+  it.each([
+    ['../infra/*', '**/infra/*', 'infra'],
+    ['../old/*', 'src/old/*', 'old'],
+    ['src/infra', 'src/infra/**', 'deep'],
+    ['src/old', 'src/old/**', 'old'],
+  ])('%s in a ban', (half, write, finds) => {
+    const [message = '', ...more] = told(app().should().notImportFrom(`{zod,${half}}`))
+    expect(more).toEqual([])
+    expect(message).toContain(`"${half}" (in the braces of "{zod,${half}}")`)
+    expect(message).toMatch(/, in the place of "[^"]+" in the braces/)
+    expect(message).toContain(`"${write}"`)
+    const mended = app().should().notImportFrom(`{zod,${write}}`)
+    expect(told(mended)).toEqual([])
+    expect(filesOf(mended)).toContain(`src/app/${finds}`)
+  })
+  it('not braces that look like a folder, of which no half is one', () => {
+    for (const glob of ['src/inf*', '*/old', '{src/inf*,*/old}']) {
+      expect(told(app().should().notImportFrom(glob))).toEqual([])
+    }
+    // Each half is one: they are told of as one text.
+    expect(told(app().should().notImportFrom('{src/infra,src/old}'))[0]).toContain(
+      '"{src/infra,src/old}/**"',
+    )
+  })
+  it('one in what an allowance takes out', () => {
+    const only = (glob: string) => app().should().onlyImportFrom(glob)
+    expect(told(only('!{zod,../infra/*}'))[0]).toContain('"../infra/*" (in the braces of ')
+    expect(told(only('!{zod,src/infra}'))[0]).toContain('"src/infra" (in the braces of ')
+    expect(told(only('!{zod,src/infra/**}'))).toEqual([])
+  })
 })
 
 // What was told before the halves were read is told still, or finds what the rule is written for.
