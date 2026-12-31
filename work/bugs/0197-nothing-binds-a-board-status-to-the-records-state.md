@@ -46,7 +46,7 @@ placement in that table _is_ the status — so a detector looking for a Status c
 finds none and reports disagreement. The real number is **1**.
 
 That mis-measurement is recorded here on purpose: it is the same instrument-shaped
-error as [bug 0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s
+error as [bug 0174](./fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s
 and the `grep '^✓'` gate-table error in the same PR — an instrument that looks
 for one shape and reports absence as a finding. A gate built for this must know
 which boards have a Status column and which express status by placement.

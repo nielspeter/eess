@@ -86,7 +86,7 @@ are additive: their 3.49 GiB still contains whatever a single Program costs.
 
 - [spike 0345](../../spikes/0345-what-it-costs-to-load-a-monorepo.md) — the measurement
   series this came out of, now carrying the adopter's numbers.
-- [0174](../0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the other
+- [0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the other
   record about what a run can say for itself.
 
 ## Verification

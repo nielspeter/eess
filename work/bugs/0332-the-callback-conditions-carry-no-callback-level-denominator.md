@@ -38,7 +38,7 @@ extraction is an empty selection and [ADR-010](../../adr/010-a-pass-is-construct
 Every condition that searches below its subject has this shape —
 `notHaveArgumentContaining` over arguments, `searchClassBody` over members — so a fix is a decision
 about the model, not about `call.ts`. It is the other half of
-[0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md): that record is about a gate
+[0174](./fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md): that record is about a gate
 printing no denominator, this one is about a rule carrying the wrong one.
 
 ## Fix
@@ -61,7 +61,7 @@ notice.
 
 - [0331](./0331-the-callback-definition-reads-an-object-literal-and-nothing-else.md) — the shapes
   that make this reachable.
-- [0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the gate-level half.
+- [0174](./fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the gate-level half.
 
 ## Verification
 

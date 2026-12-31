@@ -376,7 +376,7 @@ candidate. That is a decision, not a measurement gap.
 
 ## Related
 
-- [0174](../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the
+- [0174](../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the
   other record about what a run can say for itself.
 - The adopter's `projects.ts` also carries a hard guard refusing to run from a
   worktree inside a dot-directory. That is
