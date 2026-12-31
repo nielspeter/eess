@@ -870,6 +870,11 @@ impl Target {
     pub(crate) fn finds(&self, text: &str) -> bool {
         self.glob.target(None, [text]).is_some()
     }
+    /// Whether it holds for an import of the installed `package` by the package's folder (bug 1281).
+    pub(crate) fn finds_in_modules(&self, package: &str) -> bool {
+        let file = format!("{}/{package}/index.d.ts", crate::package_names::MODULES);
+        self.folders.hold(&file)
+    }
 }
 
 fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {

@@ -404,23 +404,45 @@ fn is_a_package(context: &Context, first: &str) -> bool {
 
 /// The names of the packages that a file of the project may import ([`is_a_package`]), a folder read when it is come to.
 pub(super) fn packages(context: &Context) -> impl Iterator<Item = String> {
-    let mut seen = HashSet::new();
-    let files = context.project.files.iter();
-    let folders = files.flat_map(move |file| {
-        let above = Path::new(&file.path).ancestors();
-        let new = above.take_while(|folder| seen.insert(*folder));
-        new.collect::<Vec<_>>()
-    });
-    let packages = folders.flat_map(|folder| {
+    let packages = folders_above(context).flat_map(|folder| {
         let installed = packages_in(&folder.join("node_modules"));
         installed.into_iter().chain(packages_asked_for(folder))
     });
-    // The types of a package that is imported by its own name: `@types/acme__kit` is `@acme/kit`.
-    packages.map(|package| {
-        let of = package.strip_prefix("@types/");
-        let scoped = of.and_then(|of| of.split_once("__"));
-        let name = scoped.map(|(scope, of)| format!("@{scope}/{of}"));
-        name.unwrap_or_else(|| of.unwrap_or(&package).to_string())
+    packages.map(|package| imported_name(&package))
+}
+
+/// The folders that a file of the project is in or below, each once.
+fn folders_above<'p>(context: &Context<'p>) -> impl Iterator<Item = &'p Path> {
+    let mut seen = HashSet::new();
+    context.project.files.iter().flat_map(move |file| {
+        let above = Path::new(&file.path).ancestors();
+        let new = above.take_while(|folder| seen.insert(*folder));
+        new.collect::<Vec<_>>()
+    })
+}
+
+/// The name that `package`, one in a `node_modules`, is imported by: the types in `@types/acme__kit` are of `@acme/kit`.
+fn imported_name(package: &str) -> String {
+    let of = package.strip_prefix("@types/");
+    let scoped = of.and_then(|of| of.split_once("__"));
+    let name = scoped.map(|(scope, of)| format!("@{scope}/{of}"));
+    name.unwrap_or_else(|| of.unwrap_or(package).to_string())
+}
+
+/// The name of each package in a `node_modules` where a file of the project looks for one, and whether it is installed there. One
+/// that is a link to a folder in no `node_modules`, as a workspace's own is, is its source (bug 1281).
+pub(super) fn in_modules(context: &Context) -> impl Iterator<Item = (String, bool)> {
+    // The link is followed by no path then, so an import leads to a file in `node_modules`.
+    let not_followed = context.project.takes_js.preserve_symlinks;
+    folders_above(context).flat_map(move |folder| {
+        let modules = folder.join("node_modules");
+        let packages = packages_in(&modules).into_iter();
+        let packages = packages.filter(|package| !package.starts_with('.'));
+        packages.map(move |package| {
+            let real = std::fs::canonicalize(modules.join(&package)).unwrap_or_default();
+            let installed = not_followed || real.to_string_lossy().contains("/node_modules/");
+            (imported_name(&package), installed)
+        })
     })
 }
 

@@ -198,7 +198,8 @@ pub struct Said {
 }
 
 /// What meets the globs that the rules forbid an import by, as `doctor` says it on the terminal: how many of them stand on which
-/// ground, then each that the disk alone meets, for the folder may be one that a build left, on this machine and on no other.
+/// ground, then each that the disk alone meets, for the folder may be one that a build left, on this machine and on no other, and
+/// each of a package that is not installed, with what to write.
 /// Nothing where the rules forbid none.
 pub fn doctor_targets(targets: &[Value]) -> String {
     const GROUNDS: [(&str, &str); 8] = [
@@ -227,14 +228,26 @@ pub fn doctor_targets(targets: &[Value]) -> String {
         targets.len(),
         counted.join(", ")
     );
-    for (nth, of) in on("disk").enumerate() {
-        if nth == 0 {
-            out.push_str("  Met by the disk alone, which another checkout may not have:\n");
+    let mut listed = |title: &str, of_them: &mut dyn Iterator<Item = &Value>, says: &str| {
+        for (nth, of) in of_them.enumerate() {
+            if nth == 0 {
+                out.push_str(title);
+            }
+            let text = |key: &str| of[key].as_str().unwrap_or_default();
+            let line = format!("    {} ({}): {}\n", text("glob"), text("rule"), text(says));
+            out.push_str(&line);
         }
-        let text = |key: &str| of[key].as_str().unwrap_or_default();
-        let line = format!("    {} ({}): {}\n", text("glob"), text("rule"), text("at"));
-        out.push_str(&line);
-    }
+    };
+    listed(
+        "  Met by the disk alone, which another checkout may not have:\n",
+        &mut on("disk"),
+        "at",
+    );
+    listed(
+        "  The folder of a package that is not installed. An import of it is found by its name alone, so write that:\n",
+        &mut targets.iter().filter(|of| of["write"].is_string()),
+        "write",
+    );
     out
 }
 
@@ -462,7 +475,8 @@ mod tests {
         assert!(explain_markdown(&[of(json!("src/v1/**"))]).is_err());
     }
 
-    /// How many targets stand on which ground, and each that the disk alone keeps alive; nothing where no rule forbids any.
+    /// How many targets stand on which ground, each that the disk alone keeps alive, and each for which another glob is to be
+    /// written; nothing where no rule forbids any.
     #[test]
     fn doctor_counts_the_grounds_and_lists_what_the_disk_alone_meets() {
         let target = |glob: &str, ground: &str, at: Option<&str>| json!({ "rule": "r", "glob": glob, "ground": ground, "at": at });
@@ -483,7 +497,10 @@ mod tests {
                 ),
                 doctored(
                     "b.ts",
-                    vec![target("knex", "not-asked", Some("a package's name"))],
+                    vec![
+                        target("knex", "not-asked", Some("a package's name")),
+                        json!({ "rule": "r", "glob": "**/node_modules/pg/**", "ground": "not-asked", "at": "why", "write": "pg/**" }),
+                    ],
                 ),
             ]
         };
@@ -492,7 +509,7 @@ mod tests {
             (said.code, said.stderr.as_str()),
             (
                 0,
-                "No rules that cannot enforce anything.\nGlobs that the rules forbid an import by: 3 (1 met by a file that the project reads, 1 met by the disk alone, 1 not asked).\n  Met by the disk alone, which another checkout may not have:\n    gen/** (r): gen/x.ts\n"
+                "No rules that cannot enforce anything.\nGlobs that the rules forbid an import by: 4 (1 met by a file that the project reads, 1 met by the disk alone, 2 not asked).\n  Met by the disk alone, which another checkout may not have:\n    gen/** (r): gen/x.ts\n  The folder of a package that is not installed. An import of it is found by its name alone, so write that:\n    **/node_modules/pg/** (r): pg/**\n"
             )
         );
         let document = |files: Vec<Doctored>| -> Value {
@@ -507,8 +524,13 @@ mod tests {
             .collect();
         assert_eq!(
             named,
-            [("a.ts", "project"), ("a.ts", "disk"), ("b.ts", "not-asked")]
-                .map(|(file, ground)| (json!(file), json!(ground)))
+            [
+                ("a.ts", "project"),
+                ("a.ts", "disk"),
+                ("b.ts", "not-asked"),
+                ("b.ts", "not-asked")
+            ]
+            .map(|(file, ground)| (json!(file), json!(ground)))
         );
         assert_eq!(
             document(vec![doctored("a.ts", Vec::new())]).get("targets"),

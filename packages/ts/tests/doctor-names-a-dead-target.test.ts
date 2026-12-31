@@ -3,7 +3,7 @@
  * alive; `explain` shows what a rule declares missing (plan 1248).
  */
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -289,6 +289,110 @@ describe('a ban on a package that is not installed', () => {
     // Without those that are dead there is nothing to tell.
     const alive = targets.filter(({ ground }) => ground !== 'none').map(({ glob }) => glob)
     expect(doctorOver(files, alive)).toMatchObject({ status: 0, document: { findings: [] } })
+  })
+})
+
+// Bug 1281: `'**/node_modules/@own/core/**'` was "met by a package", and no import of it is found by that.
+describe('a ban on a package by its folder', () => {
+  let root: string
+  let own: ArchProject
+  beforeAll(() => {
+    root = realpathSync(mkdtempSync(join(tmpdir(), 'eess-ts-1281-doctor-')))
+    const written = {
+      '.git/HEAD': '',
+      'package.json': '{ "name": "x", "dependencies": { "pg": "1" } }',
+      'packages/core/package.json': '{ "name": "@own/core", "exports": "./index.ts" }',
+      'packages/core/index.ts': 'export const core = 1\n',
+      'node_modules/zod/package.json': '{ "name": "zod", "main": "index.js" }',
+      'node_modules/zod/index.js': 'exports.z = 1\n',
+      'app/tsconfig.json':
+        '{ "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "types": [] }, "include": ["src"] }',
+      'app/src/core.ts': "import * as x from '@own/core'\nexport const v = x\n",
+      'app/src/knex.ts': "import * as x from 'knex/lib/client'\nexport const v = x\n",
+      'app/src/zod.ts': "import * as x from 'zod'\nexport const v = x\n",
+    }
+    for (const [name, text] of Object.entries(written)) {
+      mkdirSync(dirname(join(root, name)), { recursive: true })
+      writeFileSync(join(root, name), text)
+    }
+    mkdirSync(join(root, 'node_modules/@own'))
+    symlinkSync('../../packages/core', join(root, 'node_modules/@own/core'))
+    own = project(join(root, 'app/tsconfig.json'))
+  })
+  afterAll(() => rmSync(root, { recursive: true, force: true }))
+  const forbids = (...globs: string[]) =>
+    modules(own)
+      .should()
+      .notImportFrom(...globs)
+  const found = (glob: string) =>
+    forbids(glob)
+      .violations()
+      .map((v) => v.message.split(' imports ')[0])
+
+  it.each([
+    ['**/node_modules/@own/core/**', '@own/core/**'],
+    ['node_modules/@own/**', '@own/**'],
+  ])('is dead where the package is a link to its source: %s', (glob, write) => {
+    expect(found(glob)).toEqual([])
+    const [dead, ...more] = diagnose([forbids(glob)])
+    expect(more).toEqual([])
+    expect(dead).toMatchObject({ kind: 'dead-glob', glob })
+    expect(dead?.advice).toContain(
+      `"@own/core" is in a node_modules as a link to its source, and an import of it leads there: write "${write}".`,
+    )
+    expect([found(write), diagnose([forbids(write)])]).toEqual([['core.ts'], []])
+  })
+
+  it('is told of the half that is dead, and not of the one that is alive', () => {
+    const glob = '**/node_modules/{@own/core,zod}/**'
+    expect(found(glob)).toEqual(['zod.ts'])
+    expect(diagnose([forbids(glob)])).toMatchObject([{ glob: '**/node_modules/@own/core/**' }])
+  })
+
+  it('can go where the rule forbids the package by its name too', () => {
+    const [dead, ...more] = diagnose([forbids('**/node_modules/@own/core/**', '@own/core/**')])
+    expect([dead?.glob, more]).toEqual(['**/node_modules/@own/core/**', []])
+    expect(dead?.advice).toContain('The rule forbids "@own/core/**" too: this glob can go.')
+  })
+
+  const doctorOver = (globs: string[]) => {
+    const index = pathToFileURL(resolve(import.meta.dirname, '../dist/index.js')).href
+    writeFileSync(
+      join(root, 'x.rules.mjs'),
+      `import { modules, project } from '${index}'\nexport default [modules(project('app/tsconfig.json')).should().notImportFrom(...${JSON.stringify(globs)}).rule({ id: 't/x' })]\n`,
+    )
+    const cli = resolve(import.meta.dirname, '../dist/cli/bin.js')
+    return (format: string) =>
+      spawnSync(process.execPath, [cli, 'doctor', 'x.rules.mjs', '--format', format], {
+        cwd: root,
+        encoding: 'utf8',
+      })
+  }
+
+  it('is no finding of `doctor` where the package is not installed, and it says what to write', () => {
+    const globs = ['**/node_modules/zod/**', '**/node_modules/knex/**', '**/node_modules/pg/**']
+    const doctor = doctorOver(globs)
+    const { status, stdout } = doctor('json')
+    expect([status, JSON.parse(stdout)]).toMatchObject([
+      0,
+      {
+        findings: [],
+        targets: [
+          { ground: 'import' },
+          { ground: 'not-asked', write: 'knex/**' },
+          { ground: 'not-asked', write: 'pg/**' },
+        ],
+      },
+    ])
+    expect(doctor('terminal').stderr).toContain('    **/node_modules/knex/** (t/x): knex/**\n')
+    // The file imports it, and only the glob that is offered finds that.
+    expect([found('**/node_modules/knex/**'), found('knex/**')]).toEqual([[], ['knex.ts']])
+  })
+
+  it('says nothing to write where the rule forbids that package by its name too', () => {
+    const { stdout } = doctorOver(['**/node_modules/pg/**', 'pg/**'])('json')
+    expect(JSON.parse(stdout)).toMatchObject({ targets: [{ ground: 'not-asked' }, {}] })
+    expect(stdout).not.toContain('"write"')
   })
 })
 

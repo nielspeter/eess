@@ -34,6 +34,16 @@ fn names_modules(glob: &str) -> bool {
     glob.split('/').any(|name| name == MODULES)
 }
 
+/// `glob`, one of a package's folder, as it is of the package's name: `zod/**` of `**/node_modules/zod/**`. `None` where it names
+/// another folder before it, or that folder alone.
+pub(crate) fn by_name(glob: &str) -> Option<&str> {
+    let (before, name) = glob.rsplit_once(MODULES)?;
+    let mut before = before.split('/');
+    let by_itself = before.all(|name| matches!(name, "" | "." | "**"));
+    name.strip_prefix('/')
+        .filter(|name| by_itself && !name.is_empty())
+}
+
 /// The globs of an import target that are asked of [`by_folder`]'s name: those that name the folder, each that braces make by itself
 /// (bug 1225). To another the name says nothing: `'*/lib/**'` is the project's own folder `lib`, and not a package of that name.
 pub(crate) struct Folders(Vec<PathGlob>);
@@ -98,6 +108,23 @@ mod tests {
             ("/a/my_node_modules/zod/x.ts", None),
         ] {
             assert_eq!(by_folder(path).as_deref(), name, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_glob_of_a_package_s_folder_is_one_of_its_name_too() {
+        for (glob, name) in [
+            ("**/node_modules/zod/**", Some("zod/**")),
+            ("node_modules/@acme/*/lib/**", Some("@acme/*/lib/**")),
+            ("./node_modules/zod", Some("zod")),
+            ("**/node_modules/a/node_modules/b/**", None),
+            ("packages/app/node_modules/zod/**", None),
+            ("**/my_node_modules/zod/**", None),
+            ("**/node_modules/", None),
+            ("**/node_modules", None),
+            ("zod/**", None),
+        ] {
+            assert_eq!(by_name(glob), name, "{glob}");
         }
     }
 
