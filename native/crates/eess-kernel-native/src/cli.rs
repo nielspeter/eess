@@ -2541,6 +2541,43 @@ mod tests {
         assert_eq!(end.stderr, "");
     }
 
+    /// What waits for the end of such a run is of several rules, and its report in JSON holds the entry of each that it tells of,
+    /// in their order: not that of a rule that passed, or of one that has been reported.
+    #[test]
+    fn what_a_reporting_run_says_at_its_end_holds_the_entries_of_its_rules() {
+        use crate::notes::Looked;
+        let of = |id: &str, examined, found: Vec<Violation>| {
+            let looked = Looked::at_part(("r", Some(id)), examined, Some(9), "diagram classes");
+            CollectResult::new(found, Evidence::looked(looked))
+        };
+        let left_over = |id: &str| Violation {
+            rule_id: Some(id.into()),
+            ..unused()
+        };
+        let mut session = Session::new("/r");
+        let mut run = Reporting::of_command();
+        for receipt in [
+            of("a", 2, vec![left_over("a")]),
+            of("b", 3, Vec::new()),
+            of("c", 4, vec![left_over("c"), v("/c.mmd")]),
+            of("d", 5, vec![left_over("d")]),
+        ] {
+            run.rule(&mut session, "rules.ts", receipt, OutputFormat::Json, None);
+        }
+        run.end(&mut session, OutputFormat::Json);
+        assert_eq!((run.count(), session.notes().len()), (3, 0));
+        let documents = serde_json::Deserializer::from_str(&session.stdout);
+        let entries: Vec<Vec<String>> = documents
+            .into_iter::<serde_json::Value>()
+            .map(|document| {
+                let document = document.unwrap();
+                let rules = document["rules"].as_array().unwrap().iter();
+                rules.map(|one| one["ruleId"].to_string()).collect()
+            })
+            .collect();
+        assert_eq!(entries, [vec!["\"c\""], vec!["\"a\"", "\"d\""]]);
+    }
+
     /// `check --fix` over overlapping fixes, against stock's recorded answer: the host case
     /// `cli-commands-end-of-a-run` (`cases/host/eess-ts.json`, `fix-dry` and `fix-apply`), its
     /// rule file `fixable` as `record/ts-host-scenarios.mjs` writes it (`rules/r1.mjs`: an

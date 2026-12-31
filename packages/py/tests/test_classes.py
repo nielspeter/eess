@@ -170,6 +170,37 @@ def test_the_command_reds_on_what_extends_and_on_what_is_not_known() -> None:
     assert code == 1 and sorted(said) == [(4, "`Order` should not exist"), (8, OF_A_VALUE)], out + err
 
 
+LEAVE = "# eess-exclude shop/no-model: "
+#: One class waived and one excluded, each in use; a waiver over a class that extends no model, on line 16.
+EXCUSED = (f"from app import db\n\n\n{LEAVE}it is on its way out\nclass Order(db.Stored):\n    pass\n\n\nclass Line(db.Stored):\n    pass\n\n\n"
+           f"class Kept:\n    pass\n\n{LEAVE}it was a model once\nclass Plain:\n    pass\n")
+
+
+@pytest.mark.parametrize("door", ["check", "warn", "eess check"])
+@pytest.mark.parametrize("followed", [True, False], ids=["each base is followed", "a base that cannot be"])
+def test_what_is_left_over_beside_extend_is_said_only_where_each_base_is_followed(followed: bool, door: str) -> None:
+    """ADR-028 clauses 1 and 6: a class whose base is not known may be what a waiver or an entry is for, so neither is called left over
+    beside that cause. What is in use is so in both."""
+    write({**MODELS, SHOP: EXCUSED + ("" if followed else "\n\nclass Row(db.Base):\n    pass\n")})
+    if door == "eess check":
+        write({"rules.py": "from eess_py import classes, project\n\nRULES = [classes(project()).that().extend('app.orm.Model').reside_in('app/shop.py')"
+               ".should().not_exist().excluding('Line', 'Gone').rule(id='shop/no-model')]\n"})
+        code, out, err = eess("check", "--format", "json", "rules.py")
+        said = [each["message"] for each in json.loads(out)["violations"]]
+        assert code == 1, out + err
+    else:
+        with pytest.raises(ArchRuleError) as failed:
+            getattr(no_model_in_the_shop().excluding("Line", "Gone").rule(id="shop/no-model"), door)()
+        said = [each.message for each in failed.value.violations]
+    if followed:
+        entry, waiver = sorted(said)
+        assert entry.startswith("This exclusion excludes nothing: 'Gone' matches no finding of 'shop/no-model'.") or entry.startswith(
+            'This exclusion excludes nothing: "Gone" matches no finding of "shop/no-model".'), entry
+        assert waiver.startswith("This waiver waives nothing"), waiver
+    else:
+        assert said == [OF_A_VALUE.replace("(2 classes wait on it: `app.shop.Row` and `app.shop.Line`)", "(1 class waits on it: `app.shop.Row`)")]
+
+
 @pytest.mark.parametrize(("name", "says"), [
     ("object", 'extend("object") asks for `object`, which every class extends, so it leaves none out'),
     ("len", "`len` is no class, so none extends it"),
