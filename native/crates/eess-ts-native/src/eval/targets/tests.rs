@@ -303,7 +303,7 @@ fn a_dead_target_says_what_to_write_and_how_to_declare_it() {
     assert_eq!(
         half.1,
         format!(
-            "nothing meets \"src/infar/**\", {whole}, {NOTHING} \"src/infra\" is there (src/infra): if it is meant, write \"src/infra/**\". {} .expectMissing('src/infar/**', {{ not: 'src/infra' }}).",
+            "nothing meets \"src/infar/**\", {whole}, {NOTHING} \"src/infra\" is there (src/infra), and the rule forbids \"src/infra/**\" too: if it is meant, this half can go. {} .expectMissing('src/infar/**', {{ not: 'src/infra' }}).",
             DECLARE.replace("declare it:", apart)
         )
     );
@@ -397,12 +397,13 @@ fn a_dead_target_hides_no_rule_that_examined_nothing() {
     let dir = repository("nothing");
     let selects = json!([{ "name": "that", "args": [] }, { "name": "exportSymbolNamed", "args": ["no_such"] }]);
     let selects = selects.as_array().unwrap().clone();
-    let said = of_a_rule(&dir, selects, forbids(json!(["src/old/**"])), None);
+    // The folder by itself makes the rule red, which says why it examined nothing. Beside what is in it, it does not (bug 1278).
+    let rows = [json!(["src/old/**"]), json!(["src/infra", "src/infra/**"])];
+    let told = rows.map(|globs| of_a_rule(&dir, selects.clone(), forbids(globs), None).findings);
     std::fs::remove_dir_all(&dir).unwrap();
-    let kinds = said
-        .findings
-        .iter()
-        .map(|found| found.to_json()["kind"].clone());
-    let kinds: Vec<Value> = kinds.collect();
-    assert_eq!(kinds, ["dead-glob", "zero-subjects"]);
+    for findings in told {
+        let kinds = findings.iter().map(|found| found.to_json()["kind"].clone());
+        let kinds: Vec<Value> = kinds.collect();
+        assert_eq!(kinds, ["dead-glob", "zero-subjects"]);
+    }
 }

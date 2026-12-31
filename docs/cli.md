@@ -89,6 +89,8 @@ Globs that the rules forbid an import by: 9 (6 met by a file that the project re
 
 In `--format json` each glob is an entry in `targets`: `rule`, `glob`, `ground` (`project`, `import`, `disk`, `package`, `declared`, `not-asked`, `not-determined` or `none`), and `at`, the file or the reason. A ban on a package is never reported, installed or not: it finds the package on the day that it comes. So a glob is not asked where it is one name (`knex`, `eslint-*`), nor where no folder has the name that it begins with (`@vendor/**`, `moment/locale/**`). Nor is one that begins with `..`, or one that names a folder that eess does not look into (`**/dist/**`).
 
+A rule may write a module in each of its endings, `'**/db.js', '**/db.ts'`, as braces do: that is reported only where no file is there for any of them. And where the rule has the glob already that `doctor` would offer, it says that this one can go.
+
 ### `explain` — Dump Rule Metadata
 
 ```bash

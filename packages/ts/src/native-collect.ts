@@ -3263,7 +3263,7 @@ function planFact(builder: object, name: string): unknown {
 }
 
 /**
- * The globs that `rule` forbids an import by, `{ glob, origin, declared }`, for `diagnose()` to ask what meets each (plan 1248).
+ * The globs that `rule` forbids an import by, `{ glob, origin, declared, passesTypes }`, for `diagnose()` to ask what meets each (plan 1248).
  * `null` for a rule that is no builder of eess-ts's, or that has no plan: what it forbids is its own to say.
  */
 export function nativeForbiddenTargets(rule: object): unknown {
