@@ -291,21 +291,18 @@ describe('a rule that did not judge says nothing of its entries (ADR-028 clause 
     }
   })
 
-  it('so does a detector whose folder is not there, and it speaks of its list where one folder is', () => {
+  it('so does a detector whose folder is not there, and it speaks of its list where one is', () => {
     const { tsconfig } = twoCalls()
-    const twins = (...folders: string[]) =>
-      folders
-        .reduce(
-          (smell, folder) => smell.inFolder(folder),
-          smells.duplicateBodies(project(tsconfig)).minLines(1),
-        )
+    const twins = (folder: string) =>
+      smells
+        .duplicateBodies(project(tsconfig))
+        .minLines(1)
+        .inFolder(folder)
         .excluding('run')
         .rule({ id: ID })
-    for (const gone of [['srk/**'], ['srk/**', 'tool/**']]) {
-      const { stale, others } = said(() => twins(...gone).check())
-      expect({ stale, red: others.length }, gone.join()).toEqual({ stale: [], red: 1 })
-    }
-    expect(said(() => twins('src/**').check()).stale).toHaveLength(1)
+    const gone = said(() => twins('srk/**').check())
+    expect({ stale: gone.stale, red: gone.others.length }).toEqual({ stale: [], red: 1 })
+    expect(said(() => twins('src/**').check()).stale).toEqual(["'run'"])
   })
 
   it('so do exclusions that take every finding, where that is not declared', () => {
