@@ -2806,6 +2806,8 @@ RETIRED: list[tuple[str, str]] = [
     ("author: satisfy on a subject with no record is read", "the check it broke is gone (plan 0686, task 117): `satisfy` is in the table of steps now, whose own check refuses it on another subject"),
     ("frames: a cause's not among the keys a host reads", "the line it broke did nothing and is gone (plan 0686, task 42): a host's object holds a member with a value whether or not the finding's keys name it (`violation::host_object`), and `frames: none for a cause` holds that a cause has a frame"),
     ("stores: what is a module under one order of the roots is it under each", "the line it broke held the decision that bug 0973 turns round: a name that code sets on what is a module under one order of the roots alone counted as set on nothing; the two rows beginning `stores: what a name is under another order` and `stores: a module under one order` hold what counts now"),
+    ("own: why a body's own may be another is said of what is around it", "the arm it broke is one with `Node::Itself`'s now (plan 1235, task 5): with the row's text in, the crate's near tests pass and 80 random projects answer alike, for the two could part only where a rule asks for what a module holds"),
+    ("ours: a value beside a definition is nothing", "the line it broke did nothing and is gone (plan 1235, task 5): it was read only where a name with a definition is asked what of the project's own it may be (`ItOrOurs`), and there a line below puts the same into `others`; the whole matrix passed with the row's text in"),
 ]
 SHARED = 3
 
