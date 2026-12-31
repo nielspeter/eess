@@ -59,6 +59,10 @@ Code review catches some of this. But at scale — with multiple agents generati
 eess-ts turns your architecture decisions into executable tests. They run in CI. Violations show up inline on the PR with clear messages explaining **what's wrong, why it matters, and how to fix it** — exactly the context an agent needs to self-correct.
 
 ```typescript
+import { classes, newExpr, project } from '@nielspeter/eess-ts'
+
+const p = project('tsconfig.json')
+
 classes(p)
   .that()
   .extend('BaseRepository')
@@ -75,15 +79,20 @@ classes(p)
 When an agent violates this rule, it sees:
 
 ```
-Architecture Violation [repo/typed-errors]
+Architecture Violation [1 of 1]
 
-  WebhookRepository.findById contains new 'Error' at line 42
-  at src/repositories/webhook.repository.ts:42
+  Rule: repo/typed-errors — that extend "BaseRepository" should not contain new 'Error'
 
-      41 |     if (!result) {
-    > 42 |       throw new Error(`Webhook '${id}' not found`)
-      43 |     }
+  WebhookRepository contains new 'Error' at line 7
+  src/repositories/webhook.repository.ts:7 — WebhookRepository
 
+     4 |   findById(id: string): string {
+     5 |     const result = this.rows.get(id)
+     6 |     if (!result) {
+  >  7 |       throw new Error(`Webhook '${id}' not found`)
+     8 |     }
+     9 |     return result
+    10 |   }
   Why: Generic Error loses context and prevents consistent error handling
   Fix: Use NotFoundError, ValidationError, or DomainError instead
 ```
@@ -232,7 +241,7 @@ npx @nielspeter/eess-ts explain arch.rules.ts --format agent
   "rules": [
     {
       "id": "repo/typed-errors",
-      "rule": "that extend 'BaseRepository' should not contain new 'Error'",
+      "rule": "that extend \"BaseRepository\" should not contain new 'Error'",
       "because": "Generic Error loses context and prevents consistent error handling",
       "suggestion": "Use NotFoundError, ValidationError, or DomainError instead"
     }
