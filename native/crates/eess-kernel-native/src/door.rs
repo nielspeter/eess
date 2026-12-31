@@ -8,14 +8,19 @@
 //! (`native/clippy.toml`), so such a call there does not build; each module keeps its `deny` by a test
 //! of its own dialect.
 //!
+//! A path that changed less than two seconds before is not told by its stamp, for a second change can leave that as it was
+//! ([`crate::stamp`]). What a read was given of such a path is recorded as a digest, and the path is asked again when the read
+//! is ([`Kept::check`]; ADR-010 part 5).
+//!
 //! No disk cache outlives one read (spike 0714 finding 3): what a dialect keeps of a read's answers it
 //! keeps beside the [`Reading`], for as long as it keeps the read.
 use std::collections::HashMap;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
+
+use sha2::{Digest, Sha256};
 
 use crate::stamp::{Kind, Stamp};
 
@@ -66,10 +71,204 @@ impl Asked {
         }
     }
 
-    /// Whether the stamp's times are part of what the read depended on.
-    fn timed(&self, stamp: &Stamp) -> bool {
-        self.how == How::Listed || stamp.kind != Kind::Folder
+    /// Whether `stamp` may stay as it is through another change: the path changed less than [`crate::stamp::RACY`] before
+    /// `began`, and its times are part of what the read depended on.
+    fn young(&self, stamp: Option<&Stamp>, began: SystemTime) -> bool {
+        let timed = |stamp: &Stamp| self.how == How::Listed || stamp.kind != Kind::Folder;
+        stamp.is_some_and(|stamp| timed(stamp) && !stamp.settled(began))
     }
+}
+
+/// What a read asked of a path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Question {
+    /// What it is. Its stamp holds the answer, so none is recorded beside it.
+    Kind,
+    Bytes,
+    /// Its first bytes, that many.
+    Begins(u64),
+    /// A folder's entries with what each is ([`Door::list`]).
+    Entries,
+    /// The paths of a folder's entries ([`Door::read_dir`]).
+    Paths,
+    /// Where a link leads.
+    Target,
+    RealPath,
+}
+
+impl Question {
+    /// What the disk answers now. `None`: the stamp is the answer.
+    fn ask(self, path: &Path) -> Option<Answer> {
+        Some(match self {
+            Question::Kind => return None,
+            Question::Bytes => Answer::of(&std::fs::read(path)),
+            Question::Begins(bytes) => Answer::of(&first(path, bytes)),
+            Question::Entries => Answer::of(&entries(path)),
+            Question::Paths => Answer::of(&paths(path)),
+            Question::Target => Answer::of(&std::fs::read_link(path)),
+            Question::RealPath => Answer::of(&std::fs::canonicalize(path)),
+        })
+    }
+}
+
+/// The SHA-256 of what the disk answered: of what was read, or of what kind of error it was.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Answer([u8; 32]);
+
+impl Answer {
+    fn of<T: Digested>(said: &io::Result<T>) -> Answer {
+        let mut hash = Sha256::new();
+        match said {
+            Ok(said) => {
+                hash.update([1]);
+                said.digest(&mut hash);
+            }
+            Err(error) => {
+                hash.update([0]);
+                hash.update(format!("{:?}", error.kind()));
+            }
+        }
+        Answer(hash.finalize().into())
+    }
+}
+
+/// An answer of the disk that a digest can be made of: two that differ give two.
+trait Digested {
+    fn digest(&self, hash: &mut Sha256);
+}
+
+impl Digested for Vec<u8> {
+    fn digest(&self, hash: &mut Sha256) {
+        hash.update(self);
+    }
+}
+
+impl Digested for PathBuf {
+    fn digest(&self, hash: &mut Sha256) {
+        let path = self.as_os_str().as_encoded_bytes();
+        hash.update(path.len().to_le_bytes());
+        hash.update(path);
+    }
+}
+
+impl Digested for Vec<PathBuf> {
+    fn digest(&self, hash: &mut Sha256) {
+        self.iter().for_each(|path| path.digest(hash));
+    }
+}
+
+impl Digested for Listing {
+    fn digest(&self, hash: &mut Sha256) {
+        hash.update([u8::from(self.searchable)]);
+        for (path, kind) in &self.entries {
+            path.digest(hash);
+            hash.update(format!("{kind:?}"));
+        }
+    }
+}
+
+/// One path that a read asked about.
+#[derive(Clone, Debug)]
+struct Known {
+    /// Its stamp when it was first asked; `None` where nothing was there.
+    stamp: Option<Stamp>,
+    /// What was asked of it while its stamp was young, each with the answer. An answer that is not there, and a young stamp that
+    /// nothing is written of (a host's own, [`Fingerprint::seen`]), is no evidence: the read does not hold.
+    asked: Vec<(Question, Option<Answer>)>,
+}
+
+/// What one read depended on: every path it touched, as it asked it.
+#[derive(Clone, Debug)]
+struct Kept {
+    /// When the read began, or the clock before the last check that found each path as it was: what a stamp's age is counted
+    /// from.
+    began: SystemTime,
+    asked: HashMap<Asked, Known>,
+    /// Whether the read met a change while it was made: one path in two stamps, or one question with two answers. What it was
+    /// made of is then not known to be one state of the disk, and it never holds.
+    torn: bool,
+}
+
+impl Kept {
+    fn since(began: SystemTime) -> Kept {
+        Kept {
+            began,
+            asked: HashMap::new(),
+            torn: false,
+        }
+    }
+
+    /// The path is recorded with `stamp` where it was not before. One that was is as it was then, or the read met a change.
+    fn stamped(&mut self, asked: &Asked, stamp: Option<Stamp>) {
+        if let Some(first) = self.asked.get(asked) {
+            self.torn |= first.stamp != stamp;
+            return;
+        }
+        let known = Known {
+            stamp,
+            asked: Vec::new(),
+        };
+        self.asked.insert(asked.clone(), known);
+    }
+
+    /// `question` is asked of a path that is recorded: whether its answer is to be recorded too.
+    fn ask(&mut self, asked: &Asked, question: Question) -> bool {
+        let Some(known) = self.asked.get_mut(asked) else {
+            return false;
+        };
+        if !asked.young(known.stamp.as_ref(), self.began) {
+            return false;
+        }
+        if known.asked.iter().all(|(before, _)| *before != question) {
+            known.asked.push((question, None));
+        }
+        true
+    }
+
+    /// Whether the read still is what the disk holds: how many answers were asked for again to know it, or `None` where it is
+    /// not. Each stamp is compared with the disk's, and each answer of a path too young for that with what the disk answers now.
+    ///
+    /// Where everything is as it was, the age of a stamp is counted from the `clock` as it was before the comparing: a path that
+    /// changes after that has a time later than two seconds before it, and one that is settled by it does not, so their stamps
+    /// differ. So a path is asked again until it is two seconds old, and no longer.
+    fn check(&mut self, clock: impl FnOnce() -> SystemTime) -> Option<usize> {
+        let now = clock();
+        let is_young =
+            |(asked, known): &(&Asked, &Known)| asked.young(known.stamp.as_ref(), self.began);
+        let young: Vec<(&Asked, &Known)> = self.asked.iter().filter(is_young).collect();
+        let told = |(_, known): &(&Asked, &Known)| !known.asked.is_empty();
+        let as_it_was = |(asked, known): (&Asked, &Known)| asked.stamp() == known.stamp;
+        if self.torn || !young.iter().all(told) || !self.asked.iter().all(as_it_was) {
+            return None;
+        }
+        let mut compared = 0;
+        for (asked, known) in young {
+            for (question, was) in &known.asked {
+                let is = question.ask(&asked.path);
+                if is != *was {
+                    return None;
+                }
+                compared += usize::from(is.is_some());
+            }
+        }
+        self.began = now;
+        Some(compared)
+    }
+
+    /// About what the record keeps, in bytes: each path's text, its stamp and the answers.
+    fn bytes(&self) -> usize {
+        let of = |(asked, known): (&Asked, &Known)| {
+            asked.path.as_os_str().len()
+                + std::mem::size_of::<(Asked, Known)>()
+                + known.asked.len() * std::mem::size_of::<(Question, Option<Answer>)>()
+        };
+        self.asked.iter().map(of).sum::<usize>() + std::mem::size_of::<Fingerprint>()
+    }
+}
+
+/// `kept`, whatever a thread that panicked left of it: a record is whole after each of its changes.
+fn lock(kept: &Mutex<Kept>) -> MutexGuard<'_, Kept> {
+    kept.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Every path one read touched, as it asked it, with its stamp when it was first asked, or its
@@ -77,13 +276,7 @@ impl Asked {
 /// stamp older than the text, never the other way round; a path two parts of the read stamped
 /// differently leaves the read never kept.
 pub struct Recorder {
-    /// When the read began: a stamp that changed less than [`crate::stamp::RACY`] before is not
-    /// trusted ([`Fingerprint`]).
-    started: SystemTime,
-    asked: Mutex<HashMap<Asked, Option<Stamp>>>,
-    /// Whether two parts of the read stamped one path differently (it changed while it was read):
-    /// the read is then never kept.
-    torn: AtomicBool,
+    kept: Mutex<Kept>,
 }
 
 impl Recorder {
@@ -92,34 +285,57 @@ impl Recorder {
     /// a way round the lint that denies [`Reading::new`] (the architecture review of #396, its F2).
     fn new() -> Recorder {
         Recorder {
-            started: SystemTime::now(),
-            asked: Mutex::default(),
-            torn: AtomicBool::new(false),
+            kept: Mutex::new(Kept::since(SystemTime::now())),
         }
     }
 
-    /// `path`, asked as `how` says, was `stamp`: kept the first time it is asked. The stamp is
-    /// taken only when the path was not asked before, and outside the lock, so the read's parallel
-    /// parts do not wait on each other's `stat`.
-    fn note(&self, path: &Path, how: How, stamp: impl FnOnce(&Asked) -> Option<Stamp>) {
+    /// `question` is about to be asked of `path`: it is stamped now, where it was not before, and outside the lock, so
+    /// the read's parallel parts do not wait on each other's `stat`. The path as it was asked, where the answer is to be
+    /// recorded ([`Recorder::answered`]).
+    fn note(&self, path: &Path, how: How, question: Question) -> Option<Asked> {
         let asked = Asked {
             path: path.to_path_buf(),
             how,
         };
-        if self
-            .asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .contains_key(&asked)
-        {
-            return;
+        let mut kept = lock(&self.kept);
+        if !kept.asked.contains_key(&asked) {
+            drop(kept);
+            let stamp = asked.stamp();
+            kept = lock(&self.kept);
+            kept.stamped(&asked, stamp);
         }
-        let stamp = stamp(&asked).map(|stamp| asked.seen(stamp));
-        let mut kept = self.asked.lock().unwrap_or_else(PoisonError::into_inner);
-        let first = kept.entry(asked).or_insert_with(|| stamp.clone());
-        if *first != stamp {
-            self.torn.store(true, Ordering::Relaxed);
+        kept.ask(&asked, question).then_some(asked)
+    }
+
+    /// `answer` is what the disk said to `question`.
+    fn answered(&self, asked: &Asked, question: Question, answer: Answer) {
+        let mut kept = lock(&self.kept);
+        let known = kept.asked.get_mut(asked);
+        let was = known.and_then(|known| known.asked.iter_mut().find(|(of, _)| *of == question));
+        if let Some((_, was)) = was {
+            let torn = was.as_ref().is_some_and(|was| *was != answer);
+            *was = Some(answer);
+            kept.torn |= torn;
         }
+    }
+
+    /// `path` was asked what it is: `stamp` says it.
+    fn is(&self, path: &Path, how: How, stamp: Option<Stamp>) {
+        let asked = Asked {
+            path: path.to_path_buf(),
+            how,
+        };
+        let stamp = stamp.map(|stamp| asked.seen(stamp));
+        let mut kept = lock(&self.kept);
+        let kind = |stamp: &Option<Stamp>| stamp.as_ref().map(|stamp| stamp.kind);
+        let is = kind(&stamp);
+        let known = kept.asked.entry(asked.clone()).or_insert_with(|| Known {
+            stamp,
+            asked: Vec::new(),
+        });
+        let torn = kind(&known.stamp) != is;
+        kept.torn |= torn;
+        kept.ask(&asked, Question::Kind);
     }
 }
 
@@ -131,24 +347,33 @@ enum Through<'a> {
 }
 
 impl Through<'_> {
-    /// `path` is about to be read as `how` says: stamped now.
-    fn stamp(self, path: &Path, how: How) {
-        if let Through::Recorded(recorder) = self {
-            recorder.note(path, how, Asked::stamp);
-        }
-    }
-
-    /// `path`'s `meta`, as one `stat` answered it: the stamp is the answer's.
-    fn answered(
+    /// What the disk says to `question` of `path`, which `ask` asks: the path is stamped before it is asked.
+    fn ask<T: Digested>(
         self,
         path: &Path,
         how: How,
-        meta: io::Result<std::fs::Metadata>,
-    ) -> io::Result<std::fs::Metadata> {
-        if let Through::Recorded(recorder) = self {
-            recorder.note(path, how, |_| meta.as_ref().ok().map(Stamp::of));
+        question: Question,
+        ask: impl FnOnce(&Path) -> io::Result<T>,
+    ) -> io::Result<T> {
+        let Through::Recorded(recorder) = self else {
+            return ask(path);
+        };
+        let young = recorder.note(path, how, question);
+        let said = ask(path);
+        if let Some(asked) = young {
+            recorder.answered(&asked, question, Answer::of(&said));
         }
-        meta
+        said
+    }
+
+    /// What `path` is, by its `meta`: of all that a `stat` says, the reader is given this alone, so nothing else of it can be
+    /// what the read depended on.
+    fn kind(self, path: &Path, how: How, meta: io::Result<std::fs::Metadata>) -> io::Result<Kind> {
+        let stamp = meta.map(|meta| Stamp::of(&meta));
+        if let Through::Recorded(recorder) = self {
+            recorder.is(path, how, stamp.as_ref().ok().cloned());
+        }
+        stamp.map(|stamp| stamp.kind)
     }
 }
 
@@ -156,11 +381,7 @@ impl Through<'_> {
 /// absence, every folder it listed among them. The read holds while each is as it was.
 #[derive(Debug)]
 pub struct Fingerprint {
-    asked: Vec<(Asked, Option<Stamp>)>,
-    /// Whether every stamp changed at least [`crate::stamp::RACY`] before the read began: a read of a
-    /// path changed within a coarse clock's grain is never trusted, and the next one reads again
-    /// (git's "racily clean" entries, bug 0712's rule).
-    settled: bool,
+    kept: Mutex<Kept>,
 }
 
 /// How a host asked of a path it read itself and names to the engine with the stamp it took
@@ -197,67 +418,40 @@ impl Fingerprint {
         torn: bool,
         seen: impl IntoIterator<Item = (PathBuf, Seen, Option<Stamp>)>,
     ) -> Fingerprint {
-        let mut torn = torn;
-        let mut kept: HashMap<Asked, Option<Stamp>> = HashMap::new();
+        let mut kept = Kept::since(started);
+        kept.torn = torn;
         for (path, how, stamp) in seen {
             let asked = Asked {
                 path,
                 how: how.into(),
             };
             let stamp = stamp.map(|stamp| asked.seen(stamp));
-            match kept.get(&asked) {
-                Some(first) => torn |= *first != stamp,
-                None => {
-                    kept.insert(asked, stamp);
-                }
-            }
+            kept.stamped(&asked, stamp);
         }
         Fingerprint {
-            settled: settled(&kept, started, torn),
-            asked: kept.into_iter().collect(),
+            kept: Mutex::new(kept),
         }
     }
 
-    /// Whether the read still holds: it was settled, and every path it touched has the stamp it had,
-    /// or is still absent.
+    /// Whether the read still holds: every path it touched is as it was, or is still absent ([`Kept::check`]).
     pub fn holds(&self) -> bool {
-        self.settled && self.asked.iter().all(|(asked, was)| asked.stamp() == *was)
+        lock(&self.kept).check(SystemTime::now).is_some()
     }
 
     /// How many paths the read touched.
     pub fn len(&self) -> usize {
-        self.asked.len()
+        lock(&self.kept).asked.len()
     }
 
     /// Whether the read touched no path.
     pub fn is_empty(&self) -> bool {
-        self.asked.is_empty()
+        self.len() == 0
     }
 
-    /// About what the fingerprint keeps, in bytes: each path's text and its stamp.
+    /// About what the fingerprint keeps, in bytes ([`Kept::bytes`]).
     pub fn bytes(&self) -> usize {
-        weight_of(self.asked.iter().map(|(asked, _)| asked))
+        lock(&self.kept).bytes()
     }
-}
-
-/// About what a record of the paths `asked` keeps, in bytes: each path's text and its stamp.
-fn weight_of<'a>(asked: impl Iterator<Item = &'a Asked>) -> usize {
-    asked
-        .map(|asked| asked.path.as_os_str().len() + std::mem::size_of::<(Asked, Option<Stamp>)>())
-        .sum::<usize>()
-        + std::mem::size_of::<Fingerprint>()
-}
-
-/// Whether every stamp of `kept` whose times the read depended on changed at least
-/// [`crate::stamp::RACY`] before the read began at `started`, and no two parts of it stamped one path
-/// differently (`torn`).
-fn settled(kept: &HashMap<Asked, Option<Stamp>>, started: SystemTime, torn: bool) -> bool {
-    !torn
-        && kept.iter().all(|(asked, stamp)| {
-            stamp
-                .as_ref()
-                .is_none_or(|stamp| !asked.timed(stamp) || stamp.settled(started))
-        })
 }
 
 /// One read: its [`Recorder`]. Made only by [`Reading::new`], which a dialect's read modules may call
@@ -291,43 +485,21 @@ impl Reading {
     /// Whether the read still holds ([`Fingerprint::holds`]), checked over what it asked without copying
     /// it: what a holder of a read that goes on asks once for each rule.
     pub fn holds(&self) -> bool {
-        let kept = self
-            .recorder
-            .asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        let torn = self.recorder.torn.load(Ordering::Relaxed);
-        settled(&kept, self.recorder.started, torn)
-            && kept.iter().all(|(asked, was)| asked.stamp() == *was)
+        lock(&self.recorder.kept).check(SystemTime::now).is_some()
     }
 
     /// About what the read's record keeps, in bytes, as its [`Fingerprint::bytes`] would say, without
     /// copying it: for a holder that weighs a read as it grows.
     pub fn bytes(&self) -> usize {
-        let kept = self
-            .recorder
-            .asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        weight_of(kept.keys())
+        lock(&self.recorder.kept).bytes()
     }
 
     /// What the read depended on, as the disk was when each path was first asked. A read that goes
     /// on after its first answers (eess-py's, which resolves as rules ask) takes it again at each
     /// check, so every path asked since is in it.
     pub fn fingerprint(&self) -> Fingerprint {
-        let kept = self
-            .recorder
-            .asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        let torn = self.recorder.torn.load(Ordering::Relaxed);
         Fingerprint {
-            settled: settled(&kept, self.recorder.started, torn),
-            asked: kept
-                .iter()
-                .map(|(asked, stamp)| (asked.clone(), stamp.clone()))
-                .collect(),
+            kept: Mutex::new(lock(&self.recorder.kept).clone()),
         }
     }
 }
@@ -348,47 +520,43 @@ impl<'a> Door<'a> {
         Door(Through::Recorded(recorder))
     }
 
-    /// `std::fs::metadata`: links followed.
-    pub fn metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.0.answered(path, How::Follow, std::fs::metadata(path))
+    /// What `path` names is, links followed.
+    pub fn kind(self, path: &Path) -> io::Result<Kind> {
+        self.0.kind(path, How::Follow, std::fs::metadata(path))
     }
 
-    /// `std::fs::symlink_metadata`: the path itself.
-    pub fn symlink_metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.0
-            .answered(path, How::Unfollowed, std::fs::symlink_metadata(path))
+    /// What `path` itself is, a link not followed.
+    pub fn own_kind(self, path: &Path) -> io::Result<Kind> {
+        let meta = std::fs::symlink_metadata(path);
+        self.0.kind(path, How::Unfollowed, meta)
     }
 
     /// `Path::is_file`.
     pub fn is_file(self, path: &Path) -> bool {
-        self.metadata(path).is_ok_and(|m| m.is_file())
+        self.kind(path).is_ok_and(|kind| kind == Kind::File)
     }
 
     /// `Path::is_dir`.
     pub fn is_dir(self, path: &Path) -> bool {
-        self.metadata(path).is_ok_and(|m| m.is_dir())
+        self.kind(path).is_ok_and(|kind| kind == Kind::Folder)
     }
 
     /// `Path::exists`.
     pub fn exists(self, path: &Path) -> bool {
-        self.metadata(path).is_ok()
+        self.kind(path).is_ok()
     }
 
     /// `std::fs::read`.
     pub fn read(self, path: &Path) -> io::Result<Vec<u8>> {
-        self.0.stamp(path, How::Follow);
-        std::fs::read(path)
+        let read = |path: &Path| std::fs::read(path);
+        self.0.ask(path, How::Follow, Question::Bytes, read)
     }
 
     /// The first `bytes` of the file at `path`, or all of a shorter one: what says which program runs it, of a file that may be
     /// of any size (bug 0931).
     pub fn begins(self, path: &Path, bytes: u64) -> io::Result<Vec<u8>> {
-        self.0.stamp(path, How::Follow);
-        let mut begins = Vec::new();
-        std::fs::File::open(path)?
-            .take(bytes)
-            .read_to_end(&mut begins)?;
-        Ok(begins)
+        let read = |path: &Path| first(path, bytes);
+        self.0.ask(path, How::Follow, Question::Begins(bytes), read)
     }
 
     /// `std::fs::read_to_string`: text that is not UTF-8 is an error.
@@ -403,53 +571,68 @@ impl<'a> Door<'a> {
 
     /// `std::fs::read_link`.
     pub fn read_link(self, path: &Path) -> io::Result<PathBuf> {
-        self.0.stamp(path, How::Unfollowed);
-        std::fs::read_link(path)
+        let read = |path: &Path| std::fs::read_link(path);
+        self.0.ask(path, How::Unfollowed, Question::Target, read)
     }
 
     /// `realpath`: the stamp of what the path names, links followed. A link along it retargeted
     /// names another file, so another inode.
     pub fn canonicalize(self, path: &Path) -> io::Result<PathBuf> {
-        self.0.stamp(path, How::Follow);
-        std::fs::canonicalize(path)
+        let real = |path: &Path| std::fs::canonicalize(path);
+        self.0.ask(path, How::Follow, Question::RealPath, real)
     }
 
     /// The entries of the folder at `path`, each by its path, those that cannot be read left out
     /// (as `read_dir(…).flatten()` leaves them). The folder's stamp is its list's: an entry added,
     /// removed or renamed moves its times.
     pub fn read_dir(self, path: &Path) -> io::Result<Vec<PathBuf>> {
-        self.0.stamp(path, How::Listed);
-        Ok(std::fs::read_dir(path)?
-            .flatten()
-            .map(|entry| entry.path())
-            .collect())
+        self.0.ask(path, How::Listed, Question::Paths, paths)
     }
 
     /// The folder at `path`'s entries with what each is itself, as the listing says it (`d_type`, a
     /// link not followed), recorded as the listing alone ([`Listing`]). An entry whose kind cannot be
     /// read is left out, as the marked walk has always left it (bug 0739).
     pub fn list(self, path: &Path) -> io::Result<Listing> {
-        self.0.stamp(path, How::Listed);
-        let mut entries: Vec<(PathBuf, Kind)> = std::fs::read_dir(path)?
-            .flatten()
-            .filter_map(|entry| Some((entry.path(), kind_of(entry.file_type().ok()?))))
-            .collect();
-        entries.sort_by(|a, b| {
-            let (a, b) = (a.0.file_name(), b.0.file_name());
-            a.map(std::ffi::OsStr::as_encoded_bytes)
-                .cmp(&b.map(std::ffi::OsStr::as_encoded_bytes))
-        });
-        // Whether the folder can be searched as well as read: a folder of mode `r--` lists its
-        // entries, but `stat` of each fails, as Python's `_path_isfile` and `_path_isdir` then do (the
-        // enforcement review of #396, its B1). Asked of one entry; a change of the folder's mode
-        // moves its time of change, which the listing's stamp keeps.
-        let searchable = entries.first().is_none_or(|(entry, _)| {
-            std::fs::symlink_metadata(entry)
-                .err()
-                .is_none_or(|error| error.kind() != io::ErrorKind::PermissionDenied)
-        });
-        Ok(Listing::of(entries, searchable))
+        self.0.ask(path, How::Listed, Question::Entries, entries)
     }
+}
+
+/// [`Door::begins`].
+fn first(path: &Path, bytes: u64) -> io::Result<Vec<u8>> {
+    let mut first = Vec::new();
+    std::fs::File::open(path)?
+        .take(bytes)
+        .read_to_end(&mut first)?;
+    Ok(first)
+}
+
+/// [`Door::read_dir`].
+fn paths(path: &Path) -> io::Result<Vec<PathBuf>> {
+    let entries = std::fs::read_dir(path)?.flatten();
+    Ok(entries.map(|entry| entry.path()).collect())
+}
+
+/// [`Door::list`].
+fn entries(path: &Path) -> io::Result<Listing> {
+    let mut entries: Vec<(PathBuf, Kind)> = std::fs::read_dir(path)?
+        .flatten()
+        .filter_map(|entry| Some((entry.path(), kind_of(entry.file_type().ok()?))))
+        .collect();
+    entries.sort_by(|a, b| {
+        let (a, b) = (a.0.file_name(), b.0.file_name());
+        a.map(std::ffi::OsStr::as_encoded_bytes)
+            .cmp(&b.map(std::ffi::OsStr::as_encoded_bytes))
+    });
+    // Whether the folder can be searched as well as read: a folder of mode `r--` lists its
+    // entries, but `stat` of each fails, as Python's `_path_isfile` and `_path_isdir` then do (the
+    // enforcement review of #396, its B1). Asked of one entry; a change of the folder's mode
+    // moves its time of change, which the listing's stamp keeps.
+    let searchable = entries.first().is_none_or(|(entry, _)| {
+        std::fs::symlink_metadata(entry)
+            .err()
+            .is_none_or(|error| error.kind() != io::ErrorKind::PermissionDenied)
+    });
+    Ok(Listing::of(entries, searchable))
 }
 
 fn kind_of(file_type: std::fs::FileType) -> Kind {
@@ -541,6 +724,10 @@ impl Listing {
         }
     }
 }
+
+#[cfg(unix)]
+#[cfg(test)]
+mod young;
 
 #[cfg(test)]
 mod tests {
@@ -662,8 +849,8 @@ mod tests {
 
     /// Bugs 0716 and 0717, as eess-ts's `disk.rs` proves them through its own door: a fingerprint
     /// holds while every path its read touched is as it was; an absent path is part of it, its folder
-    /// not; a listed folder is, by its entries; a read of a path changed within two seconds never
-    /// holds; the door outside any read records nothing.
+    /// not; a listed folder is, by its entries; a read of a path changed within two seconds holds while
+    /// that is as it was (plan 1102); the door outside any read records nothing.
     #[test]
     fn a_fingerprint_holds_while_every_path_its_read_touched_is_as_it_was() {
         let dir = std::env::temp_dir().join(format!("eess-kernel-door-{}", std::process::id()));
@@ -673,7 +860,11 @@ mod tests {
         std::fs::write(&file, "a = 1\n").unwrap();
         let fresh = Reading::new();
         assert!(fresh.door().read_to_string(&file).is_ok());
-        assert!(!fresh.fingerprint().holds(), "written just before the read");
+        let fresh = fresh.fingerprint();
+        assert!(fresh.holds(), "written just before the read, and as it was");
+        std::fs::write(&file, "a = 1 # and more\n").unwrap();
+        assert!(!fresh.holds(), "written again");
+        std::fs::write(&file, "a = 1\n").unwrap();
         settle();
         let probed = Reading::new();
         assert!(!probed.door().is_file(&dir.join("b.py")));
@@ -866,12 +1057,7 @@ mod tests {
         let read = Reading::new();
         assert!(read.fingerprint().is_empty() && read.holds());
         let door = read.door();
-        assert!(
-            door.symlink_metadata(&dir.join("link.py"))
-                .unwrap()
-                .file_type()
-                .is_symlink()
-        );
+        assert!(door.own_kind(&dir.join("link.py")).unwrap() == Kind::Link);
         assert_eq!(
             door.read_link(&dir.join("link.py")).unwrap(),
             dir.join("text.py")

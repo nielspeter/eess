@@ -164,8 +164,7 @@ impl Lister for crate::door::Door<'_> {
     }
 
     fn followed(&self, path: &std::path::Path) -> Option<Kind> {
-        let meta = (*self).metadata(path).ok()?;
-        Some(crate::stamp::Stamp::of(&meta).kind)
+        (*self).kind(path).ok()
     }
 }
 

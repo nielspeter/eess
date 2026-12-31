@@ -63,7 +63,7 @@ fn a_handle_keeps_sixteen_projects_judged_round_and_round() {
             })
             .collect()
     };
-    // A read of files changed less than two seconds before is never kept.
+    // Settled, so that each read is kept by its stamps alone.
     std::thread::sleep(std::time::Duration::from_millis(2100));
     let engine = Engine::new();
     let first = answers(&engine, &rules);

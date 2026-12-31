@@ -608,7 +608,7 @@ mod tests {
     fn a_project_is_shared_while_held_and_read_again_when_a_file_changed() {
         let dir = std::env::temp_dir().join(format!("eess-ts-shared-{}", std::process::id()));
         let cwd = fixture(&dir, "a", 3);
-        // A read of files written less than two seconds before is never kept (bug 0716).
+        // Settled, so that what follows is judged by the stamps alone.
         crate::disk::settle();
         let first = shared(&key(), &cwd).unwrap();
         let second = shared(&key(), &cwd).unwrap();
@@ -636,8 +636,8 @@ mod tests {
     /// Bugs 0716, 0705 and 0717: a project's list is kept while every path its read touched is as it
     /// was, and read again when one is not. A file created where resolution probed and found
     /// nothing (`lib/e.ts` before `lib/e/index.ts`) is a change; so is a same-length edit with its
-    /// time of modification put back; a read of files changed less than two seconds before is never
-    /// kept.
+    /// time of modification put back. A read of files changed less than two seconds before is kept too, while each
+    /// holds what it held (plan 1102).
     #[test]
     fn a_projects_list_is_kept_while_its_read_holds() {
         let dir = std::env::temp_dir().join(format!("eess-ts-holds-{}", std::process::id()));
@@ -665,16 +665,19 @@ mod tests {
             paths.sort();
             (paths, read)
         };
-        // Too new to keep: each call reads.
+        // Written just now, and kept by what each file holds (plan 1102); two seconds later, by the stamps.
         let (files, first) = list();
         assert_eq!(files, ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
-        assert_ne!(list().1, first, "a read of files just written is kept");
+        assert_eq!(
+            list().1,
+            first,
+            "a list of files just written read them again"
+        );
         crate::disk::settle();
-        let settled = list().1;
         let (files, read) = list();
         assert_eq!(files, ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
         assert_eq!(
-            read, settled,
+            read, first,
             "a second list of an unchanged project read it again"
         );
         // Bug 0716: only resolution sees it.

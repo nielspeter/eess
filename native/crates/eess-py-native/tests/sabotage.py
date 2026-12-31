@@ -5,14 +5,14 @@ Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/scopes/
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/arguments.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/missing.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/body.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
-filters, causes (`undecided.rs`), a run's fold of what is told again (`dedupe.rs`, bug 0782), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) and its bounded map's entry let go (`bounded.rs`) where eess-py is the
+filters, causes (`undecided.rs`), a run's fold of what is told again (`dedupe.rs`, bug 0782), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`), what a read of a path that had changed just before was given (`door.rs`, plan 1102) and its bounded map's entry let go (`bounded.rs`) where eess-py is the
 first to use them, by one text
 replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
 (`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, of what a finding says,
 `tests/words.rs`, and of a kept handle,
 `tests/reads_once.rs`, and of a text parsed once and an import read once, `tests/parses_once.rs` and `tests/readings_once.rs`, and of one read held at a time, `tests/one_read_held.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `glob_syntax`, `undecided`, `dedupe`, `jsre` and `bounded` tests must go red under it, or, for a
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `door`, `filters`, `glob_syntax`, `undecided`, `dedupe`, `jsre` and `bounded` tests must go red under it, or, for a
 row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
 that breaks how eess-md's engine names a corpus (task 82), that crate's tests of its commands and the seam's `named_corpora`: a row that
 stays green names a rule no recorded case holds, and one whose run ends in no test that failed (it does not build, or runs past its
@@ -226,11 +226,29 @@ ROWS = [
     ("derived: a link's own stamp asked through it", DERIVED, 'Some("unfollowed") => Seen::Unfollowed,', 'Some("unfollowed") => Seen::Follow,'),
     ("derived: a listing asked as what the folder is", DERIVED, 'Some("listed") => Seen::Listed,', 'Some("listed") => Seen::Follow,'),
     ("derived: a path read from the engine's own folder", DERIVED, "let path: PathBuf = cwd.join(parts[0].as_str().ok_or_else(not_one)?);", "let path: PathBuf = PathBuf::from(parts[0].as_str().ok_or_else(not_one)?);"),
-    ("door: what a host saw kept without the racily-clean rule", DOOR, "            settled: settled(&kept, started, torn),", "            settled: !torn,"),
-    ("door: a host's two stamps of one path not compared", DOOR, "                Some(first) => torn |= *first != stamp,", "                Some(_) => {}"),
+    ("door: what a host saw kept without the racily-clean rule", DOOR, "|(_, known): &(&Asked, &Known)| !known.asked.is_empty();", "|_: &(&Asked, &Known)| true;"),
+    ("door: a host's two stamps of one path not compared", DOOR, "            self.torn |= first.stamp != stamp;\n", "            let _ = first;\n"),
     ("door: a host's stamp of a folder kept with its times", DOOR, "            let stamp = stamp.map(|stamp| asked.seen(stamp));", "            let stamp = stamp;"),
     ("door: a host's path asked of itself asked through its link", DOOR, "            Seen::Unfollowed => How::Unfollowed,", "            Seen::Unfollowed => How::Follow,"),
-    ("door: a file whose beginning was read is not recorded", DOOR, "        self.0.stamp(path, How::Follow);\n        let mut begins", "        let mut begins"),
+    ("door: a file whose beginning was read is not recorded", DOOR, "        self.0.ask(path, How::Follow, Question::Begins(bytes), read)", "        read(path)"),
+    # What a path answered is recorded where its stamp is too young to say that it is as it was, and compared (plan 1102; ADR-010 part 5).
+    ("door: a read that met a change held by what its files are now", DOOR, "        if self.torn || !young", "        if !young"),
+    ("door: another answer behind the same stamp taken as the first", DOOR, "                if is != *was {", "                if false {"),
+    ("door: every path asked again, however old", DOOR, "timed(stamp) && !stamp.settled(began))", "timed(stamp))"),
+    ("door: a check in which one path is another moves the beginning", DOOR, "!self.asked.iter().all(as_it_was) {\n            return None;", "!self.asked.iter().all(as_it_was) {\n            self.began = now;\n            return None;"),
+    ("door: the beginning never moves, so the comparing never ends", DOOR, "        self.began = now;\n", "        let _ = now;\n"),
+    ("door: the clock read after the comparing", DOOR, "        self.began = now;\n", "        let _ = now;\n        self.began = SystemTime::now();\n"),
+    ("door: what is recorded judged by the clock of the moment", DOOR, "        if !asked.young(known.stamp.as_ref(), self.began) {", "        if !asked.young(known.stamp.as_ref(), SystemTime::now()) {"),
+    ("door: what is compared judged by the clock of the check", DOOR, "|(asked, known): &(&Asked, &Known)| asked.young(known.stamp.as_ref(), self.began);", "|(asked, known): &(&Asked, &Known)| asked.young(known.stamp.as_ref(), now);"),
+    ("door: a path asked what it is, and not said to be", DOOR, "        kept.ask(&asked, Question::Kind);\n", ""),
+    ("door: a path in two kinds within one read", DOOR, "        let torn = kind(&known.stamp) != is;", "        let _ = (is, kind(&known.stamp));\n        let torn = false;"),
+    ("door: one question answered in two ways within one read", DOOR, "            let torn = was.as_ref().is_some_and(|was| *was != answer);", "            let torn = false;"),
+    ("door: a question asked twice recorded twice", DOOR, "        if known.asked.iter().all(|(before, _)| *before != question) {", "        if true {"),
+    ("door: an entry's kind no part of what its folder answers", DOOR, '            hash.update(format!("{kind:?}"));', "            let _ = kind;"),
+    ("door: a folder that cannot be searched answers as one that can", DOOR, "        hash.update([u8::from(self.searchable)]);\n", ""),
+    ("door: where one path ends no part of the answer", DOOR, "        hash.update(path.len().to_le_bytes());\n", ""),
+    ("door: one error answers as any other", DOOR, '                hash.update(format!("{:?}", error.kind()));\n', "                let _ = error;\n"),
+    ("door: an error answers as its name in a file", DOOR, "                hash.update([0]);\n", "                hash.update([1]);\n"),
     # The runs a handle keeps with a project's read for the rules after it (spike 0800, and the enforcement review of its build).
     ("keep: no runs kept for the next rule", JUDGE, "            *held.runs.borrow_mut() = Some(runs);", "            let _ = runs;"),
     ("keep: the runs kept by no environment", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?} {install:?}");', 'let key = format!("{shared:?} {runs:?} {version:?} {words:?} {install:?}");'),
@@ -329,7 +347,7 @@ ROWS = [
     ("compiled code before source", RESOLVE, '            .chain([".py", ".pyc"])', '            .chain([".pyc", ".py"])'),
     ("no extension modules", RESOLVE, "            .map(String::as_str)\n            .chain(", "            .map(String::as_str)\n            .filter(|_| false)\n            .chain("),
     ("extension modules after source", RESOLVE, "        self.environment\n            .extension_suffixes\n            .iter()\n            .map(String::as_str)\n            .chain([\".py\", \".pyc\"])", "        [\".py\"]\n            .into_iter()\n            .chain(self.environment.extension_suffixes.iter().map(String::as_str))\n            .chain([\".pyc\"])"),
-    ("a link not followed", DISK, "                    let meta = self.door().metadata(path).ok()?;", "                    let meta = self.door().symlink_metadata(path).ok()?;"),
+    ("a link not followed", DISK, "                    self.door().kind(path).ok()", "                    self.door().own_kind(path).ok()"),
     ("a module's own name its package", RESOLVE, "        _ if package => name.to_owned(),", "        _ if package || !name.is_empty() => name.to_owned(),"),
     ("one level too few", RESOLVE, "    for _ in 1..level {", "    for _ in 2..level {"),
     ("a submodule only a file", RESOLVE, "                Found::File { .. }\n                    | Found::Namespace { .. }\n                    | Found::Frozen\n", "                Found::File { .. }\n"),
@@ -2416,6 +2434,14 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--test", "pool_started"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
+    if broken in (DOOR, DERIVED):
+        # The kernel's own tests of the two first: they hold nearly all of their rows and end in seconds, and the laws take minutes.
+        door = subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "door::", "derived::"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+        if door.returncode != 0:
+            return door
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
          "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "rests", "--test", "reads_once", "--test", "parses_once", "--test", "readings_once", "--test", "one_read_held", "--test", "author"],
@@ -2433,7 +2459,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
     kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::", "filters::", "glob_syntax::", "undecided::", "notes::", "dedupe::", "jsre::", "bounded::", "words::", "--skip", "both_copies_filter_as_eess_does"],
+         "exclusion_comments", "derived::", "door::", "filters::", "glob_syntax::", "undecided::", "notes::", "dedupe::", "jsre::", "bounded::", "words::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if kernel.returncode != 0:

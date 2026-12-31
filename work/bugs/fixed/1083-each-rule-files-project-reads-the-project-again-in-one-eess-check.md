@@ -56,7 +56,7 @@ done
 ```
 
 The last three lines are the table's rows. Run the loop again a few seconds later for files at rest: the first run
-after the files are written costs more, which is [bug 1085](../1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
+after the files are written costs more, which is [bug 1085](./1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 
 ## Root cause
 
@@ -76,7 +76,7 @@ Each half is right for what it guards. Together they leave no way to share.
 
 Seen beside it: the first run of `one.py`, within a second of the files being written, took 5.2 s and a peak of
 1,743 MB, twice the later runs' on both counts. It is not in the table and not this bug: it is
-[bug 1085](../1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
+[bug 1085](./1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 
 Not this bug: that nothing is kept from one run of `eess check` to the next. A first and a second run cost the same by
 design: a read is checked against the disk and held in the process, and no record promises a cache on disk.
@@ -106,7 +106,7 @@ in `_cli.py`.
   each reads again, which costs time and no answer. Said in its documentation.
 - **Inside two seconds of a change two rule files still read twice, and that is right:** a read made then is not handed
   out again, whoever asks
-  ([bug 1085](../1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md),
+  ([bug 1085](./1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md),
   [spike 1074](../../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)).
 
 Not this bug: the Python hosts of the other dialects make a handle for each corpus object the same way

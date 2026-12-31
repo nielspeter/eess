@@ -10,7 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
  *
  * The command itself, in a process of its own. The rule file holds the type it was handed, and by it
  * the program, so the garbage collector does not decide what the second run reads; and the files are
- * two seconds old before the first run, since one just written is read again whatever changed.
+ * two seconds old before the first run, since the program of one just written is made again whatever
+ * changed.
  */
 const BIN = path.resolve(import.meta.dirname, '../../dist/cli/bin.js')
 const EESS = path.resolve(import.meta.dirname, '../../dist/index.js')

@@ -182,8 +182,7 @@ impl Reading {
             Some(Said::Link | Said::Unsure) | None => {
                 keep(&self.kinds, &path.to_path_buf(), || {
                     self.counted(path, Asked::Kind);
-                    let meta = self.door().metadata(path).ok()?;
-                    Some(eess_kernel::stamp::Stamp::of(&meta).kind)
+                    self.door().kind(path).ok()
                 })
             }
         }
