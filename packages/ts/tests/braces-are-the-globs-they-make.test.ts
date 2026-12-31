@@ -232,6 +232,30 @@ describe('what the four forms name', () => {
   })
 })
 
+describe('what is no list of globs, and what the braces found as they are written, stays', () => {
+  const found = (glob: string) =>
+    filesOf(modules(p).that().resideInFile(glob).should().notExist()).map((file) => file.slice(4))
+  it.each([
+    ['src/infra/{w..y}.ts', ['infra/x']],
+    ['src/infra/{x}.ts', []],
+    ['src/infra/\\{x,y\\}.ts', []],
+    ['src/infra/{x,y}+.ts', ['infra/x']],
+    ['src/@(infra|{old,none})/*.ts', ['infra/x', 'old/z']],
+    ['src/{infra,old}/{x,z}.ts', ['infra/x', 'old/z']],
+    ['{src/infra/!x,src/old/z}.ts', ['old/z']],
+  ])('%s', (glob, files) => {
+    expect(found(glob)).toEqual(files)
+  })
+  it('a ban on what is below a package lets its own name through', () => {
+    const below = app().should().notImportFrom('{zod/**/*,pg/**/*}')
+    expect(filesOf(below)).toEqual(['src/app/zod-sub'])
+  })
+  it('a half with a star at its beginning is read from the folder of the project', () => {
+    // By itself `*` + `/infra/*.ts` is asked from the top of the disk.
+    expect(filesOf(app().should().notImportFrom('{*/infra/*.ts,none}'))).toEqual(['src/app/infra'])
+  })
+})
+
 describe('in other places that take a glob', () => {
   it('slices().assignedFrom()', () => {
     const ofTwo = slices(p).assignedFrom({ two: '{src/infra/**,src/old/**}', app: 'src/app/**' })
@@ -327,9 +351,9 @@ describe('each half is asked for the faults of its text', () => {
 describe('no rule that said something is silent', () => {
   it.each([
     '{zod/**,*/none/**}',
-    '{fs,*/app}',
+    '{fs,*/none/**}',
     '{*/none/**,*/app/none/**}',
-    '{*/infra/*.ts,./none}',
+    '{*/none/*.ts,./none}',
     '{./none*,[n]*/*.ts}',
     '{./src/[io]*,*/src/infra/**}',
     '{*/src/inf*/**,./old/*}',
