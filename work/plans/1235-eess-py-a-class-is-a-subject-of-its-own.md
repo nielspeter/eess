@@ -51,6 +51,8 @@ verdicts.
    So `extend("enum.Enum")` finds `class C(IntEnum)`, `extend("Exception")` finds `class E(json.JSONDecodeError)`, and a rule about a class of the project's own reads nothing outside. **Whose class it is, is decided where the
    name ends**, not by its text: `app.compat.BaseModel` that hands on pydantic's is pydantic's. Taken as the proposal had it, 58 % of the classes of 308 projects with nothing installed would be "not known"; by whose class the rule names it is
    2.3 %, and none in the median project. The limit to state on the page: an installed plugin that extends the application.
+   As built, whose class a name is, is asked again of each source that is read, until it falls no further: `typing_extensions` hands `typing.Protocol` on from Python 3.14, which only its source says. Asked once, before that was read,
+   `extend("typing_extensions.Protocol")` was green over `class Port(typing.Protocol)`; the review of 2026-12-31 found it, and both halves had it.
 
 3. **What a builtin and a compiled class of Python's extend is the interpreter's to say**, since no source has it (`class E(ValueError)` is an `Exception`). The host sends it beside the builtins' names, as
    [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1 has the names, by an amendment of that clause written with task 7. `IOError` and `OSError` are one class. The engine asks for the new data only for a rule with `extend`,
@@ -59,11 +61,12 @@ verdicts.
 4. **`extend` may name whatever a module binds to a value**, `Base = declarative_base()` and `db.Model` too (22 of 181 applications), and is held to that binding, not to the class that the call returns. A module, a function
    (`typing.NamedTuple` and `typing.TypedDict` excepted, which are written as bases) and a name that nothing binds fail the rule, as in `not_call`.
 5. **A name bound more than once** answers yes where every binding does and no where none does; else it is not known. One certain yes among a class's bases is enough, whatever the others are.
-   `class Order(Order)` has the earlier `Order` as its base. As built with task 3: this speaks of the bindings that count, and which count is for `names/` to say, as for every other word (decision 10). An import is what a name is, whatever defines
+   `class Order(Order)` has the earlier `Order` as its base. What the class that is named extends for certain cannot extend it, so none of that is in doubt: with `Base = declarative_base()` and `class Timestamped(Base)`, `extend("app.db.Timestamped")` asks nothing
+   of `Base`, where 22 of 185 applications have such a value (the review of 2026-12-31). A value is certain where one assignment binds it: with two, the second may give a class made of the first's. As built with task 3: this speaks of the bindings that count, and which count is for `names/` to say, as for every other word (decision 10). An import is what a name is, whatever defines
    it too, but where a `try` says that it may fail; so is an alias beside a class of the name. Counting every binding alike cost 416 wrong findings in one of 185 applications, against none: it has `if TYPE_CHECKING: Enum = _Enum`, and a class
    `Enum` of its own for the run.
 6. **One finding for one break.** A cause stands where the chain breaks and does not name the class asked about, so that forty models under one `Base = make()` are one finding, which says how many wait on it. It
-   can be neither waived nor baselined ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 5), as a condition too: "not known" is never "does not extend".
+   names two of them, by the module's name and their own. It can be neither waived nor baselined ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 5), as a condition too: "not known" is never "does not extend".
 7. **A run says what it selected**, `0 of 125 classes extend "httpx.Client"`, above all under `not_exist()`, where none is green. It is the kernel's note of what a rule looked at (`native/crates/eess-kernel-native/src/notes.rs`), and no new door.
    As built with task 4: the count is in the JSON report, as every subject's is (`"examined": 0, "of": 125`). The line for a person does not say it for any subject; that is [bug 1044](../bugs/1044-a-green-rule-of-absence-over-a-dead-glob-says-nothing-to-a-person.md), which gives it to all of them at once.
 8. **A nested class and one in a function are elements** as methods are of `functions(p)`; their bases are looked up in their own scope.
@@ -76,6 +79,22 @@ verdicts.
 **What proves it.** The recorder's evaluator reads and runs nothing; it is held against Python by the written bases (`types.get_original_bases`, walked upwards), in this repository's own fixtures. An import that fails shows Python
 nothing, and that is where the easiest mistake would hide. So each "not known" for a missing module is recorded in **two worlds**: the module supplied once so that the class extends what is named, and once so that it does
 not. "Not known" is right where the two differ, and "no" where both say no.
+
+**What both halves decide by one rule.** The evaluator and the engine were written from one plan, so an error of the plan is in both, and only Python's `__mro__` finds it. After the review found the first one I asked of each such rule whether `__mro__` had been asked of it:
+
+| the rule                                                             | asked of `__mro__`                                                                                                                             |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| whose class a name is                                                | not of a name that a package hands on: now of five such names, and of the random classes                                                       |
+| what a class that is named extends does not extend it                | new with the review: a class under a value, under another, and under a name that two calls give                                                |
+| a class is none of its own, `class Order(Order)` too                 | yes, since task 5                                                                                                                              |
+| `typing.NamedTuple` and `typing.TypedDict` stand for `tuple`, `dict` | yes, since task 7                                                                                                                              |
+| a package extends no class of the project's                          | no, and it cannot be: a plugin that is installed may. A limit, on the page, with the way out                                                   |
+| one file is one class, by whichever name it is imported              | no: Python makes a second class where two names lead to one file. eess says yes of both, which is a finding too many and never one too few     |
+| a name that holds a value is that name, whatever the value is        | no, by decision 4. A compiled module of a package is the same: `orjson.JSONEncodeError` is `TypeError`, and nothing that eess-py reads says so |
+
+Asked of real packages too: 178 of the libraries that the applications use hand on 1,195 classes of others' under 6,662 names. For each name, a rule that asks for it was run over a class that is written by the class's own name, on Python 3.13. 5,332 find it. 911 say that it
+is not known, and 264 that the name itself is not known or is refused. The other 155 say nothing: 80 are of a compiled module (`pandas._libs`, `yaml._yaml`), 40 of a module that `sys.modules` serves under another name (`requests.packages.chardet`, `py.path`), 23 hold a value
+(`GenericAlias = type(List[Any])`), which is decision 4, and 12 give a builtin's name to itself (`ConnectionError = ConnectionError`), which is [bug 1288](../bugs/1288-py-a-module-that-gives-a-builtins-name-to-itself-hides-the-builtin.md).
 
 ## Tasks
 

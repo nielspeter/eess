@@ -54,6 +54,14 @@ pub(crate) struct Break {
     pub(crate) name_it: Option<String>,
 }
 
+/// The last class of the project's on the way to a break: what breaks in a package is said there.
+#[derive(Clone, Default)]
+struct Needs {
+    at: (PathBuf, usize, String),
+    /// Its base on that way, by the dotted name that a rule can give for it.
+    base: Option<String>,
+}
+
 /// What is known of a class so far: both only ever turn true.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Climbed {
@@ -69,6 +77,21 @@ const INSTALL_IT: &str = "install the package that holds it in this environment"
 /// A class where its statement is: its file, and its place among the file's definitions.
 type ClassAt = (PathBuf, usize);
 
+/// What each of the names is, or is under for certain: none of it extends one of them, for a class extends none that extends it.
+#[derive(Default)]
+struct Over {
+    classes: HashSet<ClassAt>,
+    others: BTreeSet<Other>,
+}
+
+impl Over {
+    fn of_both(mut self, other: &Over) -> Over {
+        self.classes.retain(|class| other.classes.contains(class));
+        self.others.retain(|each| other.others.contains(each));
+        self
+    }
+}
+
 /// The classes of the project, asked whether they extend one of some names.
 pub(crate) struct Heritage<'p> {
     asked: Asked,
@@ -83,6 +106,7 @@ pub(crate) struct Heritage<'p> {
     rank: Rank,
     /// With the sources read of what may extend one of them.
     modules: Modules<'p>,
+    over: Over,
     kept: RefCell<HashMap<ClassAt, Climbed>>,
 }
 
@@ -93,22 +117,23 @@ impl<'p> Heritage<'p> {
         missing: impl Iterator<Item = &'m String>,
         modules: &Modules<'p>,
     ) -> Self {
-        // Whose each name is, is decided where it ends, before anything outside the project is read.
-        let of_no_name = asks_no_name(modules);
-        let ranks = names.iter().map(|name| {
-            let ends = Meant::of_a_name(name, modules).it_or_ours(&of_no_name);
-            let others = ends.others.iter().map(|other| rank_of(other, modules));
-            others.min().unwrap_or(Rank::Project)
-        });
-        let rank = ranks.min().unwrap_or(Rank::Builtin);
-        let modules = match rank {
-            // A class of the project's is under none of a package's.
-            Rank::Project => modules.reading(Reads::Project),
-            Rank::Installed => modules.reading(Reads::Installed),
-            Rank::Stdlib | Rank::Builtin => modules.reading_all(),
-        };
+        // Whose each name is, is decided where it ends: a package may hand on a class of Python's, which its source says. Of one
+        // of the project's nothing outside is read, for no package's is under it.
+        let (mut rank, mut read) = (Rank::Project, modules.reading(Reads::Project));
+        loop {
+            let lowest = lowest_of(names, &read);
+            if lowest >= rank {
+                break;
+            }
+            rank = lowest;
+            read = match rank {
+                Rank::Installed => modules.reading(Reads::Installed),
+                _ => modules.reading_all(),
+            };
+        }
+        let modules = read;
         let (mut named, mut compiled) = (BTreeMap::new(), BTreeMap::new());
-        let mut either = Vec::new();
+        let (mut either, mut certain) = (Vec::new(), Vec::new());
         let of_no_name = asks_no_name(&modules);
         for name in names {
             let ends = Meant::of_a_name(name, &modules).it_or_ours(&of_no_name);
@@ -122,6 +147,7 @@ impl<'p> Heritage<'p> {
                 }
             }
             let is_one = ends.others.is_empty() && ends.ours.len() == 1;
+            certain.push(ends.ours.first().filter(|_| is_one).cloned());
             if ends.others.is_empty() && !is_one {
                 let each = ends.ours.iter().cloned();
                 let under = each.map(|end| Heritage::under(end, rank, &modules));
@@ -134,7 +160,7 @@ impl<'p> Heritage<'p> {
                 }
             }
         }
-        Heritage {
+        let mut heritage = Heritage {
             named,
             compiled,
             either,
@@ -142,7 +168,61 @@ impl<'p> Heritage<'p> {
             rank,
             asked: Asked::of(names, missing, Asks::ItOrOurs, &modules),
             modules,
+            over: Over::default(),
             kept: RefCell::default(),
+        };
+        let over = certain.into_iter().map(|class| heritage.over(class));
+        heritage.over = over
+            .reduce(|all, each| all.of_both(&each))
+            .unwrap_or_default();
+        heritage
+    }
+
+    /// What the one class that a name is for certain is, and is under for certain; nothing of a name that may be another.
+    fn over(&self, class: Option<(PathBuf, Word)>) -> Over {
+        let (mut over, mut waiting) = (Over::default(), Vec::from_iter(class));
+        while let Some((path, name)) = waiting.pop() {
+            let Some(facts) = self.modules.facts_at(&path) else {
+                continue;
+            };
+            let defs = facts.defs.iter().enumerate();
+            let mut of_the_name = defs.filter(|(_, def)| def.qualname == *name);
+            let (Some((at, def)), None) = (of_the_name.next(), of_the_name.next()) else {
+                continue;
+            };
+            let class = (path, at);
+            let DefKind::Class { base_names, .. } = &def.kind else {
+                continue;
+            };
+            if !over.classes.insert(class.clone()) {
+                continue;
+            }
+            for name in base_names {
+                let Some(meant) = self.meant(name.as_ref(), &facts, &class) else {
+                    continue;
+                };
+                let base = meant.it_or_ours(&self.of_no_name);
+                if base.ours.len() + base.others.len() == 1 {
+                    waiting.extend(base.ours);
+                    let others = base.others.into_iter();
+                    over.others
+                        .extend(others.filter(|other| self.is_one(other)));
+                }
+            }
+        }
+        over
+    }
+
+    /// Whether `other` is one thing wherever it is met: a name of a module's, or what one assignment gives. Of two that give a
+    /// name its value, the second may make a class of one that is under the first.
+    fn is_one(&self, other: &Other) -> bool {
+        match other {
+            Other::Named(_) => true,
+            Other::Of { path, of, .. } => self.modules.facts_at(path).is_some_and(|facts| {
+                let given = facts.variables.iter();
+                given.filter(|given| given.qualname == **of).count() == 1
+            }),
+            Other::Unread(_) | Other::Local { .. } | Other::TooMany => false,
         }
     }
 
@@ -156,6 +236,7 @@ impl<'p> Heritage<'p> {
             rank,
             asked: asks_no_name(modules),
             modules: modules.of_the_same(),
+            over: Over::default(),
             kept: RefCell::default(),
         }
     }
@@ -188,8 +269,7 @@ impl<'p> Heritage<'p> {
         facts: &Facts,
         (class, def): (&ClassAt, &Def),
     ) -> Option<(Meant<'_, 'p>, ItOrOurs)> {
-        let read = reference_at(facts, name?)?;
-        let meant = Meant::of(read.into(), &class.0, OfItsOwn::ByItsModule, &self.modules)?;
+        let meant = self.meant(name, facts, class)?;
         let own = (class.0.clone(), def.qualname.as_str().into());
         if self.named.contains_key(&own) {
             // `class Order(Order)`, where the rule asks for `Order`: the name is the class's own, and its base the one above it.
@@ -202,12 +282,23 @@ impl<'p> Heritage<'p> {
         Some((meant, base))
     }
 
+    /// What the name of a base in the class `class` means.
+    fn meant(
+        &self,
+        name: Option<&NameAt>,
+        facts: &Facts,
+        class: &ClassAt,
+    ) -> Option<Meant<'_, 'p>> {
+        let read = reference_at(facts, name?)?;
+        Meant::of(read.into(), &class.0, OfItsOwn::ByItsModule, &self.modules)
+    }
+
     /// Where the chains of bases of the class at `at` in the file at `file` break: what leaves it not known whether the class
     /// extends one asked for. Read once the answers are settled, from the class up.
     pub(crate) fn breaks(&self, file: &Path, at: usize) -> BTreeSet<Break> {
         let mut breaks = BTreeSet::new();
-        let below = (file.to_path_buf(), 0, String::new());
-        let (mut met, mut waiting) = (HashSet::new(), vec![((file.to_path_buf(), at), below)]);
+        let start = (file.to_path_buf(), at);
+        let (mut met, mut waiting) = (HashSet::new(), vec![(start, Needs::default())]);
         while let Some((class, below)) = waiting.pop() {
             let open = self.of(&class.0, class.1) == Extends::NotKnown;
             if open && met.insert(class.clone()) {
@@ -223,14 +314,27 @@ impl<'p> Heritage<'p> {
         place.owner == Some(ModuleOrigin::Project) || !place.paths.is_empty()
     }
 
-    /// Takes in what breaks the chain at `class` itself, and the classes above it where one breaks. `below`: the last class of the
-    /// project's on the way, where what breaks at one of a package's is said.
+    /// The dotted name that a rule can give for the base `name`, which means `meant`: what an import or a builtin says it is, where
+    /// that is each thing that the base may be.
+    fn in_whole(
+        &self,
+        name: Option<&NameAt>,
+        facts: &Facts,
+        meant: &Meant<'_, '_>,
+    ) -> Option<String> {
+        let read = reference_at(facts, name?)?;
+        let whole = read.resolved.qualified.as_ref()?;
+        let named = Meant::of_a_name(whole, &self.modules).it_or_ours(&self.of_no_name);
+        (named == meant.it_or_ours(&self.of_no_name)).then(|| whole.clone())
+    }
+
+    /// Takes in what breaks the chain at `class` itself, and the classes above it where one breaks, which `below` needs.
     fn breaks_at(
         &self,
         class: &ClassAt,
-        below: (PathBuf, usize, String),
+        below: Needs,
         breaks: &mut BTreeSet<Break>,
-        waiting: &mut Vec<(ClassAt, (PathBuf, usize, String))>,
+        waiting: &mut Vec<(ClassAt, Needs)>,
     ) {
         let (file, at) = class;
         let Some(facts) = self.modules.facts_at(file) else {
@@ -246,7 +350,7 @@ impl<'p> Heritage<'p> {
         let at_it = if is_ours {
             (file.clone(), def.line, def.qualname.clone())
         } else {
-            below
+            below.at
         };
         let here = || at_it.clone();
         // Its base `written`, as a reason calls it.
@@ -272,6 +376,11 @@ impl<'p> Heritage<'p> {
             if !said.may {
                 continue;
             }
+            let by_name = if is_ours {
+                self.in_whole(name.as_ref(), &facts, &meant)
+            } else {
+                below.base.clone()
+            };
             let leading = base.others.iter();
             let leading = leading.filter(|other| self.is_not_read(other));
             let leading: Vec<Break> = leading
@@ -285,53 +394,63 @@ impl<'p> Heritage<'p> {
             let open: Vec<ClassAt> = open.collect();
             if leading.is_empty() && open.is_empty() {
                 // Each thing that the base may be is known, and one of them does and another does not.
-                let written = meant.written();
-                let is_its_own =
-                    |(path, name): &(PathBuf, Word)| path == file && **name == def.qualname;
-                let mut others = base.ours.iter().filter(|class| !is_its_own(class));
-                let named = others.find_map(|class| Some((class, self.named.get(class)?.clone()?)));
-                // Of a class of Python's, what it extends too: no statement above it says that.
-                let compiled = base.others.iter().find_map(|other| {
-                    let Some(OfPython::Class(names)) = python_s(other, &self.modules) else {
-                        return None;
-                    };
-                    let mut each = names.iter().enumerate();
-                    each.find_map(|(at, class)| {
-                        let above = (at > 0).then_some(class);
-                        Some((self.compiled.get(class)?.clone()?, above))
-                    })
-                });
-                let perhaps = named.as_ref().and_then(|((path, name), _)| {
-                    let module = self.modules.name_of(path)?;
-                    self.asked.why_perhaps(&format!("{module}.{name}"))
-                });
-                let whys = meant.why_it_parts(&self.asked).into_iter();
-                let why = whys.chain(perhaps.map(|why| why.to_string())).min();
-                let why = why.or_else(|| {
-                    let (name, above) = named.map(|(_, name)| (name, None)).or(compiled)?;
-                    let it = base_of(written);
-                    let it =
-                        above.map_or(it.clone(), |above| format!("`{above}`, which {it} extends"));
-                    Some(format!(
-                        "`{name}`, which the rule names, may be {it}, and may be another"
-                    ))
-                });
-                let why = why.unwrap_or_else(|| {
-                    format!(
-                        "{} is defined more than once, and not each of them does",
-                        base_of(written)
-                    )
-                });
+                let it = base_of(meant.written());
+                let why = self.why_one_of_two(&base, &meant, (class, def), &it);
                 breaks.insert(Break {
                     at: here(),
                     is_there: false,
                     why,
-                    name_it: None,
+                    name_it: by_name.clone(),
                 });
             }
             breaks.extend(leading);
-            waiting.extend(open.into_iter().map(|above| (above, here())));
+            let needs = Needs {
+                at: here(),
+                base: by_name,
+            };
+            waiting.extend(open.into_iter().map(|above| (above, needs.clone())));
         }
+    }
+
+    /// Why `it`, a base of the class `def` at `class` of which each thing is known, may be one that is asked for and may be
+    /// another.
+    fn why_one_of_two(
+        &self,
+        base: &ItOrOurs,
+        meant: &Meant,
+        (class, def): (&ClassAt, &Def),
+        it: &str,
+    ) -> String {
+        let is_its_own =
+            |(path, name): &(PathBuf, Word)| *path == class.0 && **name == def.qualname;
+        let mut others = base.ours.iter().filter(|class| !is_its_own(class));
+        let named = others.find_map(|class| Some((class, self.named.get(class)?.clone()?)));
+        // Of a class of Python's, what it extends too: no statement above it says that.
+        let compiled = base.others.iter().find_map(|other| {
+            let Some(OfPython::Class(names)) = python_s(other, &self.modules) else {
+                return None;
+            };
+            let mut each = names.iter().enumerate();
+            each.find_map(|(at, class)| {
+                let above = (at > 0).then_some(class);
+                Some((self.compiled.get(class)?.clone()?, above))
+            })
+        });
+        let perhaps = named.as_ref().and_then(|((path, name), _)| {
+            let module = self.modules.name_of(path)?;
+            self.asked.why_perhaps(&format!("{module}.{name}"))
+        });
+        let whys = meant.why_it_parts(&self.asked).into_iter();
+        let why = whys.chain(perhaps.map(|why| why.to_string())).min();
+        let why = why.or_else(|| {
+            let (name, above) = named.map(|(_, name)| (name, None)).or(compiled)?;
+            let above = above.map(|above| format!("`{above}`, which {it} extends"));
+            let it = above.unwrap_or_else(|| it.to_owned());
+            Some(format!(
+                "`{name}`, which the rule names, may be {it}, and may be another"
+            ))
+        });
+        why.unwrap_or_else(|| format!("{it} is defined more than once, and not each of them does"))
     }
 
     /// The break that `other` is, which the base `meant` may be, called `base` in a reason.
@@ -502,7 +621,7 @@ impl<'p> Heritage<'p> {
 
     /// Whether something that no source says more of may extend one that is asked for.
     fn could_lead(&self, other: &Other) -> bool {
-        rank_of(other, &self.modules) >= self.rank
+        rank_of(other, &self.modules) >= self.rank && !self.over.others.contains(other)
     }
 
     /// The place of each definition `name` in the file at `path`. Of the class `below` itself, of those above it:
@@ -535,6 +654,18 @@ fn class_of<'e>(other: &Other, modules: &Modules<'e>) -> Option<&'e str> {
 
 fn asks_no_name(modules: &Modules<'_>) -> Asked {
     Asked::of(&[], std::iter::empty(), Asks::ItOrOurs, modules)
+}
+
+/// The lowest rank of what `names` are, by the sources that `modules` reads.
+fn lowest_of(names: &[String], modules: &Modules<'_>) -> Rank {
+    let of_no_name = asks_no_name(modules);
+    let each = names.iter().flat_map(|name| {
+        let ends = Meant::of_a_name(name, modules).it_or_ours(&of_no_name);
+        ends.others
+            .into_iter()
+            .map(|other| rank_of(&other, modules))
+    });
+    each.min().unwrap_or(Rank::Project)
 }
 
 /// Whose what a base may be is.
@@ -607,6 +738,7 @@ impl Questions for Heritage<'_> {
         let under = |end: &Heritage<'_>| end.of(file, *at) == Extends::Yes;
         let mut either = self.either.iter();
         climbed.does |= either.any(|ends| ends.iter().all(under));
+        climbed.may &= climbed.does || !self.over.classes.contains(class);
         climbed
     }
 
@@ -786,6 +918,10 @@ mod tests {
                 ("Tried", Yes),
             ],
         );
+        // What two names give each other and nothing else gives them.
+        let round = "class Root: pass\nOne = Other\nOther = One\nclass Of(One): pass\n";
+        let expected = [("Root", Extends::No), ("Of", NotKnown)];
+        holds(&[("m.py", round)], &["m.Root"], &expected);
     }
 
     /// The rule asks for a name that may be what a call gives or another thing: whoever extends what the call gives may extend it.
@@ -927,7 +1063,7 @@ mod tests {
                 "class Root: pass\nBase = make()\ndef run():\n    Base = make()\n    class Of(Base): pass\n"
             ),
             [
-                "m.py:5 needed by Of: `Base` is a value, and which class that is, its source does not say | -"
+                "m.py:5 needed by run.<locals>.Of: `Base` is a value, and which class that is, its source does not say | -"
             ]
         );
         // One break is one, by whichever way it is met; and what is a yes breaks nothing.
@@ -947,6 +1083,47 @@ mod tests {
                 "m.py:6 needed by Of: its base `Mid` is defined more than once, and not each of them does | -"
             ]
         );
+    }
+
+    /// Neither of the two is asked for itself: the reason is what makes the base one or the other.
+    #[test]
+    fn what_makes_a_base_one_of_two_classes_is_the_reason() {
+        let two = "class Root: pass\nclass Mid(Root): pass\nclass Plain: pass\n";
+        let tried = "try:\n    from n import Mid as Base\nexcept ImportError:\n    from n import Plain as Base\nclass Of(Base): pass\n";
+        let of = |source, others: &[(&str, &str)]| {
+            broken(&[&[("m.py", source)], others].concat(), &["n.Root"])
+        };
+        let is_two = "m.py:5 needed by Of: `Base` is imported as `n.Mid` and `n.Plain` | -";
+        assert_eq!(of(tried, &[("n.py", two)]), [is_two]);
+        let part = "try:\n    import one as kit\nexcept ImportError:\n    import two as kit\nclass Of(kit.Base): pass\n";
+        let kits = [
+            ("n.py", two),
+            ("one.py", "from n import Mid as Base\n"),
+            ("two.py", "from n import Plain as Base\n"),
+        ];
+        let twice = "m.py:5 needed by Of: its base `kit.Base` is defined more than once, and not each of them does | -";
+        assert_eq!(of(part, &kits), [twice]);
+        // Of a class in a class that is one of two, what makes that one of the two.
+        let held = "try:\n    from one import Kit\nexcept ImportError:\n    from two import Kit\nclass Of(Kit.Base): pass\n";
+        let kits = [
+            ("n.py", two),
+            (
+                "one.py",
+                "import n\nclass Kit:\n    class Base(n.Root): pass\n",
+            ),
+            ("two.py", "class Kit:\n    class Base: pass\n"),
+        ];
+        let is_held = "m.py:5 needed by Of: `Kit` is imported as `one.Kit` and `two.Kit` | -";
+        assert_eq!(of(held, &kits), [is_held]);
+        // A `*` import of a module that is found and not read gives a name of that module, and it is not said to be missing.
+        let unread = [
+            ("n.py", two),
+            ("late.py", "from half import *\n"),
+            ("half.py", "class Base(:\n"),
+        ];
+        let of_late = "import late\nclass Of(late.Base): pass\n";
+        let not_read = "m.py:2 needed by Of: what `late.Base` extends is not read: no folder holds `late.Base`, and whether `late` binds `Base` is not read; import it from the module that defines it | -";
+        assert_eq!(of(of_late, &unread), [not_read]);
     }
 
     #[test]
@@ -1016,6 +1193,110 @@ mod tests {
 
     /// A loop may take of a name without end, or two ways each time: what the base may be is told where it is few things, and
     /// else that it is many.
+    #[test]
+    fn what_a_class_asked_for_is_under_does_not_extend_it() {
+        use Extends::{No, NotKnown, Yes};
+        let of = |source: &str, names: &[&str], expected: &[(&str, Extends)]| {
+            holds(&[("m.py", source)], names, expected);
+        };
+        let value = "Base = make()\nclass Mid(Base): pass\nclass Root(Mid): pass\nclass Of(Root): pass\nclass Beside(Mid): pass\nclass Late(Base): pass\n";
+        let said = |late| {
+            [
+                ("Mid", No),
+                ("Root", No),
+                ("Of", Yes),
+                ("Beside", No),
+                ("Late", late),
+            ]
+        };
+        of(value, &["m.Root"], &said(No));
+        // The value is over each of two; over one of them alone, it may extend the other.
+        of(
+            value,
+            &["m.Root", "m.Late"],
+            &[
+                ("Mid", No),
+                ("Root", No),
+                ("Of", Yes),
+                ("Beside", No),
+                ("Late", No),
+            ],
+        );
+        let apart =
+            "class Own: pass\nBase = make()\nclass Root(Base): pass\nclass Of(Base): pass\n";
+        let open = [("Own", No), ("Root", NotKnown), ("Of", NotKnown)];
+        of(apart, &["m.Root", "m.Own"], &open);
+        // Of two calls that give one name, the second may give a class under one that is under the first.
+        of(
+            "Base = make()\nclass Root(Base): pass\nBase = make(Root)\nclass Of(Base): pass\n",
+            &["m.Root"],
+            &[("Root", No), ("Of", NotKnown)],
+        );
+        // What a base may be, and may not, may be under the class.
+        of(
+            "Late = make()\nclass Two: pass\nif x:\n    Kind = Late\nelse:\n    Kind = Two\nclass Of(Late): pass\nclass Deep(Kind): pass\n",
+            &["m.Deep"],
+            &[("Two", No), ("Of", NotKnown), ("Deep", No)],
+        );
+        // One of two definitions of a name is not the class for certain, and nor is one of two that a name may be.
+        of(
+            "Base = make()\nif x:\n    class Root(Base): pass\nelse:\n    class Root: pass\nclass Of(Base): pass\n",
+            &["m.Root"],
+            &[("Root", NotKnown), ("Root", No), ("Of", NotKnown)],
+        );
+        let either = "Base = make()\nclass One(Base): pass\nclass Two: pass\nif x:\n    Root = One\nelse:\n    Root = Two\nclass Of(Base): pass\n";
+        let open = [("One", NotKnown), ("Two", No), ("Of", NotKnown)];
+        of(either, &["m.Root"], &open);
+        // A module that is not read has more than one name.
+        let half = [
+            (
+                "m.py",
+                "from half import Base, Other\nclass Root(Base): pass\nclass Of(Other): pass\n",
+            ),
+            ("half.py", "class Base(:\n"),
+        ];
+        holds(&half, &["m.Root"], &[("Root", No), ("Of", NotKnown)]);
+    }
+
+    #[test]
+    fn a_name_that_a_package_gives_a_class_of_pythons_is_that_classs() {
+        use Extends::{No, NotKnown, Yes};
+        let hands = "import enum\nfrom abc import ABC\nKind = enum.Enum\nif x:\n    Port = ABC\nelse:\n    class Port: pass\n";
+        let source = "from abc import ABC\nfrom enum import IntEnum\nfrom hands import Kind\n\
+            class Status(IntEnum): pass\nclass Of(Kind): pass\nclass Closed(ABC): pass\n";
+        let files = [
+            &[("m.py", source), ("lib/hands/__init__.py", hands)],
+            &LIBRARY[..],
+        ]
+        .concat();
+        let said = |name: &str, each: [Extends; 3]| {
+            let classes = ["Status", "Of", "Closed"].into_iter().zip(each);
+            holds(&files, &[name], &classes.collect::<Vec<_>>());
+        };
+        said("hands.Kind", [Yes, Yes, No]);
+        said("m.Kind", [Yes, Yes, No]);
+        said("hands.Port", [No, No, NotKnown]);
+        let of = |last: &str| {
+            let source = format!("{source}{last}");
+            let files = [&[("m.py", source.as_str())], &files[1..]].concat();
+            broken(&files, &["hands.Port"])
+        };
+        // It is settled by the name that says each thing the base is, and by none where that may be something of another name.
+        assert_eq!(
+            of("class Last(ABC): pass\n"),
+            [
+                "m.py:7 needed by Last: `hands.Port`, which the rule names, may be its base `ABC`, and may be another | abc.ABC"
+            ]
+        );
+        let either = "try:\n    from abc import ABC as Either\nexcept ImportError:\n    class Either: pass\n";
+        assert_eq!(
+            of(&format!("{either}class Last(Either): pass\n")),
+            [
+                "m.py:11 needed by Last: `Either` is imported where the import may fail, and bound otherwise too | -"
+            ]
+        );
+    }
+
     #[test]
     fn a_base_that_may_be_many_things_is_one_break() {
         let of = |source: &str| broken(&[("m.py", source)], &["m.Root"]);
@@ -1122,15 +1403,6 @@ mod tests {
                 ["m.py:3 needed by Of: no statement that is read says what `m.Base` is | -"]
             );
         }
-        // Of a builtin's name it is the module's or the builtin's, where nothing says whether the module has one.
-        holds(
-            &[(
-                "m.py",
-                "from gone import *\nclass Of(open): pass\nclass OfBase(Base): pass\n",
-            )],
-            &["gone.open", "gone.Base"],
-            &[("Of", Extends::NotKnown), ("OfBase", Extends::Yes)],
-        );
         // A class of a module that takes all of another is the module's own.
         holds(
             &[

@@ -1574,6 +1574,23 @@ fn a_module_another_finder_may_serve_is_no_missing_name() {
     );
 }
 
+/// A decorated class as a function is: found at its first decorator, shown as far as its `class`, and waived there.
+#[test]
+fn a_decorated_class_is_shown_and_waived_at_its_class() {
+    let rule = || {
+        let steps = should("notExist", json!([]));
+        ("classes", of_id(steps, "app/none"))
+    };
+    let ask = |name: &str, text: &str| told(name, &[("a.py", text)], rule());
+    let (found, ..) = ask("class", "@print\n@print\nclass C: ...\n");
+    assert_eq!((&found[0]["line"], found.len()), (&json!(1), 1));
+    let frame = "  > 1 | @print\n    2 | @print\n    3 | class C: ...";
+    assert_eq!(found[0]["codeFrame"], frame);
+    let waived = "@print\n# eess-exclude app/none: read once\nclass C: ...\n";
+    let (found, stderr, _) = ask("waived", waived);
+    assert_eq!((found, stderr.as_str()), (vec![], ""));
+}
+
 /// A decorated function is found at its first decorator, shown as far as its `def`, and waived from the line above any line of
 /// the two (bug 0859).
 #[test]

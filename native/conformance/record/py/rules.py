@@ -3295,10 +3295,14 @@ class Heritage:
 
     def __init__(self, project: "Project", names: tuple):
         self.names, self.itself, self.compiled, either = names, {}, {}, []
-        # Whose each name is, is decided where it ends, before anything outside the project is read.
-        self.lowest = min(min((self.rank(project, other) for other in self.ends(project, name)[1]), default=RANKS.index("project")) for name in names)
-        read = {"project": (), "third-party": ("third-party",)}.get(RANKS[self.lowest], ("stdlib", "third-party"))
-        self.project = project = project.with_sources_of(*read)
+        # Whose each name is, is decided where it ends: a package may hand on a class of Python's, which its source says.
+        self.lowest, rank, reading = len(RANKS), RANKS.index("project"), project
+        while rank < self.lowest:
+            self.lowest = rank
+            read = {"project": (), "third-party": ("third-party",)}.get(RANKS[rank], ("stdlib", "third-party"))
+            reading = project.with_sources_of(*read)
+            rank = min([rank, *(self.rank(reading, other) for name in names for other in self.ends(reading, name)[1])])
+        self.project, certain = (project := reading), []
         for name in names:
             ours, others = self.ends(project, name)
             for said in map(project.compiled, others):
@@ -3306,6 +3310,7 @@ class Heritage:
                     self.compiled[said[0]] = YES if not ours and len(others) == 1 else self.compiled.get(said[0], name)
             for each in self.places(ours):
                 self.itself[each] = YES if not others and len(ours) == 1 else self.itself.get(each, name)
+            certain.append(self.places(ours) if not others and len(self.places(ours)) == 1 else set())
             either += [[self.places({each}) for each in sorted(ours)]] if not others and len(ours) > 1 else []
         self.bases, waiting = {}, [(path, at) for path, facts in project.facts_by_file.items() if project.inside(pathlib.Path(path), project.real) is not None
                                    for at in range(len(facts["defs"]))]
@@ -3314,19 +3319,24 @@ class Heritage:
             each = project.read_at_path(path)["defs"][at]
             if below in self.bases or each["kind"] != "class":
                 continue
-            file = str(project.root / project.kept.get(path, [project.inside(pathlib.Path(path), project.real)])[0]) if self.is_ours(path) else path
-            own, _ = module_name(pathlib.Path(file), project.roots)
-            bases = [base and self.of_a_base(read_at(project.read_at_path(path), base), file, own, below) for base in each["base_names"]]
-            self.bases[below] = file, own, bases
+            self.bases[below] = self.bases_of(below, names)
             # And each class of a package's that one of them may be.
-            waiting += [above for base in bases if base for above, _ in base.above if not self.is_ours(above[0])]
+            waiting += [above for base in filter(None, self.bases[below][2]) for above, _ in base.above if not self.is_ours(above[0])]
+        self.over = set.intersection(*map(self.over_of, certain))
         # A name that is one of several classes: whoever is under each of them is under it, whichever it is.
         does, may = {each for ends in either for each in set.intersection(*map(self.under, ends))}, set()
         while more := {each for each, (_, _, bases) in self.bases.items() if any(base and self.does(base, does) for base in bases)} - does:
             does |= more
-        while more := {each for each, (_, _, bases) in self.bases.items() if any(not base or self.may(base, may) for base in bases)} - may:
+        while more := {each for each, (_, _, bases) in self.bases.items() if any(not base or self.may(base, may) for base in bases)} - self.over - may:
             may |= more
         self.said = {each: YES if each in does else UNKNOWN if each in may else NO for each in self.bases}
+
+    def bases_of(self, below: tuple, names: tuple) -> tuple:
+        """The file of a class, as a read in it is asked of; the module's name; and what each base may be, asked for `names`."""
+        (path, at), project = below, self.project
+        file = str(project.root / project.kept.get(path, [project.inside(pathlib.Path(path), project.real)])[0]) if self.is_ours(path) else path
+        (own, _), facts = module_name(pathlib.Path(file), project.roots), project.read_at_path(path)
+        return file, own, [base and self.of_a_base(read_at(facts, base), file, own, below, names) for base in facts["defs"][at].get("base_names") or ()]
 
     @staticmethod
     def ends(project: "Project", name: str) -> tuple:
@@ -3341,6 +3351,24 @@ class Heritage:
         """Whether a file is the project's own, so that a finding may stand there."""
         place = self.project.place(path, False)
         return place["owner"] == "project" or bool(place["paths"])
+
+    def over_of(self, named: set) -> set:
+        """What the one class that a name is for certain is, and is under for certain: classes, and what else a base is. None of that
+        extends the class. What a value is, is certain where one assignment binds it: with two, one may be made of the class."""
+        over, waiting = set(), [*named]
+        while waiting:
+            if (each := waiting.pop()) in over:
+                continue
+            over.add(each)
+            for _, above, others, _ in filter(None, self.bases_of(each, ())[2]):
+                if len(above) + len(others) != 1:
+                    continue
+                waiting += [place for place, _ in above]
+                over |= {other for other in others if other[0] == "named" or other[0] == "of" and self.is_bound_once(*other[1:3])}
+        return over
+
+    def is_bound_once(self, path: str, name: str) -> bool:
+        return sum(given["qualname"] == name for given in self.project.read_at_path(os.path.realpath(path))["variables"]) == 1
 
     def under(self, end: set) -> set:
         """The classes that are under one of the project's for certain, by what their bases are whatever a rule asks for."""
@@ -3370,7 +3398,7 @@ class Heritage:
 
     def leads(self, other: tuple) -> bool:
         """Whether something that no source says more of may extend one that is asked for."""
-        return self.rank(self.project, other) >= self.lowest
+        return self.rank(self.project, other) >= self.lowest and other not in self.over
 
     @staticmethod
     def rank(project: "Project", other: tuple) -> int:
@@ -3400,12 +3428,12 @@ class Heritage:
         return {(os.path.realpath(path), at) for path, name in ours for at, each in enumerate(self.project.read_at_path(path)["defs"])
                 if each["qualname"] == name}
 
-    def of_a_base(self, read, file: str, own, below: tuple) -> Base:
+    def of_a_base(self, read, file: str, own, below: tuple, names: tuple) -> Base:
         """What a base of the class `below` may be. The class itself is none of its own bases, so that of `class Order(Order)` those
         above it are meant; and where the rule asks for `Order`, that is no name of theirs."""
         name = self.name_at(*below)
         its_own = lambda each: each[0] == below[0] and self.name_at(*each) == name  # noqa: E731
-        one, ours, others, is_open = self.held(read, file, own, self.names)
+        one, ours, others, is_open = self.held(read, file, own, names)
         if below in self.itself:
             of_no_name = self.held(read, file, own, ())
             if below in of_no_name[1]:
@@ -3430,17 +3458,17 @@ class Heritage:
 
     def breaks(self, start: tuple) -> list:
         """What leaves it not known whether a class extends one of the names: at it, and at each class above it that is not known."""
-        out, met, todo = set(), set(), [(start, None)]
+        out, met, todo = set(), set(), [(start, None, None)]
         while todo:
-            each, needed_by = todo.pop()
+            each, needed_by, name_it = todo.pop()
             if self.said[each] == UNKNOWN and each not in met:
                 met.add(each)
-                todo += self.breaks_at(each, needed_by, out)
-        return sorted(out, key=lambda broken: (pathlib.Path(broken.at[0]).parts, broken.at[1:], broken.there, broken.why))
+                todo += self.breaks_at(each, needed_by, name_it, out)
+        return sorted(out, key=lambda broken: (pathlib.Path(broken.at[0]).parts, broken.at[1:], broken.there, broken.why, broken.name_it or ""))
 
-    def breaks_at(self, below: tuple, needed_by, out: set) -> list:
+    def breaks_at(self, below: tuple, needed_by, name_it, out: set) -> list:
         """What breaks at a class, and the classes above it where the chain does; `needed_by`: the last class of the project's on the
-        way, where what breaks at one of a package's is said."""
+        way, where what breaks at one of a package's is said; `name_it`: its base on that way, by the name that says it whole."""
         path, at = below
         (file, own, bases), facts = self.bases[below], self.project.read_at_path(path)
         element, waits = facts["defs"][at], []
@@ -3457,6 +3485,7 @@ class Heritage:
             if self.does(base, does) or not self.may(base, may):
                 continue
             read = read_at(facts, name)
+            name_it = self.in_whole(read, file, own) if is_ours else name_it
             held = self.project.means(read, file, own, self.names, False, False)
             unsaid = [other for other in base.others if not isinstance(self.project.compiled(other), list) and self.beside(other) == UNKNOWN]
             leading = [self.broken(other, held, base_of(read["name"]), here) for other in unsaid]
@@ -3471,10 +3500,20 @@ class Heritage:
                 whys = [why for meaning, _ in held for why in [meaning.why(read, file, own, False, True)] if why]
                 why = min(whys, default=f"`{perhaps[0][0]}`, which the rule names, may be {perhaps[0][1]}, and may be another" if perhaps else
                           f"{it} is defined more than once, and not each of them does")
-                out.add(Break(here, False, why, None))
+                out.add(Break(here, False, why, name_it))
             out.update(leading)
-            waits += [(each, here) for each in sorted(unknown, key=lambda each: (pathlib.Path(each[0]).parts, self.name_at(*each), each[1]))]
+            waits += [(each, here, name_it) for each in sorted(unknown, key=lambda each: (pathlib.Path(each[0]).parts, self.name_at(*each), each[1]))]
         return waits
+
+    def in_whole(self, read, file: str, own):
+        """The dotted name of a base that a rule can name for it: what an import or a builtin says, where that is each thing the base is."""
+        name = read["qualified"]
+        ours, others = self.ends(self.project, name) if name else (set(), set())
+        return name if name and self.held(read, file, own, ())[1:3] == (self.places(ours), others) else None
+
+    def called(self, each: tuple) -> str:
+        """A class, by the name that finds it."""
+        return ".".join(filter(None, [self.bases[each][1], self.name_at(*each)]))
 
     def why_no_source(self, name: str):
         """Why the module that a name lies in, which is found, says nothing of it."""
@@ -3522,15 +3561,15 @@ class Heritage:
         return Break(here, False, f"what `{full}` extends is not read: {why}" if why else f"no statement that is read says what `{full}` is", None)
 
     def causes(self, start: tuple, first: dict) -> list:
-        """A cause for each, told where it is, and where no statement is it, at the class that first needs it."""
+        """A cause for each, told where it is, and where no statement is it, at the class that first needs it, by what to do for that."""
         asked = [f"`{name}`" for name in self.names]
         listed = " or ".join(filter(None, [", ".join(asked[:-1]), asked[-1]]))
         out = []
         for broken in self.breaks(start):
-            path, line, name = broken.at if broken.there else first.setdefault(broken.why, broken.at)
+            (path, line, name), _, _, name_it = broken if broken.there else first.setdefault(broken.why, broken)
             said = f"whether a class extends {listed} is not known: {broken.why}"
-            if broken.name_it:
-                said = or_else(said, f"name `{broken.name_it}` too, and each class under it is selected")
+            if name_it:
+                said = or_else(said, f"name `{name_it}` too, and each class under it is selected")
             said = or_else(said, "leave the classes that wait on it out with `doNotResideIn(…)`")
             shown = self.project.kept.get(path, [self.project.inside(pathlib.Path(path), self.project.real)])[0]
             out.append({"file": self.project.from_cwd(shown), "element": name, "line": line, "message": said})
@@ -4798,7 +4837,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             misplaced.append(name)
     # What the conditions run over: each element its file's path from the working directory, its facts
     # and the fact it is (a module is its file).
-    selected, undecided, causes, first, waiting = [], [], [], {}, collections.defaultdict(set)
+    selected, undecided, causes, first, waiting = [], [], [], {}, collections.defaultdict(dict)
     root = pathlib.Path(os.path.normpath(root))
     at_roots = [pathlib.Path(os.path.normpath(fixture / r)) for r in roots]
     seen["roots"] = under(root, at_roots)
@@ -4829,7 +4868,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             elif holds is not False and rule["subject"] == "classes":
                 for names, place in holds:
                     for cause in imports.heritage(names).causes(place, first):
-                        waiting[cause["file"], cause["line"], cause["message"]].add(place)
+                        waiting[cause["file"], cause["line"], cause["message"]][place] = imports.heritage(names).called(place)
                         undecided.append(cause)
             elif holds is not False and rule["subject"] == "calls":
                 asked = next(args for name, args in rule["steps"] if name == "call")
@@ -4843,10 +4882,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
     for cause in undecided if rule["subject"] == "classes" and not rule["select"] else []:
         # One break is one finding, which says how many wait on it; a file that is not read is none.
-        wait = len(waiting.get((cause["file"], cause["line"], cause["message"]), ()))
+        wait = [f"`{name}`" for name in waiting.get((cause["file"], cause["line"], cause["message"]), {}).values()]
         if wait:
             why, advice = parted(cause["message"])
-            cause["message"] = f"{why} ({'1 class waits' if wait == 1 else f'{wait} classes wait'} on it); {advice}"
+            first_of = f"{', among them' if len(wait) > 2 else ':'} {' and '.join(wait[:2])}"
+            cause["message"] = f"{why} ({'1 class waits' if len(wait) == 1 else f'{len(wait)} classes wait'} on it{first_of}); {advice}"
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
     selecting, excluding, broken, halves = dead_globs(rule, root, files, left_out, seen)

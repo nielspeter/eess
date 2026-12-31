@@ -656,14 +656,41 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     return asked, receipts, ran
 
 
-# What the random classes are asked beside the project's own names: a class that a source of the standard library says, and builtins.
-OF_PYTHON = ("enum.Enum", "ValueError", "Exception", "int")
+# What the random classes are asked beside the project's own names: a class that a source of the standard library says, and builtins;
+# and the names that an installed package has for some of these, one of them by a condition.
+OF_PYTHON = ("enum.Enum", "ValueError", "Exception", "int", "hands.Kind", "hands.Fault", "hands.Perhaps")
+HANDS = "import enum\n\nKind = enum.Enum\nFault = ValueError\nif __name__:\n    Perhaps = int\nelse:\n    class Perhaps:\n        pass\n"
+
+
+def valued(seed: str) -> tuple:
+    """A module of classes, some of them under what a call gives, and that under others: its text, and its classes. A name that a
+    call has given may be given once more by another."""
+    rnd, lines, names, given, own = random.Random(f"{seed}-valued"), ["from making import made"], ["object"], [], []
+    for n in range(rnd.randint(5, 9)):
+        over = rnd.choice(names[-4:])
+        if rnd.random() < 0.4:
+            name = rnd.choice(given) if given and rnd.random() < 0.3 else f"Given{n}"
+            given.append(name)
+            lines.append(f"{name} = made({over})")
+        else:
+            name = f"Own{n}"
+            own.append(name)
+            lines.append(f"class {name}({over}):\n    pass")
+        names.append(name)
+    return "\n".join(lines) + "\n", own
 
 
 def elements(base: pathlib.Path, seed: str, python: str, environment: dict, oracle: str, driver: str) -> tuple:
     """One project of `random_elements.py`, run by Python, which the evaluator must read as it ran; the rules asked of it, and
     the evaluator's receipt of each."""
     runs = random_elements.write(base, seed)
+    installed = base.with_name(f"{base.name}-installed")
+    installed.mkdir()
+    (installed / "hands.py").write_text(HANDS)
+    text, under_a_call = valued(seed)
+    (base / "runs" / "valued.py").write_text(text)
+    (base / "runs" / "making.py").write_text("def made(over):\n    return type('Made', (over,), {})\n")
+    runs = {**runs, "modules": [*runs["modules"], "valued"]}
     every = sorted(rules.python_paths(base))
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
     facts = rules.facts_of(python, oracle, driver, every)
@@ -675,10 +702,10 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     for path, read in facts.items():
         module, _ = rules.module_name(pathlib.Path(path), [base / "runs"])
         own += sorted({f"{module}.{each['name']}" for each in read["defs"] if module and each["kind"] == "class" and each["qualname"] == each["name"]})
-    named = chosen.sample(sorted(own), min(4, len(own)))
-    of = rules.ran_as_extended(python, base, {**runs, "names": [*named, *OF_PYTHON], "unknown": None}, environment, facts)
+    named = chosen.sample(sorted(own), min(4, len(own))) + [f"valued.{name}" for name in chosen.sample(under_a_call, min(2, len(under_a_call)))]
+    of = rules.ran_as_extended(python, base, {**runs, "names": [*named, *OF_PYTHON], "unknown": None, "sys_path": [str(installed), *environment["sys_path"]]}, environment, facts)
     ran += collections.Counter({"extend": of["yes"], "extend not": of["no"], "extend not known": of["not known"]})
-    environment = {**environment, "sys_path": []}
+    environment = {**environment, "sys_path": [str(installed)]}
     asks_for = (*named, *OF_PYTHON, "nowhere.Kind")
     resolved = rules.resolutions(python, base, runs["roots"], environment, facts, [*asks_for], asks_for)
     asked, receipts = [], []

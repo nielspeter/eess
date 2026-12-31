@@ -125,7 +125,7 @@ name, and a decline is never a pass.**
    that a name needs and the host did not send is a cause, never silence.
 
    (Proposed amendment of 2026-12-31, not yet accepted.) With a rule that asks what a class extends (`extend`), and with no other, it also sends **`compiled_classes`**: each class of `builtins` and of the
-   standard library's compiled modules, with its `__mro__`, by its own name. The host imports those modules in a child interpreter under `-I`, once in a run. They are the names of `sys.stdlib_module_names` that are
+   standard library's compiled modules, with its `__mro__`, by its own name. The host imports those modules in a child interpreter under `-I -S -B`, once in a run. They are the names of `sys.stdlib_module_names` that are
    built in or an extension file of the standard library's own folder, never a module of anybody else's. One that cannot be imported, or that ends the child, is sent as the reason, and is a cause where a class of it is
    asked of.
 

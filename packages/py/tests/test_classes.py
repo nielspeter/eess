@@ -131,7 +131,7 @@ MODELS = {
     SHOP: "from app import db\n\n\nclass Order(db.Stored):\n    pass\n\n\nclass Row(db.Base):\n    pass\n\n\nclass Line(Row):\n    pass\n",
 }
 OF_A_VALUE = ("whether a class extends `app.orm.Model` is not known: `app.db.Base` is a value, and which class that is, its source does not say "
-              "(2 classes wait on it)")
+              "(2 classes wait on it: `app.shop.Row` and `app.shop.Line`)")
 
 
 def no_model_in_the_shop(*names: str) -> Rule:

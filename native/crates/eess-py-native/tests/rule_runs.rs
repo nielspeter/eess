@@ -391,7 +391,8 @@ fn one_cause_is_said_once_for_the_classes_of_every_run_that_wait_on_it() {
             panic!("{module}: {receipt:#}");
         };
         let message = cause["message"].as_str().unwrap();
-        assert!(message.ends_with("(4 classes wait on it)"), "{message}");
+        let waits = "(4 classes wait on it, among them `a.one.One` and `b.two.Two`)";
+        assert!(message.ends_with(waits), "{message}");
         let at = cause["file"].as_str().unwrap();
         assert!(at.ends_with(file) && cause["line"] == line, "{cause:#}");
     }

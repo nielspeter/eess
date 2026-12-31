@@ -539,10 +539,11 @@ type Needed = RefCell<BTreeSet<String>>;
 /// the first class that needs it.
 type Waiting = BTreeMap<(String, u32, String), Waits>;
 
-/// The first class that waits, by its place among the subject's, with where the cause is said for it; and each that does.
+/// The first class that waits, by its place among the subject's, with where the cause is said for it and what to do about it; and
+/// each that does, by the name that finds it.
 struct Waits {
-    first: (usize, (String, u32, String)),
-    each: BTreeSet<usize>,
+    first: (usize, (String, u32, String), Option<String>),
+    each: BTreeMap<usize, String>,
 }
 
 /// What `cause` is told by among those that wait, and what by where it is said at whichever class needs it first.
@@ -570,7 +571,7 @@ fn wait_too(waiting: &mut Waiting, on: Waiting) {
     }
 }
 
-/// One break is one finding, which says how many wait on it (plan 1235, decision 6).
+/// One break is one finding, which says how many wait on it, and names two of them (plan 1235, decision 6).
 fn say_who_waits(undecided: &mut [Undecided], waiting: &Waiting) {
     for cause in undecided {
         let waits = told_as(cause)
@@ -578,11 +579,16 @@ fn say_who_waits(undecided: &mut [Undecided], waiting: &Waiting) {
             .find_map(|told| waiting.get(&told));
         if let Some(waits) = waits {
             (cause.file, cause.line, cause.element) = waits.first.1.clone();
+            cause.advice.clone_from(&waits.first.2);
+            let named = waits.each.values().take(2);
+            let named = named.map(|name| format!("`{name}`"));
+            let named = named.collect::<Vec<_>>().join(" and ");
             let wait = match waits.each.len() {
-                1 => "1 class waits".to_owned(),
-                many => format!("{many} classes wait"),
+                1 => format!("1 class waits on it: {named}"),
+                2 => format!("2 classes wait on it: {named}"),
+                many => format!("{many} classes wait on it, among them {named}"),
             };
-            cause.message = format!("{} ({wait} on it)", cause.message);
+            cause.message = format!("{} ({wait})", cause.message);
         }
     }
 }
@@ -1279,11 +1285,14 @@ impl PyRule {
                         let waits = waiting.entry(told).or_insert_with(|| {
                             let place = (cause.file.clone(), cause.line, cause.element.clone());
                             Waits {
-                                first: (element.nth, place),
-                                each: BTreeSet::new(),
+                                first: (element.nth, place, cause.advice.clone()),
+                                each: BTreeMap::new(),
                             }
                         });
-                        waits.each.insert(element.nth);
+                        let (name, _) = named(element, modules);
+                        let module = modules.name_of(&element.file.absolute);
+                        let full = module.map_or(name.clone(), |module| format!("{module}.{name}"));
+                        waits.each.insert(element.nth, full);
                     }
                 }
             }

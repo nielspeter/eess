@@ -1595,7 +1595,7 @@ Architecture Violation [1 of 3]
   `Invoice` should not exist
   shop/invoices.py:8 — Invoice
 …
-  whether a class extends `shop.db.Base` is not known: `shop.db.Reflected` is a value, and which class that is, its source does not say (1 class waits on it)
+  whether a class extends `shop.db.Base` is not known: `shop.db.Reflected` is a value, and which class that is, its source does not say (1 class waits on it: `shop.invoices.SalesReport`)
   shop/db.py:8 — Reflected
 …
   Fix: Name `shop.db.Reflected` too, and each class under it is selected, or leave the classes that wait on it out with `do_not_reside_in(…)`. No waiver applies to this.
@@ -1603,10 +1603,10 @@ Architecture Violation [1 of 3]
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 3 violations (60ms)
 ```
 
-- **A base that cannot be followed fails the rule**, where the class it leads to might be the one you name. It is said once, where the base is bound or at the first class that needs it, however many classes wait on it. A class with another base that does lead there is selected, and nothing is asked of it.
-- **A base of a package is no question where you name a class of your own.** No package extends `shop.db.Base`, installed or not. Where you name a package's class, `extend("httpx.Client")`, the source of each package that is installed is read for what its classes extend, so a class under another package's subclass of it is found. A package that is not installed fails the rule once, where one of its classes might lead there, and the finding says to install it.
+- **A base that cannot be followed fails the rule**, where the class it leads to might be the one you name. It is said once, where the base is bound or at the first class that needs it, however many classes wait on it, and it names two of them. A class with another base that does lead there is selected, and nothing is asked of it. What the class you name extends cannot extend it: with `class Dated(Reflected)` in `shop/db.py`, `extend("shop.db.Dated")` asks nothing of `Reflected`.
+- **A base of a package is no question where you name a class of your own.** Its source is not read, so there is one thing to know: a plugin that you have installed may extend your class, and a class of yours under the plugin's is then not found. Name the plugin's class too: `extend("shop.db.Base", "shop_plugin.Plugged")`. Where you name a package's class, `extend("httpx.Client")`, the source of each package that is installed is read for what its classes extend, so a class under another package's subclass of it is found. A package that is not installed fails the rule once, where one of its classes might lead there, and the finding says to install it.
 - **Python's own classes can be named**, `extend("Exception")` and `extend("enum.Enum")`, and `class Status(models.TextChoices)` is found under the second. What the builtins and Python's other compiled classes extend is in no source, so it is asked of the interpreter that runs the rules, and a module that this interpreter cannot import is said, with the reason. `extend("object")` is refused: every class extends it.
-- **A class that Python has twice is one of the two.** `datetime` takes its classes from a compiled module, or from one written in Python where that is not there, and no source says which it took. A class with `datetime.datetime` as a base is therefore not known to extend `datetime.date`. Name both: `extend("datetime.date", "datetime.datetime")`.
+- **A class that Python has twice is one of the two.** `datetime` takes its classes from a compiled module, or from one written in Python where that is not there, and no source says which it took. A class with `datetime.datetime` as a base is therefore not known to extend `datetime.date`. Name both: `extend("datetime.date", "datetime.datetime")`. The same goes for `typing_extensions.Protocol`, which is `typing.Protocol` from Python 3.14 on and a class of its own before: name the two.
 - **A name that names nothing fails the rule**, as a misspelt one does, and so do a module and a function. A class of a package that no environment installs is declared, [`.expect_missing("absent.orm.Model")`](#declaring-a-package-missing).
 - **What only behaves as a subclass is not one.** `Base.register(Order)`, a `Protocol` that a class fits, and what a decorator or a metaclass adds are written as no base, and `type("Order", (Base,), {})` is a call.
 
