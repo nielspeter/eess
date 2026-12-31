@@ -16,6 +16,7 @@ import {
 } from '../src/index.js'
 import { layeredArchitecture, strictBoundaries } from '../src/presets/index.js'
 import { mustNotDependOn, typeOnlyFrom } from '../src/rules/dependencies.js'
+import { schemaFromSDL } from '../src/graphql/index.js'
 import type { ArchProject, ArchViolation } from '../src/index.js'
 import type { SourceFile } from 'ts-morph'
 
@@ -62,6 +63,10 @@ const files = () => modules(p).should()
 const folders = () => slices(p).matching('src/*/').should()
 const layers = () => slices(p).assignedFrom(LAYERS).should()
 
+const SDL = 'type Query { a(x: Int): Int } type User { id: ID }'
+const types = () => schemaFromSDL(SDL).typesNamed('User').should()
+const queries = () => schemaFromSDL(SDL).queries().should()
+
 const NOT_IMPORT = '"not import from" names no glob'
 const TYPES_ONLY = '"only have type imports from" names no glob'
 const EMPTY = [
@@ -94,6 +99,9 @@ const EMPTY = [
     'notDependOn() names no slice',
     () => layers().notDependOn(...none),
   ],
+  // Bug 1272: a schema rule, which reads no project.
+  ['haveFields()', 'haveFields() names no field', () => types().haveFields(...none)],
+  ['acceptArgs()', 'acceptArgs() names no argument', () => queries().acceptArgs(...none)],
 ] as const
 const SO = ', so it asks nothing and can never fail. '
 

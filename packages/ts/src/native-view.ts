@@ -30,6 +30,7 @@ import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
 import { isRecord, nativeAskRead, registerCacheReset } from '@nielspeter/eess/internal'
 import { EESS_TS } from './native-asker.js'
+import { descriptionOf, withoutStars, wordsOf, type Words } from './native-jsdoc.js'
 import { callMethod } from './native-read.js'
 import {
   argumentOutOfRange,
@@ -44,11 +45,12 @@ import {
 /** A kind table (`native-typescript.ts`'s `kindsAt`): each name's number, each number's name. */
 type KindTable = Record<string, number | string | undefined>
 
-/** A kind number's name in `table`, or the number where it names none. */
-const kindNamed = (table: KindTable, kind: number): string => {
-  const name = table[kind]
-  return typeof name === 'string' ? name : String(kind)
-}
+/**
+ * A kind number's name in `table`, or the number where it names none: the first of its names, as ts-morph
+ * says it, for TypeScript names `AbstractKeyword` `FirstContextualKeyword` too.
+ */
+const kindNamed = (table: KindTable, kind: number): string =>
+  Object.keys(table).find((name) => table[name] === kind) ?? String(kind)
 
 /**
  * The anchor the adopter's ts-morph is resolved from for views of a call's project (bug 0734): its
@@ -856,6 +858,15 @@ class CommentRangeView extends CommentRangeNamed {
   getText(): string {
     return SLICE(this.#file, this.#range.pos, this.#range.end)
   }
+}
+
+/** What a caller has a `…OrThrow` method say where it finds nothing. */
+type Message = string | (() => string)
+/** `found`, or what ts-morph's `…OrThrow` methods throw where there is none. */
+function orThrow<T>(found: T | undefined, message: Message | undefined, expected: Message): T {
+  if (found !== undefined) return found
+  const says = message ?? expected
+  throw invalidOperation(typeof says === 'function' ? says() : says)
 }
 
 /** A view's kind number, as the view's own reads compare it: it crosses to no caller. */
@@ -1688,6 +1699,19 @@ const AMBIENTABLE = new Set([
   'TypeAliasDeclaration',
   'VariableStatement',
 ])
+/** The kinds whose modifiers the engine names no role for, and whose first list can be nothing else. */
+const MODIFIERS_LEAD = new Set([
+  'ConstructorType',
+  'ImportEqualsDeclaration',
+  'IndexSignature',
+  'ModuleDeclaration',
+  'TypeParameter',
+  'VariableDeclarationList',
+])
+/** The declarations ts-morph takes for ambient with no `declare`. */
+const AMBIENT_ALWAYS = new Set(['InterfaceDeclaration', 'TypeAliasDeclaration'])
+/** The nodes a JSDoc comment's words are of, where a link is among them. */
+const JSDOC_WORDS = new Set(['JSDocText', 'JSDocLink', 'JSDocLinkCode', 'JSDocLinkPlain'])
 /** The bodies a namespace or a static block holds, as the walk's last child. */
 const WALK_BODIES = new Set(['ModuleBlock', 'ModuleDeclaration', 'Block'])
 /** What a statement list holds that is no statement: ts-morph's comment nodes, JSDoc, commas. */
@@ -1851,12 +1875,18 @@ class NodeModifiers extends NodeParts {
   }
   /** The node's modifier keywords: the list its first child is (after its JSDoc), where that holds modifiers. */
   private modifierKinds(): string[] {
+    return this.leadingList().map((c) => this._file.kindName(c))
+  }
+  /** The nodes of the list that is the node's first child, its JSDoc left out; none where that is no list. */
+  private leadingList(): number[] {
     const first = this._file.children(this._i).find((c) => this._file.kindName(c) !== 'JSDoc')
     if (first === undefined || this._file.kindName(first) !== 'SyntaxList') return []
-    return this._file.children(first).map((c) => this._file.kindName(c))
+    return this._file.children(first)
   }
   /** The node's modifiers, decorators included, as TypeScript 5's `modifiers` holds them. */
   getModifiers(): NodeView[] {
+    if (MODIFIERS_LEAD.has(this.getKindName()))
+      return this.leadingList().map((c) => this._file.node(c))
     return this.many('getModifiers', 'modifiers')
   }
   /** ts-morph's `Node.getDecorators()`, as the native view answers it. */
@@ -1866,6 +1896,30 @@ class NodeModifiers extends NodeParts {
   /** ts-morph's `Node.hasModifierNamed()`, as the native view answers it. */
   hasModifierNamed(kind: string): boolean {
     return this.modifierKinds().includes(kind)
+  }
+  /** ts-morph's `ModifierableNode.hasModifier()`: a modifier of this text (`'static'`), or of this kind. */
+  hasModifier(textOrKind: string | number): boolean {
+    if (typeof textOrKind === 'string')
+      return this.getModifiers().some((m) => m.getText() === textOrKind)
+    this._file.kinds.crossed(textOrKind, 'hasModifier')
+    return this.getModifiers().some((m) => kindOf(m) === textOrKind)
+  }
+  /** ts-morph's `ModifierableNode.getFirstModifierByKind()`, as the native view answers it. */
+  getFirstModifierByKind(kind: number): NodeView | undefined {
+    this._file.kinds.crossed(kind, 'getFirstModifierByKind')
+    return this.getModifiers().find((m) => kindOf(m) === kind)
+  }
+  /** ts-morph's `ModifierableNode.getFirstModifierByKindOrThrow()`, as the native view answers it. */
+  getFirstModifierByKindOrThrow(kind: number, message?: Message): NodeView {
+    return orThrow(
+      this.getFirstModifierByKind(kind),
+      message,
+      () => `Expected a modifier of syntax kind: ${kindNamed(this._file.kinds.table, kind)}`,
+    )
+  }
+  /** The first modifier of the kind named so. */
+  protected keyword(kind: string): NodeView | undefined {
+    return this.getModifiers().find((m) => m.getKindName() === kind)
   }
   /**
    * ts-morph's `AbstractableNode.isAbstract()`: an `abstract` among the node's modifiers, of the
@@ -1877,13 +1931,16 @@ class NodeModifiers extends NodeParts {
       this.refuse('isAbstract', `not a method of a ${this.getKindName()}`)
     return this.hasModifierNamed('AbstractKeyword')
   }
-  /** TypeScript's ambient context: a declaration file, or a `declare` on the node or around it. */
-  private ambient(): boolean {
-    const path = this._file.data.path
-    if (path.endsWith('.d.ts') || path.endsWith('.d.mts') || path.endsWith('.d.cts')) return true
-    if (this.hasModifierNamed('DeclareKeyword')) return true
-    for (let n = this.getParent(); n !== undefined; n = n.getParent())
-      if (n.hasModifierNamed('DeclareKeyword')) return true
+  /**
+   * TypeScript's ambient context, as ts-morph reads it: a declaration file, or a `declare`, an
+   * interface or a type alias, the node itself or around it.
+   */
+  protected ambient(): boolean {
+    if (isDeclarationFileName(this._file.data.path)) return true
+    const declares = (n: NodeModifiers): boolean =>
+      n.hasModifierNamed('DeclareKeyword') || AMBIENT_ALWAYS.has(n.getKindName())
+    if (declares(this)) return true
+    for (let n = this.getParent(); n !== undefined; n = n.getParent()) if (declares(n)) return true
     return false
   }
   /** ts-morph's `Node.getModuleSpecifier()`, as the native view answers it. */
@@ -2140,7 +2197,7 @@ class NodeDeclarations extends NodeMembers {
     return 'public'
   }
   /** The scope the node's modifiers write, in that order; in JavaScript a member's own JSDoc tags too. */
-  private writtenScope(kind: string): 'public' | 'protected' | 'private' | undefined {
+  protected writtenScope(kind: string): 'public' | 'protected' | 'private' | undefined {
     const tagged = (tag: string): boolean =>
       kind !== 'Parameter' && /\.[cm]?jsx?$/.test(this._file.data.path) && this.jsDocTagged(tag)
     for (const [keyword, tag, scope] of WRITTEN_SCOPES)
@@ -2164,8 +2221,196 @@ class NodeDeclarations extends NodeMembers {
   }
 }
 
+/**
+ * The modifiers of a class's member and of a parameter one by one, each as ts-morph asks it (bug 1274).
+ * A kind whose ts-morph node lacks a method has none here either ({@link kindOfView}).
+ */
+class NodeMemberKeywords extends NodeDeclarations {
+  /** ts-morph's `isStatic()`: a member's `static`, and any static block. */
+  isStatic(): boolean {
+    if (this.getKindName() === 'ClassStaticBlockDeclaration') return true
+    return this.hasModifierNamed('StaticKeyword')
+  }
+  /** ts-morph's `StaticableNode.getStaticKeyword()`. */
+  getStaticKeyword(): NodeView | undefined {
+    return this.keyword('StaticKeyword')
+  }
+  /** ts-morph's `StaticableNode.getStaticKeywordOrThrow()`. */
+  getStaticKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getStaticKeyword(), message, 'Expected to find a static keyword.')
+  }
+  /** ts-morph's `ReadonlyableNode.isReadonly()`. */
+  isReadonly(): boolean {
+    return this.hasModifierNamed('ReadonlyKeyword')
+  }
+  /** ts-morph's `ReadonlyableNode.getReadonlyKeyword()`. */
+  getReadonlyKeyword(): NodeView | undefined {
+    return this.keyword('ReadonlyKeyword')
+  }
+  /** ts-morph's `ReadonlyableNode.getReadonlyKeywordOrThrow()`. */
+  getReadonlyKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getReadonlyKeyword(), message, 'Expected to find a readonly keyword.')
+  }
+  /** ts-morph's `AbstractableNode.getAbstractKeyword()`. */
+  getAbstractKeyword(): NodeView | undefined {
+    return this.keyword('AbstractKeyword')
+  }
+  /** ts-morph's `AbstractableNode.getAbstractKeywordOrThrow()`. */
+  getAbstractKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getAbstractKeyword(), message, 'Expected to find an abstract keyword.')
+  }
+  /** ts-morph's `OverrideableNode.hasOverrideKeyword()`. */
+  hasOverrideKeyword(): boolean {
+    return this.hasModifierNamed('OverrideKeyword')
+  }
+  /** ts-morph's `OverrideableNode.getOverrideKeyword()`. */
+  getOverrideKeyword(): NodeView | undefined {
+    return this.keyword('OverrideKeyword')
+  }
+  /** ts-morph's `OverrideableNode.getOverrideKeywordOrThrow()`. */
+  getOverrideKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getOverrideKeyword(), message, 'Expected to find an override keyword.')
+  }
+  /** ts-morph's `PropertyDeclaration.hasAccessorKeyword()`. */
+  hasAccessorKeyword(): boolean {
+    return this.hasModifierNamed('AccessorKeyword')
+  }
+  /** ts-morph's `hasScopeKeyword()`: a scope written, by a modifier or by a JavaScript member's JSDoc tag. */
+  hasScopeKeyword(): boolean {
+    return this.writtenScope(this.getKindName()) !== undefined
+  }
+  /** ts-morph's `ScopeableNode.getScopeKeyword()`, a parameter's. */
+  getScopeKeyword(): NodeView | undefined {
+    return this.getModifiers().find((m) =>
+      WRITTEN_SCOPES.some(([keyword]) => keyword === m.getKindName()),
+    )
+  }
+  /** ts-morph's `ParameterDeclaration.isParameterProperty()`: a scope, `readonly` or `override` makes it one. */
+  isParameterProperty(): boolean {
+    return this.getScope() !== undefined || this.isReadonly() || this.hasOverrideKeyword()
+  }
+}
+
+/** The modifiers any declaration may have one by one: `async`, `declare`, `export` and `default` (bug 1274). */
+class NodeKeywords extends NodeMemberKeywords {
+  /** ts-morph's `AsyncableNode.getAsyncKeyword()`. */
+  getAsyncKeyword(): NodeView | undefined {
+    return this.keyword('AsyncKeyword')
+  }
+  /** ts-morph's `AsyncableNode.getAsyncKeywordOrThrow()`. */
+  getAsyncKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getAsyncKeyword(), message, 'Expected to find an async keyword.')
+  }
+  /** ts-morph's `AmbientableNode.getDeclareKeyword()`. */
+  getDeclareKeyword(): NodeView | undefined {
+    return this.keyword('DeclareKeyword')
+  }
+  /** ts-morph's `AmbientableNode.getDeclareKeywordOrThrow()`. */
+  getDeclareKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getDeclareKeyword(), message, 'Expected to find a declare keyword.')
+  }
+  /** ts-morph's `AmbientableNode.isAmbient()`: written so, or in what is. */
+  isAmbient(): boolean {
+    return this.ambient()
+  }
+  /** What holds the node's `export` and `default`: a variable declaration's statement, as ts-morph reads them. */
+  private exported(kind: string): NodeView | undefined {
+    return this.getKindName() === 'VariableDeclaration'
+      ? this.getVariableStatement()?.keyword(kind)
+      : this.keyword(kind)
+  }
+  /** ts-morph's `ExportGetableNode.hasExportKeyword()`. */
+  hasExportKeyword(): boolean {
+    return this.exported('ExportKeyword') !== undefined
+  }
+  /** ts-morph's `ExportGetableNode.getExportKeyword()`. */
+  getExportKeyword(): NodeView | undefined {
+    return this.exported('ExportKeyword')
+  }
+  /** ts-morph's `ExportGetableNode.getExportKeywordOrThrow()`. */
+  getExportKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getExportKeyword(), message, 'Expected to find an export keyword.')
+  }
+  /** ts-morph's `ExportGetableNode.hasDefaultKeyword()`. */
+  hasDefaultKeyword(): boolean {
+    return this.exported('DefaultKeyword') !== undefined
+  }
+  /** ts-morph's `ExportGetableNode.getDefaultKeyword()`. */
+  getDefaultKeyword(): NodeView | undefined {
+    return this.exported('DefaultKeyword')
+  }
+  /** ts-morph's `ExportGetableNode.getDefaultKeywordOrThrow()`. */
+  getDefaultKeywordOrThrow(message?: Message): NodeView {
+    return orThrow(this.getDefaultKeyword(), message, 'Expected to find a default keyword.')
+  }
+}
+
+/** A node's JSDoc comments, and what a comment and a tag of it say (bug 1274). */
+class NodeJsDoc extends NodeKeywords {
+  /** ts-morph's `JSDocableNode.getJsDocs()`: the JSDoc comments TypeScript gives the node, in order. */
+  getJsDocs(): NodeView[] {
+    return this.childrenNamed((kind) => kind === 'JSDoc')
+  }
+  /** ts-morph's `JSDoc.getTags()`. */
+  getTags(): NodeView[] {
+    return this.childrenNamed((kind) => /^JSDoc.*Tag$/.test(kind))
+  }
+  /** ts-morph's `JSDoc.isMultiLine()`. */
+  isMultiLine(): boolean {
+    return this.getText().includes('\n')
+  }
+  /** ts-morph's `JSDoc.getInnerText()`. */
+  getInnerText(): string {
+    return withoutStars(this.getText())
+  }
+  /** ts-morph's `JSDoc.getDescription()`: what stands before the first tag. */
+  getDescription(): string {
+    const [first] = this.getTags()
+    const { text } = this._file.data
+    return descriptionOf(text, this.getStart(), this.getEnd(), first?.getStart())
+  }
+  /** ts-morph's `getTagNameNode()` of a JSDoc tag, and of a JSX element's. */
+  override getTagNameNode(): NodeView | undefined {
+    if (!this.getKindName().startsWith('JSDoc')) return super.getTagNameNode()
+    const [name] = this.childrenNamed((kind) => kind === 'Identifier')
+    return name ?? this.refuse('getTagNameNode', 'a tag the engine read no name of')
+  }
+  /** ts-morph's `JSDocTag.getTagName()`. */
+  getTagName(): string | undefined {
+    return this.getTagNameNode()?.getText()
+  }
+  /** ts-morph's `getComment()` of a comment and of a tag: its text, or its nodes where a link is among them. */
+  getComment(): string | NodeView[] | undefined {
+    const words = this.words('getComment')
+    return words.nodes ? this.childrenNamed((kind) => JSDOC_WORDS.has(kind)) : words.text
+  }
+  /** ts-morph's `getCommentText()` of a comment and of a tag. */
+  getCommentText(): string | undefined {
+    return this.words('getCommentText').text
+  }
+  /** What TypeScript's parser makes of the words of this comment, or of this tag. */
+  private words(method: string): Words {
+    const isDoc = this.getKindName() === 'JSDoc'
+    const doc = isDoc ? this : this.getAncestors().find((a) => a.getKindName() === 'JSDoc')
+    const { text } = this._file.data
+    const found =
+      doc === undefined
+        ? undefined
+        : wordsOf(text, doc.getStart(), doc.getEnd(), isDoc ? undefined : this.getStart())
+    return found ?? this.refuse(method, 'a comment TypeScript reads otherwise when it stands alone')
+  }
+  /** The node's children in the walk whose kind is one `of` names. */
+  private childrenNamed(of: (kind: string) => boolean): NodeView[] {
+    const f = this._file
+    return f
+      .children(this._i)
+      .filter((j) => of(f.kindName(j)))
+      .map((j) => f.node(j))
+  }
+}
+
 /** What TypeScript's checker answers of a node, and what a source file answers of its path. */
-export class NodeView extends NodeDeclarations {
+export class NodeView extends NodeJsDoc {
   // ─── What TypeScript's checker answers (decision 4344) ────
   /** ts-morph's `Node.getType()`, as the native view answers it. */
   getType(): TypeView {

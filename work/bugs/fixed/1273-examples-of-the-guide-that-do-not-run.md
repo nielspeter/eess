@@ -31,7 +31,7 @@ So every TypeScript block of `docs/` and of the READMEs that makes a rule and th
 | `docs/cross-layer.md`   | 3      | `haveMatchingCounterpart(layers)`, where `layers` is the page's own builder and no list of layers. The argument is optional and read by nothing                   |
 | `docs/api-reference.md` | -      | the same two signatures of GraphQL's, the argument of `haveMatchingCounterpart()`, and three classes as exports that eess-ts does not export (of 284 names asked) |
 
-Compiling is not running. The same blocks were run over a small project, and two of `docs/custom-rules.md` that compile were refused: "have JSDoc on all public methods" asks `getJsDocs()`, and "have no public fields" asks `isStatic()` and `isReadonly()`, which the view does not answer ([bug 1274](../1274-a-propertys-isstatic-and-getjsdocs-are-refused.md)). Three of `docs/smell-detection.md` were refused as well, rightly, for the small project had no such folders, but in words that name no folder ([bug 1275](../1275-a-smell-over-a-folder-that-matches-nothing-names-no-folder.md)).
+Compiling is not running. The same blocks were run over a small project, and two of `docs/custom-rules.md` that compile were refused: "have JSDoc on all public methods" asks `getJsDocs()`, and "have no public fields" asks `isStatic()` and `isReadonly()`, which the view does not answer ([bug 1274](./1274-a-propertys-isstatic-and-getjsdocs-are-refused.md)). Three of `docs/smell-detection.md` were refused as well, rightly, for the small project had no such folders, but in words that name no folder ([bug 1275](../1275-a-smell-over-a-folder-that-matches-nothing-names-no-folder.md)).
 
 ## Root cause
 
