@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "0d26ac3d14e989c486c5e9e39d81da7dd72b255e76e2316e6aca042a979ac40d",
+  "rules.json": "932f4a47bbdef2e2d91a63f59926454e4c485137da42f7d31f44479475cbf6a9",
   "fixture": "1be0362963296956c896b36a734a7740ae453c076ccb704010bfec774bd10928"
  },
  "rules": [
@@ -82,6 +82,7 @@
   "a function of Python's own for a class",
   "no name",
   "what is no dotted name",
+  "as a condition",
   "asked of each class",
   "asked of each class, and each does",
   "asked for either of two names",
@@ -4916,6 +4917,71 @@
     "what is no dotted name": {
      "refusedFor": "takes dotted names",
      "path": "\"app/core.py\""
+    },
+    "as a condition": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "asked of each class": {
      "examined": 5,
@@ -10820,6 +10886,71 @@
     "what is no dotted name": {
      "refusedFor": "takes dotted names",
      "path": "\"app/core.py\""
+    },
+    "as a condition": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "asked of each class": {
      "examined": 5,
@@ -16742,6 +16873,71 @@
     "what is no dotted name": {
      "refusedFor": "takes dotted names",
      "path": "\"app/core.py\""
+    },
+    "as a condition": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "asked of each class": {
      "examined": 5,
@@ -22716,6 +22912,71 @@
     "what is no dotted name": {
      "refusedFor": "takes dotted names",
      "path": "\"app/core.py\""
+    },
+    "as a condition": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Written",
+       "line": 9,
+       "message": "`Written` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "Under",
+       "line": 13,
+       "message": "`Under` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfOther",
+       "line": 17,
+       "message": "`OfOther` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfBoth",
+       "line": 21,
+       "message": "`OfBoth` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      },
+      {
+       "rule": "classes that reside in 'app/gone.py' should extend 'app.core.Model'",
+       "ruleId": null,
+       "file": "open/app/gone.py",
+       "element": "OfPython",
+       "line": 29,
+       "message": "`OfPython` does not extend `app.core.Model`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write `app.core.Model` as a base of the class, or of one that it extends."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "asked of each class": {
      "examined": 5,

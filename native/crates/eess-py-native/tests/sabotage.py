@@ -1719,7 +1719,7 @@ ROWS = [
     ("asserted: how many classes wait is not said", JUDGE, "        say_who_waits(&mut causes, &asked_waiting);\n", ""),
     ("asserted: the classes of the runs before that wait are not counted", JUDGE, "            wait_too(&mut asked_waiting, said.waiting);\n", "            asked_waiting = said.waiting;\n"),
     ("asserted: the classes that wait on the conditions before are not counted", JUDGE, "            wait_too(&mut said.waiting, judged.waiting);\n", "            said.waiting = judged.waiting;\n"),
-    ("asserted: a name that a class extends is not known to be there", JUDGE, "                        Extends::Yes => judged.used.extend(the_one_name(condition)),\n", "                        Extends::Yes => {}\n"),
+    ("asserted: a name that a class extends is not known to be there", JUDGE, "                        Extends::Yes => judged.used.extend(the_one_name(condition).cloned()),\n", "                        Extends::Yes => {}\n"),
     ("asserted: a name is asked of the class with what holds it", JUDGE, "!pattern.is_match(&def.name)", "!pattern.is_match(&def.qualname)"),
     ("asserted: a name that matches is found", JUDGE, "!pattern.is_match(&def.name)", "pattern.is_match(&def.name)"),
     # The sources of a package and of the standard library, read for a rule about a class of theirs (plan 1235, task 6).
