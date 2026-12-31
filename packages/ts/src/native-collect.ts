@@ -3227,6 +3227,7 @@ const PLAN_FACTS: ReadonlySet<string> = new Set([
   'globs',
   'assertsCardinality',
   'declaresEmpty',
+  'forbiddenTargets',
 ])
 
 /** A `describeRule()` the engine answers, its absent fields left out as eess-ts leaves them. */
@@ -3234,6 +3235,41 @@ function described(v: unknown): unknown {
   const r = rec(v)
   if (r === undefined) return v
   return Object.fromEntries(Object.entries(r).filter(([, x]) => x !== null && x !== undefined))
+}
+
+/** The fact `name` of a builder that has a plan, answered by the engine off it, or refused by name. */
+function planFact(builder: object, name: string): unknown {
+  nativeHeadRecorded(builder)
+  const subject = `${name}()`
+  const { plan, hosts } = selectionPlan(builder, FACTS_TALLY, subject)
+  // A selection that reads a type has its type reads answered by the host's checker first
+  // (finding 5252), as in a run.
+  const host = hostFor(plan, hosts, viewsOf(nativeHandle()))
+  const line = nativeAskTs(
+    subject,
+    { op: 'rule', id: subject, plan, facts: [name] },
+    host,
+    builder,
+    PLAN_FACTS.has(name),
+  )
+  const answer = rec(rec(line['facts'])?.[name])
+  if (line['judged'] !== true || answer === undefined) {
+    return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', String(line['reason']))
+  }
+  if (typeof answer['refused'] === 'string')
+    return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', answer['refused'])
+  nativeJudged(FACTS_TALLY)
+  return answer['value']
+}
+
+/**
+ * The globs that `rule` forbids an import by, `{ glob, origin, declared }`, for `diagnose()` to ask what meets each (plan 1248).
+ * `null` for a rule that is no builder of eess-ts's, or that has no plan: what it forbids is its own to say.
+ */
+export function nativeForbiddenTargets(rule: object): unknown {
+  return unplannedWhy(rule) === undefined && isBuilder(rule)
+    ? planFact(rule, 'forbiddenTargets')
+    : null
 }
 
 /** What eess-ts's own `RuleBuilder` or `TerminalBuilder` says of a rule as declared: the engine's (`native-stranger.ts`). */
@@ -3277,27 +3313,8 @@ export function nativeTsFactsRoute(
         if (unplannedWhy(this) !== undefined && typeof own === 'function')
           return Reflect.apply(own, this, args)
         if (!isBuilder(this) && typeof own === 'function') return Reflect.apply(own, this, args)
-        nativeHeadRecorded(this)
-        const subject = `${name}()`
-        const { plan, hosts } = selectionPlan(this, FACTS_TALLY, subject)
-        // A selection that reads a type has its type reads answered by the host's checker first
-        // (finding 5252), as in a run.
-        const host = hostFor(plan, hosts, viewsOf(nativeHandle()))
-        const line = nativeAskTs(
-          subject,
-          { op: 'rule', id: subject, plan, facts: [name] },
-          host,
-          this,
-          PLAN_FACTS.has(name),
-        )
-        const answer = rec(rec(line['facts'])?.[name])
-        if (line['judged'] !== true || answer === undefined) {
-          return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', String(line['reason']))
-        }
-        if (typeof answer['refused'] === 'string')
-          return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', answer['refused'])
-        nativeJudged(FACTS_TALLY)
-        return name === 'describeRule' ? described(answer['value']) : answer['value']
+        const answer = planFact(this, name)
+        return name === 'describeRule' ? described(answer) : answer
       },
       configurable: false,
       writable: false,

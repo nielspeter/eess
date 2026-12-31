@@ -1,6 +1,6 @@
 import path from 'node:path'
 import type { DiagnosableRule } from '../../core/diagnose.js'
-import { diagnose } from '../../core/diagnose.js'
+import { nativeGlue } from '../../core/native-hooks.js'
 import { isArchRuleError } from '@nielspeter/eess'
 import { loadRuleFiles } from '../load-rules.js'
 import { inRuleFile, inRunOf } from '../../native-readers.js'
@@ -55,8 +55,11 @@ export async function runDoctor(args: DoctorArgs): Promise<number> {
         for (const rule of loaded) rules.push(rule)
         count = loaded.length
         standIn(from)
-        const findings = inRuleFile(path.resolve(from, file), () => diagnose(loaded))
-        files.push({ file, rules: count, findings })
+        // `diagnose()`, and what meets each glob that the rules forbid an import by.
+        const { findings, targets } = inRuleFile(path.resolve(from, file), () =>
+          nativeGlue('diagnose()').diagnosis(loaded),
+        )
+        files.push({ file, rules: count, findings, targets })
       } catch (error: unknown) {
         const atImport = isArchRuleError(error)
         const message = error instanceof Error ? error.message : String(error)

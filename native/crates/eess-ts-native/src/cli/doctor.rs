@@ -179,7 +179,7 @@ fn diagnosis(
 ) -> End {
     match diagnosed(args, files) {
         Err(reason) => End::Decline(reason),
-        Ok(findings) => {
+        Ok((findings, targets)) => {
             let failed = !failures.is_empty();
             if json {
                 let failed_or_found = failed || !findings.is_empty();
@@ -189,6 +189,9 @@ fn diagnosis(
                     Value::Array(findings.into_iter().map(Value::Object).collect()),
                 );
                 document.insert("loadFailures".into(), Value::Array(failures));
+                if !targets.is_empty() {
+                    document.insert("targets".into(), Value::Array(targets));
+                }
                 return match super::json::stringify(&Value::Object(document), "  ") {
                     Ok(text) => {
                         stdout.push_str(&text);
@@ -198,18 +201,22 @@ fn diagnosis(
                     Err(reason) => End::Decline(reason),
                 };
             }
+            let targets = hosted::doctor_targets(&targets);
             if findings.is_empty() {
                 if failed {
                     stderr.push_str("No findings in the rules that loaded — but at least one file could not be loaded (see above), so this is not a clean bill of health.\n");
+                    stderr.push_str(&targets);
                     return End::Exit(1);
                 }
                 stderr.push_str("No rules that cannot enforce anything.\n");
+                stderr.push_str(&targets);
                 return End::Exit(0);
             }
             let findings: Vec<Value> = findings.into_iter().map(Value::Object).collect();
             match hosted::doctor_format(&findings) {
                 Ok(text) => {
                     stderr.push_str(&text);
+                    stderr.push_str(&targets);
                     End::Exit(1)
                 }
                 Err(reason) => End::Decline(reason),
@@ -263,9 +270,13 @@ fn read_rules<'f>(
 /// Each rule file's name with its rules, each with the plan it was read from.
 type RulesRead<'f> = Vec<(&'f str, Vec<(&'f Value, eval::Rule)>)>;
 
+/// What `doctor` found, and what meets each target that a rule forbids, each as its document has it.
+type Found = (Vec<Map<String, Value>>, Vec<Value>);
+
 /// The findings of `diagnose()` per rule file (each with its `ruleFile`), then the orphan
-/// exclusions over every rule, as `runDoctor` collects them.
-fn diagnosed(args: &Args, files: &[(String, Loaded)]) -> Result<Vec<Map<String, Value>>, String> {
+/// exclusions over every rule, as `runDoctor` collects them; and what meets each glob that the rules
+/// forbid an import by, with its `ruleFile` too.
+fn diagnosed(args: &Args, files: &[(String, Loaded)]) -> Result<Found, String> {
     let (read, matchers) = read_rules(args, files)?;
     // `project(path)` caches a project by its resolved path: one key, one project, for every file.
     let mut keys: Vec<String> = Vec::new();
@@ -316,6 +327,7 @@ fn diagnosed(args: &Args, files: &[(String, Loaded)]) -> Result<Vec<Map<String, 
             })
     };
     let mut findings: Vec<Map<String, Value>> = Vec::new();
+    let mut targets: Vec<Value> = Vec::new();
     for (name, rules) in &read {
         // `diagnose(loaded)`: no project is handed to it, so a rule that names none has none.
         let subjects: Vec<diagnose::Subject> = rules
@@ -331,7 +343,12 @@ fn diagnosed(args: &Args, files: &[(String, Loaded)]) -> Result<Vec<Map<String, 
                     .flatten(),
             })
             .collect();
-        for finding in diagnose::diagnose(&subjects, true)? {
+        let said = diagnose::diagnose(&subjects, true)?;
+        targets.extend(said.targets.into_iter().map(|mut target| {
+            target["ruleFile"] = Value::String((*name).to_string());
+            target
+        }));
+        for finding in said.findings {
             let mut written = finding.to_json();
             written.insert("ruleFile".into(), Value::String((*name).to_string()));
             findings.push(written);
@@ -349,7 +366,7 @@ fn diagnosed(args: &Args, files: &[(String, Loaded)]) -> Result<Vec<Map<String, 
         }
     }
     findings.extend(orphans(&read, &named, args.positionals.len()));
-    Ok(findings)
+    Ok((findings, targets))
 }
 
 /// `orphanExclusions(rules, { ruleFilesChecked })` over the projects the rules name, each written

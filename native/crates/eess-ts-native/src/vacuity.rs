@@ -392,6 +392,11 @@ const PRUNE: [&str; 30] = [
 ];
 const ENTRY_BUDGET: i64 = 500_000;
 
+/// Whether the walk of the disk leaves out each folder of this name: what a build writes, and what is installed.
+pub(crate) fn is_left_out(name: &str) -> bool {
+    PRUNE.contains(&name)
+}
+
 fn is_typescript(name: &str) -> bool {
     [".ts", ".tsx", ".mts", ".mtsx", ".cts", ".ctsx"]
         .iter()
@@ -450,7 +455,7 @@ impl Disk {
             for entry in entries {
                 let name = entry.file_name().to_string_lossy().into_owned();
                 let full = format!("{}/{name}", dir.trim_end_matches('/'));
-                if PRUNE.contains(&name.as_str()) {
+                if is_left_out(&name) {
                     disk.pruned.push(full);
                     continue;
                 }
@@ -792,6 +797,50 @@ impl Ground {
                 "A cardinality rule is exempt from the evidence floor because examining zero is what it asserts. That exemption is only sound while the filesystem can say whether the path is really gone. Above the walk's budget it cannot, so the rule is not passing — it is unexamined, and {named} would otherwise have reported nothing at all."
             ),
         })
+    }
+    /// The first file on disk under the repository that `glob` matches by the names an import's target is read by. The folders
+    /// that the walk leaves out are not looked into, whatever `glob` says of them.
+    ///
+    /// # Errors
+    /// The disk could not be read to its end, and why: what was not read is not said to be absent (ADR-016).
+    pub fn file_on_disk(&self, glob: &str) -> Result<Option<&str>, String> {
+        let holds = self.matcher(glob, Kind::Other);
+        let mut files = self.walked()?.every_file.iter().map(String::as_str);
+        Ok(files.find(|file| holds(file)))
+    }
+    /// Whether a folder on disk under the repository is what `glob` names, by the names of [`Ground::file_on_disk`].
+    ///
+    /// # Errors
+    /// Those of [`Ground::file_on_disk`].
+    pub fn folder_on_disk(&self, glob: &str) -> Result<bool, String> {
+        let holds = self.matcher(glob, Kind::Other);
+        Ok(self.walked()?.dirs.iter().any(|folder| holds(folder)))
+    }
+    /// Every file that the walk of the disk found, in its order; none where it gave up.
+    pub fn files_on_disk(&self) -> &[String] {
+        self.walked().map_or(&[], |disk| &disk.every_file)
+    }
+    /// The repository's folder, which the disk is read from; none for a project that is on no disk.
+    pub fn repository(&self) -> Option<&str> {
+        self.repo_root.as_deref().filter(|_| self.on_disk)
+    }
+    /// What the walk of the disk read. A project that a host holds in memory has no disk under it, and nothing is there.
+    fn walked(&self) -> Result<&Disk, String> {
+        static NONE: OnceLock<Disk> = OnceLock::new();
+        if !self.on_disk {
+            return Ok(NONE.get_or_init(Disk::default));
+        }
+        let disk = self.disk();
+        match &disk.exhaustion {
+            Some(exhaustion) => Err(format!(
+                "the walk of the disk under {} gave up after {} entries (the largest first: {})",
+                exhaustion.root,
+                exhaustion.budget,
+                exhaustion.listed(NAMED_CONSUMERS)
+            )),
+            None if disk.determined => Ok(disk),
+            None => Err("no folder of a repository was found to look in".to_string()),
+        }
     }
     /// What `glob`, at a site of `kind`, misreads among `paths` ([`crate::misread`]). A leading `./` is
     /// taken off an import's glob; any other holds for no path with it, whatever is escaped.

@@ -32,6 +32,8 @@ mod by_text;
 mod held;
 /// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
 mod missing;
+/// What meets each glob that a rule forbids an import by, for `diagnose()` and `doctor`.
+pub mod targets;
 /// A `crossLayer()` rule whose `mapping()` keeps no pair of files.
 mod unpaired;
 
@@ -846,8 +848,25 @@ pub(crate) fn targets(globs: &[String]) -> Result<Vec<Target>, String> {
     globs.iter().map(|g| Target::import(g)).collect()
 }
 
-/// An import target's glob (finding 6139).
-pub(crate) type Target = eess_kernel::path_universe::PathGlob;
+/// An import target's glob (finding 6139), and what of it names a module (bug 1279).
+pub struct Target {
+    glob: eess_kernel::path_universe::PathGlob,
+    modules: crate::node_names::Modules,
+}
+
+impl Target {
+    /// A glob as written, `!`s included; an error names a glob the reader cannot compile.
+    pub(crate) fn import(glob: &str) -> Result<Target, String> {
+        Ok(Target {
+            glob: eess_kernel::path_universe::PathGlob::import(glob)?,
+            modules: crate::node_names::Modules::of(eess_kernel::glob::negation(glob).0)?,
+        })
+    }
+    /// Whether it holds for an import that is written `text` and leads to no file.
+    pub(crate) fn finds(&self, text: &str) -> bool {
+        self.glob.target(None, [text]).is_some()
+    }
+}
 
 fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
     let a = args(step);
@@ -1914,7 +1933,8 @@ pub(crate) fn under<'t>(root: &str, path: &'t str) -> Option<&'t str> {
 /// The names an import is matched by ([`Context::import_names`]).
 struct ImportNames<'e> {
     specifier: Option<&'e str>,
-    /// The other name of a module of Node's own: `node:fs` where `fs` is written (bug 1240).
+    /// The other name of a module of Node's own: `node:fs` where `fs` is written (bug 1240). It is asked of a
+    /// glob that names a module (bug 1279).
     other: Option<&'static str>,
     /// The path it leads to, that path from the importing module's root, and from the
     /// repository's, each where it is under it.
@@ -2041,7 +2061,7 @@ impl Context<'_> {
         texts.chain(paths).collect()
     }
     /// The name of an import a message names where one of `globs` holds for it, `None` where none
-    /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
+    /// does (`matchedCandidate`): each glob over every name of the target that it is asked of, a `!` negating over all
     /// of them, and the path it leads to named from the roots it is under, not by the folders the
     /// checkout sits under (finding 6139).
     pub(crate) fn target(&self, file: &str, edge: &ModuleEdge, globs: &[Target]) -> Option<String> {
@@ -2053,7 +2073,11 @@ impl Context<'_> {
         } = self.import_names(file, edge);
         let by = globs
             .iter()
-            .filter_map(|g| g.target(leads_to, specifier.into_iter().chain(other)))
+            .filter_map(|g| {
+                let ours = |first: &_| self.world.begins_a_path(first);
+                let other = other.filter(|name| g.modules.hold(name, ours));
+                g.glob.target(leads_to, specifier.into_iter().chain(other))
+            })
             .min()?;
         let (path, from_root) = leads_to.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(
@@ -4074,11 +4098,13 @@ mod tests {
         let target = &targets(&["!**/nowhere/**".to_string()]).unwrap()[0];
         assert!(
             target
+                .glob
                 .target(Some(("/w/.p/src/a.ts", None, None)), None)
                 .is_some()
         );
         assert!(
             target
+                .glob
                 .target(Some(("/w/nowhere/a.ts", None, None)), None)
                 .is_none()
         );

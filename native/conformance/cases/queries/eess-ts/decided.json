@@ -1,0 +1,57 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "diagnose#9abed355328f": {
+   "record": "bug 1263",
+   "cause": "bug 1263, fixed in this repository: the ban of this rule, `**/no-such-package/**`, forbids nothing, for nothing meets the glob, and `diagnose()` said nothing of it. It has a finding now, beside that of the dead selector. Stock 8595143's recorded answer keeps the defect.",
+   "answer": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363-positive",
+     "origin": "reside in folder matching \"**/apps/legacy/**\"",
+     "glob": "**/apps/legacy/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project"
+    },
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363-positive",
+     "origin": "not import from \"**/no-such-package/**\"",
+     "glob": "**/no-such-package/**",
+     "position": "condition",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "nothing meets \"**/no-such-package/**\", so the rule forbids nothing by it: no file that the project reads, no import of it, no installed package, and no file on disk under /tmp/eess-0363-zrUsgI/repo. If it is right that nothing is there, not yet or no longer, declare it: .expectMissing('**/no-such-package/**')."
+    }
+   ]
+  },
+  "diagnose#027ebc58da28": {
+   "record": "bug 1263",
+   "cause": "bug 1263, fixed in this repository: the ban of this rule, `**/no-such-package/**`, forbids nothing, for nothing meets the glob, and `diagnose()` said nothing of it. It has a finding now, beside that of the dead selector. Stock 8595143's recorded answer keeps the defect.",
+   "answer": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363-positive",
+     "origin": "reside in folder matching \"**/apps/legacy/**\"",
+     "glob": "**/apps/legacy/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project"
+    },
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363-positive",
+     "origin": "not import from \"**/no-such-package/**\"",
+     "glob": "**/no-such-package/**",
+     "position": "condition",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "nothing meets \"**/no-such-package/**\", so the rule forbids nothing by it: no file that the project reads, no import of it, no installed package, and no file on disk under /tmp/eess-0363-9RenJw/repo. If it is right that nothing is there, not yet or no longer, declare it: .expectMissing('**/no-such-package/**')."
+    }
+   ]
+  }
+ }
+}

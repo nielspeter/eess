@@ -637,12 +637,16 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     gone = ["common.gone", "common.cond"]
     resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"] + gone, tuple(runs["names"] + gone))
     should, own = ("should",), ("common.own", "sorted")
+    # Those that nobody names, and those that have one within them: `not_read` compares what a name begins with.
+    bodies = [name.removeprefix("bodies.") for name in runs["names"] if name.startswith("bodies.")]
+    quiet, tops = ([f"bodies.{name}" for name in bodies if "." not in name and name.startswith(begins)] for begins in (random_names.QUIET, ""))
     for subject, *steps in (("calls", should, ("notCall", *runs["names"])), ("references", should, ("notRead", *runs["names"])),
                             ("calls", should, ("notCall", "os.getenv")), ("calls", should, ("notCall", *gone)),
                             ("calls", should, ("notCall", *own)), ("references", should, ("notRead", "os.environ")),
                             # What the filter keeps, by what is examined and by what is asked of it, and what it cannot judge.
                             ("calls", ("call", *runs["names"]), should, ("expectNonEmpty",)), ("calls", ("call", *own), should, ("notCall", *runs["names"])),
-                            ("calls", ("call", *gone), should, ("expectEmpty",))):
+                            ("calls", ("call", *gone), should, ("expectEmpty",)),
+                            ("references", should, ("notRead", *quiet)), ("references", should, ("notRead", *tops)), ("calls", should, ("notCall", *tops))):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
         rule, _ = rules.read_rule(plan)
@@ -734,6 +738,11 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
             if not said["judged"] or mine != theirs or said["examined"] != receipt["examined"]:
                 failures.append(f"{what} {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
                                 f"\n    the evaluator's alone: {list(theirs - mine)[:3]}")
+            # A law that asks no evaluator: a definition that nobody names is one that nobody reads (bug 1277).
+            last = request["plan"]["chain"][-1]
+            if last["name"] == "notRead" and all(name.startswith(f"bodies.{random_names.QUIET}") for name in last["args"]):
+                counted["unread"] += 1
+                failures += [f"{what} {number}: nobody names {', '.join(last['args'])}, and the engine says {finding}" for finding in list(mine)[:3]]
     for number, _ in good:
         for index, of in enumerate(each[number]):
             otherwise, asked = alike_alone(wholes[number, index], of, answers)
@@ -912,7 +921,7 @@ def main() -> int:
         names, ran = names_compared(base, seed, 0 if args.only_elements else args.projects, args.python, environment, oracle, driver)
         others, held = names_compared(base, seed, 0 if args.only_names else args.projects, args.python, environment, oracle, driver, elements, "elements")
     print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
-          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
+          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['unread']} rules of definitions that nobody names; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
     print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables, comments and classes over {args.projects} projects that run; "
           f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
           f"{held['enumerations']} enumerations, {held['enumerations not known']} of them not known, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
@@ -923,7 +932,7 @@ def main() -> int:
     too_little = None
     if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations", "enumerations not known")):
         too_little = "Python ran too few handlers of some kind, or has too few names of one: the projects say too little"
-    elif ran["calls"] < args.projects or ran["references"] < args.projects:
+    elif any(ran[what] < args.projects for what in ("calls", "references", "unread")):
         too_little = "Python ran too few calls or reads of what is asked for: the projects say too little"
     if too_little:
         # A project that stopped ran nothing, so what stopped it is said first.

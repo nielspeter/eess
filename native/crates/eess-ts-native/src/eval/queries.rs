@@ -1061,6 +1061,17 @@ pub fn describe_rule_over(
 }
 
 pub fn describe_rule(rule: &Rule, id: Option<&str>) -> Result<Value, String> {
+    let mut described = description(rule, id)?;
+    // What it declares missing, so that a reader knows that nothing is there (plan 1248).
+    if !rule.missing.is_empty() {
+        let missing = rule.missing.iter().map(|missing| missing.text.as_str());
+        described["declaredMissing"] = missing.collect();
+    }
+    Ok(described)
+}
+
+/// [`describe_rule`], but for what the rule declares missing.
+fn description(rule: &Rule, id: Option<&str>) -> Result<Value, String> {
     if let Some(described) = crate::graphql::describe_rule(rule, id) {
         return Ok(described);
     }
@@ -1482,7 +1493,10 @@ mod tests {
             target: Some(target()),
             own: Some(target()),
         };
-        declined(crate::eval::diagnose::diagnose(&[subject], false).map(|f| f.len().to_string()));
+        declined(
+            crate::eval::diagnose::diagnose(&[subject], false)
+                .map(|f| f.findings.len().to_string()),
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -2331,6 +2345,10 @@ mod tests {
                 "describeRule" => describe_rule(rule, None),
                 "globs" => globs(rule, plan),
                 "declaresEmpty" => Ok(Value::Bool(declares_empty(rule))),
+                "forbiddenTargets" => {
+                    let forbidden = crate::eval::targets::forbidden(rule).into_iter();
+                    Ok(forbidden.map(|one| one.to_json()).collect())
+                }
                 "examinedUnits" => Ok(json!(examined)),
                 _ => Ok(Value::Null),
             }
@@ -2376,7 +2394,11 @@ mod tests {
                     })
                     .collect()
             };
-            let by_the_engine = named(crate::eval::diagnose::diagnose(&[subject], false).unwrap());
+            let by_the_engine = named(
+                crate::eval::diagnose::diagnose(&[subject], false)
+                    .unwrap()
+                    .findings,
+            );
             let examined = examined_units(&rule, &project, &world, &none).unwrap_or(0);
             let read = [crate::eval::diagnose::Read {
                 project: &project,
@@ -2386,7 +2408,7 @@ mod tests {
             let mut host = OneRule(&rule, &plan, examined);
             let by_the_host =
                 crate::eval::diagnose::diagnose_asked(1, &[Some(0)], &read, &mut host).unwrap();
-            assert_eq!(named(by_the_host), by_the_engine);
+            assert_eq!(named(by_the_host.findings), by_the_engine);
             by_the_engine
         };
         let glob = [

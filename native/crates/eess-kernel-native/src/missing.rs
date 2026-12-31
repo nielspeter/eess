@@ -2,6 +2,8 @@
 //! nothing any more, and is meant so. It lowers no ban. What is wrong with a declaration is asked and said here, once for every
 //! dialect: that it is stale, that it has expired, and that a name one letter off is there. The dialect says what the rule names,
 //! and what its project holds.
+use std::collections::HashSet;
+
 use serde_json::Value;
 
 use serde::{Deserialize, Serialize};
@@ -415,12 +417,18 @@ pub fn near<'p>(
         let folder = Glob::new(&before.join("/"), true)?;
         let named = Glob::new(name, true)?;
         let anywhere = before.iter().all(|name| *name == "**");
+        let letters = name.chars().count();
         let mut near: Vec<Near> = Vec::new();
         let mut met = false;
+        // Each folder is over many paths, and is asked once: a glob for any folder is asked of all of them.
+        let mut asked: HashSet<&str> = HashSet::new();
         for path in paths.clone() {
             let ends = path.match_indices('/').map(|(at, _)| at);
             for end in ends.chain([path.len()]) {
                 let place = &path[..end];
+                if !asked.insert(place) {
+                    continue;
+                }
                 let (above, own) = place.rsplit_once('/').unwrap_or(("", place));
                 let beside = if above.is_empty() {
                     anywhere
@@ -431,32 +439,37 @@ pub fn near<'p>(
                     continue;
                 }
                 met |= named.is_match(own);
-                if near.iter().all(|had| had.place != place) {
-                    let mut written = before.to_vec();
-                    written.push(own);
-                    let ends = written.join("/");
-                    written.extend(&names[nth + 1..]);
-                    if nth + 1 == names.len() && end < path.len() {
-                        written.push("**");
-                    }
-                    near.push(Near {
-                        apart: distance(name, own),
-                        slip: one_slip(name, own),
-                        place: place.to_owned(),
-                        written: ends,
-                        whole: written.join("/"),
-                    });
+                // Two names are at least as far apart as one is longer than the other.
+                let far = letters.div_ceil(3);
+                if own.chars().count().abs_diff(letters) > far {
+                    continue;
                 }
+                let (apart, slip) = (distance(name, own), one_slip(name, own));
+                if !slip && apart > far {
+                    continue;
+                }
+                let mut written = before.to_vec();
+                written.push(own);
+                let ends = written.join("/");
+                written.extend(&names[nth + 1..]);
+                if nth + 1 == names.len() && end < path.len() {
+                    written.push("**");
+                }
+                near.push(Near {
+                    apart,
+                    slip,
+                    place: place.to_owned(),
+                    written: ends,
+                    whole: written.join("/"),
+                });
             }
         }
         if met {
             continue;
         }
-        let letters = name.chars().count();
         if letters < 2 || name.contains(['*', '?', '[', '(', '{', '\\']) {
             break;
         }
-        near.retain(|near| near.slip || near.apart <= letters.div_ceil(3));
         near.sort_unstable();
         return Ok(near);
     }

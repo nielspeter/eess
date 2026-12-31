@@ -37,6 +37,10 @@ impl Seeking<'_, '_, '_> {
             Node::Itself(names) => {
                 why.extend(names.iter().filter_map(|name| self.named(goal, name)?.1));
             }
+            Node::OfItsBody(names) => {
+                let named = names.iter();
+                why.extend(named.filter_map(|name| self.named_whole(goal, name)?.1));
+            }
             Node::Dotted(name) => {
                 let placed = self.walk.placed(id, name);
                 let named = placed.spelled.iter();
