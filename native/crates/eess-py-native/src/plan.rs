@@ -1263,6 +1263,25 @@ pub(crate) mod tests {
         );
     }
 
+    /// A function of the author's is what it was written as, wherever it stands: a predicate after `should` asserts nothing, and a
+    /// condition before it is refused.
+    #[test]
+    fn a_function_of_the_authors_is_what_it_was_written_as() {
+        let short = json!([{ "host": 0, "as": "predicate", "description": "are short" }]);
+        let new =
+            json!([{ "host": 0, "as": "condition", "description": "be new", "each": "is old" }]);
+        let after = json!([step("should", json!([])), step("satisfy", short)]);
+        let rule = read(&chain("functions", after)).unwrap();
+        assert_eq!(rule.of_kind(Kind::Condition).count(), 0);
+        assert_eq!(rule.misplaced(), ["are short"]);
+        let before = json!([step("satisfy", new), step("should", json!([]))]);
+        let refused = read(&chain("functions", before)).unwrap_err();
+        assert!(
+            refused.contains("`satisfy()` is a condition, written before .should()"),
+            "{refused}"
+        );
+    }
+
     /// `notExist` reads on every subject, takes nothing, and is a condition; a rule of it alone asserts cardinality, as the
     /// family's rules of absence do, and one that asks something else of its elements as well does not (plan 0686, task 94).
     #[test]
