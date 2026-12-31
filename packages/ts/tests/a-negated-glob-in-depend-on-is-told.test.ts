@@ -269,7 +269,7 @@ describe('a folder with no stars is told where any import passes', () => {
     it.each([
       ['!src/log', '!src/log/**'],
       ['!src/log/', '!src/log/**'],
-      ['!./src/log', '!src/log/**'],
+      ['!./src/log', '!./src/log/**'],
     ])('%s, and with what is written it finds the module that passed', (glob, writes) => {
       const { message, suggestion } = told(ask(glob))
       expect(message).toContain(FOLDER(glob, 'src/log', so))
