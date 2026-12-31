@@ -355,8 +355,9 @@ pub(super) fn boundary_discovery(args: &[Value]) -> Result<Called, String> {
     let fallback = super::optional_text(function, args, 3)?;
     let matcher = eess_kernel::path_universe::PathGlob::folder(folders)
         .map_err(|e| format!("the glob {folders:?} is not read: {e}"))?;
+    let at_fault = crate::presets::folders_at_fault(folders);
     let mut found: Vec<String> = Vec::new();
-    for (file, path) in &files {
+    for (file, path) in files.iter().filter(|_| at_fault.is_empty()) {
         // `path.replace(/\/[^/]+$/, '')`: the last name and the separator before it.
         let dir = match path.rfind('/') {
             Some(at) if at + 1 < path.len() => &path[..at],

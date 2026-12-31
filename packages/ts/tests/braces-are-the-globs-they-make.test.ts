@@ -18,7 +18,7 @@ import {
 } from '../src/index.js'
 import type { ArchProject } from '../src/index.js'
 import { dependOn } from '../src/conditions/dependency.js'
-import { layeredArchitecture } from '../src/presets/index.js'
+import { layeredArchitecture, strictBoundaries } from '../src/presets/index.js'
 
 /**
  * Bug 1225: a glob with braces is what the globs that they make are, each by itself. It was read as one text, and a
@@ -243,6 +243,8 @@ describe('what is no list of globs, and what the braces found as they are writte
     ['src/@(infra|{old,none})/*.ts', ['infra/x', 'old/z']],
     ['src/{infra,old}/{x,z}.ts', ['infra/x', 'old/z']],
     ['{src/infra/!x,src/old/z}.ts', ['old/z']],
+    ['{!src/infra/x,src/old/z}.ts', ['old/z']],
+    ['{,src/old/z.ts}', ['old/z']],
   ])('%s', (glob, files) => {
     expect(found(glob)).toEqual(files)
   })
@@ -306,11 +308,37 @@ describe('each half is asked for the faults of its text', () => {
       halves.map((half): unknown => expect.stringContaining(`any project: "${half}"`)),
     )
   })
+  it.each(AT_FAULT)('%s in what a detector or a preset looks for', (half) => {
+    const twins = (glob: string) => smells.duplicateBodies(p).inFolder(glob)
+    expect(told(twins('{src/infra/**,src/old/**}'))).toEqual([])
+    expect(told(twins(`{${half},src/**}`))).toEqual([
+      expect.stringContaining(`by itself can match nothing in any project: "${half}"`),
+    ])
+    const boundaries = (folders: string) =>
+      told(
+        said(strictBoundaries(p, { folders, report: 'builders' }), 'preset/boundaries/discovery'),
+      )
+    const folder = half.replace('/**', '')
+    expect(boundaries('{src/infra,src/old}')).toEqual([])
+    for (const folders of [folder, `{${folder},src/old}`]) {
+      expect(boundaries(folders)).toEqual([
+        expect.stringContaining(`Discovery matched 0 subjects for glob '${folder}'`),
+      ])
+    }
+  })
+  it('once by each rule, of a glob that is asked of a file and of its folder', () => {
+    const shared = ['{./src/infra/**,src/old/**}']
+    const rules = strictBoundaries(p, { folders: 'src/{app,old}', shared, report: 'builders' })
+    const each = rules.map((one) => told(said([one], 'preset/boundaries/shared-isolation')))
+    const once = [expect.stringContaining('any project: "./src/infra/**"')]
+    expect(each.filter((found) => found.length > 0)).toEqual([once, once])
+  })
   it('not one that is left out, nor one of an import, which is a text too', () => {
     const but = modules(p)
       .that()
       .satisfy(not(resideInFolder('{./src/infra/**,infra/**}')))
     expect(told(but.should().notImportFrom('**/none/**'))).toEqual([])
+    expect(told(rule('!{./src/infra/**,infra/**}'))).toEqual([])
     expect(told(app().should().notImportFrom('{../gone/**,zod}'))).toEqual([])
   })
 

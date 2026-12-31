@@ -239,8 +239,8 @@ So each may begin in its own way: with a name, with `**/`, or as an absolute pat
 braces the glob finds what none of them does.
 
 One whose text can match no path in any project, as `'./src/old/**'` in `'{src/infra/**,./src/old/**}'`, fails
-a selection, as it does by itself. One that names a folder that is not there is not told where another finds
-something.
+a selection, `inFolder()` of a detector and `strictBoundaries()`, as it does by itself. One that names a folder
+that is not there is not told where another finds something.
 
 Braces may stand in braces, and one glob may make 256 so: one that makes more is refused with their number.
 `{a}` is a name, as no comma is in it, and `{1..3}` is `1`, `2` or `3`.

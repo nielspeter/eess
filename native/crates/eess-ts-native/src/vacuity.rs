@@ -1268,37 +1268,46 @@ fn sites_of<'t>(tree: &'t Tree, out: &mut Vec<&'t Site>) {
     }
 }
 
-/// The globs that the braces of a selection's glob make and that can match no path, whatever the project holds: by itself each
-/// is a finding for its text ([`syntactic_fault`]), and beside another it was passed over (eess bug 1225). Told of `*/old/**` too,
-/// which in braces is read from the project's folder: there it finds what is below `src/old`, and not what lies directly in it.
+/// The globs that the braces of `glob` make and that can match no path of `kind`, whatever the project holds, each with what to
+/// do about it: by itself each is a finding for its text ([`syntactic_fault`]), and beside another it was passed over (eess bug
+/// 1225). `*/old/**` is one, though in braces it is read from the project's folder: there it finds what is below `src/old`, and
+/// not what lies directly in it. None of a glob with a `!`.
+pub fn halves_at_fault(glob: &str, kind: Kind) -> Vec<(String, &'static str)> {
+    if negation(glob).1 {
+        return Vec::new();
+    }
+    let halves = globs_beside_the_braces(glob).unwrap_or_default();
+    let at_fault = halves.into_iter().filter_map(|half| {
+        let absolute = !is_project_relative(&half);
+        let site = Site {
+            glob: half,
+            kind,
+            positive: true,
+            origin: String::new(),
+            absolute,
+        };
+        let advice = fault_advice(syntactic_fault(&site)?);
+        Some((site.glob, advice))
+    });
+    at_fault.collect()
+}
+
+/// What is said of a half at fault, of the glob that `of_what` names.
+pub fn half_at_fault(of_what: &str, half: &str, advice: &str) -> String {
+    format!(
+        "This rule's {of_what} holds a glob in its braces that by itself can match nothing in any project: \"{half}\" — {advice}. Correct it, or take it out of the braces. {UNSUPPRESSABLE}"
+    )
+}
+
+/// [`halves_at_fault`] of the globs of a selection.
 pub fn at_fault_in_braces(trees: &[Tree]) -> Vec<Dead> {
     let mut sites = Vec::new();
     trees.iter().for_each(|tree| sites_of(tree, &mut sites));
     let mut found: Vec<Dead> = Vec::new();
-    for site in sites {
-        let read = site.positive && site.kind != Kind::Other;
-        let made = if read && !negation(&site.glob).1 {
-            globs_beside_the_braces(&site.glob).unwrap_or_default()
-        } else {
-            Vec::new()
-        };
-        for half in made {
-            let absolute = !is_project_relative(&half);
-            let of_half = Site {
-                glob: half,
-                kind: site.kind,
-                positive: true,
-                origin: site.origin.clone(),
-                absolute,
-            };
-            let Some(fault) = syntactic_fault(&of_half) else {
-                continue;
-            };
-            let advice = fault_advice(fault);
-            let message = format!(
-                "This rule's selector {} holds a glob in its braces that by itself can match nothing in any project: \"{}\" — {advice}. Correct it, or take it out of the braces. {UNSUPPRESSABLE}",
-                site.origin, of_half.glob
-            );
+    let read = |site: &&Site| site.positive && site.kind != Kind::Other;
+    for site in sites.into_iter().filter(read) {
+        for (half, advice) in halves_at_fault(&site.glob, site.kind) {
+            let message = half_at_fault(&format!("selector {}", site.origin), &half, advice);
             if !found.iter().any(|one| one.message == message) {
                 found.push(Dead {
                     glob: site.glob.clone(),
