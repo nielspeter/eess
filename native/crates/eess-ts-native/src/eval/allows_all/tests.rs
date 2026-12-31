@@ -155,6 +155,25 @@ fn a_negated_glob_under_another_is_told_and_the_two_steps_find_what_passed() {
             &["zod", "./src/infra/**", "**/old/**"],
             &[INFRA[0], INFRA[1], INFRA[2], old[0], old[1], "zod"],
         ),
+        // One in braces is allowed by as the glob that it is by itself, wherever its star and its beginning are (bug 1225).
+        (
+            &["{src/,lib/}**", "@acme/*", "zod", "node:*"],
+            &["!src/infra/**"],
+            &["src/infra/**"],
+            &INFRA,
+        ),
+        (
+            &["{**/p/**,x}", "@acme/*", "zod", "node:*"],
+            &["!**/p/src/infra/**"],
+            &["**/p/src/infra/**"],
+            &INFRA,
+        ),
+        (
+            &["{src/i*/x,{src/**,lib/**}}", "{@acme/*,zod}", "node:*"],
+            &["!{src/infra,src/gone}/**"],
+            &["{src/infra,src/gone}/**"],
+            &INFRA,
+        ),
         // The globs that cover it between them.
         (
             &[
@@ -234,17 +253,19 @@ fn nothing_is_told_without_proof() {
         (&["src/app/**", "!**/*.ts"], &IMPORTS[..5]),
         (&["src/**/*", "!src/infra/**"], &[]),
         (&["src/**", "!./src/infra/**"], &[]),
-        // With a brace first a glob is one from the project's folder, and `**/p` is no name of what is in that: it allows none.
-        (&["{**/p/**,x}", "!**/p/src/infra/**"], &INFRA),
-        (&["{**/p/**,x}", "!**/p/src/gone/**"], &[]),
-        // A star after a brace crosses no slash: this allows less than `src/**`.
-        (&["{src/,lib/}**", "!src/infra/**"], &INFRA),
+        // Each half allows what it does by itself, and none of these all that the `!…` names (bug 1225).
+        (&["{src/i,lib/}**", "!src/infra/**"], &INFRA),
+        (&["{src/*,lib/**}", "!src/infra/**"], &INFRA),
+        (&["{../src/**,x}", "!src/infra/**"], &INFRA),
+        // Of braces in a `!…` with a star or more in them it is not known what they name as they are written.
+        (&["src/**", "!{src/infra/**,gone/**}"], &[]),
+        (&["src/**", "!{src/infra/*,src/infra/*}"], &[]),
+        (&["src/**", "!src/{infra,{old,gone}}/**"], &[]),
         // And of a glob with a letter that is not read here, though each of these can find none.
         (&["src/i*/**", "!src/i*/**"], &[]),
         (&["**", "!**/.*"], &[]),
         (&["**", "!**/*{b,x}.ts"], &[]),
         (&["src/@(infra|old)/**", "!src/@(infra|old)/**"], &[]),
-        (&["{src/**,lib/**}", "!src/infra/**"], &[]),
         (&["src/**", "!src/\\{infra,x\\}/**"], &[]),
     ] {
         assert_eq!(only(globs).unwrap(), finds, "{globs:?}");
@@ -366,13 +387,18 @@ fn a_rule_that_finds_an_importer_is_not_told_that_it_can_find_none() {
 #[test]
 fn a_right_rule_is_not_told_where_there_is_nothing_to_find() {
     for globs in [
-        ["{src/,lib/}**", "!src/infra/**"],
-        ["src/{,x/}**", "!src/infra/**"],
+        ["{src/i,lib/}**", "!src/infra/**"],
+        ["src/{i,x/}**", "!src/infra/**"],
         ["src/{infra,x}**", "!src/infra/**"],
         ["src/(a)**", "!src/(a)/b"],
         ["src/**", "!src/../lib/**"],
     ] {
         assert!(!told_of("export const b = 1\n", &globs), "{globs:?}");
+    }
+    // Each of these is `src/**` by one half (bug 1225).
+    for allowed in ["{src/,lib/}**", "src/{,x/}**"] {
+        let globs = [allowed, "!src/infra/**"];
+        assert!(told_of("export const b = 1\n", &globs), "{globs:?}");
     }
 }
 
@@ -636,8 +662,6 @@ fn what_is_not_read_of_a_glob() {
         ".*",
         ".a*",
         "*..",
-        "*.{a,b}",
-        "{*.a,b}",
         "*[a]",
         "*(a)",
         "a*?",
@@ -658,39 +682,59 @@ fn what_is_not_read_of_a_glob() {
         "a\\b",
         "a+b",
         "a,b",
-        // Braces with a glob in them, a half of one, one in another, two of them, and what is not whole between two slashes.
-        "{*,a}",
-        "{a/**,b}",
-        "{a?,b}",
-        "{[a],b}",
+        // What is no braces, for it has no comma, or no end, or is escaped.
         "{a..c}",
-        "{a..c,d}",
         "{a}",
         "{}",
-        "{a,}",
-        "{,a}",
-        "{a,,b}",
-        "{a/,b/}**",
-        "{/p,a}",
-        "{./a,b}",
-        "{../a,b}",
-        "{C:/p,a}",
         "{a,b",
         "a,b}",
-        "{a,{b,c}}",
-        "{a,b}/{c,d}",
-        "{a,b}c",
-        "a{b,c}",
-        "a{/b,/c}",
-        "{a,b}*",
-        "{a,b}**",
         "\\{a,b\\}/**",
         "src/{a,b\\}/**",
+        "{a,b}*",
+        "{a,b}**",
     ] {
         assert!(
             read(glob, true).is_empty() && read(glob, false).is_empty(),
             "{glob}"
         );
+    }
+}
+
+/// Braces with a glob in them, a half of one, one in another, two of them, and what is not whole between two slashes: as written
+/// they may match more or less than their halves, so of a `!…` nothing is made of them. What allows by them allows what each
+/// half does that is read, whatever the others are (bug 1225).
+#[test]
+fn what_is_read_of_braces_that_are_no_plain_names() {
+    for (glob, names) in [
+        ("{*,a}", &["*", "a"][..]),
+        ("{a/**,b}", &["a|**", "b"]),
+        ("{a?,b}", &["b"]),
+        ("{[a],b}", &["b"]),
+        ("{a..c,d}", &["d"]),
+        ("{a,}", &["a"]),
+        ("{,a}", &["a"]),
+        ("{a,,b}", &["a", "b"]),
+        ("{a/,b/}**", &["a|**", "b|**"]),
+        ("{/p,a}", &["|p", "a"]),
+        ("{./a,b}", &["b"]),
+        ("{../a,b}", &["b"]),
+        ("{C:/p,a}", &["C:|p", "a"]),
+        ("{a,{b,c}}", &["a", "b", "c"]),
+        ("{a,b}/{c,d}", &["a|c", "a|d", "b|c", "b|d"]),
+        ("{a,b}c", &["ac", "bc"]),
+        ("a{b,c}", &["ab", "ac"]),
+        ("a{/b,/c}", &["a|b", "a|c"]),
+        ("{a,!b}", &["a"]),
+        ("{a*,a*}", &[]),
+        ("*.{a,b}", &[]),
+        ("{*.a,b}", &["b"]),
+    ] {
+        let read_as = |negated| -> Vec<String> {
+            let globs = read(glob, negated);
+            globs.iter().map(|names| names.join("|")).collect()
+        };
+        assert_eq!(read_as(false), names, "{glob}");
+        assert_eq!(read_as(true), [""; 0], "!{glob}");
     }
 }
 

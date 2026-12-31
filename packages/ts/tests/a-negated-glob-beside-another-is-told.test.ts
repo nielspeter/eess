@@ -149,6 +149,16 @@ describe('a `!` under another glob of onlyImportFrom() is told', () => {
     expect(found(steps(written(root)))).toEqual(finds)
   })
 
+  // Each half allows what it does by itself (bug 1225), wherever its beginning and its star are.
+  it.each(['{src/,lib/}**', '{src/**,lib/**}', '{zod,{lib,src}/**}', '{**/src/x,**}'])(
+    'by one of the globs in the braces of %s, and the two steps find what passed',
+    (allowed) => {
+      expect(only(allowed, '!src/infra/**')).toEqual([two([allowed], ['src/infra/**'])])
+      const steps = app().onlyImportFrom(allowed).andShould().notImportFrom('src/infra/**')
+      expect(found(steps)).toEqual(expect.arrayContaining(INFRA))
+    },
+  )
+
   it('and the others are forbidden as they are written, covered or not', () => {
     const others = ['zod', './src/infra/**', '**/legacy/**']
     expect(only('**', ...others.map((glob) => `!${glob}`))).toEqual([two(['**'], others)])
@@ -277,8 +287,8 @@ describe('nothing is told without proof, and the rule finds what it did', () => 
     ],
     [['!src/**', 'zod'], SRC],
     [['src/**', '!zod'], ['zod']],
-    // A star after a brace crosses no slash: this allows less than `src/**`.
-    [['{src/,lib/}**', '!src/infra/**'], INFRA],
+    // Each half allows what it does by itself (bug 1225), and `src/i**` stops at the first slash.
+    [['{src/i,lib/}**', '!src/infra/**'], INFRA],
     // Two `!`: an import has two names, and may be in both.
     [['!src/infra/**', '!src/legacy/**'], []],
     [['!zod', '!lodash'], []],
