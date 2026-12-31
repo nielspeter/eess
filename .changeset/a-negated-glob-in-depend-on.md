@@ -17,5 +17,3 @@ imports both: something that counts, and something that a "!" names.
 For the selection it says to write `.satisfy(or(predicateNotImportFrom("src/infra/**"), importFrom("src/infra/pub.ts")))`, which also selects a module that imports both.
 
 The finding stands in the place of what the rule found, a module that imports nothing among it: that is found again by the steps to write. No baseline or comment takes the finding away. What the rule finds then was there before, and the rule did not see it. A `'!…'` alone is as it was, and so is one with exceptions to it, `dependOn('!src/log/**', 'src/log/index.ts')`. What a glob matches is as it was too.
-
-In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.

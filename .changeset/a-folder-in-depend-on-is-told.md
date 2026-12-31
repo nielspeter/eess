@@ -12,5 +12,3 @@ A glob of this rule's import condition names a folder, and an import leads to a 
 ```
 
 A scope alone, `'!@acme'`, is told in the same way. No baseline or comment takes the finding away. Write the glob that it gives. What the rule finds then was there before, and the rule did not see it.
-
-In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.

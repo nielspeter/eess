@@ -24,4 +24,4 @@ Only a glob that names the folder `node_modules` is asked of this name, so no ot
 
 `doctor` called a ban by the folder of a workspace's own package "met by a package", and the ban finds nothing. It is a finding now, with what to write. For a package that is not installed `doctor` lists what to write, and exits as before.
 
-A finding that was there is told in the same words, so a baseline keeps its entries. An older eess-ts gets the change to its rules by its kernel, `@nielspeter/eess`, which brings the engine.
+A finding that was there is told in the same words, so a baseline keeps its entries.
