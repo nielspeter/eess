@@ -205,6 +205,25 @@ modules(p)
   .check()
 ```
 
+### What a Module Loads
+
+`notImportFrom()` asks what a module imports itself. What those modules import in turn it does not follow, so a rule about one file passes over a way through another:
+
+```typescript
+// src/cli.ts:    import { totals } from './totals.js'
+// src/totals.ts: import { DatabaseSync } from 'node:sqlite'
+
+// passes: src/cli.ts does not import node:sqlite itself
+modules(p).that().resideInFile('src/cli.ts').should().notImportFrom('node:sqlite').check()
+
+// finds the import in src/totals.ts
+modules(p).that().resideInFolder('src/**').should().notImportFrom('node:sqlite').check()
+```
+
+**Select every module that may stand between**, as the second rule does. If no module of `src/` imports `node:sqlite`, none of them loads it by way of another. A module that you leave out, because it is the one that may, is a way that the rule does not see.
+
+**In a Next.js project**, put `import 'server-only'` in a file that only the server may load. If a Client Component imports that file, [the build fails](https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning).
+
 ### A Folder That Is Not There Yet, or No Longer
 
 `notImportFrom('src/legacy/**')` passes where there is no `src/legacy`, and it passes in the same way where the name is misspelt. `.expectMissing()` says that nothing is there and that you mean it:

@@ -1,6 +1,6 @@
 # Proposal 042 — py: what a rule cannot yet say of a handler, a decorator, a class, a text, and what a call reaches
 
-**State:** Draft — filed 2026-12-28, not reviewed. Surveyed on the released package: its seven subjects, their conditions and the fields of `Function`. The two asks with a reproduction were run on eess-py 1.0.0; no design spiked. It is a list of five separate asks from one adoption, to be split or dispatched one by one. Ask C, a class, is [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md) since 2026-12-30; A, B, D and E are here.
+**State:** Draft — filed 2026-12-28, not reviewed. Surveyed on the released package: its seven subjects, their conditions and the fields of `Function`. The two asks with a reproduction were run on eess-py 1.0.0; no design spiked. It is a list of five separate asks from one adoption, to be split or dispatched one by one. Ask C, a class, is [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md) since 2026-12-30; A, B and D are here. Ask E is answered since 2026-12-31: a limit, which [the guide](../../docs/python.md#what-a-module-loads) states.
 **Priority:** Medium — missing capabilities, and no false green: each is a sentence of an adopter's decision records that eess-py could not write, and each was left out of the rule file, by name, and not written by half.
 **Origin:** inbound · the trial of eess-py 1.0.0 on the first Python adopter, 2026-12-28: 29 rules written from its decision records, and eight sentences that could not be written; the two cases with a reproduction verified here on invented projects.
 **Affects:** `eess-py` (`except_handlers`, `functions` and its `Function` record; new subjects). Nothing in the kernel.
@@ -115,6 +115,7 @@ Shapes to argue with; none is designed, and each ask is its own.
 - **D.** A subject for string literals, with where each stands.
 - **E.** Not proposed as a word: what a call reaches through other calls is a call graph, and through an object's
   methods a type. Listed so that the limit has a record.
+  **Answered 2026-12-31: a limit, and not to be built.** The spike of [proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md#the-spike) made such a graph for the adopter's own sentences: 30 functions say that they call no model. 25 passed and 5 were red, and each of the 5 was wrong: the way ends where a function is handed `None`, which no graph of calls reads. [The guide](../../docs/python.md#what-a-module-loads) says it once, and names what holds such a sentence: a test that runs the function with the network shut.
 
 ## Alternatives considered
 
@@ -143,7 +144,7 @@ Shapes to argue with; none is designed, and each ask is its own.
 - Which of the five is a builder's word and which is left to the author's function. The house has said of arguments:
   no builder condition until rules repeat one ([plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)).
 - Whether C is eess-py's alone or follows eess-ts's `classes()` word for word. (Asked in [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md) since 2026-12-30.)
-- Whether E is ever in scope, or a limit to state once in the guide.
+- ~~Whether E is ever in scope, or a limit to state once in the guide.~~ A limit, stated in [the guide](../../docs/python.md#what-a-module-loads) since 2026-12-31.
 
 ## Scope
 

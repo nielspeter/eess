@@ -703,6 +703,79 @@ import os  # noqa
 
 `# noqa` and a comment that turns a checker off for a whole file are not read: only the ignores of mypy, pyright, ty and pyrefly on a line.
 
+## What a module loads
+
+`not_import` asks what a module imports itself. What those modules import in turn it does not follow, so a rule about one module passes over a way through another:
+
+```python
+# app/cli.py
+from app import totals
+
+
+def main() -> None:
+    print(totals.of_today())
+```
+
+```python
+# app/totals.py
+import sqlite3
+
+
+def of_today() -> int:
+    return sqlite3.connect("shop.db").execute("select sum(price) from item").fetchone()[0]
+```
+
+```python
+# app/usage.py
+def main() -> None:
+    from app import totals
+
+    print(totals.__doc__)
+```
+
+```python
+# load_rules.py
+from eess_py import modules, modules_named, project
+
+p = project()
+RULES = [
+    modules(p).that().reside_in("app/cli.py")  # passes: app/cli.py does not import sqlite3 itself
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="cli/no-database", because="the command line answers at once, and opens no database"),
+
+    modules(p).that().reside_in("app/**")  # finds the import in app/totals.py
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="app/no-database", because="the shop keeps its items in files"),
+]
+```
+
+**Select every module that may stand between**, as the second rule does. If no module under `app/` imports `sqlite3`, none of them loads it by way of another. A module that you leave out, because it is the one that may, is a way that the rule does not see.
+
+**Where only one module or a few are meant, ask Python.** A test imports the module in a new interpreter, and looks at what that then holds:
+
+```python
+# test_loads.py
+import subprocess
+import sys
+
+import pytest
+
+
+def loaded_by(module: str) -> set[str]:
+    """Every module that a new Python holds once it has imported `module`."""
+    run = subprocess.run([sys.executable, "-c", f"import sys, {module}; print(*sys.modules)"], check=True, capture_output=True, text=True)
+    return set(run.stdout.split())
+
+
+@pytest.mark.parametrize("module", ["app.cli", "app.usage"])
+def test_it_loads_no_database(module: str) -> None:
+    assert "sqlite3" not in loaded_by(module)
+```
+
+It fails for `app.cli`. It passes for `app.usage`, whose import is made only when `main` runs. It sees what an installed package loads too, and an import by a computed name. It needs a module that can be imported where the tests run, and it does not say by which way the thing was loaded: `python -X importtime -c "import app.cli"` prints that.
+
+**What a function reaches through the functions it calls, no rule of eess-py says.** "A click asks no model" is such a sentence, and a rule over the module's imports is the wrong one for it: the module may import what this function never calls. Hold it with a test that runs the function with the network shut.
+
 ## The other dialects, in Python
 
 A Python project needs only its own toolchain. Rules about its Markdown, its feature files and its class diagrams are written in Python and judged by the same native engine, with no Node ([ADR-027](https://github.com/NielsPeter/eess/blob/main/adr/027-every-host-language-writes-every-dialect.md)). Each dialect is a package of its own:
