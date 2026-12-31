@@ -207,6 +207,7 @@ export abstract class TerminalBuilder {
       deadGlob: evidenced.deadGlob,
       undecided: evidenced.undecided,
       declaredMissing: evidenced.declaredMissing,
+      looked: evidenced.looked,
     })
   }
 

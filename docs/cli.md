@@ -38,7 +38,7 @@ npx @nielspeter/eess-ts check spec.rules.ts --fix --apply
 
 #### How much each rule looked at
 
-A rule whose glob has come to match one file, where it matched 200, passes in the same words. So a run ends with how much each rule of eess-ts and eess-py looked at, the smallest part first:
+A rule whose glob has come to match one file, where it matched 200, passes in the same words. So a run ends with how much each rule looked at, the smallest part first:
 
 ```
 ✓ eess-ts — 3 rules across 1 file · 0 failing (0.4s)
@@ -52,7 +52,9 @@ It is no warning: a rule about one file looks at 1 of the files, and that is rig
 
 - **A run of more than eight rules names eight at most**, those that looked at the smallest part. Not among them are a rule that looked at everything, one that looked at nothing (it fails, or you declared that it may), and one that counts what is no part of a whole, as the pairs of a comparison. A name that several rules have is said once, where it looked at least: `` `no-express` ×7 `` are seven rules that looked at the same, and `(the least of 7)` says that the others looked at more.
 - **Where every rule looked at everything** it is one line: `every rule looked at everything: all 214 modules`. Read the number. A `tsconfig.json` that has come to load 3 files of your project gives a green run too, and this is where you see it.
-- **`(2 other rules do not say)`** counts the rules in the run that have no such number: those of eess-md, eess-gherkin and eess-crossvalidate, and those of a builder class that you wrote.
+- **What is counted is said beside the number**: modules, documents, links, rows, scenarios, diagram classes. "Of how many" is all that the rule could select from, before `.that()`. For `rows()` it is every row of every table in the documents, so a table that has lost its heading is seen.
+- **A rule that compares two sides says how many each holds**, by the label you gave it: `` `spec/adr-index` looked at ADR index row (28) and ADR file (28) ``. It says both where it asks one direction too, and there it is the only place where you see that the other side has fallen to one. That is so for `correspondence()`, `crossProject()`, `adrCitationsResolve()` and `diagramMatchesCode()`. In a run of more than eight rules look for `sides` in the JSON.
+- **`(2 other rules do not say)`** counts the rules in the run that have no such number: those of a builder class that you wrote.
 - **With hundreds of rules the lines cannot tell you which rule shrank.** Many rules are about one file or two, and one that fell from 200 to 2 stands behind them. No run knows what the last one looked at. Compare the report for a program before and after an upgrade, or a change of folders:
 
 ```bash
@@ -60,7 +62,7 @@ npx @nielspeter/eess-ts check arch.rules.ts --format json | jq -r '.rules[] | "\
 diff before.txt now.txt
 ```
 
-In `--format json`, `rules` has an entry for each rule, after `violations`: `rule`, `ruleId`, `examined`, `unit` (what was counted), `of` where there is a whole, and `project`, the `tsconfig.json`. Under a test runner nothing is printed for a rule that passes: `rule.violations().examined` is the number to assert on.
+In `--format json`, `rules` has an entry for each rule, after `violations`: `rule`, `ruleId`, `examined`, `unit` (what was counted), `of` where there is a whole, `sides` (`label` and `count` of each) for a rule that compares two, and `project`, the `tsconfig.json`. Under a test runner nothing is printed for a rule that passes: `rule.violations().examined` is the number to assert on.
 
 #### `--fix` — deterministic autofix
 

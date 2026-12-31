@@ -633,6 +633,7 @@ fn receipt(r: &CollectResult, context: bool) -> Value {
         "declaredEmpty": evidence.declared_empty,
         "deadGlob": evidence.dead_glob,
         "undecided": evidence.undecided,
+        "looked": evidence.looked,
     } })
 }
 

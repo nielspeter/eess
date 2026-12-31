@@ -3169,6 +3169,32 @@
      }
     },
     {
+     "name": "sides",
+     "doc": "How many each side holds, of a rule that compares two: a `correspondence()`, `crossProject()`. Its sum does not say that one of\nthem has come to one. The label is the side's own, as the findings name it.",
+     "type": {
+      "ts": "readonly { readonly label: string; readonly count: number; }[] | undefined",
+      "list": {
+       "options": [
+        {
+         "name": "label",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "count",
+         "type": {
+          "ts": "number",
+          "is": "number"
+         }
+        }
+       ]
+      }
+     },
+     "optional": true
+    },
+    {
      "name": "project",
      "doc": "The project it is about, as its author names it, where the rule's builder says so.",
      "type": {

@@ -94,6 +94,7 @@ pub(super) fn judge(
             examined: Some(examined),
             declared_empty: examined == 0 && super::missing::compares_nothing(rule),
             words: judged.words,
+            ..Counted::default()
         });
         if examined == 0 {
             found.extend(super::unpaired::of(rule, &context, &found));
@@ -181,12 +182,16 @@ fn judge_cross(
         return keys;
     }
     let mut subjects = |selection: &Rule| subjects_of(selection, project, context);
-    let (found, examined) = crate::cross_project::judge(rule, cross, &mut subjects);
+    let (found, sides) = crate::cross_project::judge(rule, cross, &mut subjects);
+    let examined = sides.iter().sum();
     let declares_empty = cross
         .sides
         .iter()
         .all(|(side, _)| cross.expect_empty.contains(side));
-    counted.set(Counted::of(examined, examined == 0 && declares_empty));
+    counted.set(Counted {
+        sides,
+        ..Counted::of(examined, examined == 0 && declares_empty)
+    });
     found
 }
 

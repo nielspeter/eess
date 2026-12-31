@@ -52,6 +52,10 @@ export default [
 npx @nielspeter/eess-mermaid check mermaid.rules.ts
 ```
 
+A run ends with [how much each rule looked at](/cli#how-much-each-rule-looked-at): `` `diagram/kernel-stereotype` looked at
+all 12 diagram classes ``. With `--format json` each rule that fails writes a document of its own, with its entry in `rules`,
+and a rule that passes writes none.
+
 Two shapes the command refuses, both unsuppressable, because each is a gate that
 cannot fail:
 

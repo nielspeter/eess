@@ -421,6 +421,49 @@ fn the_run_takes_in_and_forgets_suppressions() {
     assert_eq!(reset["suppressions"], json!([]));
 }
 
+/// eess-mermaid's command reports each rule as it comes, and says after its summary how much each looked at (plan 1285): each run
+/// its own, for a watched one is followed by another on the same handle. A document in JSON would have said it of its rule.
+#[test]
+fn a_run_that_reports_each_rule_says_at_its_end_what_each_looked_at() {
+    let (engine, dir) = (Engine::new(), scratch("reported-run"));
+    let asked = |format: &str, member: &str, value: Value, file: Option<&str>| {
+        let mut body = json!({ "run": "eess-mermaid", "format": format });
+        body[member] = value;
+        if let Some(file) = file {
+            body["file"] = json!(file);
+        }
+        let ran = engine.judge(&request("eess", "run", Some(&dir), body).to_string());
+        let ran: Value = serde_json::from_str(&ran).unwrap();
+        assert_eq!(ran["exit"], 0, "{ran}");
+        writes(&serde_json::from_str(ran["stdout"].as_str().unwrap()).unwrap())
+    };
+    let run = |format: &str| {
+        asked(format, "begin", json!(true), None);
+        for (id, examined) in [("a", 2), ("b", 9)] {
+            let looked = json!([{ "rule": "r", "ruleId": id, "examined": examined, "of": 9, "unit": "diagram classes" }]);
+            let receipt =
+                json!({ "violations": [], "evidence": { "examined": examined, "looked": looked } });
+            assert_eq!(asked(format, "receipt", receipt, Some("m.rules.ts")), []);
+        }
+        let ended = asked(format, "finish", json!({ "files": 1, "started": 0 }), None);
+        let texts = ended
+            .iter()
+            .map(|(stream, text)| format!("{stream}: {text}"));
+        texts.collect::<String>()
+    };
+    let lines = "  what each rule looked at:\n    2 of 9 diagram classes: `a`\n    all 9 diagram classes: `b`\n";
+    for _ in 0..2 {
+        let said = run("terminal");
+        assert!(
+            said.contains("2 rules across 1 file \u{b7} 0 failing")
+                && said.ends_with(&format!("stderr: {lines}")),
+            "{said}"
+        );
+    }
+    assert_eq!(run("github"), format!("stdout: {lines}"));
+    assert_eq!(run("json"), "");
+}
+
 /// The words of a request are its own `host`'s (plan 0686, task 43): a handle that ran another language's rules
 /// between two requests answers the second as the first, and a request with a `host` is said in it.
 #[test]
@@ -867,7 +910,13 @@ fn a_kernel_rule_calls_the_callers_functions_back_and_names_their_findings() {
     );
     assert_eq!(one_way["violations"], json!([]), "{one_way}");
     assert_eq!(one_way["evidence"]["examined"], 0, "{one_way}");
-    assert_eq!(line["evidence"], json!({ "examined": 2 }));
+    assert_eq!(
+        line["evidence"],
+        json!({ "examined": 2, "looked": [{
+            "rule": "correspondence", "ruleId": "c/x", "examined": 2, "unit": "subjects",
+            "sides": [{ "label": "diagram class", "count": 2 }, { "label": "code class", "count": 1 }],
+        }] })
+    );
     let made = &line["violations"][0]["violation"];
     assert_eq!(
         made["message"],
@@ -1061,7 +1110,10 @@ fn a_kernel_rule_asked_with_its_context_answers_the_rule_its_steps_say() {
     );
     assert_eq!(
         line["receipt"]["evidence"],
-        json!({ "examined": 2 }),
+        json!({ "examined": 2, "looked": [{
+            "rule": "correspondence", "ruleId": "c/x", "examined": 2, "unit": "subjects",
+            "sides": [{ "label": "diagram class", "count": 2 }, { "label": "code class", "count": 1 }],
+        }] }),
         "{line}"
     );
     let found = line["receipt"]["violations"].as_array().unwrap();

@@ -2356,6 +2356,8 @@ struct Counted {
     examined: Option<usize>,
     /// The rule asserts absence over nothing, or declares `.expectEmpty()` over nothing.
     declared_empty: bool,
+    /// How many each side holds, of a rule that compares two.
+    sides: [usize; 2],
     /// The rule in words, where judging it made them ([`crate::eval_rest::JudgedWhole::words`]).
     words: Option<String>,
 }
@@ -2366,7 +2368,7 @@ impl Counted {
         Counted {
             examined: Some(examined),
             declared_empty,
-            words: None,
+            ..Counted::default()
         }
     }
 }

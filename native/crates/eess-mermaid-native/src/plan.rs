@@ -271,6 +271,13 @@ mod tests {
         assert_eq!(a["findings"][0]["element"], "B", "{a}");
         assert_eq!(a["findings"][0]["ruleId"], "m/no-repo", "{a}");
         assert_eq!(a["findings"][0]["keys"][0], "rule", "{a}");
+        // And of how many classes of the diagram it looked at those (plan 1285).
+        assert_eq!(
+            a["looked"],
+            json!([{ "rule": "that have stereotype <<repository>> should not exist", "ruleId": "m/no-repo",
+                "examined": 1, "of": 2, "unit": "diagram classes" }]),
+            "{a}"
+        );
     }
 
     /// A pattern is carried to the reader as written, and `.select()` answers the indices of the

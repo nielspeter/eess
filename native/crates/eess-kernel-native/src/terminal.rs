@@ -37,6 +37,11 @@ pub struct TerminalRule {
 }
 
 impl TerminalRule {
+    /// The rule in words, and its id: what its entry in a run's report names it by.
+    pub fn named(&self) -> (&str, Option<&str>) {
+        (&self.description, self.id.as_deref())
+    }
+
     /// `described.id ?? described.rule`: an empty description is still a string, so `??` keeps it.
     pub fn facts(&self) -> RuleFacts<'_> {
         RuleFacts {
@@ -85,6 +90,7 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
             && (rule.expect_empty == Some(true) || (examined == 0 && rule.asserts_cardinality)),
         undecided: evidence.undecided,
         dead_glob: evidence.dead_glob,
+        looked: evidence.looked,
         ..Evidence::default()
     };
     let facts = rule.facts();
@@ -612,6 +618,19 @@ mod tests {
         };
         assert!(filter_context(&declared, Vec::new()).expect_all_excluded);
         assert!(!filter_context(&rule(), Vec::new()).expect_all_excluded);
+    }
+
+    #[test]
+    fn a_rule_is_named_by_its_words_and_its_id() {
+        assert_eq!(rule().named(), ("classes should be sealed", None));
+        let with_id = TerminalRule {
+            id: Some("arch/sealed".to_owned()),
+            ..rule()
+        };
+        assert_eq!(
+            with_id.named(),
+            ("classes should be sealed", Some("arch/sealed"))
+        );
     }
 
     fn finding(file: &str) -> Violation {

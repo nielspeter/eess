@@ -10,6 +10,7 @@
 //! eess-md's corpus internals hold (`readCorpusFile`: a text corpus's own map, else the disk), so a
 //! link into a file the corpus did not load is read where eess-md reads it.
 use crate::num::usize_of;
+use eess_kernel::notes::Looked;
 use eess_kernel::words::Words;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -1508,8 +1509,11 @@ impl LinkRule {
             };
         }
         let ctx = self.t.context(sentence);
+        let all = c.links.iter().map(|document| document.links.len()).sum();
+        let looked = Looked::at_part(self.t.named(sentence), examined, Some(all), "links");
         let mut base = Receipt {
             examined,
+            looked: vec![looked],
             ..Receipt::default()
         };
         // A link a hand-written predicate cannot judge: its causes (ADR-021).

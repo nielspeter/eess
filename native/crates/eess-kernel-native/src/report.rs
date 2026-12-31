@@ -1003,8 +1003,7 @@ mod tests {
                 examined: examined.unsigned_abs(),
                 of: Some(9),
                 unit: "modules".to_owned(),
-                project: None,
-                declared_missing: std::collections::BTreeMap::new(),
+                ..crate::notes::Looked::default()
             };
             let evidence = Evidence {
                 examined,
