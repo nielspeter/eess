@@ -239,16 +239,21 @@ right after a checkout, against the 0.3 s that Django's walk and reads take.
 
 **Built, and measured 2026-12-31** by the commands themselves, the engines of 1.4.0's last candidate and of the branch in turn, five
 times each, Python 3.13 and Node 24, medians. The projects are generated: 200 modules with fourteen rules, and 3,000 with two.
+Django (2,923 Python files, fourteen rules) was measured alone, three times each, at a load of 4.4 on 12 cores before it and 3.5 after.
 
 | run                                 | at rest, before | at rest, now | after one `touch`, before | now    | every file written, before | now    |
 | ----------------------------------- | --------------- | ------------ | ------------------------- | ------ | -------------------------- | ------ |
 | eess-py, 14 rules over 200 modules  | 0.41 s          | 0.43 s       | 2.29 s                    | 0.41 s | 2.31 s                     | 0.52 s |
 | eess-py, 2 rules over 3,000 modules | 3.20 s          | 3.05 s       | 5.60 s                    | 3.24 s | 5.23 s                     | 2.94 s |
+| eess-py, 14 rules on Django         | 3.87 s          | 3.73 s       | 5.59 s                    | 3.78 s | 5.86 s                     | 4.00 s |
 | eess-ts, 14 rules over 200 modules  | 0.23 s          | 0.20 s       | 0.61 s                    | 0.19 s | 0.58 s                     | 0.22 s |
 | eess-ts, 2 rules over 3,000 modules | 1.11 s          | 1.07 s       | 1.83 s                    | 1.24 s | 1.83 s                     | 1.26 s |
 
-The peak of memory is the same in every column (eess-py 93 and 899 MB, eess-ts 107 and 356 MB), but for eess-ts in the window
-before: up to 383 MB.
+The peak of memory is the same in every column (eess-py 93 and 899 MB, Django 605 MB, eess-ts 107 and 356 MB), but for eess-ts in the
+window before: up to 383 MB.
+
+So with every file young, as after a checkout, what is hashed and compared costs a run on Django about 0.3 s over one at rest, and not
+the 2 s that the estimate above feared. Both engines found the same.
 
 ## Test inventory
 
