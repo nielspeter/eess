@@ -9,7 +9,7 @@
 'eess-py': major
 ---
 
-**Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, between two JSX tags `{/* eess-exclude … */}`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment claims something the code does not bear out, and it excuses the next violation written under it. Up to 1.1.1 (eess-ts 1.2.0) that was told to nobody, or by a line on stderr.
+**Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, between two JSX tags `{/* eess-exclude … */}`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment claims something the code does not bear out, and it excuses the next violation written under it. In 1.x that was told to nobody, or by a line on stderr.
 
 **Upgrade the eess packages together.** `@nielspeter/eess-crossvalidate` 1.x accepts any later eess-ts, eess-md, eess-mermaid and eess-gherkin, so it installs beside the new major of one without a complaint. Your project then holds two kernels, and what a waiver waived in one is not known in the other.
 

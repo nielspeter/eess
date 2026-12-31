@@ -9,7 +9,7 @@
 'eess-py': major
 ---
 
-**Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. Up to 1.4.0 (eess-ts 1.5.0, eess-py 1.2.0) that was a line on stderr, `Unused exclusion '…'`, and the run passed.
+**Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. In 1.x that was a line on stderr, `Unused exclusion '…'`, and the run passed.
 
 **How to upgrade: run 2.0 before you write a single reason.**
 
