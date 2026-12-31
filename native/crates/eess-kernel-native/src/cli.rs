@@ -2497,22 +2497,37 @@ mod tests {
         );
     }
 
+    /// What the rule of an id hands over that looked at so many of nine diagram classes.
+    fn looked_at(id: &str, examined: usize, found: Vec<Violation>) -> CollectResult {
+        let of = ("r", Some(id));
+        let looked = crate::notes::Looked::at_part(of, examined, Some(9), "diagram classes");
+        CollectResult::new(found, Evidence::looked(looked))
+    }
+
+    /// The entry of such a rule in a report in JSON.
+    fn looked_entry(id: &str, examined: usize) -> serde_json::Value {
+        serde_json::json!({ "rule": "r", "ruleId": id, "examined": examined, "of": 9, "unit": "diagram classes" })
+    }
+
+    /// The entries of the rules in each report that a run wrote in JSON.
+    fn reported_rules(stdout: &str) -> Vec<serde_json::Value> {
+        serde_json::Deserializer::from_str(stdout)
+            .into_iter::<serde_json::Value>()
+            .map(|document| document.unwrap()["rules"].clone())
+            .collect()
+    }
+
     /// eess-mermaid's command reports each rule as it comes, so a report in JSON holds its own rule's entry alone, and the lines
     /// for a person are of all of them, at the end. The replay of a recorded run says none of it, and a watched run's next says
     /// its own.
     #[test]
     fn a_reporting_run_says_what_each_rule_looked_at_at_its_end() {
-        use crate::notes::Looked;
-        let of = |id: &str, examined, found: Vec<Violation>| {
-            let looked = Looked::at_part(("r", Some(id)), examined, Some(9), "diagram classes");
-            CollectResult::new(found, Evidence::looked(looked))
-        };
         let run = |mut run: Reporting, format| {
             let mut session = Session::new("/r");
             for receipt in [
-                of("a", 2, vec![v("/a.mmd")]),
+                looked_at("a", 2, vec![v("/a.mmd")]),
                 CollectResult::new(Vec::new(), Evidence::examined(1)),
-                of("b", 9, vec![v("/b.mmd")]),
+                looked_at("b", 9, vec![v("/b.mmd")]),
             ] {
                 run.rule(&mut session, "rules.ts", receipt, format, None);
             }
@@ -2530,13 +2545,8 @@ mod tests {
         assert_eq!(end.stdout, LINES);
         let (session, end) = run(Reporting::of_command(), OutputFormat::Json);
         assert_eq!((end.stdout.as_str(), end.stderr.as_str()), ("", ""));
-        let documents = serde_json::Deserializer::from_str(&session.stdout);
-        let entries: Vec<serde_json::Value> = documents
-            .into_iter::<serde_json::Value>()
-            .map(|document| document.unwrap()["rules"].clone())
-            .collect();
-        let entry = |id: &str, examined: u32| serde_json::json!([{ "rule": "r", "ruleId": id, "examined": examined, "of": 9, "unit": "diagram classes" }]);
-        assert_eq!(entries, [entry("a", 2), entry("b", 9)]);
+        let expected = [("a", 2), ("b", 9)].map(|(id, n)| serde_json::json!([looked_entry(id, n)]));
+        assert_eq!(reported_rules(&session.stdout), expected);
         let (_, end) = run(Reporting::default(), OutputFormat::Terminal);
         assert_eq!(end.stderr, "");
     }
@@ -2545,11 +2555,6 @@ mod tests {
     /// in their order: not that of a rule that passed, or of one that has been reported.
     #[test]
     fn what_a_reporting_run_says_at_its_end_holds_the_entries_of_its_rules() {
-        use crate::notes::Looked;
-        let of = |id: &str, examined, found: Vec<Violation>| {
-            let looked = Looked::at_part(("r", Some(id)), examined, Some(9), "diagram classes");
-            CollectResult::new(found, Evidence::looked(looked))
-        };
         let left_over = |id: &str| Violation {
             rule_id: Some(id.into()),
             ..unused()
@@ -2557,25 +2562,20 @@ mod tests {
         let mut session = Session::new("/r");
         let mut run = Reporting::of_command();
         for receipt in [
-            of("a", 2, vec![left_over("a")]),
-            of("b", 3, Vec::new()),
-            of("c", 4, vec![left_over("c"), v("/c.mmd")]),
-            of("d", 5, vec![left_over("d")]),
+            looked_at("a", 2, vec![left_over("a")]),
+            looked_at("b", 3, Vec::new()),
+            looked_at("c", 4, vec![left_over("c"), v("/c.mmd")]),
+            looked_at("d", 5, vec![left_over("d")]),
         ] {
             run.rule(&mut session, "rules.ts", receipt, OutputFormat::Json, None);
         }
         run.end(&mut session, OutputFormat::Json);
         assert_eq!((run.count(), session.notes().len()), (3, 0));
-        let documents = serde_json::Deserializer::from_str(&session.stdout);
-        let entries: Vec<Vec<String>> = documents
-            .into_iter::<serde_json::Value>()
-            .map(|document| {
-                let document = document.unwrap();
-                let rules = document["rules"].as_array().unwrap().iter();
-                rules.map(|one| one["ruleId"].to_string()).collect()
-            })
-            .collect();
-        assert_eq!(entries, [vec!["\"c\""], vec!["\"a\"", "\"d\""]]);
+        let at_the_end = serde_json::json!([looked_entry("a", 2), looked_entry("d", 5)]);
+        assert_eq!(
+            reported_rules(&session.stdout),
+            [serde_json::json!([looked_entry("c", 4)]), at_the_end]
+        );
     }
 
     /// `check --fix` over overlapping fixes, against stock's recorded answer: the host case
