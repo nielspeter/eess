@@ -86,34 +86,48 @@ pub fn name_under<'p>(root: &str, path: &'p str) -> Option<&'p str> {
 /// positive glob's, which the names make the same wherever the checkout sits: the names from the
 /// roots hold what the absolute one holds below a folder with a dot. The native release negates so
 /// (finding 6075: copied stock bugs are fixed in it).
+///
+/// A glob with braces is what the globs that they make are, each by itself (eess bug 1225), and what
+/// it is as written: `{/w/p/src/a/**,/w/p/src/b/**}` is asked of the absolute name, as each of the two
+/// is, and not of what a `{` at the beginning would be read as. Three more things are read otherwise in
+/// braces than in the glob by itself, and are right in the glob by itself: a `**/` that opens a half, a
+/// `/**` that closes it, and a `../`, which picomatch takes for a range.
 pub struct PathGlob {
+    /// The glob as it is written; `None` where its braces would be read as a range for a `../` in them.
+    written: Option<One>,
+    /// Those that its braces make, each as it is by itself.
+    made: Vec<One>,
+    negated: bool,
+}
+
+/// A glob with no `!`, and by which names of a path it is asked.
+struct One {
     glob: crate::glob::Glob,
     /// The glob without its closing `/**`, where it is asked of a folder and does not itself hold for
     /// the folder that names ([`PathGlob::folder`]).
     named: Option<crate::glob::Glob>,
-    negated: bool,
     root: bool,
     repo: bool,
 }
 
 impl PathGlob {
     /// A glob asked of a file's path, as written, `!`s included; an error names a glob this reader
-    /// cannot compile. One asked of the folder a file lies in is made by [`PathGlob::folder`].
+    /// cannot compile, or one whose braces make more globs than are read. One asked of the folder a file
+    /// lies in is made by [`PathGlob::folder`].
     pub fn file(text: &str) -> Result<PathGlob, String> {
+        PathGlob::read(text, One::of_a_file)
+    }
+    fn read(text: &str, one: impl Fn(&str) -> Result<One, String>) -> Result<PathGlob, String> {
         let (positive, negated) = crate::glob::negation(text);
-        let relative_segment = positive.starts_with("./")
-            || positive.starts_with("../")
-            || positive.contains("/./")
-            || positive.contains("/../");
-        let globstar_led = positive.starts_with("**/");
-        let project_relative =
-            !crate::glob_syntax::is_anchored(positive) && !positive.starts_with("*/");
+        let made = crate::glob_syntax::globs_beside_the_braces(positive)?;
+        let written = one(positive)?;
         Ok(PathGlob {
-            glob: crate::glob::Glob::new(positive, false)?,
-            named: None,
+            written: (!crate::glob_syntax::braces_hold_a_step_up(positive)).then_some(written),
+            made: made
+                .iter()
+                .map(|half| one(half))
+                .collect::<Result<_, _>>()?,
             negated,
-            root: !relative_segment && (project_relative || globstar_led),
-            repo: !relative_segment && globstar_led,
         })
     }
     /// A glob asked of a folder, and not of a file's path: `resideInFolder`'s, on every subject and in
@@ -127,24 +141,22 @@ impl PathGlob {
     /// asked of the folder that the glob names without its closing `/**`, never of the file's own
     /// path, which `src/core/!(text)/**` would take `src/core/root.ts` by.
     pub fn folder(text: &str) -> Result<PathGlob, String> {
-        let mut glob = PathGlob::file(text)?;
-        let positive = crate::glob::negation(text).0;
-        if crate::glob::final_globstar_needs_separator(positive)
-            && let Some(named) = positive.strip_suffix("/**")
-        {
-            glob.named = Some(crate::glob::Glob::new(named, false)?);
-        }
-        Ok(glob)
-    }
-    /// Whether the glob, without its `!`, matches one name of a path.
-    fn is_match(&self, name: &str) -> bool {
-        self.glob.is_match(name) || self.named.as_ref().is_some_and(|glob| glob.is_match(name))
+        PathGlob::read(text, One::of_a_folder)
     }
     /// An import target's glob as written (`importTargetMatcher`: `dot: true`, eess bug 0349).
     pub fn import(text: &str) -> Result<PathGlob, String> {
-        let mut glob = PathGlob::file(text)?;
-        glob.glob = crate::glob::Glob::new(crate::glob::negation(text).0, true)?;
-        Ok(glob)
+        PathGlob::read(text, One::of_an_import)
+    }
+    /// The glob as it is written, without what the globs that its braces make are by themselves.
+    pub fn as_written(self) -> PathGlob {
+        PathGlob {
+            made: Vec::new(),
+            ..self
+        }
+    }
+    /// The glob as written, and those that its braces make: what one of them holds for, it holds for.
+    fn each(&self) -> impl Iterator<Item = &One> {
+        self.written.iter().chain(&self.made)
     }
     /// Which name of an import target the glob holds by (`candidatesFor`, `matchedCandidate`),
     /// `None` where it does not hold (finding 6139). `resolved` is the file the import resolves to
@@ -157,11 +169,108 @@ impl PathGlob {
     pub fn target<'s>(
         &self,
         resolved: Option<(&str, Option<&str>, Option<&str>)>,
+        specifiers: impl IntoIterator<Item = &'s str> + Clone,
+    ) -> Option<TargetName> {
+        let hits = self.each();
+        let hits = hits.filter_map(|one| one.target(resolved, specifiers.clone()));
+        match (hits.min(), self.negated) {
+            (hit, false) => hit,
+            (None, true) => Some(TargetName::Primary),
+            (Some(_), true) => None,
+        }
+    }
+    /// Whether the glob reads the path from the tsconfig's folder.
+    pub fn reads_root(&self) -> bool {
+        self.each().any(|one| one.root)
+    }
+    /// Whether the glob holds for a path by the names it reads (finding 6139). `from_root` and
+    /// `from_repo` are the path's names from the tsconfig's folder and from the repository root
+    /// (`""` for the root itself), each `None` where the path is not under that root, whatever the
+    /// glob reads: a path under either is named from it, and its absolute name, which holds the
+    /// folders the checkout sits under, is read only by a glob that reads neither root (an
+    /// absolute one). A `**/`-led glob also reads the path from each root's parent, the root's own
+    /// name first, so it can name the project's own folder (`**/clean/**` over
+    /// `/clean/tsconfig.json`), but no folder above it.
+    pub fn holds(&self, absolute: &str, from_root: Option<&str>, from_repo: Option<&str>) -> bool {
+        let holds = |one: &One| one.hit(absolute, from_root, from_repo, one.root, one.repo);
+        self.each().any(holds) != self.negated
+    }
+    /// [`PathGlob::holds`] for a path on disk, which eess-ts's disk set names from both roots for
+    /// any glob that reads the tsconfig's folder.
+    pub fn holds_named(
+        &self,
+        absolute: &str,
+        from_root: Option<&str>,
+        from_repo: Option<&str>,
+    ) -> bool {
+        let holds = |one: &One| {
+            let repo = one.repo || one.root;
+            one.hit(absolute, from_root, from_repo, one.root, repo)
+        };
+        self.each().any(holds) != self.negated
+    }
+    /// Whether the glob, negated over all of them, holds for this path by the names the dead-glob
+    /// diagnosis reads (`viewsFor`): the one from the tsconfig's folder whatever the glob's
+    /// spelling, the repository's where the glob reads it. One that braces make is asked by the names
+    /// that it is read by: by itself it is not asked here where its text is at fault, and what it would
+    /// match is no life of the glob's.
+    pub fn holds_any(
+        &self,
+        absolute: &str,
+        from_root: Option<&str>,
+        from_repo: Option<&str>,
+    ) -> bool {
+        let hit = |one: &One, root| one.hit(absolute, from_root, from_repo, root, one.repo);
+        let holds = self.written.iter().any(|one| hit(one, true))
+            || self.made.iter().any(|one| hit(one, one.root));
+        holds != self.negated
+    }
+}
+
+impl One {
+    fn of_a_file(positive: &str) -> Result<One, String> {
+        let relative_segment = positive.starts_with("./")
+            || positive.starts_with("../")
+            || positive.contains("/./")
+            || positive.contains("/../");
+        let globstar_led = positive.starts_with("**/");
+        let project_relative =
+            !crate::glob_syntax::is_anchored(positive) && !positive.starts_with("*/");
+        Ok(One {
+            glob: crate::glob::Glob::new(positive, false)?,
+            named: None,
+            root: !relative_segment && (project_relative || globstar_led),
+            repo: !relative_segment && globstar_led,
+        })
+    }
+    fn of_a_folder(positive: &str) -> Result<One, String> {
+        let mut one = One::of_a_file(positive)?;
+        if crate::glob::final_globstar_needs_separator(positive)
+            && let Some(named) = positive.strip_suffix("/**")
+        {
+            one.named = Some(crate::glob::Glob::new(named, false)?);
+        }
+        Ok(one)
+    }
+    fn of_an_import(positive: &str) -> Result<One, String> {
+        Ok(One {
+            glob: crate::glob::Glob::new(positive, true)?,
+            ..One::of_a_file(positive)?
+        })
+    }
+    /// Whether it matches one name of a path.
+    fn is_match(&self, name: &str) -> bool {
+        self.glob.is_match(name) || self.named.as_ref().is_some_and(|glob| glob.is_match(name))
+    }
+    /// [`PathGlob::target`], of this one alone.
+    fn target<'s>(
+        &self,
+        resolved: Option<(&str, Option<&str>, Option<&str>)>,
         specifiers: impl IntoIterator<Item = &'s str>,
     ) -> Option<TargetName> {
         let named = |name: &str| !name.is_empty() && self.is_match(name);
         let written = || specifiers.into_iter().any(named);
-        let hit = match resolved {
+        match resolved {
             None => written().then_some(TargetName::Primary),
             Some((absolute, from_root, from_repo)) => {
                 let holds = ((!self.inside(from_root, from_repo) || self.reads_absolute())
@@ -182,49 +291,7 @@ impl PathGlob {
                     holds.then_some(TargetName::Primary)
                 }
             }
-        };
-        match (hit, self.negated) {
-            (hit, false) => hit,
-            (None, true) => Some(TargetName::Primary),
-            (Some(_), true) => None,
         }
-    }
-    /// Whether the glob reads the path from the tsconfig's folder.
-    pub fn reads_root(&self) -> bool {
-        self.root
-    }
-    /// Whether the glob holds for a path by the names it reads (finding 6139). `from_root` and
-    /// `from_repo` are the path's names from the tsconfig's folder and from the repository root
-    /// (`""` for the root itself), each `None` where the path is not under that root, whatever the
-    /// glob reads: a path under either is named from it, and its absolute name, which holds the
-    /// folders the checkout sits under, is read only by a glob that reads neither root (an
-    /// absolute one). A `**/`-led glob also reads the path from each root's parent, the root's own
-    /// name first, so it can name the project's own folder (`**/clean/**` over
-    /// `/clean/tsconfig.json`), but no folder above it.
-    pub fn holds(&self, absolute: &str, from_root: Option<&str>, from_repo: Option<&str>) -> bool {
-        self.hit(absolute, from_root, from_repo, self.root, self.repo) != self.negated
-    }
-    /// [`PathGlob::holds`] for a path on disk, which eess-ts's disk set names from both roots for
-    /// any glob that reads the tsconfig's folder.
-    pub fn holds_named(
-        &self,
-        absolute: &str,
-        from_root: Option<&str>,
-        from_repo: Option<&str>,
-    ) -> bool {
-        let repo = self.repo || self.root;
-        self.hit(absolute, from_root, from_repo, self.root, repo) != self.negated
-    }
-    /// Whether the glob, negated over all of them, holds for this path by the names the dead-glob
-    /// diagnosis reads (`viewsFor`): the one from the tsconfig's folder whatever the glob's
-    /// spelling, the repository's where the glob reads it.
-    pub fn holds_any(
-        &self,
-        absolute: &str,
-        from_root: Option<&str>,
-        from_repo: Option<&str>,
-    ) -> bool {
-        self.hit(absolute, from_root, from_repo, true, self.repo) != self.negated
     }
     fn reads_absolute(&self) -> bool {
         !self.root && !self.repo
@@ -456,10 +523,10 @@ mod tests {
     }
 
     /// A project-relative glob reads a path inside the tsconfig's folder by its name from there,
-    /// never by its absolute name, even where the glob could match that (`{/w/p,x}/**`).
+    /// never by its absolute name, even where the glob could match that (`@(/w/p|x)/**`).
     #[test]
     fn a_project_relative_glob_never_reads_the_absolute_name_inside_the_root() {
-        let glob = PathGlob::file("{/w/p,x}/**").unwrap();
+        let glob = PathGlob::file("@(/w/p|x)/**").unwrap();
         assert!(glob.reads_root());
         assert!(!glob.holds("/w/p/a", Some("a"), None));
         assert!(glob.holds("/w/p/x/a", Some("x/a"), None));
@@ -467,8 +534,116 @@ mod tests {
             glob.holds("/w/p/a", None, None),
             "outside: the absolute name"
         );
-        let import = PathGlob::import("{/w/p,x}/**").unwrap();
+        let import = PathGlob::import("@(/w/p|x)/**").unwrap();
         assert_eq!(import.target(Some(("/w/p/a", Some("a"), None)), None), None);
+    }
+
+    /// The paths that [`braces_hold_for_what_each_of_their_globs_holds_for`] asks, in a project at
+    /// `/w/r/p` in the repository `/w/r`, and one outside it: files, and folders for a folder's glob.
+    const PATHS: [&str; 13] = [
+        "/w/r/p/src/a/x.ts",
+        "/w/r/p/src/a",
+        "/w/r/p/src/a/in",
+        "/w/r/p/src/b/x.ts",
+        "/w/r/p/src/b",
+        "/w/r/p/a/x.ts",
+        "/w/r/p/a",
+        "/w/r/p/b/x.ts",
+        "/w/r/p/src/c",
+        "/w/r/p/p.ts",
+        "/w/r/q/a/x.ts",
+        "/w/r/q/a",
+        "/elsewhere/a/x.ts",
+    ];
+
+    /// eess bug 1225: a glob with braces holds for what the globs that they make hold for, each by
+    /// itself, asked in each way that a path glob is; with a `!`, for the rest. Of each there is a path
+    /// that the glob as it is written does not hold for.
+    #[test]
+    fn braces_hold_for_what_each_of_their_globs_holds_for() {
+        type Read = fn(&str) -> Result<PathGlob, String>;
+        type Asked = fn(&PathGlob, &str) -> bool;
+        const READS: [Read; 3] = [PathGlob::file, PathGlob::folder, PathGlob::import];
+        fn names(path: &str) -> (Option<&str>, Option<&str>) {
+            let under = super::name_under;
+            (under("/w/r/p", path), under("/w/r", path))
+        }
+        const ASKED: [Asked; 3] = [
+            |glob, path| glob.holds(path, names(path).0, names(path).1),
+            |glob, path| glob.holds_named(path, names(path).0, names(path).1),
+            |glob, path| {
+                let target = Some((path, names(path).0, names(path).1));
+                glob.target(target, None).is_some()
+            },
+        ];
+        for (glob, made) in [
+            // Another beginning than the brace's own, or two of them.
+            (
+                "{/w/r/p/src/a/**,/w/r/p/src/b/**}",
+                &["/w/r/p/src/a/**", "/w/r/p/src/b/**"][..],
+            ),
+            ("{src/a/**,/w/r/p/src/b/*}", &["src/a/**", "/w/r/p/src/b/*"]),
+            // A `**/` that opens a half, for a folder at the root and for one beside the project.
+            ("{**/a/**,**/none/**}", &["**/a/**", "**/none/**"]),
+            ("{**/a,**/b}/**", &["**/a/**", "**/b/**"]),
+            // A `/**` that closes a half, for the folder itself.
+            ("{src/a/**,src/b/**}", &["src/a/**", "src/b/**"]),
+            ("src/{a/**,b/**}", &["src/a/**", "src/b/**"]),
+            // A `../` in a half is no range over the rest.
+            ("{src/a/**,../q/**}", &["src/a/**", "../q/**"]),
+            // Braces in braces, and more than one of them.
+            (
+                "{/w/r/p/{src/a,b}/**,src/b/**}",
+                &["/w/r/p/src/a/**", "/w/r/p/b/**", "src/b/**"],
+            ),
+            (
+                "{**/a,**/b}/{*,x}.ts",
+                &["**/a/*.ts", "**/a/x.ts", "**/b/*.ts", "**/b/x.ts"],
+            ),
+        ] {
+            let mut more = 0;
+            for read in READS {
+                let (whole, negated) = (read(glob).unwrap(), read(&format!("!{glob}")).unwrap());
+                let written = read(glob).unwrap().as_written();
+                let made: Vec<PathGlob> = made.iter().map(|one| read(one).unwrap()).collect();
+                for asked in ASKED {
+                    for path in PATHS {
+                        let by_itself = made.iter().any(|one| asked(one, path));
+                        assert_eq!(asked(&whole, path), by_itself, "{glob} {path}");
+                        assert_eq!(asked(&negated, path), !by_itself, "!{glob} {path}");
+                        more += usize::from(by_itself && !asked(&written, path));
+                    }
+                }
+            }
+            assert!(more > 0, "{glob} holds for no more than it does as written");
+        }
+    }
+
+    /// What a glob with braces holds for as it is written stays: a `*/` that opens a half is read from
+    /// the project's folder there, and by itself from the top of the disk.
+    #[test]
+    fn braces_hold_for_what_they_do_as_written() {
+        let glob = PathGlob::file("{*/a/**,none}").unwrap();
+        assert!(glob.holds("/w/p/src/a/x", Some("src/a/x"), None));
+        let by_itself = PathGlob::file("*/a/**").unwrap();
+        assert!(!by_itself.holds("/w/p/src/a/x", Some("src/a/x"), None));
+        // A `!` in the braces is a letter there, and leaves nothing out.
+        let glob = PathGlob::file("{!src/a/**,src/b/**}").unwrap();
+        assert!(!glob.holds("/w/p/src/c/x", Some("src/c/x"), None));
+        assert!(glob.holds("/w/p/src/b/x", Some("src/b/x"), None));
+    }
+
+    /// The dead-glob diagnosis reads one that braces make by the names that it is read by: `*/a/**`
+    /// and `./a/**` name nothing in a selection, and do not keep the glob alive.
+    #[test]
+    fn a_half_at_fault_keeps_no_glob_alive() {
+        let any = |glob: &str| {
+            let glob = PathGlob::file(glob).unwrap();
+            glob.holds_any("/w/p/src/a/x", Some("src/a/x"), Some("src/a/x"))
+        };
+        assert!(any("./src/a/**") && any("*/a/**"));
+        assert!(!any("{./src/a/**,none}") && !any("{./src/a/**,*/none/**}"));
+        assert!(any("{**/a/**,none}") && any("{src/a/**,none}") && any("{/w/p/src/**,none}"));
     }
 
     /// A root at `/` has no folder of its own to name: `**//x/**` matches `/x/a` but not `x/a`,
