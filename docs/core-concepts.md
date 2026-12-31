@@ -206,6 +206,19 @@ case. There each `!` has a step of its own:
 of a file that imports: `onlyBeImportedVia('!src/old')` would let every importer in. It fails, and `'!old'` and
 `'!**/old'` do too where they name a folder that is there. Write `'!src/old/**'`.
 
+`dependOn()` is met by an import that any one of its globs matches, so any import at all would meet
+`dependOn('src/log/**', '!src/log/old/**')`, and it would find only a module that imports nothing. It fails in the
+same case. Write two steps:
+`.satisfy(dependOn('src/log/**')).andShould().notImportFrom('src/log/old/**')`. They also find a module that
+imports both.
+
+A selection reads its globs so too: `.that().notImportFrom('src/infra/**', '!src/infra/pub.ts')` would leave out
+each module that imports anything, and it fails. Write
+`.that().satisfy(or(predicateNotImportFrom('src/infra/**'), importFrom('src/infra/pub.ts')))`. It also selects a
+module that imports both. In both words a `!` alone, or one with exceptions to it, is right as it is:
+`dependOn('!src/log/**', 'src/log/index.ts')`. With a folder's own path, `dependOn('!src/log')`, any import would
+pass, so that fails too, and the finding gives `'!src/log/**'`.
+
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
 literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,

@@ -772,7 +772,7 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if !found.is_empty() {
         return found;
     }
-    // A `!…` in a step that allows, which takes nothing out: the step can find no import (bug 1260).
+    // A `!…` that takes nothing out of what another glob of its step holds: every import passes the step (bugs 1260 and 1223).
     let found = by_text(rule, super::allows_all::of(rule, context));
     if !found.is_empty() {
         return found;
