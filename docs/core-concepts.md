@@ -420,7 +420,9 @@ classes(p)
 
 Exclusions that suppress every violation the rule found fail it, unless the rule declares
 `.expectAllExcluded()` after them: an allow-list rule, whose every current finding is an accepted
-exception. A violation no exclusion matches still fails the rule.
+exception. A violation no exclusion matches still fails the rule. So does an exclusion that matches no
+violation: take it out of the list with the fix, or, where only some projects have the violation, declare
+it with the reason, `silent('LegacyRepo', 'only the api has one')`.
 
 See [Violation Reporting](/violation-reporting#excluding-intentional-violations) for full details including inline exclusion comments.
 

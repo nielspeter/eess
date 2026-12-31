@@ -2,7 +2,9 @@
 
 ## Status
 
-- **State:** Draft
+- **State:** Draft, for `imperative` alone. The half about `silent()` is fixed since 2026-12-29, on `a-stale-exclusion-is-an-error`: an
+  exclusion that matches nothing is an error ([bug 1124](./fixed/1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md)), and `silent()` with a reason is how a rule declares one that may, so eess-md had
+  to read it.
 - **Severity:** Low — both are refused by name, so no verdict is wrong, and a rule reads the same without them. An author who
   follows the reference (`docs/api-reference.md` lists `silent()` among what every builder takes) gets a rule that is not judged.
 - **Origin:** self-found · the review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82,
@@ -50,7 +52,8 @@ rule, as in Python, the exclusion's silence goes with it.
 
 ## Verification
 
-- [ ] `silent()` waives the finding it matches, and says nothing where it matches none, on a rule of eess-md's, in TypeScript and
-      in Python; red before the fix.
+- [x] `silent()` waives the finding it matches, and says nothing where it matches none, on a rule of eess-md's, in TypeScript and
+      in Python: `packages/md/tests/an-exclusion-that-excludes-nothing.test.ts` and
+      `packages/md/python/tests/test_md_judged.py`. Red before the fix by this record's own reproduction, not by those tests.
 - [ ] A rule with `imperative` is judged as the rule without it.
 - [ ] eess-md's recorded cases unchanged.

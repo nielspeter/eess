@@ -12,7 +12,8 @@ import { type ArchProject } from '@nielspeter/eess-ts'
 // the family's binding tool, so unlike the other dialects it MUST re-export
 // what its own body imports — a caller composing a custom cross-dialect
 // binding needs these same primitives.
-export { correspondence, finishPreset } from '@nielspeter/eess'
+export { correspondence, finishPreset, silent } from '@nielspeter/eess'
+export type { SilentExclusion } from '@nielspeter/eess'
 export type { ArchViolation, CollectResult, Direction, PresetReportOptions } from '@nielspeter/eess'
 
 // The rule's reason, also the thrown error's: `.check()` put it there, and `finishPreset` does when

@@ -5,35 +5,37 @@ import { called as nativeCalled, passed as nativePassed } from './native-seam.js
 const SILENT: unique symbol = Symbol('silent-exclusion')
 
 /**
- * A wrapped exclusion pattern that suppresses the "unused exclusion" warning.
+ * An entry of `.excluding()` declared by `silent()` to match nothing in some runs, with the reason.
  *
- * Use `silent()` to wrap patterns that intentionally match zero violations in
- * some configurations — for example, shared exclusions across monorepo workspaces
- * where not every workspace triggers every pattern.
+ * For example, a list shared by the workspaces of a monorepo, where not every
+ * workspace has the violation every entry is for.
  */
 export interface SilentExclusion {
   readonly pattern: string | RegExp
+  /** Why the entry may match nothing. */
+  readonly reason: string
   readonly [SILENT]: true
 }
 
 /**
- * Wrap an exclusion pattern to suppress the "unused exclusion" warning.
+ * Declare that an entry of `.excluding()` may match nothing, and why.
  *
- * By default, `.excluding()` warns when a pattern matches zero violations
- * (stale-exclusion detection). Use `silent()` for patterns that are
- * intentionally broad and may legitimately match nothing in some contexts.
+ * An entry that matches no violation of its rule is an error: left in the list, it excuses the
+ * next violation it matches. Use `silent()` for one that is in use in some runs of the rule and
+ * not in others, such as a list shared by several workspaces. The reason is for whoever reads the
+ * list; without one, the declaration is not taken and the entry is judged as any other.
  *
  * @example
  * import { silent } from '\@nielspeter/eess-ts'
  *
  * modules(p)
  *   .should().satisfy(noDeadModules())
- *   .excluding(silent(/\.d\.ts$/), 'index.ts')
+ *   .excluding('index.ts', silent('worker.ts', 'only the api workspace has one'))
  *   .check()
  */
-export function silent(pattern: string | RegExp): SilentExclusion {
-  return nativeCalled('silent', '@nielspeter/eess', nativePassed([pattern]), () => {
-    return { pattern, [SILENT]: true }
+export function silent(pattern: string | RegExp, reason: string): SilentExclusion {
+  return nativeCalled('silent', '@nielspeter/eess', nativePassed([pattern, reason]), () => {
+    return { pattern, reason, [SILENT]: true }
   })
 }
 
@@ -45,7 +47,8 @@ function isSilent(value: unknown): value is SilentExclusion {
 }
 
 /**
- * Record `patterns` into a builder's exclusion state, tracking which are silent.
+ * Record `patterns` into a builder's exclusion state: the entries, and the places of those `silent()`
+ * declares with a reason. Answers the places of those it was given none for, which declare nothing.
  *
  * A free function over the two collections rather than a method, because the two
  * builders that need it sit in incompatible class hierarchies — `eess-ts` has
@@ -59,13 +62,19 @@ export function recordExclusions(
   patterns: readonly (string | RegExp | SilentExclusion)[],
   exclusions: (string | RegExp)[],
   silentIndices: Set<number>,
-): void {
+): number[] {
+  const unstated: number[] = []
   for (const p of patterns) {
     if (isSilent(p)) {
       exclusions.push(p.pattern)
-      silentIndices.add(exclusions.length - 1)
+      // Typed as text, and what JavaScript or a rule file written for 1.x calls it without is not.
+      const reason: unknown = p.reason
+      const states = typeof reason === 'string' && reason.trim() !== ''
+      if (states) silentIndices.add(exclusions.length - 1)
+      else unstated.push(exclusions.length - 1)
     } else {
       exclusions.push(p)
     }
   }
+  return unstated
 }

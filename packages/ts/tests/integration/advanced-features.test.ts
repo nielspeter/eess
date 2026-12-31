@@ -377,11 +377,11 @@ describe('excluding — suppress specific violations', () => {
     }
   })
 
-  it('excluding warns on unused exclusions', () => {
+  it('excluding fails on an exclusion that matches no violation', () => {
     const warnSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
 
     try {
-      // "NonExistent" will not match any violation — should trigger a stale warning
+      // "NonExistent" matches no violation, which is a finding of the rule (ADR-028 clause 6).
       expect(() => {
         classes(p)
           .that()
@@ -391,13 +391,10 @@ describe('excluding — suppress specific violations', () => {
           .excluding('BaseService', 'NonExistent')
           .expectAllExcluded()
           .check()
-      }).not.toThrow()
+      }).toThrow('Architecture violation (1 found)')
 
-      const warnings = warnSpy.mock.calls.map((c) => String(c[0]))
-      const staleWarning = warnings.find(
-        (w: string) => w.includes('Unused exclusion') && w.includes('NonExistent'),
-      )
-      expect(staleWarning).toBeDefined()
+      const written = warnSpy.mock.calls.map((c) => String(c[0])).join('')
+      expect(written).toContain("This exclusion excludes nothing: 'NonExistent'")
     } finally {
       warnSpy.mockRestore()
     }

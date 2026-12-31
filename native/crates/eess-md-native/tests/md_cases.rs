@@ -48,6 +48,7 @@ use eess_md_native::ledger_findings::V;
 use eess_md_native::ledger_preset::{self, Answer, Refusal};
 use std::rc::Rc;
 
+use eess_kernel::filters::Silence;
 use eess_kernel::report::ReportMode;
 use eess_kernel::words::TYPESCRIPT;
 use eess_md_native::adr_rule::{self, AdrOptions, Answer as AdrAnswer};
@@ -858,8 +859,10 @@ fn terminal_word(t: &mut builder::Terminal, name: &str, args: &[Value]) -> Resul
             let mut patterns = Vec::new();
             for a in args {
                 patterns.push(match text_or_pattern(a) {
-                    Some(Ok(s)) => Excluded::Text(s),
-                    Some(Err((source, flags))) => Excluded::Pattern { source, flags },
+                    Some(Ok(s)) => (Excluded::Text(s), Silence::Plain),
+                    Some(Err((source, flags))) => {
+                        (Excluded::Pattern { source, flags }, Silence::Plain)
+                    }
                     None => return Err("`.excluding()` with an argument that is neither text nor a pattern (silent())".into()),
                 });
             }
@@ -1691,7 +1694,9 @@ fn judge_code_blocks(case: &Value, chain: &[Value], staged: &Staged, eess: &str)
         let held = eess_md_native::judge::Held::new(given).map_err(RunError::Unsupported)?;
         let corpora = HashMap::from([("held".to_string(), std::sync::Arc::new(held))]);
         match eess_md_native::judge::judge("rule", &plan, &corpora, false) {
-            eess_md_native::judge::Judgement::Judged { receipt, threw, .. } => Ok((receipt, threw)),
+            eess_md_native::judge::Judgement::Judged { receipt, threw, .. } => {
+                Ok((*receipt, threw))
+            }
             eess_md_native::judge::Judgement::Refused(m) => Err(RunError::Config(m)),
             eess_md_native::judge::Judgement::Declined(why) => Err(RunError::Unsupported(why)),
             eess_md_native::judge::Judgement::Output(_) => {
@@ -2184,8 +2189,10 @@ fn link_rule_of(chain: &[Value]) -> Result<LinkRule, String> {
                 let mut patterns = Vec::new();
                 for a in &args {
                     patterns.push(match text_or_pattern(a) {
-                        Some(Ok(s)) => Excluded::Text(s),
-                        Some(Err((source, flags))) => Excluded::Pattern { source, flags },
+                        Some(Ok(s)) => (Excluded::Text(s), Silence::Plain),
+                        Some(Err((source, flags))) => {
+                            (Excluded::Pattern { source, flags }, Silence::Plain)
+                        }
                         None => return Err("`.excluding()` with an argument that is neither text nor a pattern (silent())".into()),
                     });
                 }

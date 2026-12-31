@@ -4,7 +4,8 @@ import type { Corpus } from '@nielspeter/eess-md'
 import { type ArchProject } from '@nielspeter/eess-ts'
 
 // Kernel re-exports (plan 0089 — standalone sufficiency): see mermaid-ts.ts.
-export { ArchConfigError, correspondence, finishPreset } from '@nielspeter/eess'
+export { ArchConfigError, correspondence, finishPreset, silent } from '@nielspeter/eess'
+export type { SilentExclusion } from '@nielspeter/eess'
 export type { ArchViolation, CollectResult, PresetReportOptions, Selection } from '@nielspeter/eess'
 
 // The rule's reason, also the thrown error's, as `.check()` gave it (bug 0097).

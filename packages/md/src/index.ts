@@ -27,9 +27,12 @@ export type {
   ElementInfo,
   PresetReportOptions,
   PresetBaseOptions,
+  SilentExclusion,
 } from '@nielspeter/eess'
 export {
   RuleBuilder,
+  // ADR-028 clause 6: what the finding for an exclusion that excludes nothing tells an author to write.
+  silent,
   // Bug 0276, second pass. `finishPreset` was already here; its siblings were
   // not, so a standalone consumer could finish a preset and neither report
   // without throwing nor catch what the seam throws. ADR-008 names

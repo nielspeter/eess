@@ -20,6 +20,49 @@ pub struct Suppression {
     /// finding, which a notice of the file alone does not show its author (plan 0686, task 42). 0: not said.
     #[serde(skip_serializing_if = "is_no_line")]
     pub line: u32,
+    /// The waiver comments that waived it, each by the id it names and its line in `file`: a waiver one rule of the
+    /// run spent is in use, whatever another rule of that id finds under it (ADR-028). Never in a report; a terminal
+    /// that hands its suppressions to the run apart says them beside each ([`Suppression::relayed`]).
+    #[serde(skip)]
+    pub waivers: Vec<(String, u32)>,
+}
+
+impl Suppression {
+    /// The suppression as a terminal hands it to the run that reports it (the seam's `state`, `record`): what a report
+    /// says of it, and the waivers that made it where there are any.
+    pub fn relayed(&self) -> serde_json::Value {
+        self.with_waivers(serde_json::json!(self))
+    }
+
+    /// [`Suppression::relayed`] by the rule and the file alone, as stock's `recordCommentSuppression` keeps one: what
+    /// eess-ts's and eess-md's engines hand their hosts.
+    pub fn relayed_as_stock(&self) -> serde_json::Value {
+        self.with_waivers(serde_json::json!({ "ruleId": self.rule_id, "file": self.file }))
+    }
+
+    fn with_waivers(&self, mut said: serde_json::Value) -> serde_json::Value {
+        if !self.waivers.is_empty() {
+            said["waivers"] = serde_json::json!(self.waivers);
+        }
+        said
+    }
+}
+
+/// An entry of `.excluding()` that excused a finding of its rule in this run: the rule's id, and the entry as its author
+/// wrote it. Another rule of that id whose entry of that text matched nothing is not told so where the run is seen
+/// (ADR-028 clause 7).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UsedExclusion {
+    pub rule_id: String,
+    pub entry: String,
+}
+
+impl UsedExclusion {
+    /// The entry as a terminal hands it to the run that ends it, in the list of what the rule's filters took, beside its
+    /// comments' ([`Suppression::relayed`]): no report names it.
+    fn relayed(&self) -> serde_json::Value {
+        serde_json::json!({ "ruleId": self.rule_id, "excluded": self.entry })
+    }
 }
 
 fn is_no_line(line: &u32) -> bool {
@@ -78,6 +121,7 @@ pub struct Session {
     stdout_writes: Vec<String>,
     stderr_writes: Vec<String>,
     suppressions: Vec<Suppression>,
+    used_exclusions: Vec<UsedExclusion>,
     /// What the run's verdict rests on, each once ([`crate::notes`]).
     notes: Vec<Note>,
     coverage: Vec<EdgeCoverage>,
@@ -115,6 +159,7 @@ impl Session {
             stdout_writes: Vec::new(),
             stderr_writes: Vec::new(),
             suppressions: Vec::new(),
+            used_exclusions: Vec::new(),
             notes: Vec::new(),
             coverage: Vec::new(),
             diff_noticed: false,
@@ -306,6 +351,9 @@ impl Session {
         self.stdout_writes.extend(other.stdout_writes);
         self.stderr_writes.extend(other.stderr_writes);
         self.suppressions.extend(other.suppressions);
+        for used in other.used_exclusions {
+            self.exclusion_used(&used.rule_id, &used.entry);
+        }
         other.notes.into_iter().for_each(|note| self.note(note));
         for c in other.coverage {
             self.record_edge_coverage(&c.rule, c.subjects, c.edges, c.reason);
@@ -357,7 +405,48 @@ impl Session {
             file: file.to_string(),
             comment,
             line: if is_slashes(&comment) { 0 } else { line },
+            waivers: Vec::new(),
         });
+    }
+
+    /// The waiver comments that made the suppression recorded last, each by the id it names and its line.
+    pub fn spent_by(&mut self, waivers: Vec<(String, u32)>) {
+        if let Some(last) = self.suppressions.last_mut() {
+            last.waivers = waivers;
+        }
+    }
+
+    /// Whether a rule of this run spent the waiver of `rule_id` at `line` of `file`: it waived a finding there.
+    pub fn was_spent(&self, rule_id: &str, file: &str, line: u32) -> bool {
+        let made = |s: &Suppression| {
+            s.file == file
+                && s.waivers
+                    .iter()
+                    .any(|(id, at)| id == rule_id && *at == line)
+        };
+        self.suppressions.iter().any(made)
+    }
+
+    /// That a rule of the id `rule_id` excused a finding by the entry `entry` of its `.excluding()`: kept once.
+    pub fn exclusion_used(&mut self, rule_id: &str, entry: &str) {
+        if !self.was_used(rule_id, entry) {
+            self.used_exclusions.push(UsedExclusion {
+                rule_id: rule_id.to_owned(),
+                entry: entry.to_owned(),
+            });
+        }
+    }
+
+    /// Whether a rule of this run excused a finding by that entry.
+    pub fn was_used(&self, rule_id: &str, entry: &str) -> bool {
+        self.used_exclusions
+            .iter()
+            .any(|used| used.rule_id == rule_id && used.entry == entry)
+    }
+
+    /// The entries of `.excluding()` in use, as a terminal hands them on ([`UsedExclusion`]).
+    pub fn used_exclusions_relayed(&self) -> impl Iterator<Item = serde_json::Value> + '_ {
+        self.used_exclusions.iter().map(UsedExclusion::relayed)
     }
 
     /// `file` as a notice names it: from the working directory where the host is Python, as its report names a finding's, and
@@ -403,10 +492,11 @@ impl Session {
             .any(|s| kept_file_place(&s.file).is_some())
     }
 
-    /// Forget what the comments of a run suppressed and what its verdict rested on, as the next one begins: a process may make
-    /// several (`eess-ts check --watch`, a test that calls `checkAll()` twice).
+    /// Forgets what the run's filters took, what comments waived, what exclusions excused and what its verdict rested on: a run
+    /// begins, and a process may make several (`eess-ts check --watch`, a test that calls `checkAll()` twice).
     pub fn reset_comment_suppression(&mut self) {
         self.suppressions.clear();
+        self.used_exclusions.clear();
         self.notes.clear();
     }
 
@@ -944,6 +1034,33 @@ mod tests {
         joined.append(apart);
         let said: Vec<&str> = joined.notes().iter().map(|n| n.text.as_str()).collect();
         assert_eq!(said, ["read 2 files", "2 imports not known"]);
+    }
+
+    /// An entry of `.excluding()` a rule used is kept once, by its rule's id, for the run alone: a stretch run apart brings
+    /// its own, a terminal relays each, no notice or report counts it, and the next run starts without it (ADR-028 clause 7).
+    #[test]
+    fn an_exclusion_in_use_is_kept_once_for_the_run() {
+        let mut apart = Session::new("/r");
+        apart.exclusion_used("a/rule", "'x'");
+        apart.exclusion_used("a/rule", "/y/");
+        let mut run = Session::new("/r");
+        run.exclusion_used("a/rule", "'x'");
+        run.append(apart);
+        let relayed: Vec<serde_json::Value> = run.used_exclusions_relayed().collect();
+        assert_eq!(
+            relayed,
+            [
+                serde_json::json!({ "ruleId": "a/rule", "excluded": "'x'" }),
+                serde_json::json!({ "ruleId": "a/rule", "excluded": "/y/" })
+            ]
+        );
+        assert!(run.was_used("a/rule", "'x'"));
+        assert!(!run.was_used("b/rule", "'x'") && !run.was_used("a/rule", "/x/"));
+        assert!(
+            run.comment_suppressions().is_empty() && run.comment_suppression_notice().is_none()
+        );
+        run.reset_comment_suppression();
+        assert!(!run.was_used("a/rule", "'x'"));
     }
 
     /// Two runs of one process (`eess-ts check --watch`): the second says what it rests on, and not the first's again.

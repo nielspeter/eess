@@ -2,8 +2,8 @@
  * Exclusion comments that name a rule nobody declares —
  * [ts-archunit bug 0044](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0044-an-inline-exclusion-comment-has-no-feedback-channel.md).
  *
- * `.excluding()` warns when a pattern matches zero violations. An inline
- * `// eess-exclude` comment has no equivalent, and **cannot get one on the
+ * An entry of `.excluding()` that matches zero violations is a finding of its rule. An
+ * inline `// eess-exclude` comment that names no rule at all has no equivalent, and **cannot get one on the
  * enforcement path**: comments are parsed only in files that already produced a
  * violation (`execute-rule.ts`'s `result.length > 0` gate), so a directive naming
  * a rule id that no longer exists is never even read. Rename a rule and every

@@ -17,7 +17,7 @@ app = modules(p).that().reside_in("app/**")
 RULES = [
     app.should().not_import(files("app/a.py")).rule(id="app/no-a"),
     app.should().not_import(stdlib()).rule(id="app/no-stdlib"),
-    app.should().be_free_of_cycles().excluding("app.gone").rule(id="app/no-cycles"),
+    app.should().be_free_of_cycles().rule(id="app/no-cycles"),
     app.should().not_import(files("app/b.py")),
 ]
 """
@@ -57,9 +57,9 @@ def test_each_rule_is_a_test_of_its_own_and_a_violation_fails_its_own_alone(fold
     report = subprocess.run([sys.executable, "-c", "import arch_rules\ntry: arch_rules.RULES[1].check()\nexcept AssertionError as e: print(e)"],
                             cwd=folder, capture_output=True, text=True, check=True).stdout
     assert len(report.splitlines()) > 5
-    assert re.search(r"^_+ test_architecture\[app/no-stdlib\] _+\n" + re.escape(report) + r"=+ warnings summary =+$", said, re.M), said
-    # What a rule that passes warns of stands on the line that wrote the test, as the failure does where a line is asked for.
-    assert re.search(rf"/test_arch\.py:{LINE}: ArchWarning: \[eess\] Unused exclusion 'app\.gone'", said) and "_runtime.py" not in said, said
+    assert re.search(r"^_+ test_architecture\[app/no-stdlib\] _+\n" + re.escape(report) + r"=+ short test summary info =+$", said, re.M), said
+    # The failure stands on the line that wrote the test, where a line is asked for.
+    assert "_runtime.py" not in said, said
     assert re.search(rf"^\S*test_arch\.py:{LINE}: Failed: Architecture Violation", ran(folder, "--tb=line")[1], re.M)
 
 

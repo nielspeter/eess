@@ -34,7 +34,8 @@
  *                 rules/ledger.ts gains a second edge, `../model/fields.js` → the
  *                 same rule on ledger.ts naming it (the exclusion stays per module);
  *                 rules/ledger.ts loses its `../native-functions.js` import, leaving its
- *                 exclusion stale → md/rules-ledger-engine-edge-is-current.
+ *                 exclusion with nothing to match → the same rule, naming the exclusion
+ *                 (ADR-028 clause 6).
  *   arch/one-code-block-tag-comparison (bug 0426, ADR-019 C3)
  *                 packages/md/src/__nonvacuity_probe_tag__.ts compares `.lang`
  *                 three ways (`===`, a bare method call on it, `switch`), one probe
@@ -1024,7 +1025,7 @@ function gateArchMdLayersPointDown() {
 // naming that module; a second edge planted in ledger.ts must red it too, so an exclusion widened
 // past its own module reddens this row (PR #246's review measured that the first two stay green
 // then); and ledger.ts dropping its excluded edge to native-functions.ts (the exclusion left
-// behind) must red that edge's pin, since a stale `.excluding()` entry only warns. The three model
+// behind) must red it for the exclusion, which matches nothing then (ADR-028 clause 6). The three model
 // edges the debt once held are paid (ADR-025): label.ts is deleted, so the adr.ts probe imports
 // prose.ts.
 function gateArchMdRulesRootOnly() {
@@ -1054,14 +1055,20 @@ function gateArchMdRulesRootOnly() {
     (original) => original.replace(/^import \{[^}]*\} from '\.\.\/native-functions\.js'\n/m, ''),
     () => sh(EESS_TS, ['check', 'arch.rules.ts', '--format', 'json']),
   )
-  const pinFired =
-    paid.code === 1 && firedOn(paid, 'md/rules-ledger-engine-edge-is-current', 'rules/ledger.ts')
+  const leftOverFired =
+    paid.code === 1 &&
+    firedNamingPayload(
+      paid,
+      'md/rules-import-only-the-root',
+      'arch.rules.ts',
+      'This exclusion excludes nothing: ',
+    )
   return {
-    ok: allowlistFired && fourthFired && pinFired,
+    ok: allowlistFired && fourthFired && leftOverFired,
     detail:
       `adr.ts imports model/prose.ts → exit ${bad.code}${allowlistFired ? '' : ' (did not fire)'} · ` +
       `ledger.ts imports model/fields.ts → exit ${fourth.code}${fourthFired ? '' : ' (did not fire)'} · ` +
-      `ledger.ts drops native-functions.ts → exit ${paid.code}${pinFired ? '' : ' (pin did not fire)'}`,
+      `ledger.ts drops native-functions.ts → exit ${paid.code}${leftOverFired ? '' : ' (its exclusion did not fire)'}`,
   }
 }
 
@@ -2926,13 +2933,20 @@ const WAIVER_FORMS = {
 }
 // The block form sits in a done folder: the ban reads every document, frozen ones included, since a
 // waiver in a closed record would hide that file's mentions as well as a live one's. The target form
-// waives the join, which takes no waiver either.
+// waives the join, which takes no waiver either. The others stand over a line where the mention rule
+// finds nothing, so that rule says of each as well that it waives nothing (ADR-028), in the done folder
+// too; the join is this script's own check, no builder's, and says nothing of waivers.
 function gateRecordMentionWaiver(form) {
   const probe = form === 'block' ? PROBE_998_DONE : PROBE_998
   const id = form === 'target' ? 'corpus/record-mention-target' : 'corpus/record-mention-is-a-link'
   return mentionRedThenGreen({
     files: { [probe]: probeRecord(WAIVER_FORMS[form], form === 'block' ? 'Fixed' : 'Draft') },
-    expected: [['corpus/record-mention-waiver', probe, `waives ${id}, which takes no waiver here`]],
+    expected: [
+      ['corpus/record-mention-waiver', probe, `waives ${id}, which takes no waiver here`],
+      ...(form === 'target'
+        ? []
+        : [[id, probe, `This waiver waives nothing: '${id}' has no finding`]]),
+    ],
   })
 }
 
@@ -4168,13 +4182,14 @@ function gateCorpusInertExclusion() {
     }),
   )
   const said = `${terminal.stdout}${terminal.stderr}`
-  // The FILE, not just the rule id: `check-corpus.mjs` prints
-  // `corpus/pointers-resolve` in its own violation output regardless, so that
-  // half of the old assertion was true whether or not the diagnostic fired
-  // (review's finding). The probe's path appears only in the diagnostic.
+  // Since ADR-028 the directive is a finding of its rule and no notice: its own sentence, at the
+  // probe's file, in the terminal's output and among the JSON's findings. The pointer's finding
+  // names the same file and rule, so neither of those alone says the directive was reported.
+  const inert = (v) =>
+    v.message.startsWith('This waiver waives nothing: ') &&
+    v.file.endsWith('work/__nonvacuity_probe_inert_excl__/table.md')
   const warned =
-    said.includes('suppressed nothing') &&
-    said.includes('work/__nonvacuity_probe_inert_excl__/table.md')
+    said.includes('This waiver waives nothing: ') && violationsOf(json).filter(inert).length === 1
   const stillFires = firedOn(
     json,
     'corpus/pointers-resolve',
@@ -4182,7 +4197,7 @@ function gateCorpusInertExclusion() {
   )
   return {
     ok: terminal.code === 1 && warned && stillFires,
-    detail: `inert in-cell directive → exit ${terminal.code}, diagnostic printed: ${warned}, violation still fires: ${stillFires}`,
+    detail: `inert in-cell directive → exit ${terminal.code}, directive reported: ${warned}, violation still fires: ${stillFires}`,
   }
 }
 

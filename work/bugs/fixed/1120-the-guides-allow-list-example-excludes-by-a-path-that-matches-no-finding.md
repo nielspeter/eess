@@ -2,10 +2,11 @@
 
 ## Status
 
-- **State:** Draft. Reproduced on `@nielspeter/eess-ts` 1.0.7 as released (from npm, TypeScript 5.9.3, Node 24), on an invented project; the pages read as they stand on `eess-py-next`.
+- **State:** Fixed, 2026-12-29, on `a-stale-exclusion-is-an-error`, with [bug 1124](./1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md): an entry that matches nothing is an error since, so a page
+  that shows one is red when copied. Reproduced on `@nielspeter/eess-ts` 1.0.7 as released (from npm, TypeScript 5.9.3, Node 24), on an invented project; the pages read as they stand on `eess-py-next`.
 - **Severity:** Low. Documentation: the example as written cannot work. No false pass: the finding it means to excuse stays, the rule is red, and a notice says the exclusion matched nothing.
 - **Origin:** self-found · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project
-- **Reported:** 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-29
 
 ## Symptom
 
@@ -34,7 +35,7 @@ Measured, with one finding in `src/components/OrderForm.tsx`:
 | `/\/src\/components\/OrderForm\.tsx$/`         | excused                                                         |
 
 The one string that works is the base name, which excuses every file of that name:
-[bug 0387](./0387-a-basename-exclusion-waives-every-file-with-that-name.md), which has this run as dated evidence. So
+[bug 0387](../0387-a-basename-exclusion-waives-every-file-with-that-name.md), which has this run as dated evidence. So
 the guide's form does nothing, and the form an author falls back to reaches too far; the pattern is the only one of the
 three that says what is meant.
 
@@ -80,13 +81,15 @@ The example was written for what an exclusion reads as, a file's path, and not f
 
 ## Fix
 
-Not written. Both pages show a form that works and says what is meant: a pattern anchored at the file's path. They say
-in one sentence what a string is compared with for a module. Whether a string should also match a path from the
-project's root is [bug 0387](./0387-a-basename-exclusion-waives-every-file-with-that-name.md)'s question, not this
-record's.
+Both pages show the pattern at the end of the file's path, `.excluding(/\/src\/legacy-bridge\.ts$/)`, and say what a string is
+compared with. `docs/what-to-check.md` had a fourth such list, `'src/components/Icon.tsx'`, mended the same way. The section "An
+exclusion that excludes nothing" of `docs/violation-reporting.md` names this as one of its causes. Whether a string should also
+match a path from the project's root is still [bug 0387](../0387-a-basename-exclusion-waives-every-file-with-that-name.md)'s question.
 
 ## Verification
 
-- [ ] `docs/violation-reporting.md` and both places of `docs/migrating-to-1.0.md` show an exclusion that excuses the finding of their own example, and the docs tests run it.
+- [x] `docs/violation-reporting.md`, both places of `docs/migrating-to-1.0.md` and `docs/what-to-check.md` show an exclusion that excuses the
+      finding of their own example: `packages/ts/tests/docs/exclusion-examples-exclude.test.ts` reads each list from its page and
+      runs it, and shows that the form the pages had excuses nothing.
 
 Deferred: none

@@ -261,23 +261,22 @@ describe('the other library warnings, on the same channel', () => {
     // `.warn()` was the reported half; the same silence covered every
     // library-originated message. A stale `.excluding()` in a passing test said
     // nothing at all, so the one signal that an exclusion has rotted after a
-    // rename was unreachable in the runner where rules are written.
+    // rename was unreachable in the runner where rules are written. It is a
+    // finding of the rule now (ADR-028 clause 6): the test fails, and names it.
     const file = writeProbe(
       'stale-exclusion.test.ts',
       [
         `describe('stale exclusion', () => {`,
-        `  it('reports it and passes', () => {`,
-        `    const v = parsers().rule({ id: 'probe/stale' }).excluding('NoSuchElement').violations()`,
-        `    expect(v).toHaveLength(4)`,
+        `  it('fails and names it', () => {`,
+        `    parsers().rule({ id: 'probe/stale' }).excluding('NoSuchElement').check()`,
         `  })`,
         `})`,
       ].join('\n'),
     )
     const { output, status } = runVitest(file)
-    expect(status, output).toBe(0)
-    expect(output).toContain('1 passed')
-    expect(output).toContain('Unused exclusion')
-    expect(output).toContain('NoSuchElement')
+    expect(status, output).toBe(1)
+    expect(output).toContain('1 failed')
+    expect(output).toContain("This exclusion excludes nothing: 'NoSuchElement'")
   })
 })
 

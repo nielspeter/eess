@@ -232,15 +232,15 @@ def test_no_way_of_collecting_rules_passes_when_it_collected_none(app: pathlib.P
         assert ran.returncode == 1 and "RULES holds no rule" in ran.stdout + ran.stderr, (body, ran.stderr)
 
 
-def test_an_unused_exclusion_is_the_kernels_notice_in_eess_check_and_no_finding(app: pathlib.Path) -> None:
-    # As in every dialect (`filters.rs`): the same rule, the same verdict. Whether it should fail is ADR-018's question.
+def test_an_exclusion_that_matches_no_finding_is_the_kernels_finding_in_eess_check(app: pathlib.Path) -> None:
+    # As in every dialect (`filters.rs`, ADR-028 clause 6): the same rule, the same verdict.
     file = rules(app, '''
         RULES = [modules(p).that().reside_in("lib/**").should().not_import(stdlib()).excluding("lib/gone.py").rule(id="excl")]
     ''')
     ran = eess(app, "check", "--format", "terminal", file)
     out = ran.stdout + ran.stderr
-    assert ran.returncode == 0, out
-    assert "[eess] Unused exclusion 'lib/gone.py' in rule 'excl'" in out and "matches no finding" not in out, out
+    assert ran.returncode == 1 and "1 of 1 rule failing" in out, out
+    assert "This exclusion excludes nothing: \"lib/gone.py\" matches no finding of 'excl'" in out and "Unused exclusion" not in out, out
 
 
 def test_an_edited_rule_file_is_read_again_however_soon_and_like_it_is(app: pathlib.Path) -> None:

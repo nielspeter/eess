@@ -298,7 +298,7 @@ fn a_correspondences_checks_are_read_from_its_steps() {
 /// order, which of them stand in `silent()`, and the declaration that they may waive everything.
 #[test]
 fn what_a_rule_is_filtered_by_is_answered_from_its_steps() {
-    let silent = |given: Value| json!({ "chain": [{ "name": "silent", "from": "@nielspeter/eess", "args": [given] }] });
+    let silent = |given: Value| json!({ "chain": [{ "name": "silent", "from": "@nielspeter/eess", "args": [given, "one of the sides has it"] }] });
     let steps = json!([
         step("beComplete", json!([])),
         step("excluding", json!([silent(json!("b")), "c"])),

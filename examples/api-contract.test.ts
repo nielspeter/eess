@@ -216,20 +216,21 @@ describe('a site held to its API contract', { timeout: 60_000 }, () => {
     expect(exit).toBe(1)
   })
 
-  // What `.excluding()` does today (work/bugs/1124): a spent exclusion is a note, and the run passes.
-  // The guide says so; change both together.
+  // ADR-028 clause 6 (bug 1124): an exclusion that matches nothing is a finding of the rule. The guide says so; change
+  // both together.
   it.concurrent(
-    'green, with a note: an operation declared without a call that now has one',
+    'red, for the exclusion: an operation declared without a call that now has one',
     async () => {
-      const { exit, stderr } = await check(
+      const { exit, findings } = await check(
         shopWith({
           'src/health.ts': `import { api } from './client'\nexport const up = () => api.get('/health')\n`,
         }),
       )
-      expect(stderr).toContain(
-        `Unused exclusion 'GET /health' in rule 'shop/operations-have-a-call'`,
+      expect(findings.map((f) => f.ruleId)).toEqual(['shop/operations-have-a-call'])
+      expect(findings[0]?.message).toContain(
+        "This exclusion excludes nothing: 'GET /health' matches no finding",
       )
-      expect(exit).toBe(0)
+      expect(exit).toBe(1)
     },
   )
 })

@@ -377,19 +377,16 @@ def test_a_root_above_a_project_reached_through_a_link_is_read_where_the_link_le
         assert found == [f"`from pkg import b` imports `pkg.b` (`{root}/b.py`), which the rule forbids: files 'b.py'"], found
 
 
-def test_an_unused_exclusion_is_the_kernels_notice_and_no_finding(app: pathlib.Path) -> None:
-    # As in every dialect (`filters.rs`): the same rule, the same verdict. Whether it should fail is ADR-018's question.
+def test_an_exclusion_that_matches_no_finding_is_the_kernels_finding(app: pathlib.Path) -> None:
+    # As in every dialect (`filters.rs`, ADR-028 clause 6): the same rule, the same verdict.
     rule = modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).excluding("app/gone.py")
-    notice = r"\[eess\] Unused exclusion 'app/gone.py' in rule 'unnamed'"
-    with pytest.warns(eess_py.ArchWarning, match=notice):
+    said = 'This exclusion excludes nothing: "app/gone.py" matches no finding of this rule'
+    with pytest.raises(ArchRuleError, match=said):
         rule.check()
-    with pytest.warns(eess_py.ArchWarning, match=notice):
-        assert list(rule.violations()) == []
+    assert [found.message.startswith(said) for found in rule.violations()] == [True]
 
 
-def test_an_unused_exclusion_is_shown_beside_a_passing_pytest_test(app: pathlib.Path) -> None:
-    # pytest shows a passing test's warnings, and hides its stderr: the notice that took the finding's place is seen
-    # where the author looks (the enforcement review of bug 0789, its F1).
+def test_an_exclusion_that_matches_no_finding_fails_its_pytest_test(app: pathlib.Path) -> None:
     (app / "test_arch.py").write_text(textwrap.dedent('''
         from eess_py import modules, project, stdlib
 
@@ -398,8 +395,8 @@ def test_an_unused_exclusion_is_shown_beside_a_passing_pytest_test(app: pathlib.
     '''), encoding="utf-8")
     ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_arch.py"],
                          cwd=app, capture_output=True, text=True)
-    assert ran.returncode == 0, ran.stdout + ran.stderr
-    assert "1 passed" in ran.stdout and "Unused exclusion 'app/gone.py'" in ran.stdout, ran.stdout
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    assert "1 failed" in ran.stdout and 'This exclusion excludes nothing: "app/gone.py"' in ran.stdout, ran.stdout
 
 
 def test_a_rule_reads_short_where_pytest_shows_it(app: pathlib.Path) -> None:

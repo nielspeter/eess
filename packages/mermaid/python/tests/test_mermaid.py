@@ -160,12 +160,12 @@ def test_a_rule_about_nothing_fails() -> None:
 
 def test_an_exclusion_leaves_the_others() -> None:
     rule = classes(diagram(SHOP)).that().have_stereotype("repository").should().extend("Gone").rule(id="shop/gone")
-    for one in ("MailRepository", pattern("^mail", "i"), silent("MailRepository")):
+    for one in ("MailRepository", pattern("^mail", "i"), silent("MailRepository", "only one of the diagrams has it")):
         (left,) = rule.excluding(one).violations()
         assert left.element == "OrderRepository"
     with pytest.raises(ArchRuleError, match="suppressed every one of them"):
         rule.excluding(pattern(".")).check()
-    with pytest.raises(ArchRuleError, match=r"(?s)Unused exclusion 'gone' in rule 'shop/gone'"):
+    with pytest.raises(ArchRuleError, match="This exclusion excludes nothing: \"gone\" matches no finding of 'shop/gone'"):
         rule.excluding("gone").check()
 
 
@@ -389,7 +389,7 @@ def test_what_it_says_is_in_pythons_words() -> None:
 def test_a_plan_is_as_every_host_writes_it() -> None:
     schema = jsonschema.Draft202012Validator({"$ref": "#/$defs/plan-with-no-null", "$defs": SCHEMA["$defs"]})
     here = diagram(SHOP)
-    rule = classes(here).that().have_name_matching(pattern("^Order")).should().not_depend_on("Gone").rule(id="a").excluding("x", silent("y"))
+    rule = classes(here).that().have_name_matching(pattern("^Order")).should().not_depend_on("Gone").rule(id="a").excluding("x", silent("y", "why"))
     schema.validate(rule.plan())
     [head, *steps] = rule.plan()["chain"]
     assert head["from"] == "@nielspeter/eess-mermaid" and all("from" not in step for step in steps)

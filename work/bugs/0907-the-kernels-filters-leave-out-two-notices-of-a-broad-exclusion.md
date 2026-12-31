@@ -21,6 +21,10 @@ Both verdicts are the same in the two dialects. An exclusion of eess-py was a te
 [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112, and one text seldom matches two
 edges; a pattern does so easily.
 
+**Since 2026-12-29** the "Unused exclusion …" of the first row is no longer said: a rule that holds such a finding did not judge, and
+says nothing of its list ([bug 1124](./fixed/1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md), [bug 0487](./fixed/0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)). So the author is told no wrong cause. That
+the exclusion was refused is still said by eess-ts alone, and the second row stands.
+
 ## Root cause
 
 `Flavor::KERNEL` (`native/crates/eess-kernel-native/src/filters.rs`) has `note_refused` and `note_cycle_edges` off, and

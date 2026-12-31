@@ -1,5 +1,5 @@
 import type { ArchViolation } from '@nielspeter/eess'
-import { nativeCalled } from '@nielspeter/eess/internal'
+import { nativeCalled, nativeWithoutWaiversInUse } from '@nielspeter/eess/internal'
 
 /**
  * Collect violations from rules WITHOUT throwing.
@@ -30,6 +30,7 @@ export function collectViolations(
   ...builders: Array<{ violations: () => ArchViolation[] }>
 ): ArchViolation[] {
   return nativeCalled('collectViolations', '@nielspeter/eess-ts', builders, () => {
-    return builders.flatMap((builder) => builder.violations())
+    // A waiver that one of them uses is in use for the others of its id (ADR-028 clause 7).
+    return nativeWithoutWaiversInUse(builders.flatMap((builder) => builder.violations()))
   })
 }

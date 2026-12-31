@@ -5,6 +5,7 @@
   times: an architect and an enforcement review, a re-check by each, and a check of the decision
   alone. This text was then reviewed as a decision (architect, enforcement, method), revised, and checked on the changed text by each. The architect's check passed it on a text edit; enforcement's said one sentence blocked it (the unreadable registry had to come first) and method's asked for the same. Both said it could be Accepted once that was in, with no further round. It was, and both then confirmed the accepting commit, before any code was written.
 - **Extends:** [ADR-012](./012-the-kernel-borrows-a-lexer-it-cannot-own.md)
+- **Extended by:** [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
 - **Context:** [bug 0520](../work/bugs/fixed/0520-waivers-in-a-text-corpus-are-refused.md),
   [proposal 028](../work/proposals/promoted/028-md-one-documents-field-read-as-the-gate-reads-it.md) ask 2
 - **Supersedes nothing.**

@@ -189,8 +189,9 @@ fn what_the_judge_answers_is_what_the_terminal_reads() {
     );
     assert!(judged["rule"].get("id").is_none(), "{judged}");
     // What the reader refuses reaches no terminal: no receipt, no rule.
-    let silent = json!({ "name": "excluding", "args": [{ "chain": [{ "name": "silent", "args": ["one.md"] }] }] });
-    let judged = said(&engine, &links(&corpus, &[silent]));
+    let refused =
+        json!({ "name": "rule", "args": [{ "id": "t/links", "imperative": "Mend the link" }] });
+    let judged = said(&engine, &links(&corpus, &[refused]));
     assert_eq!(judged["judged"], false, "{judged}");
     assert!(
         judged.get("receipt").is_none() && judged.get("rule").is_none(),

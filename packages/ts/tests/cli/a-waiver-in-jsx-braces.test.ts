@@ -70,10 +70,18 @@ afterEach(() => fs.rmSync(dir, { recursive: true, force: true }))
 interface Found {
   ruleId: string
   file: string
+  message: string
   suggestion: string | null
 }
 const isFound = (v: unknown): v is Found =>
-  typeof v === 'object' && v !== null && 'ruleId' in v && 'file' in v && 'suggestion' in v
+  typeof v === 'object' &&
+  v !== null &&
+  'ruleId' in v &&
+  'file' in v &&
+  'message' in v &&
+  'suggestion' in v
+/** Whether it is said of a comment that is read as a waiver and waives nothing (ADR-028). */
+const leftOver = (v: Found): boolean => v.message.startsWith('This waiver waives nothing')
 
 /** What `eess-ts check` finds in `files`, each written under its name: the rules by file, in order. */
 function check(files: Record<string, string>): { status: number | null; found: Found[] } {
@@ -90,11 +98,15 @@ function check(files: Record<string, string>): { status: number | null; found: F
   if (!Array.isArray(violations) || !violations.every(isFound)) throw new Error(r.stdout)
   return { status: r.status, found: violations }
 }
+/** The rules that judge a file of `extension`: `jsxElements()` reads no `.js` file. */
+const judging = (extension: string): string[] =>
+  extension === 'js' ? ['x/no-bad'] : ['x/no-bad', 'x/no-button']
+/** Each form in a file of its own, its waiver naming the rules that judge it: one of another waives nothing. */
 const named = (forms: Record<string, string>, extension: string): Record<string, string> =>
   Object.fromEntries(
     Object.entries(forms).map(([form, text]) => [
       `${form.replaceAll(' ', '-')}.${extension}`,
-      text,
+      text.replaceAll('x/no-bad, x/no-button', judging(extension).join(', ')),
     ]),
   )
 
@@ -107,14 +119,41 @@ describe('eess-ts: a waiver in the braces of JSX (bug 1171)', () => {
     const files = named(NOT_READ, extension)
     const { status, found } = check(files)
     expect(status).toBe(1)
-    // `jsxElements()` reads no `.js` file.
-    const rules = extension === 'js' ? ['x/no-bad'] : ['x/no-bad', 'x/no-button']
-    const where = found.map((v) => `${path.basename(v.file)} ${v.ruleId}`).sort()
-    expect(where).toEqual(
+    const rules = judging(extension)
+    const where = (of: Found[]) => of.map((v) => `${path.basename(v.file)} ${v.ruleId}`).sort()
+    expect(where(found.filter((v) => !leftOver(v)))).toEqual(
       Object.keys(files)
         .flatMap((file) => rules.map((rule) => `${file} ${rule}`))
         .sort(),
     )
+    // The one that is a waiver, over a line with no finding, is told so. The others are none, and no word is said of them.
+    expect(where(found.filter(leftOver))).toEqual(
+      rules.map((rule) => `two-lines-above.${extension} ${rule}`),
+    )
+  })
+
+  it('one that waives nothing is told what to do, and each way out is green', () => {
+    const waiver = '{/* eess-exclude x/no-button: legacy */}'
+    const { status, found } = check({
+      'page.tsx': page(waiver, '<p>one</p>', '<button />'),
+    })
+    expect(status).toBe(1)
+    expect(found.filter((v) => !leftOver(v)).map((v) => v.ruleId)).toEqual(['x/no-button'])
+    expect(found.filter(leftOver).map((v) => v.suggestion ?? '')).toEqual([
+      expect.stringMatching(
+        /^Remove the comment; or, if it is one line away from what it is to waive, move it\. .*write an entry in the `\.excluding\(…\)` of the rule that has the finding, in place of the comment\./,
+      ),
+    ])
+    // Moved over what it is to waive.
+    expect(check({ 'page.tsx': page('<p>one</p>', waiver, '<button />') }).status).toBe(0)
+    // Removed, braces and all, with the finding mended.
+    expect(check({ 'page.tsx': page('<p>one</p>') }).status).toBe(0)
+    // An entry in its place, which takes the rule's one finding: the rule says so (bug 0233).
+    const rules = path.join(dir, 'arch.rules.js')
+    const told = fs.readFileSync(rules, 'utf8')
+    const entry = ".excluding(/page\\.tsx/).expectAllExcluded().rule({ id: 'x/no-button' })"
+    fs.writeFileSync(rules, told.replace(".rule({ id: 'x/no-button' })", entry))
+    expect(check({ 'page.tsx': page('<p>one</p>', '<button />') }).status).toBe(0)
   })
 
   it('one with no reason is told to write it in braces, and is green when that is done', () => {

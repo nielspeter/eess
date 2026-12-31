@@ -18,7 +18,7 @@ use crate::rule_file::Command;
 pub use crate::rule_file::attribute_to_rule_file;
 use crate::session::{Session, suppression_notice};
 use crate::violation::{MemberWriter, Thrown, Violation};
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 /// `finishPreset(receipt, { report: 'return' })`: the evidence gate, what a run that reports itself
 /// (ADR-008) does with a receipt before it filters (`checkAll`'s merged one).
@@ -347,6 +347,9 @@ pub fn finish_run(
     let mut failed = FailedRules::of(ending, filters, &collected);
     let mut left = dedupe_config_findings(collected);
     failed.before(&left);
+    // A waiver or an exclusion that a rule of the run used is in use, whatever another rule of its id found (ADR-028):
+    // folded here, where every rule of the run has waived what it waives, and before the filters, which take none.
+    left = crate::filters::without_waivers_in_use(session, left);
     // What a baseline may hold back is what the filters may take: before it and after it, counted.
     let filterable = |list: &[Violation]| list.iter().filter(|v| !v.bypass_filters).count();
     let mut held_back = None;
@@ -448,7 +451,11 @@ struct FailedRules {
 
 impl FailedRules {
     fn of(ending: &Ending, filters: &RunFilters, collected: &[Violation]) -> Self {
-        let filtered = filters.known.is_some() || filters.changed.is_some();
+        // Something may take a rule's findings: a filter, or the fold of a waiver or an exclusion another rule of the run used.
+        let folded = collected
+            .iter()
+            .any(crate::filters::settled_at_the_runs_end);
+        let filtered = filters.known.is_some() || filters.changed.is_some() || folded;
         let of_rules = match ending {
             Ending::Command(summary) if filtered => summary
                 .rule_spans
@@ -487,8 +494,15 @@ impl FailedRules {
 }
 
 /// What a finding is told from another by, once a filter has handed it back: its rule, its
-/// element, its place and what it says.
+/// element, its place and what it says. One that the end of a run says once for all the rules that say it is told by the
+/// waiver or the entry it is of: the sentence of the rule may differ, and the dedupe writes how often it was said into the first.
 fn told_by(v: &Violation) -> String {
+    if let Some((id, file, line)) = crate::filters::stale_waiver_of(v) {
+        return format!("{id}\0{file}\0{line}");
+    }
+    if let Some((Some(id), entry)) = crate::filters::unused_exclusion_of(v) {
+        return format!("{id}\0{entry}\0{}", v.file);
+    }
     format!(
         "{}\0{}\0{}\0{}\0{}",
         v.rule, v.element, v.file, v.line, v.message
@@ -545,18 +559,27 @@ impl Summary<'_> {
 
 /// A `check` run that reports each rule as it goes (eess-mermaid's `runCheck`): a rule file's own
 /// finding (it could not be loaded, or contributed no rules) and each failing rule's findings are
-/// reported at once; the run counts them and says what was checked (finding 5956).
+/// reported at once; the run counts them and says what was checked (finding 5956). But for what a
+/// rule says of a waiver that another rule of its id may use, an entry of `.excluding()` or a comment:
+/// that waits for the run's end ([`Reporting::end`]), which knows what every rule used (ADR-028 clause 7).
 #[derive(Debug, Default)]
 pub struct Reporting {
     failures: usize,
     file_findings: usize,
     rules: usize,
+    examined: i64,
+    /// Those findings, each with the place of its rule among the run's where nothing else failed it.
+    held: Vec<(Option<usize>, Violation)>,
+    /// The run's other findings about a rule itself: whose id did not judge.
+    of_rules: Vec<Violation>,
     /// Whether the run says how much each rule looked at, as [`Check`] has it: the command that ships does
     /// ([`Reporting::of_command`]), the replay of a recorded run does not.
     says_looked: bool,
     /// What the verdicts of the rules reported rest on, for the end of the run: a report in JSON is of one rule, and holds that
     /// rule's own alone.
     notes: Vec<Note>,
+    /// Which of them are of each rule, in the rules' order.
+    of_each: Vec<std::ops::Range<usize>>,
 }
 
 impl Reporting {
@@ -601,7 +624,9 @@ impl Reporting {
         if !gated.is_empty() {
             self.failed(session, file, gated, format, writer);
         }
+        let before = self.notes.len();
         self.notes.append(session.notes_mut());
+        self.of_each.push(before..self.notes.len());
     }
 
     /// A rule that failed, reported.
@@ -613,9 +638,9 @@ impl Reporting {
         format: OutputFormat,
         writer: Option<&dyn MemberWriter>,
     ) {
-        self.failures += 1;
         let examined = gated.evidence.as_ref().map_or(0, |e| e.examined);
-        let attributed = gated
+        self.examined += examined;
+        let attributed: Vec<Violation> = gated
             .violations
             .into_iter()
             .map(|mut v| {
@@ -628,8 +653,44 @@ impl Reporting {
                 v
             })
             .collect();
-        let receipt = CollectResult::new(attributed, Evidence::examined(examined));
+        let (held, now): (Vec<Violation>, Vec<Violation>) = attributed
+            .into_iter()
+            .partition(crate::filters::settled_at_the_runs_end);
+        let alone = now.is_empty().then_some(self.rules);
+        self.held.extend(held.into_iter().map(|v| (alone, v)));
+        if now.is_empty() {
+            return;
+        }
+        self.failures += 1;
+        let of_rules = now.iter().filter(|v| v.bypass_filters);
+        self.of_rules.extend(of_rules.cloned());
+        let receipt = CollectResult::new(now, Evidence::examined(examined));
         let _reported = report_violations_with(session, receipt, format, None, writer);
+    }
+
+    /// The end of the run, before its summary line: of what its rules said of their waivers, what no rule of the id used is
+    /// reported, and a rule that nothing else failed is counted for it.
+    pub fn end(&mut self, session: &mut Session, format: OutputFormat) {
+        let held = std::mem::take(&mut self.held);
+        let found = held.iter().map(|(_, v)| v.clone()).collect();
+        let unloaded = self.file_findings > 0;
+        let left =
+            crate::filters::without_waivers_in_use_after(session, found, &self.of_rules, unloaded);
+        if left.is_empty() {
+            return;
+        }
+        let said: HashSet<String> = left.iter().map(told_by).collect();
+        let failed = held.iter().filter(|(_, v)| said.contains(&told_by(v)));
+        let failed: BTreeSet<usize> = failed.filter_map(|(rule, _)| *rule).collect();
+        self.failures += failed.len();
+        // A report in JSON holds what the verdicts of its rules rest on, as that of a rule reported at once does.
+        let theirs = failed.iter().filter_map(|&rule| self.of_each.get(rule - 1));
+        for note in theirs.flat_map(|of_one| &self.notes[of_one.clone()]) {
+            session.note(note.clone());
+        }
+        let receipt = CollectResult::new(left, Evidence::examined(self.examined));
+        let _reported = report_violations_with(session, receipt, format, None, None);
+        session.notes_mut().clear();
     }
 
     /// What the run's verdict rests on, said after its summary line: on the terminal and in GitHub's log, for a report in JSON has
@@ -765,13 +826,16 @@ pub fn baseline_found_as(
             }
         }
     }
+    // A waiver that a rule of the run spent is in use here as at the end of `check` (ADR-028): not one to be mended.
+    let violations = crate::filters::without_waivers_in_use(session, violations);
     let draft = draft(session, &violations, output, None, identity)?;
-    let refused: Vec<&Violation> = violations.iter().filter(|v| v.bypass_filters).collect();
+    let refused = Refused::of(&violations);
     if let Some(kept) = kept(&draft, output, &answers) {
         session.write_stdout(&format!(
             "{kept} Fix what is listed here, then write the baseline again:\n"
         ));
-        list(session, &refused, true);
+        list(session, &refused.rules, true);
+        refused.say_waivers(session);
         return Ok(1);
     }
     let delta = draft.write()?;
@@ -779,11 +843,70 @@ pub fn baseline_found_as(
         "{}\nWritten to: {output}\n",
         format_baseline_delta(&delta)
     ));
-    if !refused.is_empty() {
-        session.write_stdout(&format!("\n{} finding(s) could NOT be baselined — each reports a rule whose verdict cannot be checked, so accepting it would hide the gap. Fix these:\n", refused.len()));
-        list(session, &refused, false);
+    if !refused.rules.is_empty() {
+        session.write_stdout(&format!("\n{} finding(s) could NOT be baselined — each reports a rule whose verdict cannot be checked, so accepting it would hide the gap. Fix these:\n", refused.rules.len()));
+        list(session, &refused.rules, false);
     }
+    refused.say_waivers(session);
     Ok(i32::from(!refused.is_empty()))
+}
+
+/// What a run found that no baseline accepts, by what there is to mend.
+struct Refused<'v> {
+    /// Each reports a rule whose verdict cannot be checked.
+    rules: Vec<&'v Violation>,
+    /// Waiver comments that waive nothing (ADR-028).
+    waivers: Vec<&'v Violation>,
+    /// Entries of `.excluding()` that exclude nothing (ADR-028 clause 6).
+    exclusions: Vec<&'v Violation>,
+}
+
+impl<'v> Refused<'v> {
+    fn of(violations: &'v [Violation]) -> Self {
+        let own = violations.iter().filter(|v| v.bypass_filters);
+        let (waivers, own): (Vec<&Violation>, Vec<&Violation>) =
+            own.partition(|v| crate::filters::stale_waiver_of(v).is_some());
+        let (exclusions, rules) = own
+            .into_iter()
+            .partition(|v| crate::filters::unused_exclusion_of(v).is_some());
+        Self {
+            rules,
+            waivers,
+            exclusions,
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.rules.is_empty() && self.waivers.is_empty() && self.exclusions.is_empty()
+    }
+
+    /// The waivers and the entries, each kind apart, for nothing is wrong with the rule's verdict: the remedy is an edit at the
+    /// comment or in the rule file, at the entry the message names, so each has its place and what to do, and no two are the
+    /// same row.
+    fn say_waivers(&self, session: &mut Session) {
+        if !self.waivers.is_empty() {
+            session.write_stdout(&format!("\n{} waiver comment(s) could NOT be baselined — each waives nothing, so it excuses the next violation written there. Fix these:\n", self.waivers.len()));
+        }
+        for v in &self.waivers {
+            let fix = v.suggestion.as_deref().unwrap_or_default();
+            let (file, line, rule) = (&v.file, v.line, &v.rule);
+            session.write_stdout(&format!(
+                "  - {file}:{line}: {rule}: {}\n    Fix: {fix}\n",
+                v.message
+            ));
+        }
+        if !self.exclusions.is_empty() {
+            session.write_stdout(&format!("\n{} exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n", self.exclusions.len()));
+        }
+        for v in &self.exclusions {
+            let fix = v.suggestion.as_deref().unwrap_or_default();
+            let named = v.rule_id.as_deref().unwrap_or(&v.rule);
+            session.write_stdout(&format!(
+                "  - {}: {named}: {}\n    Fix: {fix}\n",
+                v.file, v.message
+            ));
+        }
+    }
 }
 
 /// What the rules of a `baseline` run answered.
@@ -798,9 +921,10 @@ struct Answers {
     not_all: bool,
 }
 
-/// Whether what a rule threw is what it found, and not only why it could not be judged.
+/// Whether what a rule threw is what it found, and not only why it could not be judged: a waiver or an entry left over is found by
+/// a rule that judged.
 fn judged(thrown: &[Violation]) -> bool {
-    thrown.iter().any(|v| !v.bypass_filters)
+    thrown.iter().any(|v| !crate::filters::did_not_judge(v))
 }
 
 impl Answers {
@@ -908,6 +1032,8 @@ pub fn run_fix_found(
             }
         }
     }
+    // A waiver that a rule of the run spent is in use here as at the end of `check` (ADR-028): nothing remains of it.
+    let accepted = crate::filters::without_waivers_in_use_beside(session, accepted, &refused);
     let blocked: Vec<Violation> = refused.into_iter().chain(no_rules).collect();
     if !blocked.is_empty() {
         session.write_stderr(&format!("{tool} check --fix: {} finding(s) report a rule whose verdict cannot be checked, so the fixes computed from it are not applied. Fix these first:\n", blocked.len()));
@@ -1030,6 +1156,233 @@ mod tests {
         check.rule_file(&mut session, "rules.ts", vec![receipt]);
         let code = check.finish(&mut session, 5);
         (code, session.stdout.clone(), session.stderr.clone())
+    }
+
+    /// What a rule of the id `r` says of a waiver of `r` it did not spend, at line 3 of `/r/shared.ts` (ADR-028).
+    fn stale() -> Violation {
+        let comment = crate::exclusion_comments::ExclusionComment {
+            rule_id: "r".into(),
+            reason: "the other half's".into(),
+            file: "/r/shared.ts".into(),
+            line: 3,
+            is_block: false,
+            end_line: None,
+        };
+        crate::filters::stale_waiver_violation(
+            (&comment, &[]),
+            "/r/shared.ts",
+            true,
+            &crate::filters::RuleContext::default(),
+        )
+    }
+
+    /// Another rule of the run, of that id too, spent it.
+    fn spend(session: &mut Session) {
+        session.record_comment_suppression("r", "/r/shared.ts");
+        session.spent_by(vec![("r".into(), 3)]);
+    }
+
+    /// ADR-028, a waiver that a rule of the same id uses: two rules of a run share the id `r`, and one comment of `r`
+    /// waived a finding of the second (`spent`: before the run read either receipt, as a host hands them over, or
+    /// between the two, where the first rule was judged when nothing had been waived yet) while the first found nothing
+    /// under it. The run's end knows both, and folds the first rule's finding: the comment is in use, and no rule is
+    /// counted as failing. Where no rule spent it, it is one error of the run, said once though both rules say it, and
+    /// both rules fail.
+    #[test]
+    fn a_run_folds_a_waiver_that_another_rule_of_its_id_spent() {
+        let run = |spent: Option<usize>, second: Vec<Violation>| {
+            let mut session = Session::new("/r");
+            let mut check = Check::unfiltered("eess-ts", OutputFormat::Terminal);
+            for (at, found) in [vec![stale()], second].into_iter().enumerate() {
+                if spent == Some(at) {
+                    spend(&mut session);
+                }
+                let receipt = CollectResult::new(found, Evidence::examined(1));
+                check.rule_file(&mut session, "rules.ts", vec![receipt]);
+            }
+            if spent == Some(2) {
+                spend(&mut session);
+            }
+            (check.finish(&mut session, 5), session.stderr.clone())
+        };
+        for spent in [0, 1] {
+            let (code, said) = run(Some(spent), Vec::new());
+            assert_eq!(code, 0, "{said}");
+            assert!(
+                !said.contains("This waiver waives nothing")
+                    && said.contains("2 rules across 2 files · 0 failing"),
+                "{said}"
+            );
+        }
+        // Beside a rule that does fail, the folded one is not counted with it.
+        for spent in [0, 1] {
+            let (code, said) = run(Some(spent), vec![v("/r/a.ts")]);
+            assert_eq!(code, 1, "{said}");
+            assert!(said.contains("1 of 2 rules failing"), "{said}");
+        }
+        // Nor where both say it, and it is spent after them.
+        let (code, said) = run(Some(2), vec![stale(), v("/r/a.ts")]);
+        assert_eq!(code, 1, "{said}");
+        assert!(said.contains("1 of 2 rules failing"), "{said}");
+        // Said by both, in one sentence or in two of their own, it is one error, and both rules fail.
+        for sentence in [stale().rule, "another sentence".to_string()] {
+            let second = Violation {
+                rule: sentence,
+                ..stale()
+            };
+            let (code, said) = run(None, vec![second]);
+            assert_eq!(code, 1, "{said}");
+            assert_eq!(
+                said.matches("This waiver waives nothing").count(),
+                1,
+                "{said}"
+            );
+            assert!(said.contains("2 of 2 rules failing"), "{said}");
+        }
+        // Spent by a comment on another line, or of another id, it is not in use.
+        let mut session = Session::new("/r");
+        session.record_comment_suppression("r", "/r/shared.ts");
+        session.spent_by(vec![("r".into(), 4), ("other".into(), 3)]);
+        assert_eq!(
+            crate::filters::without_waivers_in_use(&session, vec![stale()]).len(),
+            1
+        );
+    }
+
+    /// What a rule of the id `r` says of the entry `'gone'` of its list, which matched nothing (ADR-028 clause 6).
+    fn unused() -> Violation {
+        let ctx = crate::filters::RuleContext {
+            id: Some("r".into()),
+            exclusions: vec![crate::filters::Exclusion::Text("gone".into())],
+            ..Default::default()
+        };
+        crate::filters::unused_exclusion_violation(&ctx, None, None, 0)
+    }
+
+    /// The same of an entry of `.excluding()` that another rule of its id uses, at the end of `check`, `baseline` and
+    /// `check --fix`: in use, said by none of them, and its rule is not counted as failing. One that none uses is said by each,
+    /// by the rule file and the entry; `baseline` lists it apart with what to do.
+    #[test]
+    fn a_run_folds_an_entry_of_a_list_that_another_rule_of_its_id_used() {
+        let receipt = || CollectResult::new(vec![unused()], Evidence::examined(1));
+        let loaded = || {
+            let builders = vec![Ok(receipt()), Ok(receipt())];
+            vec![("rules.ts".to_string(), RuleFile::Loaded(builders))]
+        };
+        let dir = std::env::temp_dir().join(format!("eess-unused-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let known = dir.join("known.json").to_string_lossy().into_owned();
+        for used in [true, false] {
+            let session = || {
+                let mut session = Session::new("/r");
+                if used {
+                    session.exclusion_used("r", "'gone'");
+                }
+                session
+            };
+            // Used after the three are counted, as by a later rule: before, their own rule file's fold would take them.
+            let mut ran = Session::new("/r");
+            let mut check = Check::unfiltered("eess-ts", OutputFormat::Terminal);
+            // Said by three rules, two of them in one sentence, beside a rule that fails, so that the line counts the failing.
+            let failing = CollectResult::new(vec![v("/r/a.ts")], Evidence::examined(1));
+            let mut another = unused();
+            another.rule = "another sentence".to_string();
+            let another = CollectResult::new(vec![another], Evidence::examined(1));
+            let rules = vec![receipt(), receipt(), another, failing];
+            check.rule_file(&mut ran, "rules.ts", rules);
+            if used {
+                ran.exclusion_used("r", "'gone'");
+            }
+            let code = check.finish(&mut ran, 5);
+            let said = &ran.stderr;
+            assert_eq!(code, 1, "{said}");
+            let failing = if used {
+                "1 of 4 rules failing"
+            } else {
+                "4 of 4 rules failing"
+            };
+            assert!(said.contains(failing), "{said}");
+            assert_eq!(said.contains("rules.ts:1"), !used, "{said}");
+
+            let mut ran = session();
+            let code = baseline_found(&mut ran, "eess-ts", loaded(), &known).unwrap();
+            let said = &ran.stdout;
+            assert_eq!(code, i32::from(!used), "{said}");
+            let row = "\n1 exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n  - rules.ts: r: This exclusion excludes nothing: 'gone' matches";
+            assert_eq!(said.contains(row), !used, "{said}");
+            assert_eq!(
+                said.contains("\n    Fix: First see whether what the entry is for"),
+                !used,
+                "{said}"
+            );
+            assert!(!said.contains("whose verdict cannot be checked"), "{said}");
+
+            let mut ran = session();
+            let remain = run_fix_found(&mut ran, "eess-ts", loaded(), false, &dir).unwrap();
+            assert_eq!(remain, usize::from(!used), "{}", ran.stdout);
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// eess-mermaid's run, which reports each rule as it comes, holds what a rule says of its list for the end: an entry that a
+    /// later rule of its id used is said by none, and its rule does not fail; one that none used is said then, once for a rule
+    /// file, and fails each rule that says it, one that failed already not again; and none is said of an id of which a rule
+    /// did not judge, or beside a rule file that gave no rules.
+    #[test]
+    fn a_reporting_run_says_an_entry_of_a_list_at_its_end() {
+        let receipt = |found| CollectResult::new(found, Evidence::examined(1));
+        let ran = |rules: Vec<Vec<Violation>>, used: bool, unloaded: bool| {
+            let mut session = Session::new("/r");
+            let mut run = Reporting::default();
+            for found in rules {
+                run.rule(
+                    &mut session,
+                    "rules.ts",
+                    receipt(found),
+                    OutputFormat::Terminal,
+                    None,
+                );
+            }
+            assert!(
+                !session.stderr.contains("excludes nothing"),
+                "{}",
+                session.stderr
+            );
+            if used {
+                session.exclusion_used("r", "'gone'");
+            }
+            if unloaded {
+                run.file_finding(&mut session, v("b.ts"), OutputFormat::Terminal, None);
+            }
+            run.end(&mut session, OutputFormat::Terminal);
+            let said = session
+                .stderr
+                .matches("This exclusion excludes nothing: ")
+                .count();
+            (run.failures, said)
+        };
+        assert_eq!(ran(vec![vec![unused()]], true, false), (0, 0));
+        assert_eq!(ran(vec![vec![unused()]], false, false), (1, 1));
+        // Said once, in the sentence of the first, and both rules fail.
+        let mut another = unused();
+        another.rule = "another sentence".to_string();
+        for second in [unused(), another] {
+            assert_eq!(
+                ran(vec![vec![unused()], vec![second]], false, false),
+                (2, 1)
+            );
+        }
+        assert_eq!(ran(vec![vec![v("/a.ts"), unused()]], false, false), (1, 1));
+        assert_eq!(ran(vec![vec![unused()]], false, true), (0, 0));
+        let did_not_judge = Violation {
+            rule_id: Some("r".into()),
+            bypass_filters: true,
+            ..v("rules.ts")
+        };
+        assert_eq!(
+            ran(vec![vec![unused()], vec![did_not_judge]], false, false),
+            (1, 0)
+        );
     }
 
     fn summary(stdout: &str) -> serde_json::Value {
@@ -1694,6 +2047,92 @@ mod tests {
         );
     }
 
+    /// The other two commands that end a run fold as `check` does (ADR-028): a waiver that a rule of the run spent is
+    /// not among what could not be baselined, nor among what `--fix` leaves; one that no rule spent is, once.
+    #[test]
+    fn a_baseline_and_a_fix_fold_a_waiver_that_another_rule_of_its_id_spent() {
+        let dir = own_dir("stale-folded");
+        let found = |receipts: usize| {
+            let receipt = || CollectResult::new(vec![stale()], Evidence::examined(1));
+            let builders = (0..receipts).map(|_| Ok(receipt())).collect();
+            vec![("rules.ts".to_string(), RuleFile::Loaded(builders))]
+        };
+        let ended = |spent: bool, fix: bool| {
+            let mut session = Session::new(dir.to_string_lossy().as_ref());
+            if spent {
+                spend(&mut session);
+            }
+            let code = if fix {
+                run_fix_found(&mut session, "eess-ts", found(2), false, &dir).unwrap()
+            } else {
+                let code =
+                    run_baseline_found(&mut session, "eess-ts", found(2), "folded-baseline.json");
+                usize::try_from(code).unwrap()
+            };
+            (
+                code,
+                session.stdout.matches("This waiver waives nothing").count(),
+                session.stdout,
+            )
+        };
+        for fix in [false, true] {
+            let (code, times, out) = ended(true, fix);
+            assert_eq!((code, times), (0, 0), "{out}");
+            let (code, times, out) = ended(false, fix);
+            assert_eq!((code, times), (1, 1), "{out}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `baseline` lists a waiver that waives nothing by its line, and says what to do about it, for its remedy is an edit at
+    /// the comment: two in one file are two rows. `check --fix` lists none of an id whose other rule's file did not load.
+    #[test]
+    fn a_baseline_lists_each_waiver_by_its_line_and_a_fix_none_beside_a_file_that_did_not_load() {
+        let dir = own_dir("stale-listed");
+        let loaded = || {
+            let other_line = Violation { line: 9, ..stale() };
+            let receipt = CollectResult::new(vec![stale(), other_line], Evidence::examined(1));
+            ("rules.ts".to_string(), RuleFile::Loaded(vec![Ok(receipt)]))
+        };
+        let mut session = Session::new(dir.to_string_lossy().as_ref());
+        run_baseline_found(&mut session, "eess-ts", vec![loaded()], "listed.json");
+        let out = session.stdout;
+        for line in [3, 9] {
+            let row = format!("  - /r/shared.ts:{line}: r: This waiver waives nothing: ");
+            assert_eq!(out.matches(&row).count(), 1, "{out}");
+        }
+        assert_eq!(
+            out.matches("\n    Fix: Remove the comment").count(),
+            2,
+            "{out}"
+        );
+        // Not among the rules whose verdict cannot be checked: these judged.
+        assert!(
+            out.contains("\n2 waiver comment(s) could NOT be baselined")
+                && !out.contains("cannot be checked"),
+            "{out}"
+        );
+        let failed = said("eess-ts", &Session::new("/r")).failure(
+            &crate::rule_file::Met::at_first_line("/r/other.ts", 2.0),
+            &crate::rule_file::Thrown::Error {
+                message: "no registry".into(),
+            },
+        );
+        let files = vec![
+            loaded(),
+            ("/r/other.ts".to_string(), RuleFile::Failed(vec![failed])),
+        ];
+        let mut session = Session::new(dir.to_string_lossy().as_ref());
+        let code = run_fix_found(&mut session, "eess-ts", files, false, &dir).unwrap();
+        assert_eq!(code, 1);
+        assert!(
+            !session.stdout.contains("waives nothing"),
+            "{}",
+            session.stdout
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// Bug 1163: a run that could not judge every rule leaves a baseline that would lose entries as it is,
     /// and makes none where it judged nothing. It said "1 → 0 entries", and the accepted finding was gone.
     #[test]
@@ -1769,6 +2208,56 @@ mod tests {
         assert!(said.contains("did not find 1 of what it accepts"), "{said}");
         let (code, said, count) = run(vec![judged(Vec::new())]);
         assert_eq!((code, count), (0, Some(0)), "{said}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Where bug 1163 and ADR-028 meet: a rule that threw for a waiver or an entry alone was judged, so what it no longer finds
+    /// is let go; and where the baseline is left as it was, both are listed apart from the rules that could not be judged.
+    #[test]
+    fn a_waiver_left_over_is_no_reason_to_leave_the_baseline_and_is_listed_where_it_is_left() {
+        let dir = own_dir("baseline-waivers");
+        let mut accepted = v("/r/a.ts");
+        accepted.element = "accepted".to_string();
+        let run = |builders: Vec<Result<CollectResult, Vec<Violation>>>| {
+            let mut session = Session::new(dir.to_string_lossy().as_ref());
+            let files = vec![("rules.ts".to_string(), RuleFile::Loaded(builders))];
+            let code = run_baseline_found(&mut session, "eess-ts", files, "b.json");
+            (code, session.stdout)
+        };
+        let judged = |found: Vec<Violation>| Ok(CollectResult::new(found, Evidence::examined(1)));
+        let listed = |out: &str| {
+            let at = |of: &str| out.find(of);
+            (
+                at("\n1 waiver comment(s) could NOT"),
+                at("\n1 exclusion(s) could NOT"),
+            )
+        };
+        for thrown in [stale(), unused()] {
+            assert_eq!(run(vec![judged(vec![accepted.clone()])]).0, 0);
+            let (code, out) = run(vec![Err(vec![thrown])]);
+            assert_eq!(code, 1, "{out}");
+            assert!(out.contains("1 → 0 entries"), "{out}");
+            assert!(!out.contains("NOT written"), "{out}");
+            assert!(listed(&out) != (None, None), "{out}");
+        }
+
+        assert_eq!(run(vec![judged(vec![accepted])]).0, 0);
+        let refusal = Violation {
+            message: "not judged".to_string(),
+            suggestion: Some("mend a.ts".to_string()),
+            bypass_filters: true,
+            ..Violation::default()
+        };
+        let (code, out) = run(vec![judged(vec![stale(), unused()]), Err(vec![refusal])]);
+        assert_eq!(code, 1, "{out}");
+        assert!(out.starts_with("Baseline NOT written: b.json"), "{out}");
+        let (waiver, entry) = listed(&out);
+        let refused = out.find("not judged\n    Fix: mend a.ts\n");
+        assert!(
+            refused.is_some() && refused < waiver && waiver < entry,
+            "{out}"
+        );
+        assert_eq!(out.matches("nothing: ").count(), 2, "{out}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -2008,22 +2497,37 @@ mod tests {
         );
     }
 
+    /// What the rule of an id hands over that looked at so many of nine diagram classes.
+    fn looked_at(id: &str, examined: usize, found: Vec<Violation>) -> CollectResult {
+        let of = ("r", Some(id));
+        let looked = crate::notes::Looked::at_part(of, examined, Some(9), "diagram classes");
+        CollectResult::new(found, Evidence::looked(looked))
+    }
+
+    /// The entry of such a rule in a report in JSON.
+    fn looked_entry(id: &str, examined: usize) -> serde_json::Value {
+        serde_json::json!({ "rule": "r", "ruleId": id, "examined": examined, "of": 9, "unit": "diagram classes" })
+    }
+
+    /// The entries of the rules in each report that a run wrote in JSON.
+    fn reported_rules(stdout: &str) -> Vec<serde_json::Value> {
+        serde_json::Deserializer::from_str(stdout)
+            .into_iter::<serde_json::Value>()
+            .map(|document| document.unwrap()["rules"].clone())
+            .collect()
+    }
+
     /// eess-mermaid's command reports each rule as it comes, so a report in JSON holds its own rule's entry alone, and the lines
     /// for a person are of all of them, at the end. The replay of a recorded run says none of it, and a watched run's next says
     /// its own.
     #[test]
     fn a_reporting_run_says_what_each_rule_looked_at_at_its_end() {
-        use crate::notes::Looked;
-        let of = |id: &str, examined, found: Vec<Violation>| {
-            let looked = Looked::at_part(("r", Some(id)), examined, Some(9), "diagram classes");
-            CollectResult::new(found, Evidence::looked(looked))
-        };
         let run = |mut run: Reporting, format| {
             let mut session = Session::new("/r");
             for receipt in [
-                of("a", 2, vec![v("/a.mmd")]),
+                looked_at("a", 2, vec![v("/a.mmd")]),
                 CollectResult::new(Vec::new(), Evidence::examined(1)),
-                of("b", 9, vec![v("/b.mmd")]),
+                looked_at("b", 9, vec![v("/b.mmd")]),
             ] {
                 run.rule(&mut session, "rules.ts", receipt, format, None);
             }
@@ -2041,15 +2545,37 @@ mod tests {
         assert_eq!(end.stdout, LINES);
         let (session, end) = run(Reporting::of_command(), OutputFormat::Json);
         assert_eq!((end.stdout.as_str(), end.stderr.as_str()), ("", ""));
-        let documents = serde_json::Deserializer::from_str(&session.stdout);
-        let entries: Vec<serde_json::Value> = documents
-            .into_iter::<serde_json::Value>()
-            .map(|document| document.unwrap()["rules"].clone())
-            .collect();
-        let entry = |id: &str, examined: u32| serde_json::json!([{ "rule": "r", "ruleId": id, "examined": examined, "of": 9, "unit": "diagram classes" }]);
-        assert_eq!(entries, [entry("a", 2), entry("b", 9)]);
+        let expected = [("a", 2), ("b", 9)].map(|(id, n)| serde_json::json!([looked_entry(id, n)]));
+        assert_eq!(reported_rules(&session.stdout), expected);
         let (_, end) = run(Reporting::default(), OutputFormat::Terminal);
         assert_eq!(end.stderr, "");
+    }
+
+    /// What waits for the end of such a run is of several rules, and its report in JSON holds the entry of each that it tells of,
+    /// in their order: not that of a rule that passed, or of one that has been reported.
+    #[test]
+    fn what_a_reporting_run_says_at_its_end_holds_the_entries_of_its_rules() {
+        let left_over = |id: &str| Violation {
+            rule_id: Some(id.into()),
+            ..unused()
+        };
+        let mut session = Session::new("/r");
+        let mut run = Reporting::of_command();
+        for receipt in [
+            looked_at("a", 2, vec![left_over("a")]),
+            looked_at("b", 3, Vec::new()),
+            looked_at("c", 4, vec![left_over("c"), v("/c.mmd")]),
+            looked_at("d", 5, vec![left_over("d")]),
+        ] {
+            run.rule(&mut session, "rules.ts", receipt, OutputFormat::Json, None);
+        }
+        run.end(&mut session, OutputFormat::Json);
+        assert_eq!((run.count(), session.notes().len()), (3, 0));
+        let at_the_end = serde_json::json!([looked_entry("a", 2), looked_entry("d", 5)]);
+        assert_eq!(
+            reported_rules(&session.stdout),
+            [serde_json::json!([looked_entry("c", 4)]), at_the_end]
+        );
     }
 
     /// `check --fix` over overlapping fixes, against stock's recorded answer: the host case

@@ -3,7 +3,7 @@
 //! subjects its selection keeps ([`Selection`]), then each of its conditions over them. The
 //! kernel's filters run on the findings afterwards ([`super::filtered`]).
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use serde_json::Value;
 
@@ -89,14 +89,14 @@ pub(super) fn judge(
     }
     let mut found = if rule.whole.is_some() {
         let judged = crate::eval_rest::judge_whole(&context, rule);
-        let (mut found, examined) = (judged.found, judged.examined);
+        let mut found = judged.found;
+        let nothing = judged.examined.count == 0;
+        let declared_empty = nothing && super::missing::compares_nothing(rule);
         counted.set(Counted {
-            examined: Some(examined),
-            declared_empty: examined == 0 && super::missing::compares_nothing(rule),
             words: judged.words,
-            ..Counted::default()
+            ..Counted::of(judged.examined, declared_empty)
         });
-        if examined == 0 {
+        if nothing {
             found.extend(super::unpaired::of(rule, &context, &found));
         }
         found
@@ -181,18 +181,44 @@ fn judge_cross(
     if !keys.is_empty() {
         return keys;
     }
-    let mut subjects = |selection: &Rule| subjects_of(selection, project, context);
+    let mut files = BTreeSet::new();
+    let mut subjects = |selection: &Rule| {
+        let of_side = subjects_of(selection, project, context);
+        files.extend(of_side.iter().map(|s| s.file.clone()));
+        of_side
+    };
     let (found, sides) = crate::cross_project::judge(rule, cross, &mut subjects);
     let examined = sides.iter().sum();
     let declares_empty = cross
         .sides
         .iter()
         .all(|(side, _)| cross.expect_empty.contains(side));
+    let units = super::Units {
+        count: examined,
+        files: Some(files),
+    };
     counted.set(Counted {
         sides,
-        ..Counted::of(examined, examined == 0 && declares_empty)
+        ..Counted::of(units, examined == 0 && declares_empty)
     });
     found
+}
+
+/// What a detector examined, set on `counted`; how many units that is.
+fn counted_in(rule: &Rule, counted: &Cell<Counted>, examined: super::Units) -> usize {
+    let count = examined.count;
+    counted.set(Counted::of(examined, count == 0 && rule.expect_empty));
+    count
+}
+
+/// What is said of a detector that examined nothing: no `units`, by what narrowed them.
+fn examined_none(rule: &Rule, context: &Context, units: &str, narrowing: &str) -> String {
+    let loaded = context.project.files.len();
+    format!(
+        "This rule examined 0 {units} (the project loaded {loaded} file{}), so it enforces nothing as written today. {narrowing} Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with {} — a declaration is an assertion, not a silencer: it fails the day something does match. {UNSUPPRESSABLE} If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+        if loaded == 1 { "" } else { "s" },
+        rule.declaration.as_deref().unwrap_or(".expectEmpty()")
+    )
 }
 
 /// `smells.duplicateBodies()` over a project that loaded files.
@@ -209,15 +235,10 @@ fn judge_duplicates(
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (found, examined) =
         crate::smells::detect_duplicates(context, rule, duplicates).unwrap_or_default();
-    counted.set(Counted::of(examined, examined == 0 && rule.expect_empty));
+    let examined = counted_in(rule, counted, examined);
     if found.is_empty() && examined == 0 && !rule.expect_empty {
-        let loaded = context.project.files.len();
-        let message = format!(
-            "This rule examined 0 function bodies (the project loaded {loaded} file{}), so it enforces nothing as written today. {} Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with {} — a declaration is an assertion, not a silencer: it fails the day something does match. {UNSUPPRESSABLE} If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
-            if loaded == 1 { "" } else { "s" },
-            crate::smells::duplicates_narrowing(duplicates),
-            rule.declaration.as_deref().unwrap_or(".expectEmpty()")
-        );
+        let narrowing = crate::smells::duplicates_narrowing(duplicates);
+        let message = examined_none(rule, context, "function bodies", &narrowing);
         let name = rule_name(rule);
         return vec![Finding::about_rule(
             rule,
@@ -272,15 +293,10 @@ fn judge_siblings(
     }
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (mut found, examined) = crate::smells::detect(context, rule, siblings).unwrap_or_default();
-    counted.set(Counted::of(examined, examined == 0 && rule.expect_empty));
+    let examined = counted_in(rule, counted, examined);
     if found.is_empty() && examined == 0 && !rule.expect_empty {
-        let loaded = context.project.files.len();
-        let message = format!(
-            "This rule examined 0 sibling files (the project loaded {loaded} file{}), so it enforces nothing as written today. {} Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with {} — a declaration is an assertion, not a silencer: it fails the day something does match. {UNSUPPRESSABLE} If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
-            if loaded == 1 { "" } else { "s" },
-            crate::smells::narrowing(siblings),
-            rule.declaration.as_deref().unwrap_or(".expectEmpty()")
-        );
+        let narrowing = crate::smells::narrowing(siblings);
+        let message = examined_none(rule, context, "sibling files", &narrowing);
         return Some(vec![about_the_rule(message, None)]);
     }
     // `detect()`'s inert finding, where `inertEmitEnabled()` says to emit it: none today but
@@ -741,6 +757,17 @@ impl Selection<'_> {
             self.selected.iter().map(|(_, picks)| picks.len()).sum()
         }
     }
+
+    /// The files that hold a subject the selection keeps, some more than once.
+    fn files(&self) -> impl Iterator<Item = &File> {
+        let of_selected = self.selected.iter().filter(|(_, picks)| !picks.is_empty());
+        let of_calls = self.calls.iter().filter(|(_, calls)| !calls.is_empty());
+        let picked = of_selected.map(|(file, _)| *file);
+        let called = of_calls.map(|(file, _)| *file);
+        picked
+            .chain(called)
+            .chain(self.elements.iter().map(|e| e.file))
+    }
 }
 
 /// What is said of a rule's own globs before anything is selected, the first of these that finds
@@ -859,7 +886,7 @@ fn judge_selected(
     // A rule with nothing to judge cannot fail, and says so instead of passing.
     let examined = selection.examined();
     counted.set(Counted::of(
-        examined,
+        super::Units::of(examined, selection.files()),
         examined == 0 && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
     ));
     if examined == 0 {

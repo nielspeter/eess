@@ -140,12 +140,12 @@ def test_a_rule_about_nothing_fails(folder: pathlib.Path) -> None:
 
 def test_an_exclusion_leaves_the_others(folder: pathlib.Path) -> None:
     rule = scenarios(features(roots=["specs/**"])).should().have_unique_titles().rule(id="specs/titles")
-    for one in ("specs/jobs.feature:5 › Retry", pattern(r"^SPECS/JOBS\.FEATURE:5", "i"), silent("specs/jobs.feature:5 › Retry")):
+    for one in ("specs/jobs.feature:5 › Retry", pattern(r"^SPECS/JOBS\.FEATURE:5", "i"), silent("specs/jobs.feature:5 › Retry", "only one of the sets has it")):
         (left,) = rule.excluding(one).violations()
         assert left.line == 8
     with pytest.raises(ArchRuleError, match="suppressed every one of them"):
         rule.excluding(pattern(".")).check()
-    with pytest.raises(ArchRuleError, match=r"(?s)Unused exclusion 'gone' in rule 'specs/titles'.*\[2 of 2\]"):
+    with pytest.raises(ArchRuleError, match=r"(?s)\[3 of 3\].*This exclusion excludes nothing: \"gone\" matches no finding of 'specs/titles'"):
         rule.excluding("gone").check()
 
 
@@ -214,8 +214,8 @@ def test_a_file_is_named_as_typescript_names_it(cwd: str | None, file: str, fold
     with pytest.raises(ArchRuleError, match=r"\n  \.\./specs/jobs\.feature:5 — "):
         rule.check()
     if not file.startswith("/"):
-        with pytest.warns(ArchWarning, match=re.escape(f"Unused exclusion '{file}'")):
-            assert len(rule.excluding(file).violations()) == 2
+        *left, unused = rule.excluding(file).violations()
+        assert len(left) == 2 and unused.message.startswith(f'This exclusion excludes nothing: "{file}"')
 
 
 def test_a_rule_is_judged_in_the_folder_it_was_asked_in(folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -364,7 +364,7 @@ def test_what_it_says_is_in_pythons_words(folder: pathlib.Path) -> None:
 def test_a_plan_is_as_every_host_writes_it(folder: pathlib.Path) -> None:
     schema = jsonschema.Draft202012Validator({"$ref": "#/$defs/plan-with-no-null", "$defs": SCHEMA["$defs"]})
     here = features(roots=["**/*.feature"], cwd=str(REPO / "packages/gherkin/tests/fixtures"))
-    rule = scenarios(here).that().have_tag("slow").should().have_unique_titles().rule(id="a").excluding("x", silent("y"))
+    rule = scenarios(here).that().have_tag("slow").should().have_unique_titles().rule(id="a").excluding("x", silent("y", "why"))
     schema.validate(rule.plan())
     [head, *steps] = rule.plan()["chain"]
     assert head["from"] == "@nielspeter/eess-gherkin" and all("from" not in step for step in steps)

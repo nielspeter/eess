@@ -204,7 +204,7 @@ Sabotage rows, each red on the test it guards:
   their findings apart, and a test pins that; the id-less case is dropped on purpose, since two
   rules with one description are already indistinguishable in every report.
 - **Recorded from the review:** the "unused exclusion" warning for a refused exclusion
-  ([bug 0487](../../bugs/0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)),
+  ([bug 0487](../../bugs/fixed/0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)),
   and `kind: 'configuration'` on a finding whose fix is in a record
   ([bug 0488](../../bugs/0488-a-finding-about-a-records-content-is-labelled-configuration.md)).
 - **[Bugs 0482](../../bugs/0482-the-havefield-tests-cannot-see-an-extra-finding.md), 0483, 0484**, recorded from [plan 0469](./0469-havefield-a-document-has-a-value.md).

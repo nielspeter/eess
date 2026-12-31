@@ -10,7 +10,7 @@
 //! A function handed the caller's own violations and answering some of them back answers their
 //! places in what it was given (`[<index>…]`), so the host hands back its own objects, as eess's
 //! filters do: `Baseline.filterNew`, `DiffFilter.filterToChanged`, `generateBaseline`'s refused
-//! findings, and `dedupeConfigFindings` (`{"at"}`, with the `message` and `suggestion` of a finding
+//! findings, `withoutWaiversInUse` (what `collectViolations` hands on), and `dedupeConfigFindings` (`{"at"}`, with the `message` and `suggestion` of a finding
 //! it folded others into, which eess writes on a copy).
 //!
 //! A host keeps a `Baseline` as `withBaseline` answered it (`{"known", "root", "accepted"}`) and a
@@ -47,6 +47,11 @@ pub(super) fn called(
         | "portableSubjectOf"
         | "isEmitterFinding"
         | "dedupeConfigFindings" => violations(function, args),
+        // The fold a run's end does (ADR-028 clause 7), for a door that hands several rules' findings on and ends no run.
+        "withoutWaiversInUse" => list(function, arg(args, 0)).map(|given| {
+            let kept = eess_kernel::filters::without_waivers_in_use(session, given.clone());
+            json!(places(&given, &kept))
+        }),
         "globTextFault" | "repoRelativeCorrection" | "viewsFor" => globs(function, args),
         // Asked at the call by a host whose own patterns are not ECMAScript's (ADR-027 clause 4).
         "patternFault" => text(function, args, 0)

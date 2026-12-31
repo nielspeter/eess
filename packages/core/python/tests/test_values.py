@@ -247,8 +247,10 @@ def test_the_kernels_values_are_written_as_its_calls() -> None:
             host(1, "is"), {"chain": [{"name": "not", "from": kernel, "args": [host(2, "has")]}]}]}]},
     ]}]}]
     assert args_of(things().given(define_condition("holds", lambda found, context: []))) == [{"host": 0, "as": "condition", "description": "holds"}]
-    assert args_of(things().excluding("a", pattern("b", "i"), silent("c"))) == [
-        "a", {"regex": "b", "flags": "i"}, {"chain": [{"name": "silent", "from": kernel, "args": ["c"]}]}]
+    assert args_of(things().excluding("a", pattern("b", "i"), silent("c", "why"))) == [
+        "a", {"regex": "b", "flags": "i"}, {"chain": [{"name": "silent", "from": kernel, "args": ["c", "why"]}]}]
+    # With no reason, which its type asks for, the plan has none, and the engine tells its author (ADR-028 clause 6).
+    assert args_of(things().excluding(silent("c"))) == [{"chain": [{"name": "silent", "from": kernel, "args": ["c"]}]}]  # type: ignore[call-arg]
 
 
 # What no plan that a dialect replays has of the kernel's (`scripts/api/not-replayed.json`): each, by the name it has there, as a rule is
@@ -283,8 +285,8 @@ NOT_REPLAYED: dict[str, tuple[Callable[[Things], Chain], dict[str, Any]]] = {
     "TerminalBuilder.expectAllExcluded": (lambda rule: rule.expect_all_excluded(), {"name": "expectAllExcluded", "args": []}),
     "TerminalBuilder.rule docs": (lambda rule: rule.rule(docs="there"), {"name": "rule", "args": [{"docs": "there"}]}),
     "TerminalBuilder.rule imperative": (lambda rule: rule.rule(imperative="Do so."), {"name": "rule", "args": [{"imperative": "Do so."}]}),
-    "silent": (lambda rule: rule.excluding(silent("c")), {"name": "excluding", "args": [
-        {"chain": [{"name": "silent", "from": "@nielspeter/eess", "args": ["c"]}]}]}),
+    "silent": (lambda rule: rule.excluding(silent("c", "why")), {"name": "excluding", "args": [
+        {"chain": [{"name": "silent", "from": "@nielspeter/eess", "args": ["c", "why"]}]}]}),
     "definePredicate": (lambda rule: rule.given(define_predicate("has", bool)), {"name": "given", "args": [
         {"host": 0, "as": "predicate", "description": "has"}]}),
     "defineCondition": (lambda rule: rule.given(define_condition("holds", lambda found, context: [])), {"name": "given", "args": [

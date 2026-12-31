@@ -170,6 +170,10 @@
   {
    "name": "reportViolations",
    "dialect": "kernel"
+  },
+  {
+   "name": "silent",
+   "dialect": "kernel"
   }
  ],
  "unrecorded": [

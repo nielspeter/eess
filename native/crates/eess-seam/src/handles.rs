@@ -560,17 +560,19 @@ mod tests {
         }
     }
 
+    /// The kernel's own operation, in the folder every test has.
+    fn kernel(handles: &Handles, more: Value) -> Value {
+        let mut request = json!({ "version": "eess-plan/1", "dialect": "eess", "cwd": "/" });
+        for (key, value) in more.as_object().into_iter().flatten() {
+            request[key] = value.clone();
+        }
+        judged(&handles.judge(&request.to_string(), None, None))
+    }
+
     /// The handle that ends the rules of a Python run (`eess._engine`): after a fault it reports the
     /// next one, and what the run had counted went with the engine that faulted, as eess says.
     #[test]
     fn a_run_after_a_fault_is_reported_and_counted_anew() {
-        let kernel = |handles: &Handles, more: Value| {
-            let mut request = json!({ "version": "eess-plan/1", "dialect": "eess", "cwd": "/" });
-            for (key, value) in more.as_object().into_iter().flatten() {
-                request[key] = value.clone();
-            }
-            judged(&handles.judge(&request.to_string(), None, None))
-        };
         for handles in both() {
             let waived =
                 json!({ "op": "state", "record": [{ "ruleId": "a/b", "file": "/t/a.md" }] });
@@ -591,6 +593,151 @@ mod tests {
             assert_eq!(ended["result"]["evidence"]["examined"], 1, "{ended}");
             let after = kernel(&handles, json!({ "op": "state", "read": true }));
             assert_eq!(after["suppressions"], json!([]), "{after}");
+        }
+    }
+
+    /// What a rule's comments waived, taken in from a terminal judged apart, tells the run which waivers are in use
+    /// (ADR-028 clause 7): another rule's finding that one of them waives nothing is dropped at the run's end, and stays
+    /// where no waiver is said to have made the suppression. A waiver that is not one is refused.
+    #[test]
+    fn a_waiver_spent_in_a_terminal_apart_is_in_use_at_the_end_of_the_run() {
+        let stale = json!({ "rule": "a/b", "ruleId": "a/b", "element": "a/b@/t/a.ts:1", "file": "/t/a.ts", "line": 1,
+            "message": "This waiver waives nothing: 'a/b' has no finding on the line under it.",
+            "severity": "error", "bypassFilters": true });
+        for (waivers, thrown) in [
+            (json!([["a/b", 1]]), 0),
+            (json!([["a/b", 2]]), 1),
+            (json!([]), 1),
+        ] {
+            for handles in both() {
+                let spent = json!({ "ruleId": "a/b", "file": "/t/a.ts", "waivers": waivers });
+                let counted = kernel(&handles, json!({ "op": "state", "record": [spent] }));
+                // What the run says of a suppression is as it was: the waivers are not in it.
+                assert_eq!(
+                    counted["suppressions"],
+                    json!([{ "ruleId": "a/b", "file": "/t/a.ts" }]),
+                    "{counted}"
+                );
+                let ended = kernel(
+                    &handles,
+                    json!({ "op": "run", "run": "checkAll", "env": {}, "aggregating": false,
+                    "receipt": { "violations": [stale], "evidence": { "examined": 1 } } }),
+                );
+                let left = ended["threw"]["violations"].as_array().map_or(0, Vec::len);
+                assert_eq!(left, thrown, "{waivers}: {ended}");
+                let refused = kernel(
+                    &handles,
+                    json!({ "op": "state", "record": [{ "ruleId": "a/b", "file": "/t/a.ts", "waivers": 1 }] }),
+                );
+                assert_ne!(refused["judged"], true, "{refused}");
+            }
+        }
+    }
+
+    /// The same of an entry of `.excluding()` a rule judged apart used (`excluded`): another rule's finding that it matches
+    /// nothing is dropped at the run's end, the run counts no comment for it, and one that is none is refused.
+    #[test]
+    fn an_exclusion_used_in_a_terminal_apart_is_in_use_at_the_end_of_the_run() {
+        let unused = json!({ "rule": "a/b", "ruleId": "a/b", "element": "'x'", "file": "", "line": 0,
+            "message": "This exclusion excludes nothing: 'x' matches no finding of 'a/b'.", "bypassFilters": true });
+        for (entry, thrown) in [("'x'", 0), ("'y'", 1)] {
+            for handles in both() {
+                let used = json!({ "ruleId": "a/b", "excluded": entry });
+                let counted = kernel(&handles, json!({ "op": "state", "record": [used] }));
+                assert_eq!(counted["suppressions"], json!([]), "{counted}");
+                let ended = kernel(
+                    &handles,
+                    json!({ "op": "run", "run": "checkAll", "env": {}, "aggregating": false,
+                    "receipt": { "violations": [unused], "evidence": { "examined": 1 } } }),
+                );
+                let left = ended["threw"]["violations"].as_array().map_or(0, Vec::len);
+                assert_eq!(left, thrown, "{entry}: {ended}");
+                let none = json!({ "ruleId": "a/b", "excluded": 1 });
+                let refused = kernel(&handles, json!({ "op": "state", "record": [none] }));
+                assert_ne!(refused["judged"], true, "{refused}");
+            }
+        }
+    }
+
+    /// eess-mermaid's run begins one, as every command does: under `check --watch` one process holds many, and an entry of
+    /// `.excluding()` or a comment that a rule of an earlier run used is not in use in the next for that.
+    #[test]
+    fn a_run_of_eess_mermaids_forgets_what_an_earlier_run_used() {
+        let of = |element: &str, file: &str, line: u32, message: &str| {
+            json!({ "rule": "a/b", "ruleId": "a/b", "element": element, "file": file, "line": line,
+                "message": message, "severity": "error", "bypassFilters": true })
+        };
+        let unused = of(
+            "'x'",
+            "",
+            0,
+            "This exclusion excludes nothing: 'x' matches no finding of 'a/b'.",
+        );
+        let stale = of(
+            "a/b@/t/a.mmd:1",
+            "/t/a.mmd",
+            1,
+            "This waiver waives nothing: 'a/b' has no finding on the line under it.",
+        );
+        for handles in both() {
+            let run = |used: &Value| {
+                let ask = |mut more: Value| {
+                    more["op"] = json!("run");
+                    more["run"] = json!("eess-mermaid");
+                    more["format"] = json!("terminal");
+                    kernel(&handles, more)
+                };
+                ask(json!({ "begin": true }));
+                kernel(&handles, json!({ "op": "state", "record": used }));
+                for found in [&unused, &stale] {
+                    let receipt = json!({ "violations": [found], "evidence": { "examined": 1 } });
+                    ask(json!({ "file": "/a.rules.ts", "receipt": receipt }));
+                }
+                ask(json!({ "finish": { "files": 1, "started": 0 } }))["count"].clone()
+            };
+            let used = json!([
+                { "ruleId": "a/b", "excluded": "'x'" },
+                { "ruleId": "a/b", "file": "/t/a.mmd", "waivers": [["a/b", 1]] }
+            ]);
+            assert_eq!(run(&used), 0);
+            assert_eq!(run(&json!([])), 2);
+            assert_eq!(run(&used), 0);
+        }
+    }
+
+    /// ADR-028 clause 7 at the two calls that see several rules' findings and end no run: `collectViolations`' fold keeps, by
+    /// its place, all but a waiver a rule of the run spent, or one of an id of which a rule did not judge; and what
+    /// `dispatchRule` writes of a `'warn'` rule leaves such a waiver to the preset's end, whose finding it keeps.
+    #[test]
+    fn a_door_that_ends_no_run_folds_and_a_warning_rule_leaves_the_waiver_to_the_presets_end() {
+        let stale = |line: u32| {
+            json!({ "rule": "a/b", "ruleId": "a/b", "element": format!("a/b@/t/a.ts:{line}"), "file": "/t/a.ts", "line": line,
+                "message": "This waiver waives nothing: 'a/b' has no finding on the line under it.",
+                "severity": "error", "bypassFilters": true })
+        };
+        let cause = |id: &str| {
+            json!({ "rule": id, "ruleId": id, "element": id, "file": "", "line": 0,
+                "message": "the selector matched nothing", "bypassFilters": true })
+        };
+        for handles in both() {
+            let call = |function: &str, given: Vec<Value>| {
+                let asked = json!({ "op": "call", "function": function, "args": [given] });
+                kernel(&handles, asked)
+            };
+            let kept = |given: Vec<Value>| call("withoutWaiversInUse", given)["value"].clone();
+            assert_eq!(kept(vec![stale(1), cause("other")]), json!([0, 1]));
+            assert_eq!(kept(vec![stale(1), cause("a/b")]), json!([1]));
+            let spent = json!({ "ruleId": "a/b", "file": "/t/a.ts", "waivers": [["a/b", 1]] });
+            kernel(&handles, json!({ "op": "state", "record": [spent] }));
+            assert_eq!(kept(vec![stale(1), stale(4)]), json!([1]));
+            let warned = call("dispatchRule.warn", vec![stale(1), cause("a/b")]);
+            assert_eq!(warned["value"]["kept"], json!([0, 1]), "{warned}");
+            let written = warned["writes"].to_string();
+            assert!(
+                written.contains("the selector matched nothing")
+                    && !written.contains("waives nothing"),
+                "{written}"
+            );
         }
     }
 

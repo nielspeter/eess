@@ -43,6 +43,7 @@ use crate::terms_rule::{
     self, Allowed as TermAllowed, Source as TermSource, TermCond, TermLeaf, TermRule,
     VocabularyOptions,
 };
+use eess_kernel::filters::Silence;
 use eess_kernel::jsre::why_refused;
 use eess_kernel::report::ReportMode;
 use eess_kernel::words::{Language, TYPESCRIPT, Words};
@@ -157,7 +158,8 @@ impl Held {
 pub enum Judgement {
     /// Judged: the receipt, and what the run threw (a preset's `ArchRuleError`: its message).
     Judged {
-        receipt: builder::Receipt,
+        /// Behind a pointer: it is the largest part of an answer.
+        receipt: Box<builder::Receipt>,
         threw: Option<String>,
         /// What the run's filters wrote on stderr and the findings their waivers removed (a preset
         /// judged whole, whose filters run here: finding 4645), for the host to write and record.
@@ -432,7 +434,7 @@ fn judge_plan(
 fn built(entry: &str, r: Result<builder::Receipt, RunError>) -> Judgement {
     match r {
         Ok(receipt) => Judgement::Judged {
-            receipt,
+            receipt: Box::new(receipt),
             threw: None,
             writes: Default::default(),
         },
@@ -767,7 +769,7 @@ pub(crate) fn judge_ledger(
         return match ledger_preset::honesty_at_close_unfinished(docs, &options, words, &texts) {
             Err(r) => refusal(r),
             Ok((r, writes)) => Judgement::Judged {
-                receipt: receipt_of(r),
+                receipt: Box::new(receipt_of(r)),
                 threw: None,
                 writes,
             },
@@ -776,15 +778,15 @@ pub(crate) fn judge_ledger(
     match ledger_preset::honesty_at_close(docs, &options, words, &texts) {
         Err(r) => refusal(r),
         Ok(Answer::Returned(r)) => Judgement::Judged {
-            receipt: receipt_of(r),
+            receipt: Box::new(receipt_of(r)),
             threw: None,
             writes: Default::default(),
         },
         Ok(Answer::Threw(v, message)) => Judgement::Judged {
-            receipt: builder::Receipt {
+            receipt: Box::new(builder::Receipt {
                 found: v.into_iter().map(found_of).collect(),
                 ..builder::Receipt::default()
-            },
+            }),
             threw: Some(threw("ArchRuleError", &message)),
             writes: Default::default(),
         },
@@ -814,7 +816,7 @@ fn judge_adr(
     };
     options.unfinished = unfinished;
     options.words = words.clone();
-    let (answer, stderr) = match adr_rule::adr_enforcement_writing(&held.md, &options, run) {
+    let (answer, writes) = match adr_rule::adr_enforcement_writing(&held.md, &options, run) {
         Err(RunError::Unsupported(why)) => {
             return Judgement::Declined(format!(
                 "{step}: {why}",
@@ -824,15 +826,11 @@ fn judge_adr(
         Err(RunError::Config(m)) => return Judgement::Refused(m),
         Ok(said) => said,
     };
-    let writes = || crate::ledger_findings::Writes {
-        stderr: stderr.clone(),
-        suppressed: Vec::new(),
-    };
     match answer {
         AdrAnswer::Returned(r) => {
             let e = r.evidence.unwrap_or_default();
             Judgement::Judged {
-                receipt: builder::Receipt {
+                receipt: Box::new(builder::Receipt {
                     found: r.violations.into_iter().map(builder::Found::of).collect(),
                     examined: usize_of(e.examined),
                     source_empty: e.source_empty,
@@ -842,19 +840,19 @@ fn judge_adr(
                     looked: (e.looked.iter())
                         .flat_map(|each| each.rules().cloned())
                         .collect(),
-                    rule: None,
-                },
+                    ..builder::Receipt::default()
+                }),
                 threw: None,
-                writes: writes(),
+                writes,
             }
         }
         AdrAnswer::Threw(v, message) => Judgement::Judged {
-            receipt: builder::Receipt {
+            receipt: Box::new(builder::Receipt {
                 found: v.into_iter().map(builder::Found::of).collect(),
                 ..builder::Receipt::default()
-            },
+            }),
             threw: Some(threw("ArchRuleError", &message)),
-            writes: writes(),
+            writes,
         },
     }
 }
@@ -901,7 +899,7 @@ fn written(writes: &crate::ledger_findings::Writes, m: &mut Map<String, Value>) 
                 writes
                     .suppressed
                     .iter()
-                    .map(|s| json!({ "ruleId": s.rule_id, "file": s.file }))
+                    .map(eess_kernel::session::Suppression::relayed_as_stock)
                     .collect(),
             ),
         );
@@ -945,6 +943,13 @@ pub fn answer_json(j: &Judgement) -> Value {
                 receipt.dead_glob.as_ref().map_or(Value::Null, |d| json!(d)),
             );
             m.insert("undecided".into(), json!(receipt.undecided));
+            // The files its rule says hold a waiver of it, for the kernel's terminal the host ends it in (ADR-028 clause
+            // 2): the host has that rule's other members in its own builder.
+            if let Some(Ok(rule)) = &receipt.rule
+                && let Some(files) = rule.get("waiverFiles")
+            {
+                m.insert("waiverFiles".into(), files.clone());
+            }
             if !receipt.looked.is_empty() {
                 m.insert("looked".into(), json!(receipt.looked));
             }
@@ -976,6 +981,25 @@ fn text_or_pattern(v: &Value) -> Option<Result<String, (String, String)>> {
         o.get("regex")?.as_str()?.to_string(),
         o.get("flags")?.as_str()?.to_string(),
     )))
+}
+
+/// One argument of `.excluding(…)`, and what it says of itself in `silent(…)` ([`Silence`]).
+pub(crate) fn excluded(given: &Value) -> Result<(Excluded, Silence), String> {
+    let silent = given["chain"]
+        .as_array()
+        .and_then(|made| match made.as_slice() {
+            [made] if made["name"] == "silent" => Some(&made["args"]),
+            _ => None,
+        });
+    let (entry, silence) = match silent {
+        Some(args) => (&args[0], Silence::stated(args[1].as_str())),
+        None => (given, Silence::Plain),
+    };
+    match text_or_pattern(entry) {
+        Some(Ok(text)) => Ok((Excluded::Text(text), silence)),
+        Some(Err((source, flags))) => Ok((Excluded::Pattern { source, flags }, silence)),
+        None => Err("`.excluding()` with an argument that is neither text nor a pattern".into()),
+    }
 }
 
 /// `LinkResolveOptions` as recorded; `Err` names what this reader does not take.
@@ -1053,15 +1077,7 @@ fn terminal_word(t: &mut builder::Terminal, name: &str, args: &[Value]) -> Resul
             t.rule(meta);
         }
         "excluding" => {
-            let mut patterns = Vec::new();
-            for a in args {
-                patterns.push(match text_or_pattern(a) {
-                    Some(Ok(s)) => Excluded::Text(s),
-                    Some(Err((source, flags))) => Excluded::Pattern { source, flags },
-                    None => return Err("`.excluding()` with an argument that is neither text nor a pattern (silent())".into()),
-                });
-            }
-            t.excluding(patterns);
+            t.excluding(args.iter().map(excluded).collect::<Result<_, _>>()?);
         }
         "expectEmpty" => t.expect_empty = Some(true),
         "expectNonEmpty" => t.expect_empty = Some(false),
@@ -2876,15 +2892,7 @@ pub(crate) fn link_rule_of(chain: &[Value], words: &Words) -> Result<LinkRule, S
             "because" => r.t.because(&one_text()?),
             "rule" => r.t.rule(meta_of(&args)?),
             "excluding" => {
-                let mut patterns = Vec::new();
-                for a in &args {
-                    patterns.push(match text_or_pattern(a) {
-                        Some(Ok(s)) => Excluded::Text(s),
-                        Some(Err((source, flags))) => Excluded::Pattern { source, flags },
-                        None => return Err("`.excluding()` with an argument that is neither text nor a pattern (silent())".into()),
-                    });
-                }
-                r.t.excluding(patterns);
+                r.t.excluding(args.iter().map(excluded).collect::<Result<_, _>>()?);
             }
             "expectEmpty" => r.t.expect_empty = Some(true),
             "expectAllExcluded" => r.t.expect_all_excluded = true,
@@ -2959,6 +2967,39 @@ fn adr_options(v: &Value, finishing: bool) -> Result<AdrOptions, String> {
 mod written_tests {
     use super::*;
 
+    /// An argument of `.excluding(…)` is read as the kernel's own readers read one, `silent(…)` among them (bug 0918): with a
+    /// reason it declares, and with none it does not. What is neither a text nor a pattern is refused.
+    #[test]
+    fn an_exclusion_is_read_with_what_silent_says_of_it() {
+        let silent = |args: Value| json!({ "chain": [{ "name": "silent", "args": args }] });
+        for (given, read) in [
+            (json!("a.md"), Silence::Plain),
+            (json!({ "regex": "^a", "flags": "i" }), Silence::Plain),
+            (
+                silent(json!(["a.md", "the release writes it"])),
+                Silence::Stated,
+            ),
+            (
+                silent(json!([{ "regex": "^a", "flags": "" }, "why"])),
+                Silence::Stated,
+            ),
+            (silent(json!(["a.md"])), Silence::Unstated),
+        ] {
+            assert_eq!(
+                excluded(&given).map(|(_, silence)| silence),
+                Ok(read),
+                "{given}"
+            );
+        }
+        for given in [
+            json!(1),
+            silent(json!([])),
+            json!({ "chain": [{ "name": "loud", "args": ["a"] }] }),
+        ] {
+            assert!(excluded(&given).is_err(), "{given}");
+        }
+    }
+
     /// What a judgement wrote, and what its waivers removed, go to the host beside the receipt; nothing is said of what is not there.
     #[test]
     fn what_a_judgement_wrote_and_waived_is_beside_its_receipt() {
@@ -2975,10 +3016,17 @@ mod written_tests {
             file: "/adr/1.md".into(),
             comment: eess_kernel::exclusion_comments::SLASHES,
             line: 0,
+            waivers: Vec::new(),
         });
         assert_eq!(
             said(&writes),
             json!({ "stderr": ["a notice"], "suppressions": [{ "ruleId": "adr/valid-tiers", "file": "/adr/1.md" }] })
+        );
+        // The waivers that made it go with it: the run knows by them that a comment is in use (ADR-028).
+        writes.suppressed[0].waivers = vec![("adr/valid-tiers".into(), 7)];
+        assert_eq!(
+            said(&writes)["suppressions"],
+            json!([{ "ruleId": "adr/valid-tiers", "file": "/adr/1.md", "waivers": [["adr/valid-tiers", 7]] }])
         );
     }
 }

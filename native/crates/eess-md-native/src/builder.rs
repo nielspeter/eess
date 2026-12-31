@@ -9,12 +9,12 @@
 //! A builder (`link_rule.rs`) owns its predicates and conditions and their texts; this module owns
 //! what is the same for all of them.
 use crate::num::{i64_of, u32_of};
-use std::collections::HashSet;
-use std::sync::Arc;
 
-use eess_kernel::collect_result::Each;
-use eess_kernel::exclusion_comments::parse_exclusion_comments;
-use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::collect_result::{Each, Evidence};
+use eess_kernel::filters::{
+    Exclusion, Flavor, ReadFiles, RuleContext, Sight, Silence, WaiverSource, Waivers,
+    apply_filters_with,
+};
 use eess_kernel::notes::Looked;
 use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
@@ -98,7 +98,7 @@ impl Ctx {
 pub struct Terminal {
     pub reason: Option<String>,
     pub metadata: Option<Meta>,
-    pub exclusions: Vec<Excluded>,
+    pub exclusions: Vec<(Excluded, Silence)>,
     pub expect_empty: Option<bool>,
     /// `.expectAllExcluded()` (eess bug 0233).
     pub expect_all_excluded: bool,
@@ -125,12 +125,16 @@ impl Terminal {
 
     /// The rule as the kernel's filters read it, its sentence among it: what they are run with here,
     /// and what the kernel's `terminal` is asked with (`RuleContext::said`). Every member a rule can
-    /// say; what this reader refuses (`silent()`, `imperative`) never gets here.
+    /// say; what this reader refuses (`imperative`) never gets here.
     fn filtered_by(&self, sentence: &str) -> Result<RuleContext, String> {
-        let exclusions = self.exclusions.iter().map(|x| match x {
-            Excluded::Text(text) => Ok(Exclusion::Text(text.clone())),
-            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags),
+        let exclusions = self.exclusions.iter().map(|(x, silence)| {
+            let entry = match x {
+                Excluded::Text(text) => Exclusion::Text(text.clone()),
+                Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags)?,
+            };
+            Ok((entry, *silence))
         });
+        let exclusions: Vec<_> = exclusions.collect::<Result<_, String>>()?;
         let m = self.metadata.clone().unwrap_or_default();
         Ok(RuleContext {
             words: self.words.clone(),
@@ -140,9 +144,11 @@ impl Terminal {
             because: m.because,
             suggestion: m.suggestion,
             docs: m.docs,
-            exclusions: exclusions.collect::<Result<_, _>>()?,
+            silent: Silence::Stated.places(&exclusions),
+            unstated: Silence::Unstated.places(&exclusions),
+            exclusions: exclusions.into_iter().map(|(entry, _)| entry).collect(),
             expect_all_excluded: self.expect_all_excluded,
-            silent: HashSet::new(),
+            expect_empty: self.expect_empty == Some(true),
         })
     }
     /// `.that()`
@@ -175,7 +181,7 @@ impl Terminal {
         self.metadata = Some(meta);
     }
     /// `.excluding(...patterns)`
-    pub fn excluding(&mut self, patterns: Vec<Excluded>) {
+    pub fn excluding(&mut self, patterns: Vec<(Excluded, Silence)>) {
         self.exclusions.extend(patterns);
     }
     pub fn id(&self) -> Option<&str> {
@@ -357,6 +363,8 @@ pub struct Receipt {
     pub dead_glob: Option<String>,
     /// `undecided`, zero where the receipt has none.
     pub undecided: usize,
+    /// The files of the documents that hold an element the rule examined; `None` where they are not known.
+    pub files: Option<std::collections::BTreeSet<String>>,
     /// How much each of its rules looked at (plan 1285).
     pub looked: Vec<Looked>,
     /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
@@ -364,6 +372,9 @@ pub struct Receipt {
     /// where the receipt is handed over before its filters. `None` where they ran here, and for a
     /// preset, which has no one rule.
     pub rule: Option<Result<Value, String>>,
+    /// The findings its waiver comments removed, where the filters ran here: for a preset, whose rules are ended here and
+    /// whose host is told of what they waived.
+    pub waived: Vec<eess_kernel::session::Suppression>,
 }
 
 /// `SelectorFault`: why an absence rule's selector cannot select anything.
@@ -390,6 +401,7 @@ pub fn evidenced(
         source_empty,
         dead_glob,
         undecided,
+        files,
         looked,
         ..
     } = collected;
@@ -437,24 +449,29 @@ pub fn evidenced(
         declared_empty,
         dead_glob,
         undecided,
+        files,
         looked,
         rule: None,
+        waived: Vec::new(),
     }
 }
 
 /// The waivers of a file a finding names: from the corpus's own text where the file is one of its
 /// documents (or, for a text corpus, one of its files), else from the disk where the corpus is on
-/// disk.
+/// disk. Its project is the corpus: the files that hold a waiver of the rule `id` are its documents.
 pub struct CorpusWaivers<'a> {
-    pub text_of: &'a dyn Fn(&str) -> Option<String>,
+    pub corpus: &'a crate::link_rule::MdCorpus,
+    pub id: Option<&'a str>,
 }
 
 impl WaiverSource for CorpusWaivers<'_> {
     fn waivers(&mut self, file: &str) -> Waivers {
-        match (self.text_of)(file) {
-            Some(text) => Waivers::Read(Arc::new(parse_exclusion_comments(&text, file, None))),
-            None => Waivers::Absent,
-        }
+        Waivers::of_text(self.corpus.text_of_file(file).as_deref(), file)
+    }
+
+    fn read_files(&mut self) -> ReadFiles {
+        let files = |id| self.corpus.waivers().files_of(id);
+        ReadFiles::Named(self.id.map_or_else(Vec::new, files))
     }
 }
 
@@ -468,7 +485,10 @@ pub fn violations(
 ) -> Result<Receipt, String> {
     if t.unfiltered {
         return Ok(Receipt {
-            rule: Some(t.filtered_by(sentence).map(|rule| rule.said())),
+            rule: Some(
+                t.filtered_by(sentence)
+                    .map(|rule| rule.said_with(waivers, evidenced.files.as_ref())),
+            ),
             ..evidenced
         });
     }
@@ -484,7 +504,10 @@ pub fn violations(
         given.push(Some(f.clone()));
     }
     let mut session = Session::new(String::new());
-    let kept = apply_filters(&mut session, tagged, &ctx, waivers, Flavor::KERNEL).kept;
+    // The terminal that ends a rule alone is the kernel's: here a preset's rules are, for its own end.
+    let evidence = Evidence::examined(i64_of(evidenced.examined));
+    let of = (Flavor::KERNEL, &Sight::of(Some(&evidence)));
+    let kept = apply_filters_with(&mut session, tagged, &ctx, waivers, of, None).kept;
     let found = kept
         .into_iter()
         .map(|mut v| {
@@ -510,7 +533,11 @@ pub fn violations(
             }
         })
         .collect();
-    Ok(Receipt { found, ..evidenced })
+    Ok(Receipt {
+        found,
+        waived: session.comment_suppressions().to_vec(),
+        ..evidenced
+    })
 }
 
 /// The receipt as the kernel's `terminal` reads one: the findings in the kernel's own form, each
@@ -527,7 +554,7 @@ pub fn terminal_json(r: &Receipt) -> Value {
             v
         })
         .collect();
-    let evidence = eess_kernel::collect_result::Evidence {
+    let evidence = Evidence {
         examined: i64_of(r.examined),
         source_empty: r.source_empty,
         declared_empty: r.declared_empty,

@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-29, on `a-waiver-in-jsx-braces`: a block comment that is all its braces hold and begins with a directive is one, in a file that may hold JSX.
 - **Severity:** Medium: it fails closed, the finding stays red. But no other waiver of one line works between two tags, and an author is told nothing.
-- **Origin:** self-found · the merge of eess-ts 1.2.0 into the branch of [bug 1124](../1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md), 2026-12-29
+- **Origin:** self-found · the merge of eess-ts 1.2.0 into the branch of [bug 1124](./1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md), 2026-12-29
 - **Reported:** 2026-12-29 · **Fixed:** 2026-12-29
 
 ## Symptom

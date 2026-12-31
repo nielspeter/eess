@@ -213,7 +213,9 @@ impl Words {
         if self.language == Language::TypeScript {
             return JsRegex::display(source, flags);
         }
-        let raw = source.contains('\\') && !source.ends_with('\\') && !source.contains(['"', '\n']);
+        // A raw text holds a backslash as it is, and neither the quote that would end it nor a backslash before that one.
+        let raw =
+            source.contains('\\') && !source.ends_with('\\') && !source.contains(['"', '\n', '\r']);
         let source = if raw {
             format!("r\"{source}\"")
         } else {
@@ -330,6 +332,15 @@ impl Words {
         format!("{} eess-exclude", self.comment)
     }
 
+    /// The doors that judge several rules as one run, where a waiver that one rule of an id spends is in use for
+    /// every rule of that id (ADR-028): what a rule checked alone is told to use where its id is shared.
+    pub fn together(&self) -> &'static str {
+        match self.language {
+            Language::Python => "one rule file under `eess check`",
+            Language::TypeScript => "`checkAll()`, one rule file under a command, a preset",
+        }
+    }
+
     /// What every finding nothing suppresses says of that: TypeScript's [`crate::violation::UNSUPPRESSABLE`], each way that
     /// does not, and how the rule is removed there. A Python author is told that none does, and no more (the adopter's review of
     /// plan 0686's task 43): the ways are as many letters as the advice before them, on every cause, and the last tells an agent
@@ -360,6 +371,22 @@ mod tests {
     use super::*;
     use crate::violation::UNSUPPRESSABLE;
     use serde_json::json;
+
+    /// A pattern as each host writes one, which an author finds in the rule file by it.
+    #[test]
+    fn a_pattern_is_written_as_the_host_writes_one() {
+        let host = json!({ "language": "python", "spelling": {} });
+        let python = Words::of_host(Some(&host)).unwrap();
+        for (source, flags, written) in [
+            (r"_pb2\.py$", "i", r#"pattern(r"_pb2\.py$", "i")"#),
+            ("^app", "", r#"pattern("^app")"#),
+            (r#"\.call\(""#, "", r#"pattern("\\.call\\(\"")"#),
+            ("a\\", "", r#"pattern("a\\")"#),
+        ] {
+            assert_eq!(python.pattern(source, flags), written);
+        }
+        assert_eq!(TYPESCRIPT.pattern("a", "i"), "/a/i");
+    }
 
     fn python() -> Words {
         Words::of_host(Some(&json!({

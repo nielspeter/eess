@@ -18,6 +18,9 @@ export { scenarios, ScenarioRuleBuilder } from './builder.js'
 // or condition over scenarios() never needs a second, direct
 // @nielspeter/eess install.
 export { RuleBuilder } from '@nielspeter/eess'
+// ADR-028 clause 6: what the finding for an exclusion that excludes nothing tells an author to write.
+export { silent } from '@nielspeter/eess'
+export type { SilentExclusion } from '@nielspeter/eess'
 // Bug 0276 — the receipt seam, derived from the ADRs rather than from whichever
 // symbols a release happened to mention. ADR-014 requires a verdict to carry its
 // evidence and names `collectResult`/`mergeCollectResults` as how one is built or

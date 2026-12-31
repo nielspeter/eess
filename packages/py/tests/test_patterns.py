@@ -49,8 +49,8 @@ def test_a_pattern_waives_the_findings_it_matches_and_no_other(app: pathlib.Path
 
 def test_a_patterns_flag_is_read(app: pathlib.Path) -> None:
     assert left(rule().excluding(pattern(r"_PB2\.PY$", "i"))) == ["orders.py"]
-    with pytest.warns(eess_py.ArchWarning, match=re.escape(r"Unused exclusion '/_PB2\.PY$/'")):
-        assert left(rule().excluding(pattern(r"_PB2\.PY$"))) == ["orders.py", "orders_pb2.py"]
+    # Without it the pattern matches nothing, which is a finding of no file (ADR-028 clause 6).
+    assert left(rule().excluding(pattern(r"_PB2\.PY$"))) == ["", "orders.py", "orders_pb2.py"]
 
 
 def test_a_word_boundary_waives_more_than_pythons_as_the_docstring_says(app: pathlib.Path) -> None:
@@ -61,18 +61,18 @@ def test_a_word_boundary_waives_more_than_pythons_as_the_docstring_says(app: pat
     assert "waives a finding in `\u00e9orders.py` too" in str(pattern.__doc__)
 
 
-def test_a_pattern_that_matches_nothing_is_noted_as_a_text_is(app: pathlib.Path) -> None:
-    # Of a rule that fails, the kernel's notice stands in its report, before the findings.
-    with pytest.raises(ArchRuleError, match=re.escape("[eess] Unused exclusion '/gone/m' in rule 'r'")):
+def test_a_pattern_that_matches_nothing_is_a_finding_as_a_text_is(app: pathlib.Path) -> None:
+    with pytest.raises(ArchRuleError, match=re.escape("""This exclusion excludes nothing: pattern("gone", "m") matches no finding of 'r'""")):
         rule().rule(id="r").excluding(pattern("gone", "m")).check()
 
 
-def test_a_waiver_that_is_silent_waives_as_any_does_and_is_not_noted(app: pathlib.Path) -> None:
+def test_an_exclusion_that_is_silent_waives_as_any_does_and_may_waive_nothing(app: pathlib.Path) -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        silent: eess_py.SilentExclusion = eess_py.silent(pattern("gone"))
-        assert left(rule().excluding(silent, eess_py.silent("gone.py"))) == ["orders.py", "orders_pb2.py"]
-        assert left(rule().excluding(eess_py.silent(pattern(r"_pb2\.py$")))) == ["orders.py"]
+        why = "only one of the projects has it"
+        silent: eess_py.SilentExclusion = eess_py.silent(pattern("gone"), why)
+        assert left(rule().excluding(silent, eess_py.silent("gone.py", why))) == ["orders.py", "orders_pb2.py"]
+        assert left(rule().excluding(eess_py.silent(pattern(r"_pb2\.py$"), why))) == ["orders.py"]
 
 
 def test_a_pattern_that_waives_every_finding_is_the_kernels_finding(app: pathlib.Path) -> None:

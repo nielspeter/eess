@@ -17,7 +17,7 @@ it ... is the implementing plan's").
 **Amended, accepted 2026-12-30 by the owner:** part 5, what a kept read may stand for, which
 [plan 1102](../work/plans/completed/1102-a-young-stamp-is-settled-by-what-the-path-holds.md) builds. Parts 1 to 4 are as they were.
 
-**Extended by:** [ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md) · [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) · [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+**Extended by:** [ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md) · [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) · [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) · [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
 
 ## Context
 

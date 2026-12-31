@@ -1,5 +1,5 @@
 import type { ArchViolation } from './violation.js'
-import { called as nativeCalled } from './native-seam.js'
+import { called as nativeCalled, kernelWithoutWaiversInUse } from './native-seam.js'
 import { isArchRuleError } from './errors.js'
 
 /**
@@ -45,6 +45,7 @@ export function collectViolations(...builders: Array<{ check: () => void }>): Ar
       }
     }
 
-    return allViolations
+    // A waiver that one of them uses is in use for the others of its id (ADR-028 clause 7).
+    return kernelWithoutWaiversInUse(allViolations)
   })
 }
