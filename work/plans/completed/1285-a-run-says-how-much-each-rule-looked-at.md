@@ -260,6 +260,19 @@ eess-mermaid's command writes (`replay/mermaid-cli-tests.mjs`), and out of a rec
 `packages/crossvalidate/tests/what-a-binding-looked-at.test.ts`, which has a rule of each builder and each binding through the command that
 ships, `packages/mermaid/tests/cli/what-each-rule-looked-at.test.ts` for eess-mermaid's own, and a test in each engine.
 
+**The places that compare a whole answer**, for whoever gives a receipt a member more. Twice one was found by CI first: the rule files in the
+first pull request, and in the second `test_host_calls.py`, which only the jobs with a wheel run.
+
+| What is recorded                                                     | Whose it is           | What reads it, and where                                                                                                                                  | A new member                                                                           |
+| -------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `native/conformance/cases/ts-rule-files`                             | stock's, some decided | `replay/ts-rule-files.mjs`, the job `host-replays (rule-files)`                                                                                           | taken out by `replay/looked.mjs`                                                       |
+| `native/conformance/cases/mermaid-cli-tests`                         | stock's, some decided | `replay/mermaid-cli-tests.mjs`, the job `host-replays (host)`                                                                                             | taken out by `replay/looked.mjs`                                                       |
+| the rules of eess-md, eess-gherkin, eess-mermaid, eess-crossvalidate | stock's, some decided | `cargo test` of each crate, and the job `conformance` of each platform                                                                                    | taken out by `replay/runs.rs` and eess-gherkin-native's `tests/rule_support/answer.rs` |
+| `native/crates/eess-seam/tests/seam/host-callback.json`              | this engine's own     | `eess-seam`'s tests; and `native/crates/eess-seam-python/tests/test_host_calls.py`, which needs a wheel: `py-tests (3.12, 3.15)` and the six `smoke` jobs | written again by `test_host_calls.py --record`                                         |
+| `native/ci/smoke-expected.json`                                      | this engine's own     | `smoke.mjs`, `smoke.py` and `workers.mjs` in `native/ci`, which need the library or a wheel: the six `smoke` jobs                                         | written again by `smoke.mjs --record`                                                  |
+
+The other recorded answers with an `examined` in them are compared by the members that they name, or hold what is printed and not a receipt.
+
 ## Phases
 
 1. **The kernel carries it.** The entry in the evidence, kept by a merge and by a source that loaded nothing, and the note of it where a
