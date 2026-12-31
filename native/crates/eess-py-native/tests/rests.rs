@@ -38,7 +38,6 @@ fn the_request(dir: &Path, subject: &str, options: Value, steps: Value) -> Value
             "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "enum"], "compiled_classes": {},
             "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": [],
             "builtin_names": ["print"], "named_stdlib_modules": { "os": ["environ"], "enum": ["Enum"] },
-            "compiled_classes": {},
         },
         "roots": [{ "path": ".", "reason": "the test's" }],
         "cwd": dir.to_string_lossy(),
