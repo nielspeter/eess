@@ -2,7 +2,8 @@
 
 ## Status
 
-- **State:** Draft — reproduced and measured; fix not built.
+- **State:** Draft — reproduced and measured; the first half is fixed, and the second has a design (Design, below) that
+  waits for a decision.
 - **Found:** 2026-08-20, enforcement review of the `fold-audit-0154-0160` branch
   (finding M4). The reviewer's stated cause was wrong — it concluded no emitter
   existed anywhere — which is why this record leads with the measurement.
@@ -153,6 +154,138 @@ which rule looked at least, and its JSON has `examined` and `of` for each rule. 
 
 Not built. `CLAUDE.md` has been corrected in the meantime to describe what the
 gates actually print, so nothing false ships while this is open.
+
+## Design (2026-12-31, for a decision)
+
+What a run says of how much each rule looked at. Measured on this repository's own rules (43 in four rule files, over 293 modules)
+and on `@nielspeter/eess-ts` 1.4.0. No engine code is written.
+
+### What is there already
+
+- **The count reaches the end of the run, and is dropped there.** `collect` (`native/crates/eess-kernel-native/src/cli.rs`) is
+  handed each rule's receipt with `examined` in it. What a green receipt does not hold is which rule it is of, what it counts, and
+  of how many there are.
+- **The line and the JSON are there.** A note of the kind `looked` (`native/crates/eess-kernel-native/src/notes.rs`) makes a line
+  after the summary, "the rule that looked at least: …", and an entry in the document's `rules`. eess-py gives one for each rule.
+  The end of eess-ts's run reads such notes too. Handed one for each of the 43 rules, the kernel as it is printed the line. Only
+  eess-ts, eess-md, eess-mermaid, eess-gherkin and eess-crossvalidate give none.
+- **`explain`, `doctor` and `diagnose()` are not the place.** `explain` runs no rule. `doctor` and `diagnose()` read each selection
+  and tell of a rule that can enforce nothing, not of one that looked at little. Under a test runner a rule already answers `.violations().examined`.
+- **eess-mermaid's own command** writes its summary apart (`Reporting::line`) and says no notes.
+
+So this is no new mechanism: the dialects give the note that eess-py gives.
+
+### What `examined` counts
+
+| Rule                                                               | What it counts                                                       | Of how many                             |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------- | --------------------------------------- |
+| `modules`, `classes`, `functions`, `types`, `calls`, `jsxElements` | what the selection keeps, once however many conditions               | all of the kind in the project          |
+| the same with `.notExist()` or `.expectEmpty()`                    | 0, and that is the pass                                              | the same, and the one number that tells |
+| `within(calls).functions()`                                        | the callbacks in the selected calls                                  | not known without another walk          |
+| `slices`, `crossLayer`, `smells.*`                                 | the slices that hold a file, the pairs, the bodies or files compared | none                                    |
+| `correspondence()`                                                 | both sides together: 28 rows and 28 files are 56                     | none                                    |
+| `tsconfig()`                                                       | the settings it requires (read in the code, not run)                 | none                                    |
+| a preset or `checkAll()`, in one receipt                           | the sum of its rules: `recommended()` says 25 over five files        | none                                    |
+
+- **One word is true for all of them: `examined`.** What was examined has to be said beside it, `modules` or `pairs`, and only the
+  dialect knows it. "Files" would be false for most.
+- **A sum is true of nothing**, for one module is counted by many rules. So `summary.examined` stays `null` for a run, and a merged
+  receipt keeps an entry for each of its rules.
+- **It does not say that a rule can find anything.** A ban on a folder that nothing meets looks at every module it selects: that is
+  `doctor`'s. A condition that searches inside a call counts the call ([bug 0332](./0332-the-callback-conditions-carry-no-callback-level-denominator.md)).
+
+Counting all of a kind costs nothing: 9,624 calls in about 1 ms, once the project is read.
+
+### What a run would print
+
+| Format   | Today, green                    | With this                                                             |
+| -------- | ------------------------------- | --------------------------------------------------------------------- |
+| terminal | the summary                     | one line more, on stderr                                              |
+| `github` | nothing                         | the same line in the log, on stdout, as eess-py's                     |
+| `json`   | `"examined": null`, and no rule | `rules`: each rule with `rule`, `ruleId`, `examined`, `of` and `unit` |
+
+The line names one rule today. For a run of one rule that is right. For 20 rules or more it is nearly always the same rule, one that
+is about one file: here `eess/examples-md-public-blocks-only`, 1 of the 293 modules, whatever becomes of the others. I let each rule
+that looked at 20 or more fall to 2, one at a time, and asked whether the line names it:
+
+| Rules in the run          | The one that looked at least | The eight that looked at least |
+| ------------------------- | ---------------------------- | ------------------------------ |
+| 20                        | 0 of 13                      | 13 of 13                       |
+| 43                        | 2 of 33                      | 33 of 33                       |
+| 301 (the 43, seven times) | 14 of 231                    | 14 of 231                      |
+
+So the line should name eight, those with the same count together. Eight is as many as any note lists. This repository's would be:
+
+```
+✓ eess-ts — 43 rules across 4 files · 0 failing (…)
+  the rules that looked at least: 1 of the 293 modules (`eess/examples-md-public-blocks-only`, `eess/md-one-field-verdict`, `md/rules-ledger-engine-edge-is-current`); 2 of the 293 modules (`eess/md-one-link-resolver`, `md/rules-import-only-the-root`); 5 of the 293 modules (`eess/gherkin-isolated`); 11 of the 293 modules (`family/re-export-complete`); 22 of the 293 modules (`eess/examples-md-public-blocks-only`)
+```
+
+A rule with no "of how many" is in the JSON and not in the line. (Two of these rules are over another project, `examples/`; the
+design takes each rule's own project.)
+
+**At 300 rules no line can tell it.** The JSON can, for it has every rule. It grows by about 250 letters a rule: 11 KB for the 43
+rules, 79 KB for 301. `rules` stands before `violations` in the document today, so a reader that cuts a long text loses the
+findings. It should come last.
+
+### A rule that shrank since the last run is another feature
+
+One run cannot know it. It needs a number to hold the run to: one kept from an earlier run, or one that the author writes in the
+rule. Neither is designed here; [plan 0073](../plans/0073-violation-telemetry-rule-staleness.md) is about keeping runs. With `rules` in the JSON two runs can be compared by hand, before and after an
+upgrade or a change of the folders. That is what [bug 1126](./fixed/1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md)'s
+changeset had to hand adopters a script for:
+
+```bash
+eess-ts check --format json | jq -r '.rules[] | "\(.examined)\t\(.ruleId // .rule)"' | sort -k2 > now.txt
+diff before.txt now.txt
+```
+
+### An older eess-ts on the new kernel
+
+It would print the new line too. eess-ts 1.4.0 takes `@nielspeter/eess` `^1.3.0`, which pins its engine exactly. The engine counts,
+and `@nielspeter/eess` carries the receipt and ends the run; eess-ts itself has no part in it. That is read in the published
+packages and not run. What it prints would be true, the exit code is the same, and the JSON gets keys and loses none.
+
+### How it travels
+
+As `declaredMissing` does ([plan 1248](../plans/completed/1248-expect-missing-names-a-glob-and-a-layer.md)): in the evidence of the receipt, an entry for each rule, kept when receipts are merged,
+and made a note where the run gates the receipt. eess-py keeps its own note. Two changes to the kernel's `Looked`: `of` may be
+missing, and `unit` is new.
+
+### What pins the output of today
+
+- **The recorded runs of eess-ts's command**, about 125 (some 62 on the terminal, 34 in JSON and 30 for GitHub), and 60 more of eess-crossvalidate's.
+  They are replayed through the kernel's `Check` and not through the command that ships. The field `says_held_back` has the same
+  split already: `eess check` says how many findings a baseline held back, and the replay does not. With one more field of that kind
+  no recorded run changes, but for up to three in `native/conformance/cases/host/eess-ts.json`. Without it each of them is a decided answer.
+- **`packages/ts/tests/cli/watch-sees-an-edit-during-the-first-run.test.ts`** holds the whole of what a run writes. The other tests
+  of the command ask for the summary alone (read, not run).
+- **For the eight names:** the tests in `notes.rs`, `native/crates/eess-seam/tests/seam/py.rs`, a sabotage row of eess-py's, and the
+  example in `packages/py/README.md`.
+
+### Whom it does not reach
+
+Most rules that I could count, by the text of rule files in other projects on this machine, are run by `.check()` in a test. About
+ten projects do that, and about five hand their rules to the command. A green `.check()` prints nothing, and stays so. (`checkAll()` ends in the code that ends the command, so it would say the line.) Those
+projects have `.violations().examined` to assert on, which the docs should say. A reporter for a test runner is another feature.
+
+### To decide
+
+1. The line, on by default in the terminal and for GitHub, names the eight rules that looked at the smallest part. Advice: yes, and
+   for eess-py too, in the place of its one.
+2. Every rule in `--format json`, `rules` after `violations`. Advice: yes, with no flag.
+3. No flag for a list of every rule on the terminal. Advice: none until somebody asks, for the JSON has it.
+4. The recorded runs stay as they are by a field like `says_held_back`, and tests of the shipped command hold the new output.
+   Advice: yes.
+
+### The pieces, in order
+
+1. The kernel: the entry in the evidence, kept by a merge, and the note of it; `of` may be missing; `rules` last.
+2. The line names eight.
+3. `@nielspeter/eess` carries the entry, in npm; the Python host hands the evidence on whole already.
+4. eess-ts gives it for each kind in the table.
+5. eess-md, eess-gherkin, eess-crossvalidate and eess-mermaid give it, and eess-mermaid's own command says its notes.
+6. `docs/cli.md`, and the instruction in `CLAUDE.md` that this record began with.
 
 ## Verification
 
