@@ -58,7 +58,7 @@ Each of these is as silent as before. It finds fewer imports than it reads as, a
 - `'src/**', '!**/infra/**'`: finds one of an `infra` outside `src`;
 - `'!src/**', '!src/infra/**'`: finds what is in `src/infra`, and nothing else of `src`;
 - `'!src/infra/**', '!src/old/**'`: finds an import that is in both by its two names, of the package or alias that it is written as and of the file that it leads to. A project may have none, and no text of two globs shows it: a package's `exports`, and `paths` and `baseUrl` of a tsconfig, may lead from any name to any file. What to write is `.notImportFrom('src/infra/**', 'src/old/**')`;
-- `'**', '!**/*.test.ts'`, `'src/**', '!src/infra/d*'`, `'src/**', '!src/[id]/**'`, `'src/**', '!./src/infra/**'` and any other glob that is not read: finds nothing;
+- `'**', '!**/*.{test,spec}.ts'`, `'src/**', '!src/[id]/**'`, `'src/**', '!./src/infra/**'` and any other glob that is not read: finds nothing. `'**', '!**/*.test.ts'` was one of these, and is told since [bug 1227](./1227-a-negated-glob-with-a-star-beside-letters-is-not-told-of-under-another.md);
 - `'src/**/*.ts', '!src/infra/**'`, and any cover that does not end in `/**`.
 
 And one of what it says to write: a `!` that names no import by itself, `'**', '!src'` or `'**', '!in*'`, where a name alone is a package's, is told, and the `.notImportFrom('src')` that it is given finds none either. It is as its author wrote it.

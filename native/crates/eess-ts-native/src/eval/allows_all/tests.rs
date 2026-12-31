@@ -114,6 +114,12 @@ fn a_negated_glob_under_another_is_told_and_the_two_steps_find_what_passed() {
         ),
         (&["!!**"], &["!!!src/infra/**"], &["src/infra/**"], &INFRA),
         (&["**"], &["!src/infra/*"], &["src/infra/*"], &INFRA[..2]),
+        // With a star beside letters, wherever it is in the glob.
+        (&["**"], &["!src/infra/d*"], &["src/infra/d*"], &INFRA[..1]),
+        (&["**"], &["!**/*b.ts"], &["**/*b.ts"], &INFRA[..1]),
+        (&["**"], &["!**/i*a/**"], &["**/i*a/**"], &INFRA),
+        (&["**"], &["!@ac*/kit"], &["@ac*/kit"], &["@acme/kit"]),
+        (&["**"], &["!node:*"], &["node:*"], &["node:fs"]),
         (&["**"], &["!**/infra/**"], &["**/infra/**"], &INFRA),
         (
             &["/p/src/**", "**"],
@@ -234,8 +240,9 @@ fn nothing_is_told_without_proof() {
         // A star after a brace crosses no slash: this allows less than `src/**`.
         (&["{src/,lib/}**", "!src/infra/**"], &INFRA),
         // And of a glob with a letter that is not read here, though each of these can find none.
-        (&["src/**", "!src/infra/d*"], &[]),
-        (&["**", "!**/*.ts"], &[]),
+        (&["src/i*/**", "!src/i*/**"], &[]),
+        (&["**", "!**/.*"], &[]),
+        (&["**", "!**/*{b,x}.ts"], &[]),
         (&["src/@(infra|old)/**", "!src/@(infra|old)/**"], &[]),
         (&["{src/**,lib/**}", "!src/infra/**"], &[]),
         (&["src/**", "!src/\\{infra,x\\}/**"], &[]),
@@ -273,15 +280,21 @@ fn it_is_told_beside_a_condition_with_an_empty_list() {
     assert!(empty.contains("names no glob"), "{empty}");
 }
 
-/// `src/app/order.ts` alone, with `text`: whether the rule with `globs` is told that it can find nothing.
-fn told_of(text: &str, globs: &[&str]) -> bool {
+/// `src/app/order.ts` alone, with `text`: what the rule with `globs` says.
+fn said_of(text: &str, globs: &[&str]) -> Vec<String> {
     let steps = vec![
         step("should", &json!([])),
         step("onlyImportFrom", &json!(globs)),
     ];
     let found = Held::in_memory(&[("/p/src/app/order.ts", text)], &json!({})).found(steps, Err);
-    let told = |v: &Value| v["message"].as_str().unwrap().contains("takes nothing out");
-    found.iter().any(told)
+    let message = |v: &Value| v["message"].as_str().unwrap().to_string();
+    found.iter().map(message).collect()
+}
+
+/// Whether it says that it can find nothing.
+fn told_of(text: &str, globs: &[&str]) -> bool {
+    let mut said = said_of(text, globs).into_iter();
+    said.any(|message| message.contains("takes nothing out"))
 }
 
 /// No `**` holds a line break, and `*` does. A rule that finds an import says so, whatever is known of its text.
@@ -293,6 +306,60 @@ fn a_rule_that_finds_an_import_is_not_told_that_it_can_find_none() {
         "import { a } from 'zod/a\\nb'\nexport const b = a\n",
         &globs
     ));
+}
+
+/// A module of Node's is asked by the name that nobody wrote of a glob that names it, and not of `**/fs/**` (bug 1279). So a `!…` may name
+/// one that a folder beside it does not allow, and such a rule is told in no project. One that is told finds none where it is imported.
+#[test]
+fn a_module_of_node_that_no_folder_allows_is_found_and_the_rule_is_not_told() {
+    for (globs, import, told) in [
+        (["**/fs/**", "!fs/p*"], "node:fs/promises", false),
+        (["**/fs/**", "!f*/promises"], "node:fs/promises", false),
+        (["**/fs/**", "!node:f*"], "node:fs", false),
+        (["**/fs", "!f*"], "node:fs", false),
+        (["**/events/**", "!event*"], "node:events", false),
+        (["fs/**", "!fs/p*"], "node:fs/promises", true),
+        (["node:fs/**", "!node:fs/p*"], "fs/promises", true),
+        (["**", "!event*"], "node:events", true),
+    ] {
+        let without = said_of("export const b = 1\n", &globs);
+        let with = said_of(&format!("import '{import}'\n"), &globs);
+        if told {
+            assert!(without[0].contains("takes nothing out"), "{globs:?}");
+            assert_eq!(with, without, "{globs:?}");
+        } else {
+            assert_eq!(without, [""; 0], "{globs:?}");
+            assert!(with[0].contains(&format!("imports \"{import}\"")));
+        }
+    }
+}
+
+/// And one that finds a file that imports says so: here the line break is in the name of the file.
+#[test]
+fn a_rule_that_finds_an_importer_is_not_told_that_it_can_find_none() {
+    let imports = "import { db } from '/p/src/infra/db.js'\nexport const it = db\n";
+    let found = |file: &str, text: &str| {
+        let files = [
+            ("/p/src/infra/db.ts", "export const db = 1\n"),
+            (file, text),
+        ];
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyBeImportedVia", &json!(["src/**", "!src/old/*"])),
+        ];
+        let found = Held::in_memory(&files, &json!({})).found(steps, Err);
+        let [only] = found.as_slice() else {
+            panic!("{found:?}");
+        };
+        only["message"].as_str().unwrap().to_string()
+    };
+    assert!(found("/p/src/old/a\nb.ts", imports).contains("is imported by src/old/a\nb.ts "));
+    for (file, text) in [
+        ("/p/src/old/way.ts", imports),
+        ("/p/src/old/a\nb.ts", "export const it = 1\n"),
+    ] {
+        assert!(found(file, text).contains("takes nothing out"), "{file:?}");
+    }
 }
 
 /// A right rule is as green in a project that does as it says, where no import shows that it can find one.
@@ -416,9 +483,13 @@ fn a_negated_glob_of_who_may_import_is_told_and_the_steps_find_who_passed() {
             &["!src/old/*"],
             old,
         ),
+        (&["**"], &["!**/*n.ts"], &["!**/*n.ts"], run),
         // The path of a file is no folder's own.
         (&["**"], &["!src/old"], &["!src/old/**"], old),
         (&["**"], &["!src/old/"], &["!src/old/**"], old),
+        (&["**"], &["!**/old"], &["!**/old/**"], old),
+        // No path of a project is matched by `*/old/**`.
+        (&["**"], &["!*/old"], &["!src/old/**"], old),
         (&["**"], &["!tools"], &["!tools/**"], run),
         (&["**"], &["!tools/run.ts"], &["!tools/run.ts"], run),
         (&["**"], &["!@acme"], &["!@acme"], &[]),
@@ -465,7 +536,6 @@ fn nothing_is_told_of_who_may_import_without_proof() {
         (&["!src/old/**", "!src/app/**"], &[]),
         (&["src/app/**", "!src/old/**"], &IMPORTERS[2..4]),
         (&["src/**", "!**/way.ts"], &[]),
-        (&["src/**", "!src/old/w*"], &[]),
         (&["src/**", "!./src/old/**"], &[]),
     ] {
         assert_eq!(via(&[globs]).unwrap(), finds, "{globs:?}");
@@ -483,6 +553,9 @@ fn what_covers_a_glob() {
         ("**", "zod", true),
         ("**", "/p/src/**", true),
         ("/p/src/**", "/p/src/a", true),
+        ("**", "**/*.test.ts", true),
+        ("src/**", "src/d*/*b.ts", true),
+        ("src/**", "src*/db.ts", false),
         ("src/**", "src", false),
         ("src/**", "lib/infra/**", false),
         ("src/**", "/src/infra/**", false),
@@ -490,7 +563,10 @@ fn what_covers_a_glob() {
         ("src/**/*", "src/infra/a.ts", false),
         ("src/infra", "src/infra", false),
     ] {
-        let ([glob], [of]) = (read(glob).try_into().unwrap(), read(of).try_into().unwrap());
+        let ([glob], [of]) = (
+            read(glob, false).try_into().unwrap(),
+            read(of, true).try_into().unwrap(),
+        );
         let import = Thing::Import { types: true };
         assert_eq!(covers(import, &glob, &of), holds, "{glob:?} {of:?}");
         assert_eq!(
@@ -506,8 +582,8 @@ fn what_covers_a_glob() {
         ("src/.gen/a/.b", false),
     ] {
         let ([glob], [of]) = (
-            read("src/.gen/**").try_into().unwrap(),
-            read(of).try_into().unwrap(),
+            read("src/.gen/**", false).try_into().unwrap(),
+            read(of, true).try_into().unwrap(),
         );
         assert_eq!(covers(Thing::Importer, &glob, &of), holds, "{of:?}");
         assert!(covers(Thing::Import { types: true }, &glob, &of));
@@ -517,8 +593,12 @@ fn what_covers_a_glob() {
 /// What is let in, and by the names it is read as.
 #[test]
 fn what_is_read_of_a_glob() {
-    let read =
-        |glob: &str| -> Vec<String> { read(glob).iter().map(|names| names.join("|")).collect() };
+    let read = |glob: &str| -> Vec<String> {
+        read(glob, false)
+            .iter()
+            .map(|names| names.join("|"))
+            .collect()
+    };
     for (glob, names) in [
         ("**", "**"),
         ("src/.gen/**/*/db.test.ts", "src|.gen|**|*|db.test.ts"),
@@ -550,10 +630,18 @@ fn what_is_not_read_of_a_glob() {
         "../src",
         "src/..",
         "a..b",
-        "a*",
-        "*a",
-        "*.ts",
         "**a",
+        "a**b",
+        "*a**",
+        ".*",
+        ".a*",
+        "*..",
+        "*.{a,b}",
+        "{*.a,b}",
+        "*[a]",
+        "*(a)",
+        "a*?",
+        "a\\*",
         "a**",
         "***",
         "a?",
@@ -599,6 +687,29 @@ fn what_is_not_read_of_a_glob() {
         "\\{a,b\\}/**",
         "src/{a,b\\}/**",
     ] {
-        assert!(read(glob).is_empty(), "{glob}");
+        assert!(
+            read(glob, true).is_empty() && read(glob, false).is_empty(),
+            "{glob}"
+        );
+    }
+}
+
+/// A star beside letters is read in a `!…` alone.
+#[test]
+fn a_star_beside_letters_is_read_of_a_negated_glob() {
+    for glob in [
+        "a*",
+        "*a",
+        "*.test.ts",
+        "a*b*",
+        "@ac*",
+        "node:*",
+        "*.*",
+        "/p/*a/**",
+        "{a,b}/c*",
+        "**/i*",
+    ] {
+        assert!(!read(glob, true).is_empty(), "{glob}");
+        assert!(read(glob, false).is_empty(), "{glob}");
     }
 }

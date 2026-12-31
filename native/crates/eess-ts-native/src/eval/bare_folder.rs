@@ -6,6 +6,9 @@
 //! nobody can have meant the glob as it is: it starts at the project's folder, by letters, and no import can
 //! be written that it finds. `'**/events'` is not asked: it finds `from 'events'`. Nor is anything said of
 //! a step that is red, or stricter, when its glob finds nothing, nor where another glob finds the same.
+//!
+//! `onlyBeImportedVia('!src/old')` is told too (bug 1224). What it asks is the path of a file, which a folder has not, so its `!`
+//! lets every importer in.
 use std::collections::HashSet;
 use std::path::Path;
 
@@ -13,7 +16,7 @@ use eess_kernel::glob::negation;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::by_text::Told;
-use super::{Cond, Context, Pred, Rule, Target};
+use super::{Cond, Context, Pred, Rule, Target, path_glob};
 use crate::eval_rest::RestCond;
 use crate::misread::{as_glob, quoted};
 use crate::vacuity::Kind;
@@ -44,6 +47,8 @@ struct Silent<'r> {
     /// What the other steps of its kind find: a rule may say a thing twice in two steps as in one.
     beside: Vec<&'r str>,
     of: &'static str,
+    /// Whether its globs are asked of the files that import (`onlyBeImportedVia()`), and not of what is imported.
+    importers: bool,
 }
 
 impl<'r> Silent<'r> {
@@ -76,8 +81,13 @@ impl<'r> Silent<'r> {
             things.all(|thing| self.finds(glob, way, |one| meets(one, thing)))
         };
         if let Some(way) = written.find(finds) {
+            let package = if self.importers {
+                ""
+            } else {
+                " If a package is meant, write its name."
+            };
             let remedy = format!(
-                "To name {what}, write {} (as it is written in a rule file's string). If a package is meant, write its name.",
+                "To name {what}, write {} (as it is written in a rule file's string).{package}",
                 quoted(&way)
             );
             return (Some(remedy.clone()), remedy);
@@ -88,12 +98,19 @@ impl<'r> Silent<'r> {
             let none = "It would find none with \"/**\" either.";
             return (None, none.to_string());
         };
+        let (word, step) = if self.importers {
+            let step = format!("onlyBeImportedVia({})", quoted(&format!("!{way}")));
+            ("importer", step)
+        } else {
+            ("import", format!("notImportFrom({})", quoted(way)))
+        };
         let remedy = format!(
-            "Take {} out of the step, and add .andShould().notImportFrom({}).",
-            quoted(glob),
-            quoted(way)
+            "Take {} out of the step, and add .andShould().{step}.",
+            quoted(glob)
         );
-        let why = "Its \"!\" takes nothing out with \"/**\" either: an import is allowed where any one of the step's globs allows it.";
+        let why = format!(
+            "Its \"!\" takes nothing out with \"/**\" either: an {word} is allowed where any one of the step's globs allows it."
+        );
         (Some(remedy.clone()), format!("{why} {remedy}"))
     }
     /// Whether the step finds a thing with `way` in the place of `glob`; `hits`: whether a pattern matches it.
@@ -144,6 +161,7 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
             allows: false,
             beside: every.clone(),
             of: "predicate",
+            importers: false,
         });
     }
     // Each step that forbids, and whether it lets a type-only import through.
@@ -165,16 +183,21 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
                 allows: false,
                 beside: as_strict.flat_map(|(globs, _)| plain(globs)).collect(),
                 of: "condition",
+                importers: false,
             }
-        } else if let Cond::OnlyImportFrom { globs, .. } = cond {
+        } else {
+            let (all, importers) = match cond {
+                Cond::OnlyImportFrom { globs, .. } => (globs, false),
+                Cond::OnlyBeImportedVia { globs, .. } => (globs, true),
+                _ => continue,
+            };
             Silent {
-                all: globs,
+                all,
                 allows: true,
                 beside: Vec::new(),
                 of: "condition",
+                importers,
             }
-        } else {
-            continue;
         });
     }
     found
@@ -209,6 +232,16 @@ pub(super) fn as_folder(pattern: &str) -> Option<&str> {
     }
     let first = names.find(|name| !matches!(*name, "" | "."))?;
     (in_letters(first) && in_letters(last)).then_some(folder)
+}
+
+/// [`as_folder`], of a glob that is asked of files that import. Such a file has its path and no text, so one name alone is a
+/// folder's, and so is one behind a star, `**/old`.
+pub(super) fn as_folder_of_importers(pattern: &str) -> Option<&str> {
+    let folder = pattern.trim_end_matches('/');
+    let mut names = folder.split('/');
+    let last = names.clone().next_back()?;
+    let up = names.any(|name| name == "..");
+    (!up && !matches!(last, "" | ".") && in_letters(last)).then_some(folder)
 }
 
 /// `pattern` where it is a scope, `@name`, and nothing more.
@@ -375,6 +408,42 @@ fn folder(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     Some((message, remedy))
 }
 
+/// Whether `pattern` matches `file` as `onlyBeImportedVia()` reads it: `./src/old/**` and `*/old/**` match no path of a project,
+/// though the diagnosis of a glob that is dead reads them from its folder.
+pub(super) fn meets_importer(context: &Context, pattern: &str, file: &str) -> bool {
+    path_glob(pattern).is_ok_and(|glob| context.matches_path(&glob, file, file))
+}
+
+/// What is said of `glob` where it is the path of a folder and is asked of files that import: no file has that path, so its `!`
+/// lets each of them in, whatever stands beside it.
+fn importers(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
+    let named = as_folder_of_importers(negation(glob).0)?;
+    let ground = context.world.ground();
+    let mut folders = ground.folders_named(named, &HashSet::new());
+    let meets = |one: &str, file: &str| meets_importer(context, one, file);
+    let inside = |folder: &str| format!("{folder}/x.ts");
+    // A star of the rule matches no name with a dot before it: where the glob with its stars names some of the folders, it is
+    // of those.
+    let mut way = format!("{named}/**");
+    let named_so = |(folder, _): &(String, String)| meets(&way, &inside(folder));
+    if folders.iter().any(named_so) {
+        folders.retain(named_so);
+    } else {
+        way = format!("{}/**", as_glob(&folders.first()?.1));
+    }
+    let (_, shown) = folders.first()?;
+    let ways = [way];
+    let of_each: Vec<String> = folders.iter().map(|(folder, _)| inside(folder)).collect();
+    let (remedy, what_to_do) = step.remedy(glob, &ways, "what is in it", &of_each, meets);
+    let message = format!(
+        "A glob of this rule's importer {} names a folder, and an importer is a file: {} matches the folder {}, which exists, and no file, so it lets every importer in. {what_to_do} {UNSUPPRESSABLE}",
+        step.of,
+        quoted(glob),
+        quoted(shown),
+    );
+    Some((message, remedy))
+}
+
 /// What is said of `glob` where it is a scope alone.
 fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let (pattern, _) = negation(glob);
@@ -406,12 +475,14 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Told> {
     let mut told = Vec::new();
     for step in silent(rule) {
         for glob in step.asked() {
-            let found = if as_scope(negation(glob).0).is_some() {
+            let found = if step.importers {
+                importers(context, &step, glob)
+            } else if as_scope(negation(glob).0).is_some() {
                 scope(context, &step, glob)
             } else {
                 folder(context, &step, glob)
             };
-            if let Some((message, remedy)) = found.filter(|_| said.insert(glob)) {
+            if let Some((message, remedy)) = found.filter(|_| said.insert((step.importers, glob))) {
                 told.push(Told {
                     glob: glob.to_string(),
                     message,

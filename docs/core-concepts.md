@@ -192,8 +192,8 @@ To allow its index, write `.onlyImportFrom('!src/infra/**', 'src/infra/index.ts'
 does what it says, and so does one with exceptions to it.
 
 This is told only where another glob ends in `/**` and stands above the `!`, and where both are made of plain
-names, `*` and `**` between the slashes, and at most one `{a,b}`. `'**', '!**/*.test.ts'` finds nothing either,
-and is not told.
+names, `*` and `**` between the slashes, and at most one `{a,b}`. The `!` may have a `*` beside letters too:
+`'**', '!**/*.test.ts'` is told. `'**', '!**/*.{test,spec}.ts'` finds nothing either, and is not.
 
 Two more forms find less than they read as, and say nothing. `'!src/infra/**', '!src/old/**'` allows everything
 between them: write `.notImportFrom('src/infra/**', 'src/old/**')`. `'src/shared/**', '!src/infra/**'` finds an
@@ -202,7 +202,9 @@ import from `src/infra`, and passes over one from anywhere else: to allow `src/s
 
 `onlyBeImportedVia()` reads its globs in the same way, of the files that import a module, and fails in the same
 case. There each `!` has a step of its own:
-`.onlyBeImportedVia('src/**').andShould().onlyBeImportedVia('!src/old/**')`.
+`.onlyBeImportedVia('src/**').andShould().onlyBeImportedVia('!src/old/**')`. Nor is a folder's own path the path
+of a file that imports: `onlyBeImportedVia('!src/old')` would let every importer in. It fails, and `'!old'` and
+`'!**/old'` do too where they name a folder that is there. Write `'!src/old/**'`.
 
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
