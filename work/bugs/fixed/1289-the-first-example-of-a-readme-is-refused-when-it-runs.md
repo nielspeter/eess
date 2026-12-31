@@ -1,4 +1,4 @@
-# Bug 1289: the first example of eess-mermaid's README is refused when it runs, and so are two others
+# Bug 1289: the first example of eess-mermaid's README is refused when it runs, and two others fail
 
 ## Status
 

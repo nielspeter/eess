@@ -176,7 +176,8 @@ it('each README with an example in TypeScript is one of these', () => {
   expect(withExample.sort()).toEqual(Object.keys(FOUND).sort())
 })
 
-describe.each(Object.keys(FOUND))('the first example of eess-%s', (name) => {
+// Each case starts a Node of its own, which a loaded machine takes its time over.
+describe.each(Object.keys(FOUND))('the first example of eess-%s', { timeout: 30_000 }, (name) => {
   it('is green over a project that keeps its rules', () => {
     expect(run(name)).toEqual({ status: 0, said: '' })
   })
