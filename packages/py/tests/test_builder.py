@@ -60,10 +60,11 @@ def args_of(params: list[dict[str, Any]]) -> Any:
     if not params:
         return "none"
     if {"names": "missing"} in [p["type"] for p in params]:
-        # Texts, and `not`: what the engine reads together, and refuses where there are several texts and a `not`.
-        one, rest, options = params
-        assert one["type"] == rest["type"] and rest["rest"] is True and options["by"] == "keyword", params
-        assert [(o["name"], o["optional"]) for o in options["type"]["options"]] == [("not", True)], params
+        # Texts, and `not`: what the engine reads together, and refuses where there are several texts and a `not`. A rule about
+        # classes imports nothing, so `classes()` offers no `not`.
+        one, rest, *options = params
+        assert one["type"] == rest["type"] and rest["rest"] is True, params
+        assert [(p["by"], [(o["name"], o["optional"]) for o in p["type"]["options"]]) for p in options] in ([], [("keyword", [("not", True)])]), params
         return "missing"
     *first, param = params
     kind = param["type"]
@@ -232,6 +233,8 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
     "shape: a filter after should": (NOT_OFFERED, "reside_in", "a filter after should(): asserts nothing"),
     "shape: a filter after should, then that": (NOT_OFFERED, "that", "that() after should(): asserts nothing"),
     "shape: a condition not judged yet": (NOT_OFFERED, "satisfy", "satisfy(): a caller's condition, a capability to come (tasks 84 and 85)"),
+    "extends: no name": (NO_SIGNATURE, "name", "extend() with no name"),
+    "extends: as a condition": (NOT_OFFERED, "extend", "extend() after should(), which is no condition yet"),
     "variables: an option of functions": (NO_SIGNATURE, "ignore_star_args", "an option of functions(), on variables()"),
     "variables: another option of functions": (NO_SIGNATURE, "ignore_init_return", "an option of functions(), on variables()"),
 }

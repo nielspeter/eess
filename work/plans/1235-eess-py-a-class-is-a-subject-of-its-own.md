@@ -52,9 +52,10 @@ verdicts.
    name ends**, not by its text: `app.compat.BaseModel` that hands on pydantic's is pydantic's. Taken as the proposal had it, 58 % of the classes of 308 projects with nothing installed would be "not known"; by whose class the rule names it is
    2.3 %, and none in the median project. The limit to state on the page: an installed plugin that extends the application.
 
-3. **A builtin's bases are the interpreter's to say**, since no source has them (`class E(ValueError)` is an `Exception`). The host sends them beside the builtins' names, as
+3. **What a builtin and a compiled class of Python's extend is the interpreter's to say**, since no source has it (`class E(ValueError)` is an `Exception`). The host sends it beside the builtins' names, as
    [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1 has the names, by an amendment of that clause written with task 7. `IOError` and `OSError` are one class. The engine asks for the new data only for a rule with `extend`,
-   so that an older eess-py is judged as before. Until task 7 is in, a builtin named in `extend` is refused by name and never answered "no".
+   so that an older eess-py is judged as before. **Widened with task 7, 2026-12-31,** from the builtins to the standard library's compiled modules: `typing.Generic` is a class of `_typing` and `struct.error` one of `_struct`, and with the builtins alone
+   52 of 143 applications with common libraries installed had a cause under `enum.Enum` that nobody could mend, and 51 under `abc.ABC`.
 4. **`extend` may name whatever a module binds to a value**, `Base = declarative_base()` and `db.Model` too (22 of 181 applications), and is held to that binding, not to the class that the call returns. A module, a function
    (`typing.NamedTuple` and `typing.TypedDict` excepted, which are written as bases) and a name that nothing binds fail the rule, as in `not_call`.
 5. **A name bound more than once** answers yes where every binding does and no where none does; else it is not known. One certain yes among a class's bases is enough, whatever the others are.
@@ -90,10 +91,20 @@ Each carries its recorded cases, Rust tests and a sabotage row for each branch t
       base is an enumeration under a condition, and a plain class without it, is asked for its hints.
 - [x] **4. `classes(p)`** with the folder filters, `have_name_matching` as a filter, `not_exist`, `expect_empty` and `expect_non_empty`, and the count of decision 7. Beside 2 and 3. `expect_missing` moved to task 5: no step of
       this one asks for a name that could be missing, so the word could only have been red.
-- [ ] **5. `extend` as a filter:** `expect_missing` for its name, the check of its name, the causes at their place, the ranks of decision 2 with nothing outside the project read yet. The evaluator held against Python by the written bases, from the first rule on, and an
-      installed Django, Pydantic and SQLAlchemy project under a rule about a class of its own: no cause.
-- [ ] **6. The source of an installed package and of the standard library**, with the two worlds for each base that is missing.
-- [ ] **7. The builtins' bases** from the host: the amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), the request, the engine, the evaluator.
+- [x] **5. `extend` as a filter:** `expect_missing` for its name, the check of its name, the causes at their place, the ranks of decision 2 with nothing outside the project read yet. The evaluator held against Python by the `__mro__` of each class
+      as Python made it, from the first rule on, and an installed Django, Pydantic and SQLAlchemy project under a rule about a class of its own: no cause.
+      As built: a cause that is no statement of the project's (a module that is not found) stands at the first class that needs it of those the other filters leave in. A name that is one of two of the project's own classes is asked of both, and a
+      class is known to extend it where it is under both. A base that only a `*` import gives is of the
+      module that is taken all of: a package that is not installed extends none of the project's classes, and a module of the project's that is not found is one cause. A base is read as `have_type_hints()` reads it, so the question of [bug 1215](../bugs/1215-py-an-enum-imported-beside-a-class-of-its-name-is-none-in-another-file.md) is one for both words.
+- [x] **6. The source of an installed package and of the standard library**, with the two worlds for each base that is missing.
+      As built: each source is read only where the rule's names ask for it: a package's for a package's class, Python's own too for one of Python's. What has no source says why (not installed, compiled, a syntax error in it), and a package that is not installed
+      is to be installed. The recorder runs each of the two worlds, one where the missing package's class extends what is named and one where it does not. `have_type_hints()` climbs the same way, so the members of an installed package's enumeration are not asked for hints.
+      That closes the part of [bug 1214](../bugs/1214-py-the-members-of-another-packages-enumeration-are-asked-for-hints.md) that is of installed packages: of its 599 wrong findings in 185 applications the 591 under Django's `TextChoices` and `IntegerChoices` go where Django is installed,
+      the 8 under `strenum.StrEnum` where that is, and no other finding moves. What remains of it is a run without the packages, for which the rule is to name the class (`have_type_hints(enumerations=[…])`), and it is not part of this plan.
+- [x] **7. The classes that only the interpreter knows** from the host: the amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), the request, the engine, the evaluator.
+      As built: `compiled_classes` of the environment, by decision 3 as it was widened. A child interpreter imports the modules with its answer on a way of its own; one that cannot be imported or that ends the child is a cause with the reason. A class is known by its own name,
+      however it is reached. `extend("object")` is refused, since every class extends it. A `*` import of a compiled module gives each class of it, and no builtin that it has not.
+      Left as a limit, on the page: a class that Python has twice, compiled and in Python (`datetime`), is one of the two, and no source says which, so a class under `datetime.datetime` is not known to extend `datetime.date`.
 - [ ] **8. The kind of a word by its phase** (decision 9): `extend` and `have_name_matching` as conditions. It turns the recorded case "a filter after should narrows, and asserts nothing" (`py-rules/classes`) and a line of `packages/py/tests/fixtures/typed/wrong_chains.py`, both of task 4.
       What a cause advises needs a text of its own here: to the filter it says to name the unread base too, which selects each class under it; a condition that took that advice would pass a class that does not extend what was asked.
 - [ ] **9. Two rules of this repository's own** in `arch_rules.py`, each with a planted class that fails it: an exception of `eess`'s extends `_Sent`

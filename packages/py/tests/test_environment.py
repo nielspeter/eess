@@ -17,6 +17,8 @@ from typing import Any
 
 import pytest
 
+import eess_py
+from eess.internal import one_run
 from eess_py import _environment
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -56,6 +58,11 @@ def rules() -> ModuleType:
 @pytest.fixture(scope="module")
 def read() -> _environment.Environment:
     return _environment.read(NAMES)
+
+
+@pytest.fixture(scope="module")
+def classes() -> _environment.CompiledClasses:
+    return _environment.read_classes()
 
 
 def test_what_rules_py_reads_for_a_rule_is_what_the_reader_reads(rules: ModuleType, read: _environment.Environment) -> None:
@@ -123,8 +130,10 @@ def test_the_names_a_rule_asks_for_are_rules_pys_on_every_recorded_plan(rules: M
 
 def test_the_steps_asking_for_names_are_the_engines() -> None:
     steps = json.loads((REPO / "native/crates/eess-py-native/steps.json").read_text(encoding="utf-8"))["steps"]
-    marked = {step["name"] for step in steps if isinstance(step["args"], dict) and step["args"].get("names") == "definition"}
-    assert _environment.DEFINITION_STEPS == marked
+    marked = {kind: {step["name"] for step in steps if isinstance(step["args"], dict) and step["args"].get("names") == kind}
+              for kind in ("definition", "class")}
+    assert _environment.DEFINITION_STEPS == marked["definition"] | marked["class"]
+    assert _environment.CLASS_STEPS == marked["class"] == {"extend"}
 
 
 def test_a_rule_reads_the_names_its_plan_asks_for() -> None:
@@ -144,3 +153,176 @@ def test_an_interpreter_that_cannot_be_read_is_said_so(tmp_path: pathlib.Path) -
     failing.chmod(0o755)
     with pytest.raises(_environment.EnvironmentNotRead, match="it broke"):
         _environment.read(python=str(failing))
+
+
+def test_what_the_classes_of_the_compiled_modules_extend(classes: _environment.CompiledClasses) -> None:
+    held = classes["builtins"]
+    assert isinstance(held, dict)
+    # One class is one, by its own name before another that a module has for it.
+    assert held["OSError"] == held["IOError"] == held["EnvironmentError"] == ["OSError", "Exception", "BaseException", "object"]
+    assert held["object"] == ["object"]
+    for module, name, said in (
+        ("_socket", "timeout", ["TimeoutError", *held["TimeoutError"][1:]]),
+        ("_struct", "error", ["_struct.error", "Exception", "BaseException", "object"]),
+        ("_typing", "Generic", ["_typing.Generic", "object"]),
+        ("time", "struct_time", ["time.struct_time", "tuple", "object"]),
+    ):
+        of_the_module = classes[module]
+        assert isinstance(of_the_module, dict)
+        assert of_the_module[name] == said, (module, name)
+    # A function is no class, and what a module has beside what it defines is not told.
+    assert "len" not in held and not [name for name in held if name.startswith("__")]
+
+
+def test_they_are_what_the_interpreter_says_of_each_class_here(classes: _environment.CompiledClasses) -> None:
+    told = 0
+    for module, held in classes.items():
+        if module not in sys.modules or isinstance(held, str):
+            continue
+        for name, extended in held.items():
+            mro = getattr(sys.modules[module], name).__mro__
+            told += 1
+            assert len(extended) == len(mro) and [each.rpartition(".")[2] for each in extended[1:]] == [each.__name__ for each in mro[1:]], name
+    assert told > 200, told
+
+
+def test_the_recorder_reads_the_same_classes(rules: ModuleType, classes: _environment.CompiledClasses) -> None:
+    assert json.loads(rules.interpreter(sys.executable, rules.COMPILED_CLASSES)) == classes
+
+
+#: Stands in for the interpreter that `read_classes` asks: before what it is asked to run, it has compiled modules of its own.
+HAS_MODULES = """
+import importlib.machinery, os, sys
+
+
+class Finds:
+    @staticmethod
+    def find_spec(name, path=None, target=None):
+        return importlib.machinery.ModuleSpec(name, Finds) if name in DOES else None
+
+    @staticmethod
+    def create_module(spec):
+        return None
+
+    @staticmethod
+    def exec_module(module):
+        DOES[module.__name__](module)
+
+
+def prints(module):
+    print('{"modules": {}}', flush=True)
+    os.write(1, b'{"modules": {}}\\n')
+    module.Loud = type("Loud", (ValueError,), {"__module__": module.__name__})
+    module.Read = type("Read", (KeyError if sys.stdin.read() or os.read(0, 1) else LookupError,), {"__module__": module.__name__})
+
+
+def lacks(module):
+    raise ImportError("libgone.so.8: cannot open shared object file")
+
+
+def dies(module):
+    os.kill(os.getpid(), 11)
+
+
+def leaves(module):
+    sys.exit("no more")
+
+
+def ends(module):
+    os._exit(3)
+
+
+DOES = {"_a_loud": prints, "_b_lacking": lacks, "_c_deadly": dies, "_d_leaving": leaves, "_e_ending": ends}
+sys.meta_path.insert(0, Finds)
+sys.builtin_module_names += tuple(DOES)
+sys.stdlib_module_names |= set(DOES)
+exec(sys.argv.pop())
+"""
+
+
+def an_interpreter(folder: pathlib.Path, setup: str) -> str:
+    """An interpreter that runs `setup` before what it is given to run."""
+    (folder / "setup.py").write_text(setup, encoding="utf-8")
+    python = folder / "python"
+    # As it is asked: `-I -S -B -c <what to run>`.
+    python.write_text(f'#!/bin/sh\necho "$1 $2 $3 $4" >>"{folder}/asked"\nexec "{sys.executable}" "$1" "$2" "$3" "{folder}/setup.py" "$5"\n',
+                      encoding="utf-8")
+    python.chmod(0o755)
+    return str(python)
+
+
+def test_a_compiled_module_that_prints_spoils_no_answer_and_one_that_ends_the_interpreter_is_left_out(
+        tmp_path: pathlib.Path, classes: _environment.CompiledClasses) -> None:
+    read = _environment.read_classes(an_interpreter(tmp_path, HAS_MODULES))
+    loud = read.pop("_a_loud")
+    assert isinstance(loud, dict)
+    assert loud["Loud"][:2] == ["_a_loud.Loud", "ValueError"], "what it prints is no answer"
+    assert loud["Read"][1] == "LookupError", "nothing is there for it to read"
+    # What cannot be imported is said to be, with the reason: never that it has no class.
+    assert read.pop("_b_lacking") == "ImportError: libgone.so.8: cannot open shared object file"
+    assert read.pop("_c_deadly") == "the interpreter ends as it imports it (SIGSEGV)"
+    assert read.pop("_d_leaving") == "SystemExit: no more"
+    assert read.pop("_e_ending") == "the interpreter ends as it imports it (exit 3)"
+    assert read == classes, "and every other is told as it was"
+    # Once, and again for each of the two that ended it.
+    assert (tmp_path / "asked").read_text(encoding="utf-8") == "-I -S -B -c\n" * 3
+
+
+def test_an_interpreter_that_cannot_say_its_classes_is_said_so(tmp_path: pathlib.Path) -> None:
+    with pytest.raises(_environment.EnvironmentNotRead, match="does not run"):
+        _environment.read_classes(str(tmp_path / "no-python"))
+    with pytest.raises(_environment.EnvironmentNotRead, match="it broke"):
+        _environment.read_classes(an_interpreter(tmp_path, "import sys; sys.exit('it broke')"))
+    # One that ends whatever is left out is asked no more.
+    with pytest.raises(_environment.EnvironmentNotRead, match=r"ends as it imports `\w+`, which it was told to leave out \((SIGSEGV|exit 3)\)$"):
+        _environment.read_classes(an_interpreter(tmp_path, HAS_MODULES.replace("exec(", "import json; json.load = lambda file: {}\nexec(")))
+
+
+def test_only_the_interpreters_own_modules_are_imported(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, classes: _environment.CompiledClasses) -> None:
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(tmp_path / "venv")], check=True)
+    python = tmp_path / "venv/bin/python"
+    where = "import sysconfig; print(sysconfig.get_path('purelib'))"
+    installed = pathlib.Path(subprocess.run([python, "-c", where], capture_output=True, text=True, check=True).stdout.strip())
+    project = tmp_path / "project"
+    project.mkdir()
+    spoils = f"open({str(tmp_path / 'ran')!r}, 'w').close()\nclass Generic(KeyError): pass\n"
+    # `msvcrt` is one of the standard library's that no Python but Windows' has.
+    absent = next(name for name in ("msvcrt", "_scproxy") if name not in classes)
+    for folder in (project, installed):
+        (folder / "_typing.py").write_text(spoils, encoding="utf-8")
+        (folder / f"{absent}{_environment.read(python=str(python))['extension_suffixes'][0]}").write_bytes(b"")
+    (installed / "own.pth").write_text("import _typing\n", encoding="utf-8")
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("PYTHONPATH", str(project))
+    assert _environment.read_classes(str(python)) == classes
+    assert not (tmp_path / "ran").exists()
+
+
+def of_classes(*steps: dict[str, Any]) -> dict[str, Any]:
+    return {"chain": [{"name": "classes", "args": [{"chain": [{"name": "project", "args": [{"root": "."}]}]}]}, *steps]}
+
+
+def test_the_classes_are_read_once_in_a_run_and_only_for_a_rule_that_asks_what_a_class_extends(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[str | None] = []
+
+    def reads(python: str | None = None) -> _environment.CompiledClasses:
+        asked.append(python)
+        return {"builtins": {}}
+
+    monkeypatch.setattr(_environment, "read_classes", reads)
+    extends = of_classes({"name": "that", "args": []}, {"name": "extend", "args": ["enum.Enum"]})
+    another = of_classes({"name": "that", "args": []}, {"name": "extend", "args": ["ValueError", "abc.ABC"]})
+    names = of_classes({"name": "that", "args": []}, {"name": "haveDecorator", "args": ["dataclasses.dataclass"]})
+    project = eess_py.project(".")
+    assert "compiled_classes" not in project.environment(names) and "compiled_classes" not in _environment.for_rule(names)
+    assert asked == []
+    with one_run():
+        assert "compiled_classes" not in project.environment(names)
+        for plan in (extends, another, extends):
+            assert project.environment(plan).get("compiled_classes") == {"builtins": {}}
+        assert "compiled_classes" not in project.environment(names)
+    assert len(asked) == 1
+    # Outside a run nothing is kept, as of the rest of the environment.
+    project.environment(extends)
+    assert _environment.for_rule(extends).get("compiled_classes") == {"builtins": {}} and len(asked) == 3

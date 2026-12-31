@@ -170,7 +170,10 @@ class Project(Dialect, InPlan):
         review's second re-check). Within one `eess check` run it is read once for the run (`one_run()`), as one tool
         run reads its inputs once."""
         names = tuple(sorted(set(_environment.names_asked(plan))))
-        return kept_in_run(("eess-py", "environment", names), lambda: _environment.read(names))
+        environment = kept_in_run(("eess-py", "environment", names), lambda: _environment.read(names))
+        if not _environment.asks_what_classes_extend(plan):
+            return environment
+        return {**environment, "compiled_classes": kept_in_run(("eess-py", "compiled-classes"), _environment.read_classes)}
 
     def fresh(self) -> None:
         """Forgets the roots where a path they were derived from changed (a manifest, pytest's configuration, a test

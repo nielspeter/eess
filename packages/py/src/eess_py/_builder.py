@@ -583,6 +583,10 @@ class ClassesFilters(Chain):
         """Keeps the classes whose own name the pattern is found in: `pattern("Repository$")`. A class in another is asked by its own name, `Meta` of `Order.Meta`."""
         return self._step("haveNameMatching", _Takes(value=Pattern)("pattern", pattern))
 
+    def extend(self, name: str, /, *names: str) -> Self:
+        """Keeps the classes that extend one of these dotted names, at any depth and by whatever name a file imports the base: `extend("app.orm.Model")`. A class does not extend itself. Where you name a class of Python's or of a package (`Exception`, `enum.Enum`, `pydantic.BaseModel`), the classes of Python and of the installed packages between are followed too. Where nothing says what a base is (`Base = make_base()`, a class of a package that is not installed), whether the classes under it extend one is not known: that is a finding, one for each such base with how many classes wait on it, and nothing lowers it. Name that base too (`extend("app.orm.Model", "app.db.Base")`) to keep each class under it, or leave the classes out by their folder. A module or a function is a finding of the rule itself, and `object`, which every class extends, is refused."""
+        return self._step("extend", name, *names)
+
     def and_(self) -> Self:
         """Another filter."""
         return self._step("and")
@@ -622,6 +626,10 @@ class ClassesRule(Rule):
     def and_should(self) -> ClassesConditions:
         """Another condition they must meet as well."""
         return self._to(ClassesConditions, "andShould")
+
+    def expect_missing(self, name: str, /, *names: str) -> Self:
+        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
+        return self._step("expectMissing", name, *names)
 
 
 def project(root: str = _UNSET, *, script_dirs: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, runs: Literal["members", "together"] = _UNSET) -> Project:
