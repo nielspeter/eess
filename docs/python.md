@@ -646,7 +646,7 @@ double = lambda n: n * 2  # not seen
 
 ### `typed-fields`
 
-The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`): see below.
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked. Whether a class of another package's is one (Django's `TextChoices`) is read of that package, so the rules have to run where it is installed: see below.
 
 ```python
 # app/models.py
@@ -665,7 +665,7 @@ class Order:
 LIMIT = 10
 ```
 
-A type checker refuses a hint on a member of an enumeration, so where the base is another package's, do not write the one that the rule asks for. Name the classes in the rule, `.excluding(pattern(r"^(Status|Kind)\."))`, and add each new one; or say it in the file:
+Without the package, each member of such an enumeration is found. Do not write the hint, which a type checker refuses there: install the package where the rules run. Where that cannot be, name the classes in the rule, `.excluding(pattern(r"^(Status|Kind)\."))`, and add each new one; or say it in the file:
 
 ```python
 # app/choices.py
@@ -673,7 +673,7 @@ from django.db import models
 
 
 class Status(models.TextChoices):
-    OPEN = "open"  # found
+    OPEN = "open"  # found, where Django is not installed
 
 
 # eess-exclude-start typed-fields: a type checker refuses a hint on a member
@@ -1861,6 +1861,75 @@ Architecture Violation [1 of 3]
 - **`\w`, `\W`, `\d` and `\b` know ASCII letters and digits alone**, so `pattern(r"^\w+Repository$")` passes over `class ÅrRepository`. `pattern(r"^[\p{L}\w]+Repository$", "u")` finds it: `\p{L}` is any letter, where the flag `u` is given.
 - **A pattern that fits no class passes**, as a misspelt folder does under [`not_exist()`](#no-broad-handler). Where there must be such classes, say so in a rule beside it: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`.
 - **What makes a class without a `class` statement is not seen**, as `collections.namedtuple` does. That is a call: `calls(p).that().call("collections.namedtuple")`.
+
+### What a class extends
+
+`extend("shop.db.Base")` keeps the classes that have `shop.db.Base` as a base, directly or through another class, whatever name a file gives it. The class itself is not among them.
+
+```python
+# shop/db.py
+from sqlalchemy.ext.automap import automap_base
+
+
+class Base: ...
+
+
+Reflected = automap_base()
+```
+
+```python
+# shop/invoices.py
+from shop import db
+
+
+class Order(db.Base): ...
+
+
+class Invoice(Order): ...
+
+
+class SalesReport(db.Reflected): ...
+```
+
+```python
+# model_rules.py
+from eess_py import classes, project
+
+RULES = [
+    classes(project()).that().extend("shop.db.Base").should().not_exist()
+    .rule(id="models/no-old-base", because="the old base goes with the next release"),
+]
+```
+
+```sh
+eess check model_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: models/no-old-base — classes that extend 'shop.db.Base' should not exist
+
+  `Order` should not exist
+  shop/invoices.py:5 — Order
+…
+  `Invoice` should not exist
+  shop/invoices.py:8 — Invoice
+…
+  whether a class extends `shop.db.Base` is not known: `shop.db.Reflected` is a value, and which class that is, its source does not say (1 class waits on it: `shop.invoices.SalesReport`)
+  shop/db.py:8 — Reflected
+…
+  Fix: Name `shop.db.Reflected` too, and each class under it is selected, or leave the classes that wait on it out with `do_not_reside_in(…)`. No waiver applies to this.
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 3 violations (60ms)
+```
+
+- **A base that cannot be followed fails the rule**, where the class it leads to might be the one you name. It is said once, where the base is bound or at the first class that needs it, however many classes wait on it, and it names two of them. A class with another base that does lead there is selected, and nothing is asked of it. What the class you name extends cannot extend it: with `class Dated(Reflected)` in `shop/db.py`, `extend("shop.db.Dated")` asks nothing of `Reflected`.
+- **A base of a package is no question where you name a class of your own.** Its source is not read, so there is one thing to know: a plugin that you have installed may extend your class, and a class of yours under the plugin's is then not found. Name the plugin's class too: `extend("shop.db.Base", "shop_plugin.Plugged")`. Where you name a package's class, `extend("httpx.Client")`, the source of each package that is installed is read for what its classes extend, so a class under another package's subclass of it is found. A package that is not installed fails the rule once, where one of its classes might lead there, and the finding says to install it.
+- **Python's own classes can be named**, `extend("Exception")` and `extend("enum.Enum")`, and `class Status(models.TextChoices)` is found under the second. What the builtins and Python's other compiled classes extend is in no source, so it is asked of the interpreter that runs the rules, and a module that this interpreter cannot import is said, with the reason. `extend("object")` is refused: every class extends it.
+- **A class that Python has twice is one of the two.** `datetime` takes its classes from a compiled module, or from one written in Python where that is not there, and no source says which it took. A class with `datetime.datetime` as a base is therefore not known to extend `datetime.date`. Name both: `extend("datetime.date", "datetime.datetime")`. The same goes for `typing_extensions.Protocol`, which is `typing.Protocol` from Python 3.14 on and a class of its own before: name the two.
+- **A name that names nothing fails the rule**, as a misspelt one does, and so do a module and a function. A class of a package that no environment installs is declared, [`.expect_missing("absent.orm.Model")`](#declaring-a-package-missing).
+- **What only behaves as a subclass is not one.** `Base.register(Order)`, a `Protocol` that a class fits, and what a decorator or a metaclass adds are written as no base, and `type("Order", (Base,), {})` is a call.
 
 ### Predicates of your own, combined
 

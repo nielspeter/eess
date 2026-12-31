@@ -110,6 +110,16 @@
       "args": "none"
     },
     {
+      "name": "extend",
+      "kind": "filter",
+      "subjects": [
+        "classes"
+      ],
+      "args": {
+        "names": "class"
+      }
+    },
+    {
       "name": "haveNameMatching",
       "kind": "filter",
       "subjects": [
@@ -281,7 +291,8 @@
         "functions",
         "modules",
         "calls",
-        "references"
+        "references",
+        "classes"
       ],
       "args": "missing"
     }

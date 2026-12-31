@@ -35,7 +35,7 @@ fn the_request(dir: &Path, subject: &str, options: Value, steps: Value) -> Value
         "plan": { "chain": chain },
         "environment": {
             "version_info": [3, 12, 0], "sys_path": ["site/site-packages"], "builtin_module_names": ["os", "enum"],
-            "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "enum"],
+            "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "enum"], "compiled_classes": {},
             "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": [],
             "builtin_names": ["print"], "named_stdlib_modules": { "os": ["environ"], "enum": ["Enum"] },
         },
@@ -1238,7 +1238,7 @@ fn a_filter_that_keeps_nothing_is_named() {
         ),
         (
             "app/b.py",
-            "def registered(f): return f\ndef register(f): return f\n",
+            "def registered(f): return f\ndef register(f): return f\nclass Base: ...\n",
         ),
         (
             "lib/c.py",
@@ -1302,6 +1302,16 @@ fn a_filter_that_keeps_nothing_is_named() {
         ),
         (
             (
+                "classes",
+                json!([
+                    { "name": "that", "args": [] }, { "name": "extend", "args": ["app.b.Base"] }, { "name": "should", "args": [] },
+                ]),
+            ),
+            "the only class in the 3 Python files read is not one that extends `app.b.Base`",
+            "correct the name",
+        ),
+        (
+            (
                 "comments",
                 that(json!([["areTypeIgnores", []]]), "haveAReason", json!([])),
             ),
@@ -1319,6 +1329,49 @@ fn a_filter_that_keeps_nothing_is_named() {
             ]
         );
     }
+}
+
+/// A function is no base, but a name that a module gives a value too may be a class, and is one that a rule can ask for.
+#[test]
+fn a_function_that_is_given_a_value_too_may_be_a_class() {
+    let extended = |source: &str, name: &str| {
+        let files = [("app/b.py", source)];
+        let steps = that(json!([["extend", [name]]]), "notExist", json!([]));
+        let (found, ..) = told("function-and-value", &files, ("classes", steps));
+        let said = found.iter().map(|each| {
+            ["message", "suggestion"].map(|key| each[key].as_str().unwrap().to_owned())
+        });
+        said.collect::<Vec<_>>()
+    };
+    let both = extended(
+        "def Base(): ...\nBase = made()\nclass Of(Base): ...\n",
+        "app.b.Base",
+    );
+    assert!(
+        both.len() == 1 && both[0][0] == "`Of` should not exist",
+        "{both:?}"
+    );
+    // So may one that is a class in one branch and a function in the other: where it is a base, it is the class.
+    let branches =
+        "if made:\n    class Base: ...\nelse:\n    def Base(): ...\nclass Of(Base): ...\n";
+    let either = extended(branches, "app.b.Base");
+    assert!(
+        either.len() == 1 && either[0][0] == "`Of` should not exist",
+        "{either:?}"
+    );
+    let function = extended("def Base(): ...\nclass Of(Base): ...\n", "app.b.Base");
+    let is_none = "`app.b.Base` is a function, which no class extends";
+    assert!(
+        function.iter().any(|said| said[0].contains(is_none)),
+        "{function:?}"
+    );
+    // What to name of a module is a class of it, whichever function stands above that.
+    let module = extended("def made(): ...\nclass Base: ...\n", "app.b");
+    let one_of_it = "Name what the module defines, such as `app.b.Base`.";
+    assert!(
+        module.iter().any(|said| said[1].contains(one_of_it)),
+        "{module:?}"
+    );
 }
 
 /// What another thing says of a rule that examined nothing is said alone, and a filter is not blamed for it.
@@ -1522,6 +1575,23 @@ fn a_module_another_finder_may_serve_is_no_missing_name() {
         declared[0].ends_with("has expired: `absent` is a module that the project imports."),
         "{declared:?}"
     );
+}
+
+/// A decorated class as a function is: found at its first decorator, shown as far as its `class`, and waived there.
+#[test]
+fn a_decorated_class_is_shown_and_waived_at_its_class() {
+    let rule = || {
+        let steps = should("notExist", json!([]));
+        ("classes", of_id(steps, "app/none"))
+    };
+    let ask = |name: &str, text: &str| told(name, &[("a.py", text)], rule());
+    let (found, ..) = ask("class", "@print\n@print\nclass C: ...\n");
+    assert_eq!((&found[0]["line"], found.len()), (&json!(1), 1));
+    let frame = "  > 1 | @print\n    2 | @print\n    3 | class C: ...";
+    assert_eq!(found[0]["codeFrame"], frame);
+    let waived = "@print\n# eess-exclude app/none: read once\nclass C: ...\n";
+    let (found, stderr, _) = ask("waived", waived);
+    assert_eq!((found, stderr.as_str()), (vec![], ""));
 }
 
 /// A decorated function is found at its first decorator, shown as far as its `def`, and waived from the line above any line of

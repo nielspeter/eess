@@ -252,8 +252,8 @@
         "typeParam": { "description": "A type parameter of the callable's, or of its class's.", "type": "string" },
         "untyped": { "description": "A value no word is for, with why.", "type": "string" },
         "names": {
-          "description": "Names a rule resolves: `definition`, what a module defines; `missing`, names meant to be missing.",
-          "enum": ["definition", "missing"]
+          "description": "Names a rule resolves: `definition`, what a module defines; `class`, a class that it defines, whose heirs are asked for; `missing`, names meant to be missing.",
+          "enum": ["definition", "class", "missing"]
         },
         "made": {
           "description": "A value one of these functions makes, by name (eess-py's targets).",

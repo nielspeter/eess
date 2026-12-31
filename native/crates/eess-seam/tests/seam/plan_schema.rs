@@ -494,6 +494,17 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         ("named_stdlib_modules", None),
         ("named_stdlib_modules", Some(json!(["os"]))),
         ("named_stdlib_modules", Some(json!({ "os": 0 }))),
+        (
+            "compiled_classes",
+            Some(json!({ "builtins": { "object": ["object"] }, "_tkinter": "no library" })),
+        ),
+        ("compiled_classes", Some(json!(["builtins"]))),
+        ("compiled_classes", Some(json!({ "_io": null }))),
+        (
+            "compiled_classes",
+            Some(json!({ "_io": { "FileIO": "_io.FileIO" } })),
+        ),
+        ("compiled_classes", Some(json!({ "_io": { "FileIO": [] } }))),
     ] {
         let mut r = py_rule(json!([{ "name": "should", "args": [] }]), false);
         let environment = r["environment"].as_object_mut().unwrap();
@@ -704,7 +715,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (43, 23, 4),
+        (44, 27, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

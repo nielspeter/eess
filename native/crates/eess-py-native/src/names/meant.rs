@@ -5,9 +5,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use super::nodes::{Id, node_of};
+use super::nodes::{FileId, Id, node_of};
 use super::sought::{Goals, MOST_GOALS};
-use super::walk::{ALL, Everywhere, Said, Seeking, Walk, everywhere};
+use super::walk::{ALL, Else, Everywhere, Said, Seeking, Walk, everywhere};
 use super::ways::{Gap, Word};
 use super::{Asks, MORE, Names, OfItsOwn, Read, Valued, last_part, plain, prefixes};
 use crate::imports::why_its_own_is_lacked;
@@ -42,6 +42,12 @@ impl Asked {
                 "what is left of {names} once a read's last parts are taken off is more than {MOST_GOALS} sets of names to look for, so some reads were not asked all of it: a loop of the project's own takes one of them apart; ask for a name that no loop of the project takes apart"
             )
         })
+    }
+
+    /// Why `name`, which may be one of these, may be another; `None` where it is one for certain, or is none.
+    pub(crate) fn why_perhaps(&self, name: &str) -> Option<Word> {
+        let goals = self.goals.borrow();
+        goals.goals.get(ALL)?.names.get(plain(name))?.1.clone()
     }
 
     /// Whether what is said to be `answer` is one of these: `No` is not known once there was too much to look for.
@@ -108,8 +114,31 @@ pub(crate) struct ItOrOurs {
     pub(crate) it: bool,
     /// The classes and the functions of the project's own that it may be, each by its file and its qualname.
     pub(crate) ours: BTreeSet<(PathBuf, Word)>,
-    /// Whether it may be something that is none of these.
-    pub(crate) other: bool,
+    /// What it may be that is none of these.
+    pub(crate) others: BTreeSet<Other>,
+    /// Whether nothing says more of it than that it may be one of the names.
+    pub(crate) open: bool,
+}
+
+/// What a name may be that is none asked for and no definition of the project's own.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Other {
+    /// This dotted name: a builtin, or a name of a module that is not read.
+    Named(Word),
+    /// The builtin that it is where a condition does not hold, which is nothing against what else it is.
+    Perhaps(Word),
+    /// What this module gives, one of the project's that is found and not read.
+    Unread(Word),
+    /// What this file has by the name `of`, and no `class` statement says, with what is taken of it.
+    Of {
+        path: PathBuf,
+        of: Word,
+        taken: Word,
+    },
+    /// The same of a name of a function's or a class's own.
+    Local { of: Word, taken: Word },
+    /// More things than are told.
+    TooMany,
 }
 
 /// What one read means, in the file that it is in.
@@ -151,6 +180,11 @@ impl<'m, 'p> Meant<'m, 'p> {
         }
     }
 
+    /// As the source or the rule writes it.
+    pub(crate) fn written(&self) -> &str {
+        &self.written
+    }
+
     /// Whether it may be a value that no one name says, or something of one.
     pub(crate) fn valued(&self) -> Valued {
         self.names.value
@@ -180,21 +214,71 @@ impl<'m, 'p> Meant<'m, 'p> {
         let asking = self.modules.under_orders(&self.file, false, ask);
         // Under more orders than are tried it may be anything.
         let (all, every) = asking.unwrap_or_default();
-        let mut found = ItOrOurs {
-            other: !every,
-            ..ItOrOurs::default()
-        };
+        let mut found = ItOrOurs::default();
+        let at_path = |file: FileId| Some(self.modules.names.file(file)?.path.clone());
+        let mut untold = !every;
         for said in &all {
             let certain = said.asked.is_some() || !said.ours.is_empty();
             found.it |= said.may_be();
-            found.other |= said.module || said.other || !certain;
+            found.open |= !certain && said.may_be();
+            let is_told = certain || said.may_be();
+            untold |= said.module || !is_told || said.other && said.others.is_empty();
+            if said.others.many {
+                found.others.insert(Other::TooMany);
+            }
+            let others = said.others.each.iter().filter_map(|other| {
+                Some(match other {
+                    Else::Named(name) => Other::Named(name.clone()),
+                    Else::Perhaps(name) => Other::Perhaps(name.clone()),
+                    Else::Unread(module) => Other::Unread(module.clone()),
+                    Else::Of { file, of, taken } => Other::Of {
+                        path: at_path(*file)?,
+                        of: of.clone(),
+                        taken: taken.clone(),
+                    },
+                    Else::Local { of, taken } => Other::Local {
+                        of: of.clone(),
+                        taken: taken.clone(),
+                    },
+                })
+            });
+            found.others.extend(others);
             let ours = said.ours.iter().filter_map(|(file, name)| {
                 let file = self.modules.names.file(*file)?;
                 Some((file.path.clone(), name.clone()))
             });
             found.ours.extend(ours);
         }
+        // What no way tells is what is read, where it is read.
+        if untold && found.others.is_empty() {
+            found.others.insert(Other::Local {
+                of: self.written.as_str().into(),
+                taken: Word::default(),
+            });
+        }
         found
+    }
+
+    /// Why what `name` is taken of is not known, and what to do: what an import of its module says where that is not found, or
+    /// where it is past the top-level package.
+    pub(crate) fn why_not_found(&self, name: &str) -> Option<String> {
+        let gaps = self.names.gaps.iter().flat_map(|gaps| gaps.iter());
+        let over = |gap: &&Gap| {
+            gap.module.is_empty() || prefixes(name).any(|prefix| *prefix == *gap.module)
+        };
+        let whys = gaps.filter(over).map(|gap| {
+            let own = gap.lacked.as_ref();
+            let own = own.and_then(|own| why_its_own_is_lacked(self.modules, &gap.module, own));
+            own.unwrap_or_else(|| gap.why.to_string())
+        });
+        whys.min()
+    }
+
+    /// Why it is not known which of several things it is, where a statement says.
+    pub(crate) fn why_it_parts(&self, asked: &Asked) -> Option<String> {
+        let why = |order| self.seeking(asked, order).why(self.id, ALL);
+        let (all, _) = self.modules.under_orders(&self.file, false, why)?;
+        all.into_iter().flatten().min().map(|why| why.to_string())
     }
 
     fn seeking<'a>(&self, asked: &'a Asked, order: Order) -> Seeking<'a, 'm, 'p> {

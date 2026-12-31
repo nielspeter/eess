@@ -1,11 +1,14 @@
 //! The walk of names over small projects: what it says turns on nothing but the source, and takes no more of the stack for a
 //! longer chain.
 
+use std::collections::BTreeMap;
+
 use eess_kernel::words::TYPESCRIPT;
 use serde_json::json;
 
 use super::{Asked, Asks, Meant, Names, OfItsOwn, Read, Valued};
 use crate::PyVersion;
+use crate::compiled::Compiled;
 use crate::facts::Facts;
 use crate::judge::loaded;
 use crate::modules::Modules;
@@ -13,23 +16,47 @@ use crate::plan::tests::{chain, step};
 use crate::project;
 use crate::resolve::{Environment, Root};
 
-/// What `ask` answers of the facts of `m.py` in a project of `files`, in a folder of its own.
+/// What `ask` answers of the facts of `m.py` in a project of `files`, in a folder of its own. What lies in `lib/` is on Python's
+/// own path: `enum`, `abc` and `io` there are the standard library's, of which Python holds `abc` frozen, and the rest is installed.
 pub(crate) fn over<T>(
+    name: &str,
+    files: &[(&str, &str)],
+    ask: impl FnMut(&Facts, &std::path::Path, &Modules<'_>) -> T,
+) -> T {
+    over_where(BTreeMap::new(), name, files, ask)
+}
+
+/// The same, where the interpreter says `compiled_classes` of its classes.
+pub(crate) fn over_where<T>(
+    compiled_classes: BTreeMap<String, Compiled>,
     name: &str,
     files: &[(&str, &str)],
     mut ask: impl FnMut(&Facts, &std::path::Path, &Modules<'_>) -> T,
 ) -> T {
     let dir = std::env::temp_dir().join(format!("eess-py-names-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+    let library = dir.with_file_name(format!("eess-py-names-{name}-{}-lib", std::process::id()));
+    let clear = || [&dir, &library].map(|dir| drop(std::fs::remove_dir_all(dir)));
+    clear();
     for (file, text) in files {
-        std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
-        std::fs::write(dir.join(file), text).unwrap();
+        let of_the_library = file.strip_prefix("lib/").map(|file| library.join(file));
+        let file = of_the_library.unwrap_or_else(|| dir.join(file));
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
     }
     let plan = json!({ "chain": chain("calls", json!([step("should", json!([])), step("notCall", json!(["os.getenv"]))])) });
+    let has_a_path = files.iter().any(|(file, _)| file.starts_with("lib/"));
+    let compiled = ["os", "_io"].iter().take(if has_a_path { 2 } else { 1 });
+    let of_python = ["os", "nt"]
+        .iter()
+        .chain(["enum", "abc", "io", "_io"].iter().filter(|_| has_a_path));
     let environment = Environment {
-        stdlib_module_names: ["os".to_owned(), "nt".to_owned()].into(),
-        builtin_module_names: ["os".to_owned()].into(),
-        builtin_names: ["open".to_owned()].into(),
+        compiled_classes,
+        sys_path: has_a_path.then(|| library.clone()).into_iter().collect(),
+        frozen_module_names: has_a_path.then(|| "abc".to_owned()).into_iter().collect(),
+        stdlib_module_names: of_python.map(|name| (*name).to_owned()).collect(),
+        builtin_module_names: compiled.map(|name| (*name).to_owned()).collect(),
+        builtin_names: ["open".to_owned(), "int".to_owned()].into(),
+        extension_suffixes: vec![".so".to_owned()],
         ..Environment::default()
     };
     let roots = [Root {
@@ -53,11 +80,7 @@ pub(crate) fn over<T>(
         &mut crate::judge::Held::default(),
     )
     .unwrap();
-    let mut modules = kept.modules(
-        &project,
-        (version, &TYPESCRIPT),
-        &environment.named_stdlib_modules,
-    );
+    let mut modules = kept.modules(&project, (version, &TYPESCRIPT), &environment);
     let modules = modules.remove(0);
     let file = project
         .files
@@ -68,7 +91,7 @@ pub(crate) fn over<T>(
         panic!("{name}: no facts")
     };
     let answer = ask(facts, &file.absolute, &modules);
-    let _ = std::fs::remove_dir_all(&dir);
+    clear();
     answer
 }
 
@@ -225,6 +248,20 @@ fn a_body_s_own_is_asked_for_by_what_the_module_takes_it_as() {
     assert_eq!(said(&["m.Made"], 0), Names::Yes("m.Made".to_owned()));
     let why = "the rule asks for `n.b`, and `n` takes `b` from `Another` and `os`";
     assert_eq!(said(&["n.a", "n.b"], 2), Names::Open(why.to_owned()));
+}
+
+/// A name of a module's own is one of what the module holds, for a rule that names the module: as it is said in every other
+/// file. Whether it is to be said in the module itself is not decided (bug 1216).
+#[test]
+fn a_module_that_reads_its_own_name_reads_what_it_holds() {
+    let files = [
+        ("m.py", "def old(): pass\nkept = old\nother = make\n"),
+        ("n.py", "from m import old\nold\n"),
+    ];
+    let said = over("holds", &files, |facts, file, modules| {
+        answers_to(Asks::WhatItHolds, facts, file, modules, &["m"], &[0, 1])
+    });
+    assert_eq!(said, [(0, Names::Yes("m".to_owned())), (1, Names::No)]);
 }
 
 /// A chain of assignments, and one of modules, of any length: what waits is on the heap.

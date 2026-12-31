@@ -190,6 +190,8 @@ assert_type(comments(p).should().have_a_reason().and_should(), CommentsCondition
 # Classes.
 assert_type(classes(p), Classes)
 assert_type(classes(p).that().have_name_matching(pattern("Repository$")).and_(), ClassesFilters)
+assert_type(classes(p).that().extend("app.orm.Model", "app.db.Base"), ClassesFilters)
+assert_type(classes(p).that().extend("absent.Model").should().not_exist().expect_missing("absent.Model"), ClassesRule)
 assert_type(classes(p).should(), ClassesConditions)
 assert_type(classes(p).should().not_exist(), ClassesRule)
 assert_type(classes(p).should().expect_non_empty(), ClassesRule)
