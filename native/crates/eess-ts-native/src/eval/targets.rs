@@ -7,14 +7,13 @@
 use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashSet};
 
-use eess_kernel::glob::negation;
+use eess_kernel::glob::{expand, negation};
 use eess_kernel::glob_syntax::{dead_halves, halves_of_the_first_name};
 use eess_kernel::missing::{folder_met, near};
 use eess_kernel::words::TYPESCRIPT;
 use serde_json::{Value, json};
 
-use super::{Cond, Context, Rule, Target, bare_folder, missing};
-use crate::eval_rest::RestCond;
+use super::{Context, Rule, Target, bare_folder, missing};
 use crate::vacuity::{Kind, is_left_out};
 
 /// A glob that a rule forbids an import by.
@@ -25,11 +24,13 @@ pub struct Forbidden {
     pub origin: String,
     /// Whether the rule declares it missing (`.expectMissing()`).
     pub declared: bool,
+    /// Whether its condition lets a type-only import through.
+    pub passes_types: bool,
 }
 
 impl Forbidden {
     pub fn to_json(&self) -> Value {
-        json!({ "glob": self.glob, "origin": self.origin, "declared": self.declared })
+        json!({ "glob": self.glob, "origin": self.origin, "declared": self.declared, "passesTypes": self.passes_types })
     }
 
     /// As [`Forbidden::to_json`] writes it, by the host that asked it of the rule; `None` for anything else.
@@ -39,6 +40,7 @@ impl Forbidden {
             glob: text("glob")?,
             origin: text("origin")?,
             declared: value["declared"].as_bool()?,
+            passes_types: value["passesTypes"].as_bool()?,
         })
     }
 }
@@ -47,9 +49,7 @@ impl Forbidden {
 pub fn forbidden(rule: &Rule) -> Vec<Forbidden> {
     let mut out = Vec::new();
     for (cond, words) in rule.conds.iter().zip(rule.words().1) {
-        let (Cond::NotImportFrom { globs, .. }
-        | Cond::Rest(RestCond::TypeImportsOnly { globs, .. })) = cond
-        else {
+        let Some((globs, passes_types)) = bare_folder::forbids(cond) else {
             continue;
         };
         for glob in globs.iter().filter(|glob| !negation(glob).1) {
@@ -61,6 +61,7 @@ pub fn forbidden(rule: &Rule) -> Vec<Forbidden> {
                     words.clone()
                 },
                 declared: rule.says_missing(glob),
+                passes_types,
             });
         }
     }
@@ -138,11 +139,11 @@ impl<'c, 'p> Targets<'c, 'p> {
         }
     }
 
-    /// What is said of `of`.
+    /// What is said of `of`, one of what its rule `forbids`.
     ///
     /// # Errors
     /// The glob is none.
-    pub fn ask(&self, of: &Forbidden) -> Result<Said, String> {
+    pub fn ask(&self, of: &Forbidden, forbids: &[Forbidden]) -> Result<Said, String> {
         let entry = |ground: &str, at: Option<&str>| match at {
             Some(at) => json!({ "glob": of.glob, "ground": ground, "at": at }),
             None => json!({ "glob": of.glob, "ground": ground }),
@@ -153,9 +154,18 @@ impl<'c, 'p> Targets<'c, 'p> {
                 dead: Vec::new(),
             });
         }
-        let met = self.meets(&of.glob);
+        // What the rule finds of all that this glob would.
+        let as_strict = |one: &&Forbidden| of.passes_types || !one.passes_types;
+        let beside = forbids.iter().filter(as_strict);
+        let beside: Vec<String> = beside.flat_map(|one| expand(&one.glob)).collect();
+        let met = match self.meets(&of.glob) {
+            Met::Nothing if self.is_written_beside(&of.glob, &beside) => {
+                Met::NotAsked("the rule forbids the same module in another ending, which is there")
+            }
+            met => met,
+        };
         let dead = match &met {
-            Met::Nothing => vec![self.dead(&of.glob, None)?],
+            Met::Nothing => vec![self.dead(&of.glob, None, &beside)?],
             Met::Unknown(why) => vec![Dead {
                 known: false,
                 folder: false,
@@ -164,9 +174,12 @@ impl<'c, 'p> Targets<'c, 'p> {
             }],
             // What is alive by one half, or by one that is not asked, may have a dead one.
             _ => {
-                let lives = |half: &str| Ok(self.meets(half) != Met::Nothing);
+                let lives = |half: &str| {
+                    let met = self.meets(half) != Met::Nothing;
+                    Ok(met || self.is_written_beside(half, &beside))
+                };
                 let halves = dead_halves(&of.glob, &lives)?.into_iter();
-                let told = halves.map(|half| self.dead(&half, Some(&of.glob)));
+                let told = halves.map(|half| self.dead(&half, Some(&of.glob), &beside));
                 told.collect::<Result<_, String>>()?
             }
         };
@@ -174,6 +187,22 @@ impl<'c, 'p> Targets<'c, 'p> {
         Ok(Said {
             entry: entry(ground, at),
             dead,
+        })
+    }
+
+    /// Whether something is there that `glob` finds.
+    fn is_met(&self, glob: &str) -> bool {
+        !matches!(self.meets(glob), Met::Nothing | Met::NotAsked(_))
+    }
+
+    /// Whether `beside`, what the rule forbids, has a module that `glob` names in another ending, and it is there: `src/db.ts` for
+    /// `src/db.js` and for `src/db`. A module that is written in each of its endings is told no more than braces are that have them
+    /// all ([`dead_halves`]). A folder of the name is another thing, which the module does not stand for.
+    fn is_written_beside(&self, glob: &str, beside: &[String]) -> bool {
+        expand(glob).iter().any(|one| {
+            let mut beside = beside.iter();
+            beside.any(|other| module_of(other) == module_of(one) && self.is_met(other))
+                && !self.is_met(&format!("{one}/**"))
         })
     }
 
@@ -270,8 +299,8 @@ impl<'c, 'p> Targets<'c, 'p> {
     }
 
     /// What to do about `glob`, which nothing meets; `whole`: the glob that it is a half of. A glob is offered where it has been
-    /// tried, and something meets it.
-    fn dead(&self, glob: &str, whole: Option<&str>) -> Result<Dead, String> {
+    /// tried, and something meets it. Where `beside`, what the rule forbids, has it already, `glob` can go (bug 1278).
+    fn dead(&self, glob: &str, whole: Option<&str>, beside: &[String]) -> Result<Dead, String> {
         let dead = |folder: bool, advice: String| Dead {
             glob: glob.to_string(),
             known: true,
@@ -296,34 +325,53 @@ impl<'c, 'p> Targets<'c, 'p> {
                 .repository()
                 .map_or(String::new(), |root| format!(" under {root}")),
         );
-        let is_met = |glob: &str| !matches!(self.meets(glob), Met::Nothing | Met::NotAsked(_));
+        let has = |glob: &str| beside.iter().any(|one| one == glob);
+        let this = whole.map_or("this glob", |_| "this half");
         let written = glob.trim_end_matches('/');
         let in_it = format!("{written}/**");
-        if let Some(folder) = folder_met(glob, there.clone())?.filter(|_| is_met(&in_it)) {
-            let advice = format!(
-                "{nothing} The folder {folder} is there, and the glob matches it and nothing in it: write \"{in_it}\"."
+        if let Some(folder) = folder_met(glob, there.clone())?.filter(|_| self.is_met(&in_it)) {
+            let there = format!(
+                "{nothing} The folder {folder} is there, and the glob matches it and nothing in it"
             );
-            return Ok(dead(true, advice));
+            return Ok(if has(&in_it) {
+                // The other glob finds what is in it, so the rule is not red for this one.
+                let advice = format!("{there}. The rule forbids \"{in_it}\" too: {this} can go.");
+                dead(false, advice)
+            } else {
+                dead(true, format!("{there}: write \"{in_it}\"."))
+            });
         }
         let near = near(glob, &there)?;
         let hidden = missing::an_import_elsewhere(self.context, glob);
         // What the project does not read may be met from another folder too, on the disk or in a package.
         let anywhere = [format!("**/{glob}"), format!("**/{in_it}")];
         let mut anywhere = anywhere.iter().filter(|_| !glob.starts_with("**/"));
+        // What the rule forbids already is not to be written.
+        let or_go = |offered: &str| match has(offered) {
+            true => (", which the rule forbids too,", format!("{this} can go")),
+            false => ("", "write it".to_string()),
+        };
         let meant = if let Some(there) = &hidden {
+            let (too, then) = or_go(&there.written);
             format!(
-                " A glob is read from the project's folder, and \"{}\" reaches {}: if that is meant, write it.",
+                " A glob is read from the project's folder, and \"{}\"{too} reaches {}: if that is meant, {then}.",
                 there.written, there.place
             )
-        } else if let Some(anywhere) = anywhere.find(|glob| is_met(glob)) {
+        } else if let Some(anywhere) = anywhere.find(|glob| self.is_met(glob)) {
+            let (too, then) = or_go(anywhere);
             format!(
-                " A glob is read from the project's folder, and \"{anywhere}\" from any: if that is meant, write it."
+                " A glob is read from the project's folder, and \"{anywhere}\"{too} from any: if that is meant, {then}."
             )
-        } else if let Some(near) = near.iter().find(|near| is_met(&near.whole)) {
-            format!(
-                " \"{}\" is there ({}): if it is meant, write \"{}\".",
-                near.written, near.place, near.whole
-            )
+        } else if let Some(near) = near.iter().find(|near| self.is_met(&near.whole)) {
+            let there = format!(" \"{}\" is there ({})", near.written, near.place);
+            let whole = &near.whole;
+            if has(whole) {
+                format!(
+                    "{there}, and the rule forbids \"{whole}\" too: if it is meant, {this} can go."
+                )
+            } else {
+                format!("{there}: if it is meant, write \"{whole}\".")
+            }
         } else {
             String::new()
         };
@@ -361,6 +409,19 @@ fn package_of(glob: &str) -> Option<&str> {
     };
     let name = &glob[..end.unwrap_or(glob.len())];
     may_be_a_package(name).then_some(name)
+}
+
+/// The endings that one module may be written in.
+const ENDINGS: [&str; 11] = [
+    ".d.ts", ".d.mts", ".d.cts", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+];
+
+/// `glob` without the ending of a module, where it has one.
+fn module_of(glob: &str) -> &str {
+    let mut endings = ENDINGS.iter();
+    endings
+        .find_map(|ending| glob.strip_suffix(ending))
+        .unwrap_or(glob)
 }
 
 /// Whether a package may be of a `name` that a glob begins with: it says something of the name. `**`, `*` and `.` say nothing, so a

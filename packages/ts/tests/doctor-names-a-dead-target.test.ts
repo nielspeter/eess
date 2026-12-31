@@ -18,6 +18,7 @@ const FILES = {
   'src/app/a.ts': "import { b } from '../infra/b.js'\nexport const a = b\n",
   'src/infra/b.ts': 'export const b = 1\n',
   'src/v2/c.ts': 'export const c = 1\n',
+  'src/v2.ts': 'export const v2 = 1\n',
   // No file of the project's: what a build left behind.
   'src/old/cache/x.json': '{}\n',
   'apps/x.json': '{}\n',
@@ -67,7 +68,7 @@ function run(...args: string[]): { said: string; out: string; status: number | n
 /** The document that the command writes. */
 const documentOf = (...args: string[]): unknown => JSON.parse(run(...args).out)
 
-const INFAR = `nothing meets "src/infar/**", so the rule forbids nothing by it: no file that the project reads, no import of it, no installed package, and no file on disk under <dir>. "src/infra" is there (src/infra): if it is meant, write "src/infra/**". If it is right that nothing is there, not yet or no longer, declare it: .expectMissing('src/infar/**', { not: 'src/infra' }).`
+const INFAR = `nothing meets "src/infar/**", so the rule forbids nothing by it: no file that the project reads, no import of it, no installed package, and no file on disk under <dir>. "src/infra" is there (src/infra), and the rule forbids "src/infra/**" too: if it is meant, this glob can go. If it is right that nothing is there, not yet or no longer, declare it: .expectMissing('src/infar/**', { not: 'src/infra' }).`
 
 describe('a glob that a rule forbids an import by, and that nothing meets', () => {
   it('is told by `doctor`, which says what keeps the others alive', () => {
@@ -137,6 +138,61 @@ describe('a glob that a rule forbids an import by, and that nothing meets', () =
       expect(diagnose([forbids(write)])).toEqual([])
     },
   )
+
+  // What the rule's other globs forbid already is not offered (bug 1278). `src/infra/b.ts` is there, imported as `b.js`.
+  describe('beside another of the same rule', () => {
+    const beside = (...globs: string[]) =>
+      diagnose([
+        modules(p)
+          .should()
+          .notImportFrom(...globs),
+      ]).map(({ glob, advice }) => [glob, advice.replaceAll(dir, '<dir>')])
+
+    it.each([
+      [['src/infra/b.js', 'src/infra/b.ts']],
+      [['src/infra/b.js', 'src/infra/b', 'src/infra/b.ts']],
+      [['src/infra/b.{js,mjs}', 'src/infra/b.ts']],
+      [['src/{infra,app}/*.js', 'src/infra/*.ts', 'src/app/*.ts']],
+      [['{src/infra,src/v2}/{b,c}.js', 'src/infra/b.ts', 'src/v2/c.ts']],
+    ])('is not told where that is the same module in another ending: %j', (globs) => {
+      expect(beside(...globs)).toEqual([])
+    })
+
+    it('is told by itself, and beside one that nothing meets or that finds less', () => {
+      const write = 'if it is meant, write "src/infra/b.ts".'
+      expect(beside('src/infra/b.js')).toEqual([['src/infra/b.js', expect.stringContaining(write)]])
+      expect(beside('src/gone/b.js', 'src/gone/b.ts')).toHaveLength(2)
+      // A folder is not the module of its name, and `check` is red for it.
+      expect(beside('src/v2', 'src/v2.ts')).toEqual([
+        ['src/v2', expect.stringContaining('write "src/v2/**".')],
+      ])
+      const both = modules(p).should().notImportFrom('src/infra/b.js').andShould()
+      const [found] = diagnose([both.onlyHaveTypeImportsFrom('src/infra/b.ts')])
+      expect(found).toMatchObject({ glob: 'src/infra/b.js' })
+      expect(found?.advice).toContain(write)
+    })
+
+    it.each([
+      [
+        ['src/infar/**', 'src/infra/**'],
+        '"src/infra" is there (src/infra), and the rule forbids "src/infra/**" too: if it is meant, this glob can go.',
+      ],
+      [
+        ['src/{infra,infar}/**'],
+        '"src/infra" is there (src/infra), and the rule forbids "src/infra/**" too: if it is meant, this half can go.',
+      ],
+      [
+        ['infra/**', 'src/infra/**'],
+        'A glob is read from the project\'s folder, and "src/infra/**", which the rule forbids too, reaches src/infra/b.ts: if that is meant, this glob can go.',
+      ],
+      [
+        ['src/infra', 'src/infra/**'],
+        'The folder src/infra is there, and the glob matches it and nothing in it. The rule forbids "src/infra/**" too: this glob can go.',
+      ],
+    ])('is told that it can go where the rule forbids what is meant: %j', (globs, said) => {
+      expect(beside(...globs)).toEqual([[expect.any(String), expect.stringContaining(said)]])
+    })
+  })
 
   it('is no finding of `doctor` where it is declared, and the ground says so', () => {
     const { said, status } = run('doctor', 'right.rules.mjs', '--format', 'terminal')

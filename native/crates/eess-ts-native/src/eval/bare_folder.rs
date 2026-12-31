@@ -144,6 +144,17 @@ fn selecting<'r>(preds: &'r [Pred], keeps: bool, out: &mut Vec<&'r [String]>) {
     }
 }
 
+/// The globs that `cond` forbids an import by, and whether it lets a type-only import through.
+pub(super) fn forbids(cond: &Cond) -> Option<(&[String], bool)> {
+    match cond {
+        Cond::NotImportFrom {
+            globs, ignore_type, ..
+        } => Some((globs, *ignore_type)),
+        Cond::Rest(RestCond::TypeImportsOnly { globs, .. }) => Some((globs, true)),
+        _ => None,
+    }
+}
+
 /// The steps of the rule that may pass in silence: what is forbidden, and what `onlyImportFrom('!…')` takes
 /// out of what is allowed.
 fn silent(rule: &Rule) -> Vec<Silent<'_>> {
@@ -164,16 +175,6 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
             importers: false,
         });
     }
-    // Each step that forbids, and whether it lets a type-only import through.
-    let forbids = |cond| match cond {
-        &Cond::NotImportFrom {
-            ref globs,
-            ignore_type,
-            ..
-        } => Some((globs, ignore_type)),
-        Cond::Rest(RestCond::TypeImportsOnly { globs, .. }) => Some((globs, true)),
-        _ => None,
-    };
     for cond in &rule.conds {
         found.push(if let Some((all, types_pass)) = forbids(cond) {
             let as_strict = rule.conds.iter().filter_map(forbids);

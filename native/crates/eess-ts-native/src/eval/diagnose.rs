@@ -155,7 +155,7 @@ impl Diagnosis {
     ) -> Result<bool, String> {
         let mut explains = false;
         for one in forbidden {
-            let said = asked.ask(one)?;
+            let said = asked.ask(one, forbidden)?;
             let mut target = said.entry;
             target["rule"] = name.into();
             self.targets.push(target);

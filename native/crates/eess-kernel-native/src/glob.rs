@@ -214,7 +214,7 @@ pub fn negation(pattern: &str) -> (&str, bool) {
 }
 
 /// `a/{b,c}/d` -> `a/b/d`, `a/c/d`. A brace with no comma is left as it is written.
-fn expand(pattern: &str) -> Vec<String> {
+pub fn expand(pattern: &str) -> Vec<String> {
     let bytes = pattern.as_bytes();
     let mut depth = 0usize;
     let mut open = None;
