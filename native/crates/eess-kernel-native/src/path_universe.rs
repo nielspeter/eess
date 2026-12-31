@@ -147,13 +147,6 @@ impl PathGlob {
     pub fn import(text: &str) -> Result<PathGlob, String> {
         PathGlob::read(text, One::of_an_import)
     }
-    /// The glob as it is written, without what the globs that its braces make are by themselves.
-    pub fn as_written(self) -> PathGlob {
-        PathGlob {
-            made: Vec::new(),
-            ..self
-        }
-    }
     /// The glob as written, and those that its braces make: what one of them holds for, it holds for.
     fn each(&self) -> impl Iterator<Item = &One> {
         self.written.iter().chain(&self.made)
@@ -604,7 +597,10 @@ mod tests {
             let mut more = 0;
             for read in READS {
                 let (whole, negated) = (read(glob).unwrap(), read(&format!("!{glob}")).unwrap());
-                let written = read(glob).unwrap().as_written();
+                let written = PathGlob {
+                    made: Vec::new(),
+                    ..read(glob).unwrap()
+                };
                 let made: Vec<PathGlob> = made.iter().map(|one| read(one).unwrap()).collect();
                 for asked in ASKED {
                     for path in PATHS {

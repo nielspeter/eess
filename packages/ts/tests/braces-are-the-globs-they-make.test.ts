@@ -254,3 +254,82 @@ describe('in other places that take a glob', () => {
     expect(twins(`{${root}/src/infra/**,${root}/src/old/**}`)).toEqual(twins('src/**'))
   })
 })
+
+/** What a rule says of a glob of its own: findings of the rule file, and of no file of the project. */
+const told = (rule: Judged) =>
+  rule.violations().flatMap((v) => (v.bypassFilters === true ? [v.message] : []))
+
+describe('each half is asked for the faults of its text', () => {
+  // By itself each can match no path, whatever the project holds, and beside a live one it was passed over.
+  const AT_FAULT = ['./src/infra/**', '../src/infra/**', '*/infra/**']
+  const rule = (glob: string) =>
+    modules(p).that().resideInFolder(glob).should().notImportFrom('**/none/**')
+  it.each(AT_FAULT)('%s in a selection', (half) => {
+    expect(told(rule(half))).toHaveLength(1)
+    for (const glob of [`{${half},infra/**}`, `{infra/**,{none/**,${half}}}`]) {
+      const [message = '', ...more] = told(rule(glob))
+      expect(more).toEqual([])
+      expect(message).toContain(
+        'holds a glob in its braces that by itself can match nothing in any project',
+      )
+      expect(message).toContain(`"${half}"`)
+      expect(told(modules(p).that().resideInFolder(glob).should().notExist())).toHaveLength(1)
+    }
+  })
+  it('each of two', () => {
+    const halves = ['./src/infra/**', '*/old/**']
+    expect(told(rule(`{${halves.join(',infra/**,')}}`))).toEqual(
+      halves.map((half): unknown => expect.stringContaining(`any project: "${half}"`)),
+    )
+  })
+  it('not one that is left out, nor one of an import, which is a text too', () => {
+    const but = modules(p)
+      .that()
+      .satisfy(not(resideInFolder('{./src/infra/**,infra/**}')))
+    expect(told(but.should().notImportFrom('**/none/**'))).toEqual([])
+    expect(told(app().should().notImportFrom('{../gone/**,zod}'))).toEqual([])
+  })
+})
+
+// What was told before the halves were read is told still, or finds what the rule is written for.
+describe('no rule that said something is silent', () => {
+  it.each([
+    '{zod/**,*/none/**}',
+    '{fs,*/app}',
+    '{*/none/**,*/app/none/**}',
+    '{*/infra/*.ts,./none}',
+    '{./none*,[n]*/*.ts}',
+    '{./src/[io]*,*/src/infra/**}',
+    '{*/src/inf*/**,./old/*}',
+    '{src/none/*,./src/{infra,old}}',
+    '{./src/inf*/**,src/none}',
+    '{./src/old/**,[n]*/*.ts}',
+    '{none/**,*/infra/x/**}',
+    '{./infra/none,{*/infra/none/**,node:fs}}',
+    '{*/src/{infra,old}/**,./src/infra/**}',
+    '{./src/app/**/*.ts,**/{none,gone}}',
+    '{*/src/app/**,./{infra,old}/**,./src/infra/deep/**}',
+  ])('%s', (glob) => {
+    const said = [
+      modules(p).that().resideInFolder(glob).should().notImportFrom('**/none/**'),
+      modules(p).that().resideInFile(glob).should().notImportFrom('**/none/**'),
+    ].map((rule) => told(rule).length)
+    expect(said).not.toContain(0)
+  })
+})
+
+describe('braces that make more globs than are read', () => {
+  const names = (many: number) =>
+    `{${Array.from({ length: many }, (_, at) => `n${String(at)}`).join(',')}}`
+  const doors: Record<string, Door> = {
+    'a selection': (g) => modules(p).that().resideInFolder(g).should().notExist(),
+    'a ban': (g) => app().should().notImportFrom(g),
+    'an allowance': (g) => app().should().onlyImportFrom(g),
+  }
+  it.each(Object.entries(doors))('%s is refused by their number', (_, door) => {
+    expect(() => door(`${names(257)}/**`).violations()).toThrow(
+      /make 257 globs, and eess reads 256 of one glob at the most: write two rules, or braces with fewer halves/,
+    )
+    expect(() => door(`{src/infra,${names(255)}}/**`).violations()).not.toThrow()
+  })
+})

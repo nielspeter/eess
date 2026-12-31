@@ -11,6 +11,8 @@ use crate::eval::{args, glob_args, name, steps};
 use crate::misread::{Misread, Reading, Seen};
 use crate::project::Project;
 use eess_kernel::budget::{Budget, Exhaustion};
+use eess_kernel::glob::negation;
+use eess_kernel::glob_syntax::globs_beside_the_braces;
 use eess_kernel::path_universe::{PathGlob, name_under};
 
 pub use eess_kernel::violation::UNSUPPRESSABLE;
@@ -932,12 +934,8 @@ impl Ground {
     /// selection can hold, so no disk is asked.
     pub fn misread_in_project(&self, glob: &str, kind: Kind) -> Option<Misread> {
         let reading = Reading::of(glob)?;
-        let paths = if kind == Kind::ParentDir {
-            &self.dirs
-        } else {
-            &self.files
-        };
-        self.misread_among(glob, kind, &reading, paths.iter(), |_| Seen::Path)
+        let paths = self.paths_of(kind).iter();
+        self.misread_among(glob, kind, &reading, paths, |_| Seen::Path)
     }
     /// What is on disk at the place a glob names when it is read as text, under each project's
     /// folder ([`Reading::place`]): what the folder holds directly, or the place itself where it is a
@@ -1039,12 +1037,16 @@ impl Ground {
         let Ok(matcher) = site.kind.compile(&site.glob) else {
             return true;
         };
-        let candidates = if site.kind == Kind::FilePath {
-            &self.files
-        } else {
+        let mut paths = self.paths_of(site.kind).iter();
+        paths.any(|path| self.holds(&matcher, path))
+    }
+    /// The project's own paths that a glob of `kind` is asked of.
+    fn paths_of(&self, kind: Kind) -> &[String] {
+        if kind == Kind::ParentDir {
             &self.dirs
-        };
-        candidates.iter().any(|path| self.holds(&matcher, path))
+        } else {
+            &self.files
+        }
     }
     /// Whether the glob holds for one of the project's paths by the names the diagnosis reads it
     /// by, negated over all of them (finding 6138): as it is, from the project root, and from the
@@ -1248,20 +1250,65 @@ pub struct Dead {
 
 /// The sites that match nothing, of the trees that are dead themselves or of those that are live.
 fn dead_sites<'t>(trees: &'t [Tree], ground: &Ground, of_dead: bool) -> Vec<&'t Site> {
-    fn sites<'t>(tree: &'t Tree, out: &mut Vec<&'t Site>) {
-        match tree {
-            Tree::Node { children, .. } => children.iter().for_each(|child| sites(child, out)),
-            Tree::Site(site) => out.push(site),
-            Tree::Opaque => {}
-        }
-    }
     let mut out = Vec::new();
     for tree in trees.iter().filter(|tree| ground.is_dead(tree) == of_dead) {
         let mut all = Vec::new();
-        sites(tree, &mut all);
+        sites_of(tree, &mut all);
         out.extend(all.into_iter().filter(|site| ground.is_dead_site(site)));
     }
     out
+}
+
+/// The sites of a tree.
+fn sites_of<'t>(tree: &'t Tree, out: &mut Vec<&'t Site>) {
+    match tree {
+        Tree::Node { children, .. } => children.iter().for_each(|child| sites_of(child, out)),
+        Tree::Site(site) => out.push(site),
+        Tree::Opaque => {}
+    }
+}
+
+/// The globs that the braces of a selection's glob make and that can match no path, whatever the project holds: by itself each
+/// is a finding for its text ([`syntactic_fault`]), and beside another it was passed over (eess bug 1225). Told of `*/old/**` too,
+/// which in braces is read from the project's folder: there it finds what is below `src/old`, and not what lies directly in it.
+pub fn at_fault_in_braces(trees: &[Tree]) -> Vec<Dead> {
+    let mut sites = Vec::new();
+    trees.iter().for_each(|tree| sites_of(tree, &mut sites));
+    let mut found: Vec<Dead> = Vec::new();
+    for site in sites {
+        let read = site.positive && site.kind != Kind::Other;
+        let made = if read && !negation(&site.glob).1 {
+            globs_beside_the_braces(&site.glob).unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        for half in made {
+            let absolute = !is_project_relative(&half);
+            let of_half = Site {
+                glob: half,
+                kind: site.kind,
+                positive: true,
+                origin: site.origin.clone(),
+                absolute,
+            };
+            let Some(fault) = syntactic_fault(&of_half) else {
+                continue;
+            };
+            let advice = fault_advice(fault);
+            let message = format!(
+                "This rule's selector {} holds a glob in its braces that by itself can match nothing in any project: \"{}\" — {advice}. Correct it, or take it out of the braces. {UNSUPPRESSABLE}",
+                site.origin, of_half.glob
+            );
+            if !found.iter().any(|one| one.message == message) {
+                found.push(Dead {
+                    glob: site.glob.clone(),
+                    suggestion: message.clone(),
+                    message,
+                });
+            }
+        }
+    }
+    found
 }
 
 /// The globs of a selection that match nothing beside one that does (`or(…)`), and are written like a
