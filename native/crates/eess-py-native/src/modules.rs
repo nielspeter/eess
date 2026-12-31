@@ -1232,6 +1232,16 @@ impl<'p> Modules<'p> {
         }
     }
 
+    /// The same, but nothing of what the import runs on the way.
+    pub(crate) fn names_alone(&self, written: Written<'_>) -> Named {
+        let import = written.import;
+        let (module, name) = (import.module.as_deref(), import.name.as_deref());
+        let resolver = self.resolver;
+        let resolution =
+            resolver.resolve_in(written.order, written.file, import.level, module, name);
+        self.named_things(written, &resolution)
+    }
+
     /// The packages that an import of `module` runs ([`Named::runs`]); and, of one that is not found, the module over it that
     /// is no package, which Python runs before it says so.
     fn run_on_the_way(&self, written: Written<'_>, module: &str, missing: bool) -> Vec<Thing> {

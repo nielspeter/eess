@@ -386,6 +386,25 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Ever
     found
 }
 
+/// What `ask` says of `id`, a node or a file, under one order of the roots: [`Walk::once`].
+pub(super) fn once<T>(
+    (modules, order): (&Modules<'_>, Order),
+    known: &ByOrder<T>,
+    id: Id,
+    ask: impl FnOnce() -> T,
+) -> Arc<T> {
+    let resolver = modules.resolver;
+    let kept = known.borrow().get(&(id, order)).cloned();
+    let (found, tops) = kept.unwrap_or_else(|| {
+        let (found, tops) = resolver.turning_on(ask);
+        let found = (Arc::new(found), tops);
+        known.borrow_mut().insert((id, order), found.clone());
+        found
+    });
+    resolver.turn_on(tops);
+    found
+}
+
 impl<'m, 'p> Walk<'m, 'p> {
     fn kept(&self) -> &'m Kept {
         &self.modules.names
@@ -393,16 +412,7 @@ impl<'m, 'p> Walk<'m, 'p> {
 
     /// What `ask` says of a node under this order, asked once; whoever is told it again turns on the roots that it did.
     fn once<T>(&self, known: &ByOrder<T>, id: Id, ask: impl FnOnce() -> T) -> Arc<T> {
-        let resolver = self.modules.resolver;
-        let kept = known.borrow().get(&(id, self.order)).cloned();
-        let (found, tops) = kept.unwrap_or_else(|| {
-            let (found, tops) = resolver.turning_on(ask);
-            let found = (Arc::new(found), tops);
-            known.borrow_mut().insert((id, self.order), found.clone());
-            found
-        });
-        resolver.turn_on(tops);
-        found
+        once((self.modules, self.order), known, id, ask)
     }
 
     /// What the name `id`, of a file or of a module, leads to; one that is not read may be anything.
@@ -433,6 +443,7 @@ impl<'m, 'p> Walk<'m, 'p> {
         let facts = file.facts.as_ref()?;
         let ways = ask(Reading {
             facts,
+            at,
             file: &file.path,
             modules: self.modules,
             order: self.order,
