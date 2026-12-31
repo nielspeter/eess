@@ -103,6 +103,62 @@ def test_a_call_that_is_not_settled_is_among_the_findings_a_duty_would_count(
     assert [(each.line, "is not known" in each.message) for each in found] == [(5, True)]
 
 
+def the_rule_of_a_decorator(here: dict[str, str]) -> Terminals:
+    held: dict[str, typing.Any] = {}
+    exec(here["decorator_rules.py"], held)
+    written: list[Terminals] = rules_of(held["RULES"])
+    return written[0]
+
+
+def test_the_rule_that_asks_for_a_decorator_finds_the_lines_the_page_marks_and_passes_the_one_it_says_it_does(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = files_of(part("Ask that a function has a decorator"))
+    # `web/fakes.py` is as the page says it: it hands the view back as it is.
+    write(tmp_path, {**here, "web/fakes.py": "def login_required(view):\n    return view\n"})
+    monkeypatch.chdir(tmp_path)
+    orders = here["web/orders.py"]
+    marked = [at for at, line in enumerate(orders.splitlines(), 1) if FOUND.search(line)]
+    assert [each.line for each in the_rule_of_a_decorator(here).violations()] == marked
+    # Every form is there: four are found, one is waived on its line, and the one that is wrong to pass is said to.
+    assert (len(marked), orders.count("# eess-exclude web/login:"), orders.count("# not seen")) == (4, 1, 1)
+
+    # What the page says of the names that eess-py follows: the other `login_required` is found under any name, and a
+    # blueprint's `route` keeps the routes of that blueprint alone.
+    also = "from web.fakes import login_required as signed_in\n\n\n@signed_in\ndef another(): ...\n"
+    # A reader has Flask-Login installed, and this environment may not: a name of a module that is not there is not known.
+    write(tmp_path, {"web/also.py": also, "flask_login.py": "def login_required(view): ...\n"})
+
+    def having(name: str) -> list[str]:
+        return [each.element for each in functions(project()).that().have_decorator(name).should().not_exist().violations()]
+
+    assert having("web.fakes.login_required") == ["another", "drafts"]
+    assert having("web.orders.orders.route") == ["every_order", "one_order", "login", "late", "drafts", "totals"]
+    assert having("web.orders.returns.route") == ["every_return"]
+
+
+@pytest.mark.parametrize(
+    ("written", "passes"),
+    [
+        ("@login_required", True),
+        ('@login_required\n@orders.route("/two")', False),
+        ("@flask_login.login_required", True),
+        ('@login_required(role="clerk")', True),
+        ("", False),
+        ("@signed_in", False),
+        ("@guards[0]", False),
+        ("@fakes.login_required", True),
+    ],
+)
+def test_a_decorator_is_asked_for_by_its_last_name_under_the_route_as_the_pages_table_says(
+    written: str, passes: bool, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = files_of(part("Ask that a function has a decorator"))
+    write(tmp_path, {"web/one.py": f'@orders.route("/one")\n{written}\ndef one(): ...\n'})
+    monkeypatch.chdir(tmp_path)
+    assert [each.line for each in the_rule_of_a_decorator(here).violations()] == ([] if passes else [1])
+
+
 def test_what_a_module_loads_is_found_over_all_the_modules_and_by_the_pages_own_test(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

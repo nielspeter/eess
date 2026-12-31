@@ -1663,7 +1663,140 @@ Architecture Violation [1 of 3]
 - **Ask for another kind in the last line:** the function's `name`, its `decorator_list`, or whether `innermost` is `None`, for a call that no function makes.
 - **A call whose name eess-py cannot settle is a finding**, as in every rule. eess-py asks that first, and your function is not asked about such a call.
 
-**Do not write a duty this way.** "Every page calls `authorize`" looks like the same rule turned round: take the findings of a rule over `calls`, and ask of each page whether one of them stands in it. But a call that eess-py cannot settle is among these findings too, so a page whose only call may be another `authorize` counts as one that has it, and the rule passes. eess-py has no word for such a duty yet.
+**Do not write a duty this way.** "Every page calls `authorize`" looks like the same rule turned round: take the findings of a rule over `calls`, and ask of each page whether one of them stands in it. But a call that eess-py cannot settle is among these findings too, so a page whose only call may be another `authorize` counts as one that has it, and the rule passes. eess-py has no word for such a duty yet. A duty to have a decorator can be written: it is the next section.
+
+### Ask that a function has a decorator
+
+"Every route asks for a login." First look at how your project asks. **A login that a parameter or the router asks for is no decorator**: FastAPI's `Depends(…)` and `dependencies=[…]`, a blueprint's `before_request`. A rule on decorators is red there over right code. Test it through the framework's own route table instead: one test that goes over `app.routes` (in Flask over `app.url_map`) and calls each without a login.
+
+Where the login is a decorator, `have_decorator` keeps the functions that have it, and eess-py has no word yet for "must have it". A function of your own asks. In this shop `web/fakes.py` holds another `login_required`, for the tests, which hands the view back as it is:
+
+```python
+# web/orders.py
+from flask import Blueprint
+from flask_login import login_required
+from flask_login import login_required as signed_in
+
+from web import fakes
+
+orders = Blueprint("orders", __name__)
+returns = Blueprint("returns", __name__)
+
+
+@orders.route("/orders")
+@login_required
+def every_order(): ...
+
+
+@orders.route("/orders/<int:order>")  # found
+def one_order(order): ...
+
+
+@returns.route("/returns")  # found
+def every_return(): ...
+
+
+# eess-exclude web/login: here one logs in
+@orders.route("/login")
+def login(): ...
+
+
+@orders.route("/late")  # found, though it asks for a login
+@signed_in
+def late(): ...
+
+
+@orders.route("/drafts")  # not seen
+@fakes.login_required
+def drafts(): ...
+
+
+@login_required  # found: the route below it is made without a login
+@orders.route("/totals")
+def totals(): ...
+
+
+def as_text(order): ...
+```
+
+```python
+# decorator_rules.py
+import ast
+from functools import cache
+from pathlib import Path
+
+from eess_py import Function, define_condition, define_predicate, each, functions, project
+
+
+@cache
+def tree(file: str) -> ast.Module:
+    return ast.parse(Path(file).read_bytes())
+
+
+def decorators(function: Function) -> list[str]:
+    """The last name of each decorator as the file writes it, from the top: `route` of `@orders.route("/orders")`."""
+    for node in ast.walk(tree(function.file)):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == function.name:
+            written = [one.func if isinstance(one, ast.Call) else one for one in node.decorator_list]
+            if written and written[0].lineno == function.line:
+                return [ast.unparse(one).split(".")[-1] for one in written]
+    return []
+
+
+def is_a_route(function: Function) -> bool:
+    return "route" in decorators(function)
+
+
+def asks_for_a_login(function: Function) -> bool:
+    # The route takes what stands under it. So, from the `def` up, the login comes before a route.
+    nearest = next(name for name in reversed(decorators(function)) if name in ("login_required", "route"))
+    return nearest == "login_required"
+
+
+RULES = [
+    functions(project()).that().satisfy(define_predicate("are routes", is_a_route))
+    .should().satisfy(define_condition("ask for a login", each(asks_for_a_login, "has no `@login_required` under its route")))
+    .rule(id="web/login", because="an order is shown to the one who made it"),
+]
+```
+
+```sh
+eess check decorator_rules.py
+```
+
+```
+Architecture Violation [1 of 4]
+
+  Rule: web/login — functions that are routes should ask for a login
+
+  has no `@login_required` under its route
+  web/orders.py:17 — one_order
+…
+  has no `@login_required` under its route
+  web/orders.py:21 — every_return
+…
+  has no `@login_required` under its route
+  web/orders.py:30 — late
+…
+  has no `@login_required` under its route
+  web/orders.py:40 — totals
+…
+```
+
+It goes by the last name of each decorator, as the file writes it:
+
+| the route has                                                             | the rule   |                           |
+| ------------------------------------------------------------------------- | ---------- | ------------------------- |
+| `@login_required` or `@flask_login.login_required`, called or not         | passes     | right                     |
+| no login                                                                  | finds      | right                     |
+| the login above it (`totals`): Flask registers the function without one   | finds      | right                     |
+| the login under another name (`late`), or one with no name (`@guards[0]`) | finds      | wrong, and you see it     |
+| **another module's `login_required`** (`drafts`)                          | **passes** | **wrong, and you do not** |
+
+- **The one that passes is this function's, and yours to close.** Where another decorator of that name exists, forbid it by a second rule: `have_decorator("web.fakes.login_required")` with `should().not_exist()` finds `drafts`. There eess-py reads the name, through imports, `as` and assignments.
+- **Choose the routes in your function too.** `have_decorator("web.orders.orders.route")` keeps the routes of that one blueprint. `returns` is another object, with a name of its own, and its routes would pass in silence until somebody adds the name. `is_a_route` takes any `.route`. What it does not take is a route made without the decorator, by `add_url_rule` or under another name.
+- **Count them once.** The summary says how many the rule looked at ("`web/login` looked at 7 of the 13 functions"). Compare it with the framework's own list, `flask routes`.
+- **A route that is open on purpose** says so on its line, as `login` does, and the run lists it.
 
 ### Classes
 
