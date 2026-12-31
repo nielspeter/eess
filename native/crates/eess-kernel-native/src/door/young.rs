@@ -361,18 +361,31 @@ fn a_read_that_met_a_change_never_holds() {
     let file = dir.join("a.py");
     std::fs::write(&file, "a = 1\n").unwrap();
     let was = modified(&file);
-    let twice = |between: &str| {
+    // Read, then `other` in its place and read again, and `last` in it when the read is checked.
+    let twice = |other: &str, last: &str| {
+        std::fs::write(&file, "a = 1\n").unwrap();
+        set_back(&file, was);
         let read = since(UNIX_EPOCH);
         assert!(read.door().read(&file).is_ok());
-        std::fs::write(&file, between).unwrap();
+        std::fs::write(&file, other).unwrap();
         assert!(read.door().read(&file).is_ok());
-        std::fs::write(&file, "a = 1\n").unwrap();
+        std::fs::write(&file, last).unwrap();
         set_back(&file, was);
         as_a_coarse_clock_would(&read, &file, How::Follow);
         holds(&read)
     };
-    assert!(twice("a = 1\n"), "asked twice, and answered alike");
-    assert!(!twice("a = 2\n"), "asked twice, and answered in two ways");
+    assert!(
+        twice("a = 1\n", "a = 1\n"),
+        "asked twice, and answered alike"
+    );
+    assert!(
+        !twice("a = 2\n", "a = 1\n"),
+        "answered in two ways, and the first is there"
+    );
+    assert!(
+        !twice("a = 2\n", "a = 2\n"),
+        "answered in two ways, and the second is there"
+    );
 
     let place = dir.join("place");
     let read = since(UNIX_EPOCH);
