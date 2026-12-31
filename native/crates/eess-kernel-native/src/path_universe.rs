@@ -162,8 +162,9 @@ impl PathGlob {
     pub fn target<'s>(
         &self,
         resolved: Option<(&str, Option<&str>, Option<&str>)>,
-        specifiers: impl IntoIterator<Item = &'s str> + Clone,
+        specifiers: impl IntoIterator<Item = &'s str, IntoIter: Clone>,
     ) -> Option<TargetName> {
+        let specifiers = specifiers.into_iter();
         let hits = self.each();
         let hits = hits.filter_map(|one| one.target(resolved, specifiers.clone()));
         match (hits.min(), self.negated) {
@@ -627,6 +628,36 @@ mod tests {
         let glob = PathGlob::file("{!src/a/**,src/b/**}").unwrap();
         assert!(!glob.holds("/w/p/src/c/x", Some("src/c/x"), None));
         assert!(glob.holds("/w/p/src/b/x", Some("src/b/x"), None));
+    }
+
+    /// Braces with a `../` in them are not read as written: picomatch makes a class of letters of them,
+    /// which would find a package of one.
+    #[test]
+    fn braces_with_a_step_up_are_no_class_of_letters() {
+        let finds = |glob: &str| {
+            PathGlob::import(glob)
+                .unwrap()
+                .target(None, ["q"])
+                .is_some()
+        };
+        assert!(!finds("{../q,b}") && finds("{../b,q}"));
+        assert!(finds("{a..z}"));
+    }
+
+    /// An import that two halves name each by another name holds by the first of its names.
+    #[test]
+    fn an_import_holds_by_the_first_name_that_any_half_names() {
+        use super::TargetName;
+        let file = "/w/p/node_modules/zod/index.d.ts";
+        let zod = Some((file, Some("node_modules/zod/index.d.ts"), None));
+        for (glob, name) in [
+            ("{zod,**/zod/*}", TargetName::Primary),
+            ("{**/zod/*,zod}", TargetName::Primary),
+            ("{none,zod}", TargetName::Specifier),
+        ] {
+            let found = PathGlob::import(glob).unwrap().target(zod, ["zod"]);
+            assert_eq!(found, Some(name), "{glob}");
+        }
     }
 
     /// The dead-glob diagnosis reads one that braces make by the names that it is read by: `*/a/**`
