@@ -222,7 +222,7 @@ impl<'p> Heritage<'p> {
                 let given = facts.variables.iter();
                 given.filter(|given| given.qualname == **of).count() == 1
             }),
-            Other::Unread(_) | Other::Local { .. } | Other::TooMany => false,
+            Other::Perhaps(_) | Other::Unread(_) | Other::Local { .. } | Other::TooMany => false,
         }
     }
 
@@ -487,7 +487,7 @@ impl<'p> Heritage<'p> {
                 format!("{base} may be one of more than {MOST_TOLD} things"),
                 None,
             ),
-            Other::Named(name) => {
+            Other::Named(name) | Other::Perhaps(name) => {
                 let why = meant.why_not_found(name).map(|why| {
                     let is_a_packages = rank_of(other, &self.modules) == Rank::Installed;
                     match parted(&why) {
@@ -581,12 +581,20 @@ impl<'p> Heritage<'p> {
                 may: above.may || named.is_some(),
             }
         });
-        let others = base.others.iter().filter_map(|other| self.beside(other));
+        // A class may be under the builtin that a name is where a condition does not hold, and is no less under the rest.
+        let (perhaps, others): (Vec<&Other>, Vec<&Other>) = base
+            .others
+            .iter()
+            .partition(|other| matches!(other, Other::Perhaps(_)));
+        let others = others.into_iter().filter_map(|other| self.beside(other));
         let above: Vec<Climbed> = above.chain(others).collect();
         let is_one = base.it || !above.is_empty();
+        let mut perhaps = perhaps.into_iter().filter_map(|other| self.beside(other));
         Climbed {
             does: is_one && !base.open && above.iter().all(|above| above.does),
-            may: base.it || above.iter().any(|above| above.may),
+            may: base.it
+                || above.iter().any(|above| above.may)
+                || perhaps.any(|perhaps| perhaps.may),
         }
     }
 
@@ -639,7 +647,7 @@ impl<'p> Heritage<'p> {
 /// What the interpreter says of `other`, where it is one of Python's compiled modules.
 fn python_s<'e>(other: &Other, modules: &Modules<'e>) -> Option<OfPython<'e>> {
     match other {
-        Other::Named(name) => of_python(name, modules),
+        Other::Named(name) | Other::Perhaps(name) => of_python(name, modules),
         _ => None,
     }
 }
@@ -670,7 +678,7 @@ fn lowest_of(names: &[String], modules: &Modules<'_>) -> Rank {
 
 /// Whose what a base may be is.
 fn rank_of(other: &Other, modules: &Modules<'_>) -> Rank {
-    let Other::Named(name) = other else {
+    let (Other::Named(name) | Other::Perhaps(name)) = other else {
         return Rank::Project;
     };
     let builtins = &modules.resolver.environment().builtin_names;
@@ -1085,6 +1093,40 @@ mod tests {
         );
     }
 
+    /// The builtin that a name is where a condition does not hold is what a class may be under, and is nothing against what the
+    /// name is given.
+    #[test]
+    fn the_builtin_that_a_name_may_be_adds_what_may_be_and_takes_nothing() {
+        use Extends::{NotKnown, Yes};
+        let own = "import n\nif n:\n    class int: pass\nclass Of(int): pass\n";
+        let given = "import n\nif n:\n    int = n.Mid\nclass Of(int): pass\n";
+        let starred = "from o import *\nclass Of(int): pass\n";
+        let others = [
+            ("n.py", "class Root: pass\nclass Mid(Root): pass\n"),
+            ("o.py", "import n\nif n:\n    int = n.Mid\n"),
+        ];
+        let of = |source, name: &str| {
+            let files = [&[("m.py", source)], &others[..]].concat();
+            let said = answers(&files, &[name], false);
+            (said.last().unwrap().1, broken(&files, &[name]))
+        };
+        // Nothing here says what `int` extends, so it may be `open`.
+        for (source, line) in [(own, 4), (given, 4), (starred, 2)] {
+            let why = format!("m.py:{line} needed by Of: what `int` extends is not read | int");
+            assert_eq!(of(source, "open"), (NotKnown, vec![why]), "{source}");
+        }
+        for source in [given, starred] {
+            assert_eq!(of(source, "n.Root"), (Yes, Vec::new()), "{source}");
+        }
+        let taken = own.replace("(int)", "(int.Part)");
+        let why = "m.py:4 needed by Of: what `int.Part` extends is not read | int.Part";
+        let found = of(&taken, "open").1;
+        assert!(found.iter().any(|said| said == why), "{found:?}");
+        // Where it is asked for itself, that is the reason.
+        let why = "m.py:4 needed by Of: `int` is bound only where a condition holds, and is the builtin where it does not | -";
+        assert_eq!(of(own, "int"), (NotKnown, vec![why.to_owned()]));
+    }
+
     /// Neither of the two is asked for itself: the reason is what makes the base one or the other.
     #[test]
     fn what_makes_a_base_one_of_two_classes_is_the_reason() {
@@ -1103,6 +1145,12 @@ mod tests {
         ];
         let twice = "m.py:5 needed by Of: its base `kit.Base` is defined more than once, and not each of them does | -";
         assert_eq!(of(part, &kits), [twice]);
+        // Beside a `*` import, where neither class is one that is asked for.
+        let taken = "import n\nfrom other import *\nBase = n.Mid\nclass Of(Base): pass\n";
+        let other = [("n.py", two), ("other.py", "class Base: pass\n")];
+        let is_taken =
+            "m.py:4 needed by Of: `Base` is bound here, and a `*` import binds it too | -";
+        assert_eq!(of(taken, &other), [is_taken]);
         // Of a class in a class that is one of two, what makes that one of the two.
         let held = "try:\n    from one import Kit\nexcept ImportError:\n    from two import Kit\nclass Of(Kit.Base): pass\n";
         let kits = [

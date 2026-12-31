@@ -145,6 +145,7 @@
    "names": [
     "Exception",
     "builtins.Exception",
+    "BaseException",
     "KeyError"
    ],
    "unknown": {
@@ -155,6 +156,47 @@
     "builtins.Exception": [
      "shop.starred.OfStarred",
      "shop.starred.Under"
+    ],
+    "BaseException": [
+     "shop.starred.OfStarred",
+     "shop.starred.Under"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.perhaps"
+   ],
+   "names": [
+    "LookupError",
+    "OSError",
+    "Exception",
+    "KeyError",
+    "ExceptionGroup"
+   ],
+   "unknown": {
+    "LookupError": [
+     "shop.perhaps.OfOwn",
+     "shop.perhaps.OfImported",
+     "shop.perhaps.OfPythons"
+    ],
+    "OSError": [
+     "shop.perhaps.OfAlias",
+     "shop.perhaps.OfPythons"
+    ],
+    "Exception": [
+     "shop.perhaps.OfOwn",
+     "shop.perhaps.OfImported",
+     "shop.perhaps.OfAlias",
+     "shop.perhaps.OfPythons"
+    ],
+    "KeyError": [
+     "shop.perhaps.OfOwn",
+     "shop.perhaps.OfPythons"
+    ],
+    "ExceptionGroup": [
+     "shop.perhaps.OfPythons"
     ]
    }
   },
@@ -1530,6 +1572,392 @@
       "says": [
        "whether a class extends `builtins.Exception` is not known: `shop.shadows` binds `Exception` only where a condition holds, and it is the builtin where it does not",
        "(2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name the module may bind, asked as LookupError",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the name is the builtin where the condition does not hold, and here it does not",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 20,
+      "says": [
+       "whether a class extends `LookupError` is not known: its base `KeyError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfOwn`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 24,
+      "says": [
+       "whether a class extends `LookupError` is not known: its base `IndexError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfImported`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 32,
+      "says": [
+       "whether a class extends `LookupError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds",
+       "(1 class waits on it: `shop.perhaps.OfPythons`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name the module may bind, asked as OSError",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "OSError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an alias is as a class of its own",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 28,
+      "says": [
+       "whether a class extends `OSError` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfAlias`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 32,
+      "says": [
+       "whether a class extends `OSError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds",
+       "(1 class waits on it: `shop.perhaps.OfPythons`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name the module may bind, asked as Exception",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Exception"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a condition is not read, of the version as little as another: on each Python the class is under the builtin, and the import may be what it is under",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 20,
+      "says": [
+       "whether a class extends `Exception` is not known: its base `KeyError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfOwn`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 24,
+      "says": [
+       "whether a class extends `Exception` is not known: its base `IndexError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfImported`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 28,
+      "says": [
+       "whether a class extends `Exception` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfAlias`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 32,
+      "says": [
+       "whether a class extends `Exception` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds",
+       "(1 class waits on it: `shop.perhaps.OfPythons`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name a `*` import may take",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseException"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "as where the module itself may bind it",
+    "because": [
+     {
+      "file": "runs/shop/starred.py",
+      "line": 6,
+      "says": [
+       "whether a class extends `BaseException` is not known: its base `Exception` is defined more than once, and not each of them does",
+       "(2 classes wait on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a builtin's name is given, beside the builtin that it may be",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Audited"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an import, or a value, is what a name is; that it may be the builtin too takes nothing from that",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 24,
+      "says": [
+       "`OfImported`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 28,
+      "says": [
+       "`OfAlias`",
+       "should not exist"
       ]
      }
     ]

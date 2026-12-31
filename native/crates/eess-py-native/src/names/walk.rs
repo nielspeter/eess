@@ -221,6 +221,8 @@ impl Ground {
 pub(super) enum Else {
     /// A name that lies in no module of the project that is read.
     Named(Word),
+    /// The builtin that it is where a condition does not hold, which is nothing against what else it is.
+    Perhaps(Word),
     /// What this module gives, one of the project's that is found and not read.
     Unread(Word),
     /// What a file has by the name `of`, and no statement that defines it says, with what is taken of it.
@@ -245,6 +247,7 @@ impl Else {
     fn taken(&self, part: &Word) -> Else {
         match self {
             Else::Named(name) => Else::Named(with(name, part)),
+            Else::Perhaps(name) => Else::Perhaps(with(name, part)),
             Else::Unread(module) => Else::Unread(module.clone()),
             Else::Of { file, of, taken } => Else::Of {
                 file: *file,
@@ -949,6 +952,10 @@ impl Seeking<'_, '_, '_> {
                 continue;
             }
             let mut each = known(&(*to, goal));
+            // Counting for nothing, the builtin is told as what the name may be all the same.
+            if way.may_be_the_builtin() && each.other {
+                self.is_else(&mut said, [Else::Perhaps(first.clone())]);
+            }
             // A name given a value has its own, and is that value; and one that is no builtin and that nothing binds is
             // this file's to say.
             let is_named_here =

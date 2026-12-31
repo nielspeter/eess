@@ -3090,7 +3090,7 @@ class Project:
     def compiled(self, other: tuple):
         """What something that no statement defines is, where it is one of a compiled module of Python's, as the interpreter says: a class,
         by its own name with what it extends after it; `ANOTHER`; or the module that cannot be imported, and why. `None` of any other."""
-        if other[0] != "named" or "stdlib" not in self.sources:
+        if other[0] not in OF_A_NAME or "stdlib" not in self.sources:
             return None
         module, _, name = other[1].rpartition(".")
         said = self.environment.get("compiled_classes", {}).get(module or "builtins")
@@ -3267,6 +3267,8 @@ class Project:
 
 # Whose a name is, the lowest first: what is of one extends nothing that is of a higher.
 RANKS = ("builtin", "stdlib", "third-party", "project")
+# What a base may be by a dotted name alone (`Thing.others`).
+OF_A_NAME = ("named", "perhaps")
 # What a name of a compiled module of Python's is that is no class.
 ANOTHER = "another"
 # The compiled modules that something was asked of: those that a recorded environment holds.
@@ -3280,6 +3282,12 @@ Base = collections.namedtuple("Base", "it above others open")
 # Where a chain of bases breaks: the file, the line and the name there, whether of the statement that it is (`there`) or of a class
 # that needs it, why, and what to name in the rule beside.
 Break = collections.namedtuple("Break", "at there why name_it")
+
+
+def against(others) -> list:
+    """What else a base may be, but the builtin that it is where a condition does not hold: a class may be under that, and is no less
+    under the rest."""
+    return [other for other in others if other[0] != "perhaps"]
 
 
 def is_a_value(name: str, full: str) -> str:
@@ -3375,12 +3383,12 @@ class Heritage:
         out = set()
         bases = {(path, at): [self.held(read_at(self.project.read_at_path(path), base), file, own, ()) for base in self.project.read_at_path(path)["defs"][at]["base_names"] if base]
                  for (path, at), (file, own, _) in self.bases.items()}
-        while more := {each for each, above in bases.items() if any(ours and not others and ours <= end | out for _, ours, others, _ in above)} - out:
+        while more := {each for each, above in bases.items() if any(ours and not against(others) and ours <= end | out for _, ours, others, _ in above)} - out:
             out |= more
         return out
 
     def does(self, base: Base, does: set) -> bool:
-        above = [said == YES for said in map(self.beside, base.others) if said] + [each in does or itself == YES for each, itself in base.above]
+        above = [said == YES for said in map(self.beside, against(base.others)) if said] + [each in does or itself == YES for each, itself in base.above]
         return bool(base.it or above) and not base.open and all(above)
 
     def may(self, base: Base, may: set) -> bool:
@@ -3402,7 +3410,7 @@ class Heritage:
 
     @staticmethod
     def rank(project: "Project", other: tuple) -> int:
-        if other[0] != "named":
+        if other[0] not in OF_A_NAME:
             return RANKS.index("project")
         name = other[1]
         if name != plain(name) or name in project.environment["builtin_names"]:
@@ -3539,11 +3547,11 @@ class Heritage:
         def why_not_found(name: str):
             gaps = [gap for _, each in held for gap in each["gaps"] if gap.module in ("", *meant.beginnings(name))]
             return min(((self.project.why_its_own_is_lacked(gap) if gap.lacked else None) or gap.why for gap in gaps), default=None)
-        if kind in ("named", "unread"):
+        if kind in (*OF_A_NAME, "unread"):
             why = why_not_found(name)
-            if why and kind == "named" and not parted(why)[1] and RANKS[self.rank(self.project, other)] == "third-party":
+            if why and kind != "unread" and not parted(why)[1] and RANKS[self.rank(self.project, other)] == "third-party":
                 why = or_else(why, "install the package that holds it in this environment")
-            why = why or (self.why_no_source(name) if kind == "named" else None)
+            why = why or (self.why_no_source(name) if kind != "unread" else None)
             if kind == "unread":
                 return Break(here, False, f"a base is not read: {why}" if why else f"a base of `{name}` is not read", None)
             return Break(here, False, f"what `{name}` extends is not read" + (f": {why}" if why else ""), name)

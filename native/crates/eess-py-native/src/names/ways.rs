@@ -109,6 +109,11 @@ pub(super) struct Way {
 }
 
 impl Way {
+    /// Whether it is the builtin that the name is where a condition does not hold.
+    pub(super) fn may_be_the_builtin(&self) -> bool {
+        self.to.is_its_own() && self.stand == Stand::ASIDE
+    }
+
     /// Whether it says for certain what the name is.
     pub(super) fn is_certain(&self) -> bool {
         self.stand == Stand::SURE

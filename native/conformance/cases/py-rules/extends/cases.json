@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "af0f633d16a0bafb72cc42970daefee85001df826b95629f78a8e59dd1bfb228",
-  "fixture": "92d9958e698337551a9fc304201505fa7a27183a98b76ee8c5368118278a079c"
+  "rules.json": "18d72ed5b9af07c393c4e7305f0d6238eb68dd6636b80515858957bbce5b590c",
+  "fixture": "1be0362963296956c896b36a734a7740ae453c076ccb704010bfec774bd10928"
  },
  "rules": [
   "the classes of one module of the project's, at any depth",
@@ -26,6 +26,11 @@
   "a class under a name that two calls give",
   "a builtin that a `*` import may take the name of, asked as Exception",
   "a builtin that a `*` import may take the name of, asked as builtins.Exception",
+  "above a builtin whose name the module may bind, asked as LookupError",
+  "above a builtin whose name the module may bind, asked as OSError",
+  "above a builtin whose name the module may bind, asked as Exception",
+  "above a builtin whose name a `*` import may take",
+  "what a builtin's name is given, beside the builtin that it may be",
   "a class under one whose base is no name",
   "the value named beside",
   "the count is of what the other filters leave",
@@ -98,29 +103,29 @@
  ],
  "compared": {
   "3.12": {
-   "bound": 59,
-   "raised": 12,
+   "bound": 62,
+   "raised": 13,
    "skipped": 9,
    "excused": 0,
    "calls": 0
   },
   "3.13": {
-   "bound": 59,
-   "raised": 12,
+   "bound": 62,
+   "raised": 13,
    "skipped": 9,
    "excused": 0,
    "calls": 0
   },
   "3.14": {
-   "bound": 56,
-   "raised": 12,
+   "bound": 59,
+   "raised": 13,
    "skipped": 12,
    "excused": 0,
    "calls": 0
   },
   "3.15": {
-   "bound": 56,
-   "raised": 12,
+   "bound": 59,
+   "raised": 13,
    "skipped": 12,
    "excused": 0,
    "calls": 0
@@ -3106,6 +3111,198 @@
        "docs": null,
        "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as LookupError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `LookupError` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `LookupError` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `LookupError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as OSError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `OSError` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `OSError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as Exception": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 4,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `Exception` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `Exception` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `Exception` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `Exception` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name a `*` import may take": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'BaseException' and reside in 'shop/starred.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/starred.py",
+       "element": "OfStarred",
+       "line": 6,
+       "message": "whether a class extends `BaseException` is not known: its base `Exception` is defined more than once, and not each of them does (2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a builtin's name is given, beside the builtin that it may be": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "`OfImported` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "`OfAlias` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
       }
      ],
      "red": true,
@@ -8368,6 +8565,198 @@
        "docs": null,
        "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as LookupError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `LookupError` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `LookupError` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `LookupError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as OSError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `OSError` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `OSError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as Exception": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 4,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `Exception` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `Exception` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `Exception` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `Exception` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name a `*` import may take": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'BaseException' and reside in 'shop/starred.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/starred.py",
+       "element": "OfStarred",
+       "line": 6,
+       "message": "whether a class extends `BaseException` is not known: its base `Exception` is defined more than once, and not each of them does (2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a builtin's name is given, beside the builtin that it may be": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "`OfImported` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "`OfAlias` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
       }
      ],
      "red": true,
@@ -13648,6 +14037,198 @@
        "docs": null,
        "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as LookupError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `LookupError` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `LookupError` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `LookupError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as OSError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `OSError` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `OSError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as Exception": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 4,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `Exception` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `Exception` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `Exception` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `Exception` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name a `*` import may take": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'BaseException' and reside in 'shop/starred.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/starred.py",
+       "element": "OfStarred",
+       "line": 6,
+       "message": "whether a class extends `BaseException` is not known: its base `Exception` is defined more than once, and not each of them does (2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a builtin's name is given, beside the builtin that it may be": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "`OfImported` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "`OfAlias` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
       }
      ],
      "red": true,
@@ -18980,6 +19561,198 @@
        "docs": null,
        "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as LookupError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `LookupError` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `LookupError` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'LookupError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `LookupError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as OSError": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `OSError` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'OSError' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `OSError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name the module may bind, asked as Exception": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 4,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfOwn",
+       "line": 20,
+       "message": "whether a class extends `Exception` is not known: its base `KeyError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfOwn`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "whether a class extends `Exception` is not known: its base `IndexError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfImported`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "whether a class extends `Exception` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does (1 class waits on it: `shop.perhaps.OfAlias`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "classes that extend 'Exception' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfPythons",
+       "line": 32,
+       "message": "whether a class extends `Exception` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds (1 class waits on it: `shop.perhaps.OfPythons`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that holds it in this environment, or name `exceptiongroup.ExceptionGroup` too, and each class under it is selected, or leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "above a builtin whose name a `*` import may take": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'BaseException' and reside in 'shop/starred.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/starred.py",
+       "element": "OfStarred",
+       "line": 6,
+       "message": "whether a class extends `BaseException` is not known: its base `Exception` is defined more than once, and not each of them does (2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Leave the classes that wait on it out with `doNotResideIn(…)`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a builtin's name is given, beside the builtin that it may be": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfImported",
+       "line": 24,
+       "message": "`OfImported` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "classes that extend 'shop.models.Audited' and reside in 'shop/perhaps.py' should not exist",
+       "ruleId": null,
+       "file": "runs/shop/perhaps.py",
+       "element": "OfAlias",
+       "line": 28,
+       "message": "`OfAlias` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
       }
      ],
      "red": true,

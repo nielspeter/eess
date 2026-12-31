@@ -16,12 +16,13 @@ import os
 # something else instead, whether it counts as another where it is none of what is asked for, and the names that it was come
 # to by: where one of those is asked for, that is what it is. `ours`: the classes and functions of the project's that it is one
 # of, each by its file and its qualname, and `others` what else it may be: `("named", name)`, a dotted name that lies in no module of the
-# project that is read; `("unread", module)`, what a module of the project gives that is found and not read; `("of", path, name, taken)`, what a file has by a name
+# project that is read; `("perhaps", name)`, the builtin that it is where a condition does not hold, which is nothing against the rest; `("unread", module)`, what a module of the project gives that is found and not read; `("of", path, name, taken)`, what a file has by a name
 # and no `class` statement says, with what is taken of it; `("local", name, taken)`, the same of a name of a function's or a class's own; and `TOO_MANY` alone where they
 # are more than `TOLD`, for a loop may take of a name without end. For a rule that goes on from those.
 # On the way more are kept, for one of them may be what is asked for, and is then no other.
+# `builtin`: that it is that builtin, which is told though it counts for nothing.
 TOLD, MOST_KEPT, TOO_MANY = 16, 64, ("too many",)
-Thing = collections.namedtuple("Thing", "names module doubted counts by ours others starred", defaults=[frozenset(), frozenset(), False])
+Thing = collections.namedtuple("Thing", "names module doubted counts by ours others starred builtin", defaults=[frozenset(), frozenset(), False, False])
 # One way that a name is given what it is: what it leads to, (`("dotted", name)`, `("itself", names)` or `("read", at)`),
 # whether it is doubted, whether it counts, and why it is doubted.
 Way = collections.namedtuple("Way", "to doubted counts why")
@@ -89,8 +90,8 @@ def taken_of(other: tuple, part: str) -> tuple:
 
 def up_to(most: int, things) -> frozenset:
     """Some things, each with what else a name may be, or with no more than that these are many: a loop that takes a name apart has no
-    end to tell. Those that count for nothing are not counted."""
-    every = frozenset().union(*(thing.others for thing in things if thing.counts))
+    end to tell. Those that are not told are not counted."""
+    every = frozenset().union(*(thing.others for thing in things if thing.counts or thing.builtin))
     return frozenset(thing._replace(others=frozenset([TOO_MANY] if thing.others else [])) for thing in things) if TOO_MANY in every or len(every) > most else frozenset(things)
 
 
@@ -457,8 +458,8 @@ class Meaning:
         """What a node means, by what is known of the others."""
         out = {"things": set(), "gaps": set(), "defined": set(), "value": False}
 
-        def add(held, doubted=False, counts=True, by=frozenset()):
-            out["things"] |= {thing._replace(doubted=thing.doubted or doubted, counts=thing.counts and counts, by=thing.by | by) for thing in held["things"]}
+        def add(held, doubted=False, counts=True, by=frozenset(), builtin=False):
+            out["things"] |= {thing._replace(doubted=thing.doubted or doubted, counts=thing.counts and counts, by=thing.by | by, builtin=thing.builtin and counts or builtin) for thing in held["things"]}
             out["gaps"] |= held["gaps"]
             out["defined"] |= held["defined"]
             out["value"] = out["value"] or held["value"]
@@ -499,7 +500,9 @@ class Meaning:
             of_a_star = (node[0] == "read" and node[2] not in self.project.environment["builtin_names"] and node[6] == "star-import" and any(way.counts and way.to[0] != "itself" for way in ways.ways)
                          and not self.project.binds_by_a_statement(self.project.read_at_path(node[1]), node[2]))
             for way in ways.ways:
-                if way.to[0] == "itself":
+                if way.to[0] == "itself" and way.doubted and not way.counts:
+                    add({**NOTHING, "things": {OTHER._replace(names=self.names_of(way.to[1]), others=self.told([("perhaps", node[2])]))}}, True, False, builtin=True)
+                elif way.to[0] == "itself":
                     # The name by its own statements: what they define, and a value that another of them gives it.
                     ours = ({"ours": ways.defined, "others": here if ways.value else frozenset()} if ways.defined and way.counts and not way.doubted else
                             {"others": here if its_own else self.told([("named", way.to[1][0])])} if way.to[1] else {})
@@ -543,7 +546,7 @@ class Meaning:
                 things.add(thing._replace(names=after(thing.names), by=after(thing.by), ours=ours, others=self.told(others)))
                 continue
             within = get(("dotted", f"{thing.module}.{part}"))
-            things |= {each._replace(doubted=each.doubted or thing.doubted, counts=each.counts and thing.counts, by=each.by | after(thing.by))
+            things |= {each._replace(doubted=each.doubted or thing.doubted, counts=each.counts and thing.counts, builtin=each.builtin and thing.counts, by=each.by | after(thing.by))
                        for each in within["things"]}
             gaps, defined, value = gaps | within["gaps"], defined | within["defined"], value or within["value"]
         gaps |= {gap._replace(parts=gap.parts | {part}, last=part) for gap in held["gaps"] if not gap.of_a_module}
@@ -597,7 +600,7 @@ class Meaning:
         may be; whether they may be what no way of theirs tells; and whether nothing says more than that they may be one."""
         named = lambda thing: any(plain(name) in sure or plain(name) in doubted for name in thing.names)  # noqa: E731
         things = [thing for thing in things if not thing.starred and not any(plain(name) in sure for name in thing.by)]
-        others = [thing for thing in things if thing.counts and not named(thing)]
+        others = [thing for thing in things if (thing.counts or thing.builtin) and not named(thing)]
         certain_, may, _ = self.said(things, sure, doubted)
         # One that may be asked for is told as what it is.
         perhaps = [thing for thing in things if thing.counts and named(thing) and not any(plain(name) in sure for name in thing.names)]

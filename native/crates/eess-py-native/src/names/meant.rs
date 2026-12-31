@@ -125,6 +125,8 @@ pub(crate) struct ItOrOurs {
 pub(crate) enum Other {
     /// This dotted name: a builtin, or a name of a module that is not read.
     Named(Word),
+    /// The builtin that it is where a condition does not hold, which is nothing against what else it is.
+    Perhaps(Word),
     /// What this module gives, one of the project's that is found and not read.
     Unread(Word),
     /// What this file has by the name `of`, and no `class` statement says, with what is taken of it.
@@ -227,6 +229,7 @@ impl<'m, 'p> Meant<'m, 'p> {
             let others = said.others.each.iter().filter_map(|other| {
                 Some(match other {
                     Else::Named(name) => Other::Named(name.clone()),
+                    Else::Perhaps(name) => Other::Perhaps(name.clone()),
                     Else::Unread(module) => Other::Unread(module.clone()),
                     Else::Of { file, of, taken } => Other::Of {
                         path: at_path(*file)?,

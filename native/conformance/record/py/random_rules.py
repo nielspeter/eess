@@ -663,9 +663,12 @@ HANDS = "import enum\n\nKind = enum.Enum\nFault = ValueError\nif __name__:\n    
 
 
 def valued(seed: str) -> tuple:
-    """A module of classes, some of them under what a call gives, and that under others: its text, and its classes. A name that a
-    call has given may be given once more by another."""
-    rnd, lines, names, given, own = random.Random(f"{seed}-valued"), ["from making import made"], ["object"], [], []
+    """A module of classes, some of them under what a call gives, and that under others: the text of it and of the module that has
+    the call, and its classes. A name that a call has given may be given once more by another. A builtin's name is the builtin's,
+    or by a `*` what the other module binds where a condition holds."""
+    rnd = random.Random(f"{seed}-valued")
+    making = f"def made(over):\n    return type('Made', (over,), {{}})\n\n\nif {rnd.choice(('__name__', 'not __name__'))}:\n    class ValueError:\n        pass\n"
+    lines, names, given, own = [f"from making import {rnd.choice(('made', '*'))}"], ["object", "ValueError"], [], []
     for n in range(rnd.randint(5, 9)):
         over = rnd.choice(names[-4:])
         if rnd.random() < 0.4:
@@ -677,7 +680,7 @@ def valued(seed: str) -> tuple:
             own.append(name)
             lines.append(f"class {name}({over}):\n    pass")
         names.append(name)
-    return "\n".join(lines) + "\n", own
+    return "\n".join(lines) + "\n", making, own
 
 
 def elements(base: pathlib.Path, seed: str, python: str, environment: dict, oracle: str, driver: str) -> tuple:
@@ -687,9 +690,9 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     installed = base.with_name(f"{base.name}-installed")
     installed.mkdir()
     (installed / "hands.py").write_text(HANDS)
-    text, under_a_call = valued(seed)
+    text, making, under_a_call = valued(seed)
     (base / "runs" / "valued.py").write_text(text)
-    (base / "runs" / "making.py").write_text("def made(over):\n    return type('Made', (over,), {})\n")
+    (base / "runs" / "making.py").write_text(making)
     runs = {**runs, "modules": [*runs["modules"], "valued"]}
     every = sorted(rules.python_paths(base))
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
@@ -701,7 +704,7 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     chosen, own = random.Random(f"{seed}-extend"), []
     for path, read in facts.items():
         module, _ = rules.module_name(pathlib.Path(path), [base / "runs"])
-        own += sorted({f"{module}.{each['name']}" for each in read["defs"] if module and each["kind"] == "class" and each["qualname"] == each["name"]})
+        own += sorted({f"{module}.{each['name']}" for each in read["defs"] if module and module != "making" and each["kind"] == "class" and each["qualname"] == each["name"]})
     named = chosen.sample(sorted(own), min(4, len(own))) + [f"valued.{name}" for name in chosen.sample(under_a_call, min(2, len(under_a_call)))]
     of = rules.ran_as_extended(python, base, {**runs, "names": [*named, *OF_PYTHON], "unknown": None, "sys_path": [str(installed), *environment["sys_path"]]}, environment, facts)
     ran += collections.Counter({"extend": of["yes"], "extend not": of["no"], "extend not known": of["not known"]})
