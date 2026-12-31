@@ -867,7 +867,13 @@ fn a_kernel_rule_calls_the_callers_functions_back_and_names_their_findings() {
     );
     assert_eq!(one_way["violations"], json!([]), "{one_way}");
     assert_eq!(one_way["evidence"]["examined"], 0, "{one_way}");
-    assert_eq!(line["evidence"], json!({ "examined": 2 }));
+    assert_eq!(
+        line["evidence"],
+        json!({ "examined": 2, "looked": [{
+            "rule": "correspondence", "ruleId": "c/x", "examined": 2, "unit": "subjects",
+            "sides": [{ "label": "diagram class", "count": 2 }, { "label": "code class", "count": 1 }],
+        }] })
+    );
     let made = &line["violations"][0]["violation"];
     assert_eq!(
         made["message"],
@@ -1061,7 +1067,10 @@ fn a_kernel_rule_asked_with_its_context_answers_the_rule_its_steps_say() {
     );
     assert_eq!(
         line["receipt"]["evidence"],
-        json!({ "examined": 2 }),
+        json!({ "examined": 2, "looked": [{
+            "rule": "correspondence", "ruleId": "c/x", "examined": 2, "unit": "subjects",
+            "sides": [{ "label": "diagram class", "count": 2 }, { "label": "code class", "count": 1 }],
+        }] }),
         "{line}"
     );
     let found = line["receipt"]["violations"].as_array().unwrap();

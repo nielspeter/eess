@@ -1,6 +1,7 @@
 //! The report options a binding is called with, as its caller wrote them, and the kernel's
 //! `finishPreset` under them.
 use eess_kernel::collect_result::{CollectResult, Evidence};
+use eess_kernel::notes::Looked;
 use eess_kernel::report::{OutputFormat, PresetReportOptions, ReportMode};
 use eess_kernel::{Session, Violation};
 
@@ -60,12 +61,9 @@ pub fn shaped(mut finding: Violation, shape: &'static [&'static str]) -> Violati
     finding
 }
 
-/// `collectResult(violations, { examined })`
-pub fn receipt(violations: Vec<Violation>, examined: u64) -> CollectResult {
-    CollectResult::new(
-        violations,
-        Evidence::examined(crate::numbers::count(examined)),
-    )
+/// `collectResult(violations, { examined })`, `looked` what the binding counts and of how many.
+pub fn receipt(violations: Vec<Violation>, looked: Looked) -> CollectResult {
+    CollectResult::new(violations, Evidence::looked(looked))
 }
 
 /// `finishPreset`: the gated receipt, or the message of the error it throws.

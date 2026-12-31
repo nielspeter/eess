@@ -325,9 +325,12 @@ pub fn violations(
         }
     };
     let extra = |_: &Ctx, _: &Receipt| (instrument(parsed).into_iter().collect(), 0);
+    let unit = format!("{} blocks", parsed.language);
     let run = Run {
         elements,
         noun: "blocks",
+        unit: Some(&unit),
+        of: None,
         locate: &locate,
         visible: None,
         own_sections: Vec::new(),

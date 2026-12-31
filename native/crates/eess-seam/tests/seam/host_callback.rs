@@ -11,6 +11,18 @@ fn fixture() -> Value {
     serde_json::from_str(include_str!("host-callback.json")).unwrap()
 }
 
+/// The answer as the recording has it: with no time in it, nor what a receipt has said since of how much its rule looked at (plan
+/// 1285), which eess-md's own tests hold.
+fn recorded(answer: &str) -> String {
+    let mut answer: Value = serde_json::from_str(&blank(answer)).unwrap();
+    let said = answer["stdout"].as_str().map(serde_json::from_str);
+    if let Some(Ok(Value::Object(mut said))) = said {
+        said.retain(|member, _| member != "looked");
+        answer["stdout"] = json!(format!("{}\n", json!(said)));
+    }
+    answer.to_string()
+}
+
 /// The host the fixture describes, as host-callback.mjs's JavaScript one; each call is kept.
 fn host(calls: &mut Vec<Value>, text: &str) -> Result<String, String> {
     let call: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
@@ -47,7 +59,7 @@ fn judged(engine: &Engine) -> Vec<(Vec<Value>, String)> {
             } else {
                 engine.judge_with(&request, &mut |text: String| host(&mut calls, &text))
             };
-            (calls, blank(&answer))
+            (calls, recorded(&answer))
         })
         .collect()
 }
@@ -106,12 +118,12 @@ fn a_host_that_judges_on_another_handle_meanwhile_is_answered() {
     let mut inner_answers = Vec::new();
     let request = f["cases"][1]["request"].to_string();
     let answer = outer.judge_with(&request, &mut |text: String| {
-        inner_answers.push(blank(
+        inner_answers.push(recorded(
             &inner.judge_with(&nested, &mut |t: String| host(&mut Vec::new(), &t)),
         ));
         host(&mut Vec::new(), &text)
     });
-    assert_eq!(blank(&answer), f["cases"][1]["answer"].as_str().unwrap());
+    assert_eq!(recorded(&answer), f["cases"][1]["answer"].as_str().unwrap());
     assert_eq!(inner_answers, [f["cases"][0]["answer"].as_str().unwrap()]);
 }
 
@@ -123,13 +135,13 @@ fn a_cleared_handle_answers_as_a_fresh_one() {
     let mut host = |text: String| host(&mut Vec::new(), &text);
     let engine = Engine::new();
     engine.judge(&f["corpus"].to_string());
-    let held = blank(&engine.judge_with(&request, &mut host));
+    let held = recorded(&engine.judge_with(&request, &mut host));
     assert_eq!(held, f["cases"][1]["answer"].as_str().unwrap());
     engine.clear().unwrap();
-    let cleared = blank(&engine.judge_with(&request, &mut host));
+    let cleared = recorded(&engine.judge_with(&request, &mut host));
     assert_ne!(cleared, held);
     assert_eq!(
         cleared,
-        blank(&Engine::new().judge_with(&request, &mut host))
+        recorded(&Engine::new().judge_with(&request, &mut host))
     );
 }

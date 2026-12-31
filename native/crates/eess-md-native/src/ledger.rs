@@ -1266,10 +1266,13 @@ pub fn honesty_at_close_receipt(
             ));
     }
     let collected = Receipt {
-        v: found,
-        examined: records.len() as u64,
         source_empty: records.is_empty() && docs.is_empty(),
-        ..Receipt::default()
+        ..Receipt::of_rule(
+            found,
+            (HEADER_RULE, crate::rule_ids::ledger::NO_READABLE_STATE),
+            (records.len(), docs.len()),
+            "documents",
+        )
     };
     let header = kernel::violations(
         &free(HEADER_RULE, lane.expect_empty_headers),
@@ -1284,6 +1287,7 @@ pub fn honesty_at_close_receipt(
     // The silent-open-box rule: open boxes of done items, and the unread boxes in its reach.
     let mut silent: Vec<V> = Vec::new();
     let mut examined = 0;
+    let boxes = read.iter().map(|d| d.boxes.len()).sum();
     let mut reached: Vec<(&Doc, &TaskBox)> = Vec::new();
     for (doc, d) in docs.iter().zip(read) {
         if !d.done {
@@ -1311,7 +1315,12 @@ pub fn honesty_at_close_receipt(
     silent.extend(unread_findings(&reached, examined == 0, &lane.words));
     let silent = kernel::violations(
         &free(SILENT_RULE, examined == 0),
-        Receipt::of(silent, examined),
+        Receipt::of_rule(
+            silent,
+            (SILENT_RULE, crate::rule_ids::ledger::SILENT_OPEN_BOX),
+            (examined, boxes),
+            "task items",
+        ),
         texts,
         stderr,
     );
@@ -1327,7 +1336,12 @@ pub fn honesty_at_close_receipt(
         .collect();
     let deferred = kernel::violations(
         &free(DEFERRED_RULE, selected.is_empty()),
-        Receipt::of(lies, selected.len() as u64),
+        Receipt::of_rule(
+            lies,
+            (DEFERRED_RULE, crate::rule_ids::ledger::DEFERRED_NONE_LIE),
+            (selected.len(), docs.len()),
+            "documents",
+        ),
         texts,
         stderr,
     );

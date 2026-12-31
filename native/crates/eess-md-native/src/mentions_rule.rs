@@ -942,6 +942,8 @@ pub fn violations_with(
     let run = Run {
         elements,
         noun: "mentions",
+        unit: None,
+        of: None,
         locate: &locate,
         visible: None,
         own_sections: Vec::new(),

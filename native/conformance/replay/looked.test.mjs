@@ -1,8 +1,8 @@
 // What a replay takes out of a run's report, and what it leaves: `node --test native/conformance/replay/looked.test.mjs`, in the
-// job `host-replays (rule-files)`, before the replay.
+// job `host-replays (rule-files)`, before the replay; the job `host-replays (host)` takes it out of eess-mermaid's.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { withoutLooked } from './looked.mjs'
+import { withoutLooked, withoutLookedOfEach } from './looked.mjs'
 
 const written = (report) => `${JSON.stringify(report, null, 2)}\n`
 const looked = { rule: 'that are here should not exist', ruleId: 'no/x', examined: 2, of: 4, unit: 'modules', project: 'tsconfig.json' }
@@ -51,4 +51,18 @@ test('what is no report as the kernel writes one is left whole', () => {
   const now = { summary, notes: [of('`no/x` looked at 2 of 4 modules')], violations: [], rules: [looked] }
   const texts = ['', 'Error: no such file\n', '[]\n', 'null\n', JSON.stringify(now), written(before), written({ rules: {} })]
   for (const text of texts) assert.equal(withoutLooked(text), text)
+})
+
+test('of a command that reports each rule as it comes, each report and the lines at its end', () => {
+  const now = { summary, notes: [of('`no/x` looked at 2 of 4 modules')], violations: [finding], rules: [looked] }
+  assert.equal(withoutLookedOfEach(written(now) + written(now)), written(before) + written(before))
+  const line = '\n\u2713 eess-mermaid \u2014 2 rules across 1 file \u00b7 0 failing (<T>)\n'
+  const lines = ['  what each rule looked at (1 other rule does not say):', '    1 of 3 diagram classes: `a`', '    all 3 diagram classes: `b`', '']
+  assert.equal(withoutLookedOfEach(line + lines.join('\n')), line)
+  assert.equal(withoutLookedOfEach(lines.join('\n')), '')
+  assert.equal(withoutLookedOfEach(`${line}  \`d/abstract\` looked at 1 of 3 diagram classes\n`), line)
+  // What stands before the end is left, and what is no such line.
+  for (const text of [`${lines.join('\n')}${line}`, `${line}  2 warnings\n`, 'Error: no such file\n', '']) {
+    assert.equal(withoutLookedOfEach(text), text)
+  }
 })

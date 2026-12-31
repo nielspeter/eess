@@ -3,6 +3,7 @@
 use eess_kernel::collect_result::{CollectResult, with_source_empty};
 use eess_kernel::glob::Glob;
 use eess_kernel::js;
+use eess_kernel::notes::Looked;
 use eess_kernel::{Session, Violation};
 
 use crate::preset::{
@@ -151,6 +152,12 @@ fn detail_of(errors: &[String]) -> String {
     lines.next().unwrap_or(first).to_string()
 }
 
+/// The rule of the embedded diagrams in words, and its id.
+const EMBEDDED: (&str, Option<&str>) = (
+    "embedded diagrams should parse as Mermaid",
+    Some("crossval/embedded-diagram"),
+);
+
 /// `embeddedDiagramsMatchCode(corpus, project, { scope, completeness })`
 pub fn embedded_diagrams_match_code(
     corpus: &Corpus,
@@ -229,10 +236,18 @@ pub fn embedded_diagrams_match_code(
             );
         }
     }
+    // The blocks passed over are diagrams of another kind.
+    let (_, diagrams, skipped) = embedded_diagram_stats(corpus);
+    let looked = Looked::at_part(
+        EMBEDDED,
+        examined,
+        Some(diagrams + skipped),
+        "mermaid blocks",
+    );
     finish_preset(
         with_source_empty(
             project.loaded_nothing() || corpus.docs.is_empty(),
-            receipt(violations, examined),
+            receipt(violations, looked),
         ),
         options,
         io,
@@ -448,8 +463,10 @@ pub fn table_er_agree(
             }
         }
     }
+    let rule = (ER_RULE, Some("crossval/table-er-agree"));
+    let looked = Looked::at_part(rule, examined, None, "erDiagram blocks");
     finish_preset(
-        with_source_empty(corpus.docs.is_empty(), receipt(violations, examined)),
+        with_source_empty(corpus.docs.is_empty(), receipt(violations, looked)),
         preset,
         io,
     )

@@ -56,6 +56,60 @@ So this is no new mechanism: the dialects give the note that eess-py gives.
 
 Counting all of a kind costs nothing: 9,624 calls in about 1 ms, once the project is read.
 
+### In the other four dialects (phase 5)
+
+Read in the engines, each held to by a test. The word is the one that the dialect's own builder has, and its findings.
+
+| Dialect            | Rule                                                                         | What it counts                                                                                                                                                       | Of how many                                     |
+| ------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| eess-md            | `docs()`                                                                     | documents                                                                                                                                                            | all documents of its corpus                     |
+|                    | `links()`, `pointers()`, `sections()`, `taskItems()`                         | links, pointers, sections, task items                                                                                                                                | all that the corpus holds, as the builder reads |
+|                    | `rows(corpus, …)`                                                            | rows                                                                                                                                                                 | all rows of all tables in the corpus            |
+|                    | `mentions(corpus, { pattern })`, `terms(corpus, …)`, `fields(corpus, …)`     | mentions, terms, fields                                                                                                                                              | all that its pattern, or its label, finds       |
+|                    | `codeBlocks(await parseCodeBlocks(corpus, …))`                               | `mermaid blocks`: the language is in the word                                                                                                                        | all blocks of that language                     |
+|                    | `adrEnforcement()`                                                           | documents, an entry for each of its two or three rules                                                                                                               | all documents                                   |
+|                    | `honestyAtClose()`, an entry for each of its rules by the id of its findings | documents (`ledger/no-readable-state`); the open task items of closed records (`ledger/silent-open-box`); documents with a deferred one (`ledger/deferred-none-lie`) | all documents; all task items; all documents    |
+| eess-gherkin       | `scenarios()`                                                                | scenarios                                                                                                                                                            | all scenarios of its feature set                |
+| eess-mermaid       | `classes(diagram)`                                                           | diagram classes, for `classes` is eess-ts's word too                                                                                                                 | all classes of the diagram                      |
+| the kernel         | `correspondence()`                                                           | two sides, below                                                                                                                                                     | none                                            |
+| eess-crossvalidate | `adrCitationsResolve()`, `diagramMatchesCode()`                              | two sides, below                                                                                                                                                     | none                                            |
+|                    | `embeddedDiagramsMatchCode()`                                                | mermaid blocks: those it reads as class diagrams                                                                                                                     | all mermaid blocks of the corpus                |
+|                    | `tableErAgree()`                                                             | `erDiagram` blocks                                                                                                                                                   | none                                            |
+|                    | `scenarioCitationsResolve()`                                                 | scenario citations                                                                                                                                                   | none                                            |
+|                    | `scenarioTestsResolve()`                                                     | test titles: those that cite a scenario                                                                                                                              | all titles of `it('…')`                         |
+|                    | `scenariosCovered()`, `scenarioExemptionsCurrent()`                          | scenarios: those it asks about                                                                                                                                       | all scenarios of the feature set                |
+
+- **"All" is of what the head of the rule names**, before `.that()`. For `rows()` that would say nothing: its head is a selection by a
+  section and a header, and a table that has lost its heading is out of the count and out of the whole. So its whole is every row of every
+  table in the corpus.
+- **An `it('…')` that cites no scenario is no fault**, and a convention that has slipped makes of 200 citations two. That is seen in
+  "2 of 3412 test titles" and nowhere else, so its whole is said.
+
+### A rule of two sides
+
+"56 subjects of both sides" is 28 and 28, or 55 and 1. Both numbers are in the hands of what judges the rule, and so is what the author
+calls each side, the label that the findings name it by. So the line says the two, as in this repository's `spec.rules.ts`:
+
+```
+  what each rule looked at:
+    8 of 61 rows: `spec/readme-status-matches-version`
+    31 of 79 links: `spec/adr-index-links-resolve`
+    README package row (8) and workspace package (8): `spec/readme-packages-match-workspace`
+    CLAUDE.md ADR index row (28) and ADR file (28): `spec/adr-index-matches-files`
+```
+
+- **The number of a side is how many it holds**, whichever direction is asked: `beComplete({ direction: 'left-to-right' })` counts the left
+  side alone as examined, and `preserveRelations()` the left elements that have a counterpart. A right side that has fallen to one is green
+  under `preserveRelations()` alone, and there the second number is the one that shows it.
+- **The label stands as it is written**, in the singular as the findings use it (`ADR file "x" has no matching ADR index row`), so the
+  number comes after it.
+- **In `--format json`** the entry has `sides`: `[{ "label": "ADR index row", "count": 28 }, { "label": "ADR file", "count": 28 }]`, beside
+  `examined`, which stays the sum it is.
+- eess-ts's `crossProject()` is of two sides too, and says them in the same way.
+- **In a run of more than eight such a rule is not named on the terminal**, as no rule is that has no "of how many". A side is what a
+  `.select()` kept, and how many it was taken from is not in what it hands on. The JSON has both numbers.
+- **A side with no label** is `left` or `right`.
+
 To name a slice rule cost more, for its words name the slices found. They were found a second time for it: 5 ms a rule over 3,000 modules
 and 31 ms with twenty globs, 41 ms of a run of 331. The entry takes the words that judging the rule made.
 
@@ -82,7 +136,7 @@ Eight rules:
     22 of 293 modules: `eess/examples-md-public-blocks-only`
     23 of 293 modules: `eess/examples-md-no-hand-built-rules`
     all 2329 functions: `eess/no-stub-comments`
-    16 subjects of both sides: `spec/readme-packages-match-workspace`
+    README package row (8) and workspace package (8): `spec/readme-packages-match-workspace`
 ```
 
 This repository's 43, before phase 5 (four are rules of eess-md and eess-crossvalidate):
@@ -125,9 +179,8 @@ The same rules once for each of seven packages, 301, where a rule set gives its 
 only:`.
 
 - **A rule that does not say it is counted**, `what each rule looked at (1 other rule does not say):`, for "each rule" and "every rule" would
-  be false without it. It is one of a dialect that has no number yet (phase 5), one of a builder class that an adopter wrote, whose own
-  functions would have to be called once more to know it, or a receipt made by hand. A receipt that merges such a rule with others hides
-  it: the merge has no name for it.
+  be false without it. It is one of a builder class that an adopter wrote, whose own functions would have to be called once more to know
+  it, or a receipt made by hand. A receipt that merges such a rule with others hides it: the merge has no name for it.
 
 ### Why eight names, and what the lines cannot tell
 
@@ -199,6 +252,12 @@ decided them decided this. So a `rules` that is wrong passes there. `packages/ts
 goes red: "in JSON, an entry for each and one note, with the findings before the entries" holds the whole of both, and the place, and "each
 kind of rule says what it counts, and of how many" holds each kind in the table above.
 
+**Phase 5 is taken out in the same way**, where a replay compares a whole receipt or a whole report of a dialect: `looked.mjs` out of what
+eess-mermaid's command writes (`replay/mermaid-cli-tests.mjs`), and out of a receipt in `replay/runs.rs` and in eess-gherkin-native's
+`tests/rule_support/answer.rs`, which the replays of eess-gherkin, eess-mermaid and eess-crossvalidate share. What says it is right is
+`packages/crossvalidate/tests/what-a-binding-looked-at.test.ts`, which has a rule of each builder and each binding through the command that
+ships, `packages/mermaid/tests/cli/what-each-rule-looked-at.test.ts` for eess-mermaid's own, and a test in each engine.
+
 ## Phases
 
 1. **The kernel carries it.** The entry in the evidence, kept by a merge and by a source that loaded nothing, and the note of it where a
@@ -208,16 +267,17 @@ kind of rule says what it counts, and of how many" holds each kind in the table 
    included. The Python host hands the evidence on whole already; the first rules that need it there are phase 5's, and their tests hold it.
 4. **eess-ts gives it** for each kind in the table; and eess-ts 1.4.0, as published, is run on this kernel in the three formats.
 5. **The other dialects give it:** eess-md, eess-gherkin, eess-crossvalidate and eess-mermaid, and eess-mermaid's own command says its
-   notes. Their builders are the kernel's own, and three places on that road read an evidence member by member and drop this one:
-   `collectViolations()`'s, the terminal's (`evidenced`), and what `violations()` answers. From here on "each rule" is true of a run of
-   any of them.
+   notes: after its summary, for a person; its reports in JSON are of one rule each, and hold that rule's entry. Their builders are the
+   kernel's own, and four places on that road read an evidence member by member and dropped this one: `collectViolations()`'s, the
+   terminal's (`evidenced`), the kernel's answer of a judged rule (`receipt_answer`), and what `violations()` answers. From here on "each
+   rule" is true of a run of any of them.
 6. **The guide:** `docs/cli.md` and eess-py's README, with what the lines cannot tell at 300 rules, the `jq` and `diff` lines, and that
    under a test runner `.violations().examined` is the number to assert on. The text of the instruction in `CLAUDE.md` that
    [bug 0174](../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) began with is handed to the owner, whose file it is.
 
-Phase 5 comes after phase 6 in the order of the pull requests, so the guide says "each rule of eess-ts and eess-py" until then.
+Phase 5 came after phase 6 in the order of the pull requests, so the guide said "each rule of eess-ts and eess-py" between them.
 
-**Built** (2026-12-31): phases 1 to 4 and 6. **Open:** phase 5.
+**Built** (2026-12-31): all six.
 
 ## Test inventory
 
@@ -228,7 +288,9 @@ Phase 5 comes after phase 6 in the order of the pull requests, so the guide says
 - the document's keys in their order, `violations` before `rules`;
 - a sabotage row for each: the entry dropped by a merge, by the host, by the gate; the order turned round; the ninth name; a rule that does
   not say it, not counted;
-- eess-ts 1.4.0 as published, on this kernel, in the three formats: run by hand, for it needs the published package.
+- eess-ts 1.4.0 as published, on this kernel, in the three formats: run by hand, for it needs the published package;
+- a rule of each builder of the other four dialects and of each binding, and each side of a rule that compares two, through the command
+  that ships; the same in Python for `correspondence()`, `docs()` and `links()`; and eess-mermaid's own command in its three formats.
 
 ## Out of scope
 

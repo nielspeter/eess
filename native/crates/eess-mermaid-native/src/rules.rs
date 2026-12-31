@@ -9,6 +9,7 @@ use serde_json::Value;
 use eess_kernel::code_frame::generate_code_frame;
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::notes::Looked;
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped, read_exclusion};
 use eess_kernel::terminal::{
     TerminalRule, assertion_advice, assertion_less_violation_in, evidenced, filter_context,
@@ -506,15 +507,10 @@ impl Rule {
             .copied()
             .filter_map(|i| p.classes.get(i))
             .collect();
-        #[expect(
-            clippy::expect_used,
-            reason = "a Vec holds at most isize::MAX elements, which an i64 holds"
-        )]
-        let examined = i64::try_from(selected.len()).expect("a length fits an i64");
         let terminal = self.terminal();
         let rule = &terminal.description;
         let mut found: Vec<Violation> = Vec::new();
-        if examined > 0 {
+        if !selected.is_empty() {
             let asserts = !self.conditions.is_empty() && self.misplaced.is_empty();
             if !asserts && self.expect_empty.is_none() {
                 let id = self.id().cloned().unwrap_or_else(|| {
@@ -552,10 +548,12 @@ impl Rule {
                 }
             }
         }
+        let all = Some(p.classes.len());
+        let looked = Looked::at_part(terminal.named(), selected.len(), all, "diagram classes");
         // evidencedViolations
         Ok(evidenced(
             &terminal,
-            CollectResult::new(found, Evidence::examined(examined)),
+            CollectResult::new(found, Evidence::looked(looked)),
         ))
     }
 

@@ -933,6 +933,11 @@ stock's version of the package, the host replay (`replay/mermaid-cli-tests.mjs`)
 `packages/<pkg>/package.json` version; the Rust command lines answer as stock 8595143 with its
 version (their `const VERSION`), so `replay/runs.rs` compares it as recorded.
 
+How much a rule looked at ([plan 1285](../../work/plans/1285-a-run-says-how-much-each-rule-looked-at.md)) is in no recorded
+answer, for no oracle said it. Each replay that compares a whole receipt or a whole report takes it out of the native answer first,
+and nothing else: `replay/looked.mjs` out of a report, for the rule files and for eess-mermaid's command; `replay/runs.rs` and
+eess-gherkin-native's `tests/rule_support/answer.rs` out of a receipt, of each dialect. What it says is held by the dialects' own tests.
+
 `known-differences.json` holds only the limits of the replay: a decline, a recording artefact, an
 open gap, each with its record. It holds no intended change, and an entry it shares with
 `decided.json` fails the runner.

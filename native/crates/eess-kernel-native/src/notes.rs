@@ -50,7 +50,7 @@ pub enum Told {
 
 /// How much of what it could have looked at a rule did: what its receipt carries beside the verdict (plan 1285), and the rule's
 /// entry in a report for a program.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Looked {
     /// The rule in words, and its id.
@@ -63,6 +63,9 @@ pub struct Looked {
     pub of: Option<u64>,
     /// What it counts, in the plural: `modules`.
     pub unit: String,
+    /// How many each side holds, of a rule that compares two: their sum would not say that one of them has come to one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sides: Vec<LookedSide>,
     /// The project it is about, as its author names it, where its dialect says so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub project: Option<String>,
@@ -72,7 +75,51 @@ pub struct Looked {
     pub declared_missing: BTreeMap<String, u64>,
 }
 
+/// One side of a rule that compares two: what its author calls it, as the findings name it, and how many it holds, whichever
+/// direction the rule asks.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LookedSide {
+    pub label: String,
+    pub count: u64,
+}
+
+/// A number of things in memory, every one of which fits.
+fn number(of: usize) -> u64 {
+    u64::try_from(of).unwrap_or(u64::MAX)
+}
+
 impl Looked {
+    /// What the rule that is `rule` in words looked at, by its `id` where it has one: `examined` of the `of` that there are, each
+    /// a `unit`.
+    pub fn at_part(
+        (rule, id): (&str, Option<&str>),
+        examined: usize,
+        of: Option<usize>,
+        unit: &str,
+    ) -> Looked {
+        Looked {
+            rule: rule.to_owned(),
+            id: id.map(str::to_owned),
+            examined: number(examined),
+            of: of.map(number),
+            unit: unit.to_owned(),
+            ..Looked::default()
+        }
+    }
+
+    /// The same rule, of two sides: each with its label and how many it holds.
+    pub fn of_sides(self, sides: [(&str, usize); 2]) -> Looked {
+        let sides = sides.map(|(label, count)| LookedSide {
+            label: label.to_owned(),
+            count: number(count),
+        });
+        Looked {
+            unit: "subjects".to_owned(),
+            sides: sides.into(),
+            ..self
+        }
+    }
+
     fn named(&self) -> &str {
         self.id.as_deref().unwrap_or(&self.rule)
     }
@@ -80,6 +127,11 @@ impl Looked {
     /// What it looked at, where its dialect has no words of its own for it.
     fn at(&self) -> String {
         let Looked { examined, unit, .. } = self;
+        if !self.sides.is_empty() {
+            let sides = self.sides.iter();
+            let sides = sides.map(|side| format!("{} ({})", side.label, side.count));
+            return sides.collect::<Vec<_>>().join(" and ");
+        }
         match self.of {
             None => format!("{examined} {unit}"),
             Some(0) => format!("no {unit}"),
@@ -581,8 +633,7 @@ mod tests {
             examined,
             of: of.into(),
             unit: "modules".to_owned(),
-            project: None,
-            declared_missing: BTreeMap::new(),
+            ..Looked::default()
         }
     }
 
@@ -747,6 +798,44 @@ mod tests {
             assert_eq!(on_the_terminal(vec![one]), format!("  {line}\n"));
         }
         assert_eq!(on_the_terminal(Vec::new()), "");
+    }
+
+    /// A rule of two sides says how many each holds, in its author's own words for them: 28 and 28 is no 55 and 1.
+    #[test]
+    fn a_rule_of_two_sides_says_how_many_each_holds() {
+        let looked = Looked::at_part(("correspondence", Some("spec/index")), 29, None, "pairs")
+            .of_sides([("index row", 28), ("ADR file", 1)]);
+        assert_eq!(
+            on_the_terminal(vec![looked.clone()]),
+            "  `spec/index` looked at index row (28) and ADR file (1)\n"
+        );
+        assert_eq!(
+            on_the_terminal(vec![at("a", 1, 3), looked.clone()]),
+            "  what each rule looked at:\n    1 of 3 modules: `a`\n    index row (28) and ADR file (1): `spec/index`\n"
+        );
+        let entry = json!({
+            "rule": "correspondence", "ruleId": "spec/index", "examined": 29, "unit": "subjects",
+            "sides": [{ "label": "index row", "count": 28 }, { "label": "ADR file", "count": 1 }],
+        });
+        assert_eq!(json!(looked), entry);
+        // As a host hands it on.
+        let note = Note::looked(looked);
+        assert_eq!(Note::of_host(&note.for_host()), Ok(note));
+        // A rule that compares nothing has no such member.
+        assert!(json!(at("a", 1, 3)).get("sides").is_none());
+    }
+
+    #[test]
+    fn a_part_is_of_a_rule_by_its_words_and_its_id() {
+        let of = |id, of| json!(Looked::at_part(("links", id), 2, of, "links"));
+        assert_eq!(
+            of(Some("a"), Some(7)),
+            json!({ "rule": "links", "ruleId": "a", "examined": 2, "of": 7, "unit": "links" })
+        );
+        assert_eq!(
+            of(None, None),
+            json!({ "rule": "links", "ruleId": null, "examined": 2, "unit": "links" })
+        );
     }
 
     /// Of more than eight, those that looked at least and no more names than eight.

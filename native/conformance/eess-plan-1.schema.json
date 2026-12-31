@@ -750,6 +750,27 @@
         }
       ]
     },
+    "looked": {
+      "description": "How much each rule in the receipt looked at (plan 1285): what a run of a command says of it, and an entry each of a JSON document's `rules`. `sides`, of a rule that compares two: how many each holds.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "examined", "unit"],
+        "properties": {
+          "rule": { "type": "string" },
+          "ruleId": { "type": ["string", "null"] },
+          "examined": { "type": "integer", "minimum": 0 },
+          "of": { "type": "integer", "minimum": 0 },
+          "unit": { "type": "string" },
+          "sides": {
+            "type": "array",
+            "items": { "type": "object", "required": ["label", "count"], "additionalProperties": false, "properties": { "label": { "type": "string" }, "count": { "type": "integer", "minimum": 0 } } }
+          },
+          "project": { "type": "string" },
+          "declaredMissing": { "type": "object" }
+        }
+      }
+    },
     "eess-dialect-rule-said": {
       "description": "The stdout line of eess-mermaid's, eess-gherkin's and eess-py's `rule` (finding 4590; spike 0695). Judged: the receipt before the filters (`findings`, each the host's object with `keys`, the order to write its members in, `null` as `undefined`; its evidence beside them), or with `select` (eess-gherkin's and eess-py's), `elements` and `sourceEmpty`. eess-py's beside either: what the caller declared of its runs (`declared`, plan 0686, task 97); and with `terminal`, what the kernel's terminal said (`eess-py-terminal-said`, task 56). Not judged: `reason`, which the host refuses the rule by (ADR-025 clause 5).",
       "oneOf": [
@@ -772,6 +793,7 @@
               "description": "Why the rule's selector matches nothing, where a glob of it matches no file: what the kernel's finding for a rule that examined nothing says (spike 0695, point 9); absent otherwise.",
               "type": "string"
             },
+            "looked": { "$ref": "#/$defs/looked" },
             "leftOut": {
               "description": "eess-py's: each path its walk did not walk, with why, and how many Python files a folder left out holds (spike 0695, point 3).",
               "type": "array",
@@ -865,7 +887,8 @@
                 "sourceEmpty": { "type": "boolean" },
                 "declaredEmpty": { "type": "boolean" },
                 "deadGlob": { "type": ["string", "null"] },
-                "undecided": { "type": "integer", "minimum": 0 }
+                "undecided": { "type": "integer", "minimum": 0 },
+                "looked": { "$ref": "#/$defs/looked" }
               }
             }
           }
@@ -1222,7 +1245,7 @@
             "notRun": { "type": "boolean" },
             "deadGlob": { "type": "string" },
             "undecided": { "type": "integer" },
-            "looked": { "description": "How much each rule in the receipt looked at (plan 1285): what a run of a command says of it, and an entry each of a JSON document's `rules`.", "type": "array", "items": { "type": "object", "required": ["rule", "examined", "unit"], "properties": { "rule": { "type": "string" }, "ruleId": { "type": ["string", "null"] }, "examined": { "type": "integer", "minimum": 0 }, "of": { "type": "integer", "minimum": 0 }, "unit": { "type": "string" }, "project": { "type": "string" }, "declaredMissing": { "type": "object" } } } },
+            "looked": { "$ref": "#/$defs/looked" },
             "whyNothing": {
               "description": "Why the rule examined nothing, where its dialect knows (eess-py; plan 0686, task 42): `loaded`, why its source loaded nothing, said after the kernel's own text of that; or `selected`, the first of its filters that kept no subject, and what to correct (bug 0858).",
               "oneOf": [

@@ -447,9 +447,9 @@ pub fn judge(
     rule: &Rule,
     cross: &Cross,
     subjects: &mut dyn FnMut(&Rule) -> Vec<Subject>,
-) -> (Vec<Finding>, usize) {
+) -> (Vec<Finding>, [usize; 2]) {
     let [side_a, side_b] = cross.sides.as_slice() else {
-        return (Vec::new(), 0);
+        return (Vec::new(), [0, 0]);
     };
     let writer = Writer {
         rule,
@@ -457,11 +457,11 @@ pub fn judge(
     };
     let unbound = unbound(&writer, cross, &side_a.0, &side_b.0);
     if !unbound.is_empty() {
-        return (unbound, 0);
+        return (unbound, [0, 0]);
     }
     let a = keyed(&side_a.1, subjects);
     let b = keyed(&side_b.1, subjects);
-    let examined = a.len() + b.len();
+    let examined = [a.len(), b.len()];
     let (mut empty, mut false_declarations) = (Vec::new(), Vec::new());
     for ((side, _), is_empty) in [(side_a, a.is_empty()), (side_b, b.is_empty())] {
         let declared_empty = cross.expect_empty.contains(side);
@@ -565,8 +565,8 @@ mod tests {
         let mut registry = Registry::new(0);
         let rule = crate::eval::rule_of("x", &plan, &HashMap::new(), &mut registry).unwrap();
         let cross = rule.cross.as_ref().unwrap();
-        let (found, examined) = judge(&rule, cross, &mut |_| Vec::new());
-        assert_eq!(examined, 5);
+        let (found, held) = judge(&rule, cross, &mut |_| Vec::new());
+        assert_eq!(held, [3, 2]);
         let said: Vec<(&str, &str, u32, &str)> = found
             .iter()
             .map(|f| {

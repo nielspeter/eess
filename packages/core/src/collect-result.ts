@@ -89,6 +89,11 @@ export interface LookedAt {
   readonly of?: number
   /** What it counts, in the plural: `modules`. */
   readonly unit: string
+  /**
+   * How many each side holds, of a rule that compares two: a `correspondence()`, `crossProject()`. Its sum does not say that one of
+   * them has come to one. The label is the side's own, as the findings name it.
+   */
+  readonly sides?: readonly { readonly label: string; readonly count: number }[]
   /** The project it is about, as its author names it, where the rule's builder says so. */
   readonly project?: string
   /** What the rule declares missing with `.expectMissing()`, and how often it let something by on each. */

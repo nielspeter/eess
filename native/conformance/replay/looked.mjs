@@ -8,7 +8,7 @@
 // tests of the command do (plan 1285, "What the replay no longer shows, and what does").
 
 /** The members that plan 1285 gave an entry of `rules`. */
-const GIVEN = new Set(['of', 'unit', 'project'])
+const GIVEN = new Set(['of', 'unit', 'sides', 'project'])
 
 /** What the note begins with, of a run of several rules; of one rule it begins with the rule's name. */
 const BEGINS = [
@@ -46,4 +46,16 @@ export function withoutLooked(text) {
     return left[member].length > 0 ? [[member, left[member]]] : []
   })
   return written(Object.fromEntries(members))
+}
+
+/** The lines of it that a run ends with for a person: after its summary on the terminal, and alone in GitHub's log. */
+const LINES = new RegExp(`(?<=^|\\n) {2}(?:\`[^\\n]*\` looked at |${BEGINS.join('|')})[^\\n]*\\n(?: {4}[^\\n]*\\n)*$`)
+
+/** What eess-mermaid's command wrote, without it: a report for each rule that failed, one after another, or the lines at its end. */
+export function withoutLookedOfEach(text) {
+  return text
+    .split(/(?<=^\}\n)/m)
+    .map(withoutLooked)
+    .join('')
+    .replace(LINES, '')
 }

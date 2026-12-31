@@ -1470,6 +1470,7 @@ impl PyRule {
             examined: u64::try_from(examined).unwrap_or(u64::MAX),
             of: Some(of),
             unit: self.subjects(0),
+            sides: Vec::new(),
             project: None,
             declared_missing: let_by
                 .iter()
