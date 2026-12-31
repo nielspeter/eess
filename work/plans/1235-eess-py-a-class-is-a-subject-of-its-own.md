@@ -82,19 +82,40 @@ not. "Not known" is right where the two differ, and "no" where both say no.
 
 **What both halves decide by one rule.** The evaluator and the engine were written from one plan, so an error of the plan is in both, and only Python's `__mro__` finds it. After the review found the first one I asked of each such rule whether `__mro__` had been asked of it:
 
-| the rule                                                             | asked of `__mro__`                                                                                                                             |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| whose class a name is                                                | not of a name that a package hands on: now of five such names, and of the random classes                                                       |
-| what a class that is named extends does not extend it                | new with the review: a class under a value, under another, and under a name that two calls give                                                |
-| a class is none of its own, `class Order(Order)` too                 | yes, since task 5                                                                                                                              |
-| `typing.NamedTuple` and `typing.TypedDict` stand for `tuple`, `dict` | yes, since task 7                                                                                                                              |
-| a package extends no class of the project's                          | no, and it cannot be: a plugin that is installed may. A limit, on the page, with the way out                                                   |
-| one file is one class, by whichever name it is imported              | no: Python makes a second class where two names lead to one file. eess says yes of both, which is a finding too many and never one too few     |
-| a name that holds a value is that name, whatever the value is        | no, by decision 4. A compiled module of a package is the same: `orjson.JSONEncodeError` is `TypeError`, and nothing that eess-py reads says so |
+| the rule                                                                             | asked of `__mro__`                                                                                                                               |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| whose class a name is                                                                | not of a name that a package hands on: now of five such names, and of the random classes                                                         |
+| what a class that is named extends does not extend it                                | new with the review: a class under a value, under another, and under a name that two calls give                                                  |
+| a class is none of its own, `class Order(Order)` too                                 | yes, since task 5                                                                                                                                |
+| `typing.NamedTuple` and `typing.TypedDict` stand for `tuple`, `dict`                 | yes, since task 7                                                                                                                                |
+| a package extends no class of the project's                                          | no, and it cannot be: a plugin that is installed may. A limit, on the page, with the way out                                                     |
+| one file is one class, by whichever name it is imported                              | no: Python makes a second class where two names lead to one file. eess says yes of both, which is a finding too many and never one too few       |
+| a name that holds a value is that name, whatever the value is                        | no, by decision 4. A compiled module of a package is the same: `orjson.JSONEncodeError` is `TypeError`, and nothing that eess-py reads says so   |
+| a builtin's name that a module binds only where a condition holds may be the builtin | new: random projects found that eess said nothing of the classes above that builtin. `class KeyError` under an `if`, and `extend("LookupError")` |
 
 Asked of real packages too: 178 of the libraries that the applications use hand on 1,195 classes of others' under 6,662 names. For each name, a rule that asks for it was run over a class that is written by the class's own name, on Python 3.13. 5,332 find it. 911 say that it
 is not known, and 264 that the name itself is not known or is refused. The other 155 say nothing: 80 are of a compiled module (`pandas._libs`, `yaml._yaml`), 40 of a module that `sys.modules` serves under another name (`requests.packages.chardet`, `py.path`), 23 hold a value
 (`GenericAlias = type(List[Any])`), which is decision 4, and 12 give a builtin's name to itself (`ConnectionError = ConnectionError`), which is [bug 1288](../bugs/1288-py-a-module-that-gives-a-builtins-name-to-itself-hides-the-builtin.md).
+
+**The causes of the wide comparison.** The three rules with `extend` were asked of fastapi, pydantic, attrs, Django and langchain-core, on Python 3.12 and 3.15, and leave 0 to 17 causes in a project. Each says to leave the classes that wait on it out, so none holds a rule up. What else a reader can do:
+
+- **21 of the 36 go when a package is installed:** `mypy`, and on Python 3.15 `pydantic`, `starlette`, `httpx`, `opentelemetry` and `typing_extensions`, which those environments lack.
+- **The other 15 a reader cannot mend, only leave out**, or name in the rule beside where the finding has a name for it. Seven are bases that the program makes while it runs: what a function is given (`superclass`), or what a call returns (`BaseManager.from_queryset(QuerySet)`). Five are of Django's `try: import psycopg as Database`,
+  `except ImportError: import psycopg2 as Database`: the class is taken of both, and `psycopg2` has no such class, installed or not. `_typeshed` is a module that only type checkers have, and `yaml._yaml` is compiled.
+- **One of these 15 eess-py could know:** `sqlite3`'s `Cursor`, of a compiled module of Python's own. It is [bug 1219](../bugs/1219-py-what-a-class-of-sqlite3-extends-is-not-known.md).
+
+**What became of the rows.** A sabotage row that survives is a test that is missing, until a run shows that both texts answer alike. One was dropped here with the code that it breaks, because the nearest tests passed without it, and that was a false pass: a class under a builtin whose name a `*` import may take. So each row that is not as it was is listed.
+
+_Shown dead by running_, with the other text in the code: the crate's unit tests, its recorded rules and the runs of one rule pass, and of 80 random projects none differs.
+
+- `own: why a body's own may be another is said of what is around it`. The reason of a name that a body defines had an arm of its own. The two arms can only part where a rule asks for what a module holds, and projects made for that difference answer alike too.
+- `extend: a class not known kept`. What is not known is told as a cause before the classes are kept.
+- `compiled: a name that ends nowhere is no class`. A name always ends somewhere: where nothing else says, at what the file has by it.
+- `ours: a value beside a definition is nothing`. That a name holds a value too was said twice since task 5, and the older line moved nothing any more: the whole matrix passed without it. The line went with its row.
+
+_The code that it named is gone:_ `extend: the highest rank of what one name is`. Of one name and of several the rank is found in one place now, and `extend: the highest rank of what the names are` breaks it.
+
+_Lives on under a new text_, for the lines were moved or have a new shape: of `hints`, a finding on the `def`; of `ways`, what a module's `*` import gives; of `walk`, what no module has, what no way says, and many parts; of `reasons`, what another way says, where the ways part, ways that do not part, and what is taken of a name; of `review`, an enumeration's bases above the first; of `variables`, a member of one of the project's; the four of `heritage` on what a base may be; the four of `ours` that are left; of `nothing kept`, a filter by what is called, and an author's predicate; of `classes`, a function, a file that is not read, and a decorated class; of `correct`, a private class, and a method. The six of this branch's own that have another text since the review are `extend: the highest rank of what the names are`, `extend: a break above not climbed to`, `extend: the classes that wait not counted`, and the three of `sources`.
 
 ## Tasks
 
