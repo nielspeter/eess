@@ -240,11 +240,12 @@ jsxElements(p)
   .should()
   .notExist()
   .excluding('<button>', '<input>') // suppress while migrating
+  .expectAllExcluded() // these two are all the rule finds today
   .because('use design system components')
   .check()
 ```
 
-eess-ts warns when exclusions become stale (the violation was fixed but the exclusion remains).
+When the last `<input>` is gone, the run fails for `'<input>'`, which excludes nothing any more: take it out, and the rule holds the ground you won.
 
 To waive one element where it stands, write the comment in braces on the line above it:
 `{/* eess-exclude <rule-id>: <reason> */}` ([Inline exclusion comments](./violation-reporting.md#inline-exclusion-comments)).

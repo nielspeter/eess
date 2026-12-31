@@ -110,6 +110,16 @@
       "args": "none"
     },
     {
+      "name": "extend",
+      "kind": "filter",
+      "subjects": [
+        "classes"
+      ],
+      "args": {
+        "names": "class"
+      }
+    },
+    {
       "name": "haveNameMatching",
       "kind": "filter",
       "subjects": [
@@ -161,6 +171,15 @@
           {
             "name": "refuseAny",
             "takes": "flag"
+          },
+          {
+            "name": "enumerations",
+            "takes": {
+              "names": "class"
+            },
+            "subjects": [
+              "variables"
+            ]
           }
         ]
       }
@@ -281,7 +300,8 @@
         "functions",
         "modules",
         "calls",
-        "references"
+        "references",
+        "classes"
       ],
       "args": "missing"
     }

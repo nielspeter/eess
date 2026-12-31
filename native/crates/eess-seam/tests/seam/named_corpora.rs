@@ -189,8 +189,9 @@ fn what_the_judge_answers_is_what_the_terminal_reads() {
     );
     assert!(judged["rule"].get("id").is_none(), "{judged}");
     // What the reader refuses reaches no terminal: no receipt, no rule.
-    let silent = json!({ "name": "excluding", "args": [{ "chain": [{ "name": "silent", "args": ["one.md"] }] }] });
-    let judged = said(&engine, &links(&corpus, &[silent]));
+    let refused =
+        json!({ "name": "rule", "args": [{ "id": "t/links", "imperative": "Mend the link" }] });
+    let judged = said(&engine, &links(&corpus, &[refused]));
     assert_eq!(judged["judged"], false, "{judged}");
     assert!(
         judged.get("receipt").is_none() && judged.get("rule").is_none(),
@@ -207,11 +208,10 @@ fn a_finding_no_filter_takes_is_one_still_at_the_terminal() {
     let corpus = json!({ "c0": loaded(&engine, "/named-5", "# No link\n") });
     let every = json!({ "name": "excluding", "args": [{ "regex": ".", "flags": "" }] });
     let judged = said(&engine, &links(&corpus, &[every]));
-    assert_eq!(
-        judged["receipt"]["evidence"],
-        json!({ "examined": 0 }),
-        "{judged}"
-    );
+    let evidence = &judged["receipt"]["evidence"];
+    assert_eq!(evidence["examined"], 0, "{judged}");
+    assert_eq!(evidence["looked"][0]["of"], 0, "{judged}");
+    assert!(evidence.get("declaredEmpty").is_none(), "{judged}");
     assert_eq!(
         judged["receipt"]["violations"][0]["bypassFilters"], true,
         "{judged}"

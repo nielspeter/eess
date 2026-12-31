@@ -4,7 +4,9 @@ use std::path::Path;
 
 use eess_kernel::Session;
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::filters::{
+    Exclusion, Flavor, RuleContext, Sight, Silence, WaiverSource, Waivers, apply_filters_with,
+};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::violation::{Severity, Violation, stamp_severity};
 use eess_kernel::words::TYPESCRIPT;
@@ -20,16 +22,18 @@ pub mod queries;
 /// that name no rule (what `doctor` reports).
 pub mod diagnose;
 
-/// A `!…` that takes nothing out of what an `onlyImportFrom()` or an `onlyBeImportedVia()` allows, and leaves it nothing to find.
+/// A `!…` that takes nothing out of what another glob of its step matches, so that every import passes the step.
 mod allows_all;
 /// A condition that is given an empty list, and so finds nothing in any project.
-mod asks_nothing;
+pub(crate) mod asks_nothing;
 /// An import glob that is a folder's own path, or a scope alone, and so finds no import of what is in it.
 mod bare_folder;
 /// A glob written as an import is, `./x*`, and the imports it passes over.
 mod by_text;
 #[cfg(test)]
 mod held;
+/// What a rule's receipt says of it beside its findings.
+mod looked;
 /// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
 mod missing;
 /// What meets each glob that a rule forbids an import by, for `diagnose()` and `doctor`.
@@ -618,9 +622,8 @@ pub struct Rule {
     project_key: String,
     pub(crate) preds: Vec<Pred>,
     conds: Vec<Cond>,
-    /// `.excluding()`, and which of its arguments are `silent()`.
-    exclusions: Vec<eess_kernel::filters::Exclusion>,
-    silent: std::collections::HashSet<usize>,
+    /// `.excluding()`, each argument with what it says of itself in `silent()`.
+    exclusions: Vec<(Exclusion, Silence)>,
     /// `.expectAllExcluded()`: the exclusions may suppress every finding (eess bug 0233).
     expect_all_excluded: bool,
     /// `.expectMissing()`: what the rule names and says is not there (plan 1248).
@@ -848,10 +851,11 @@ pub(crate) fn targets(globs: &[String]) -> Result<Vec<Target>, String> {
     globs.iter().map(|g| Target::import(g)).collect()
 }
 
-/// An import target's glob (finding 6139), and what of it names a module (bug 1279).
+/// An import target's glob (finding 6139), and what of it names a module (bug 1279) or the folder of a package (bug 1281).
 pub struct Target {
     glob: eess_kernel::path_universe::PathGlob,
     modules: crate::node_names::Modules,
+    folders: crate::package_names::Folders,
 }
 
 impl Target {
@@ -860,11 +864,17 @@ impl Target {
         Ok(Target {
             glob: eess_kernel::path_universe::PathGlob::import(glob)?,
             modules: crate::node_names::Modules::of(eess_kernel::glob::negation(glob).0)?,
+            folders: crate::package_names::Folders::of(eess_kernel::glob::negation(glob).0)?,
         })
     }
     /// Whether it holds for an import that is written `text` and leads to no file.
     pub(crate) fn finds(&self, text: &str) -> bool {
         self.glob.target(None, [text]).is_some()
+    }
+    /// Whether it holds for an import of the installed `package` by the package's folder (bug 1281).
+    pub(crate) fn finds_in_modules(&self, package: &str) -> bool {
+        let file = format!("{}/{package}/index.d.ts", crate::package_names::MODULES);
+        self.folders.hold(&file)
     }
 }
 
@@ -1417,7 +1427,6 @@ fn read_plan(
         preds: Vec::new(),
         conds: Vec::new(),
         exclusions: Vec::new(),
-        silent: Default::default(),
         expect_all_excluded: false,
         missing: Vec::new(),
         severity: None,
@@ -1801,27 +1810,24 @@ pub(crate) fn step_for_any_builder(rule: &mut Rule, step: &Value) -> Result<(), 
         }
         _ => {
             for pattern in args(step) {
-                // `silent(pattern)` excludes as the pattern does; it only quiets the advice
-                // about an exclusion that matched nothing.
-                let (pattern, silent) = match steps(pattern).and_then(|c| c.first()) {
+                // `silent(pattern, reason)` excludes as the pattern does, and declares that it may match nothing.
+                let (pattern, silence) = match steps(pattern).and_then(|c| c.first()) {
                     Some(inner) if name(inner) == "silent" => {
-                        (args(inner).first().unwrap_or(pattern), true)
+                        let given = args(inner);
+                        let reason = given.get(1).and_then(Value::as_str);
+                        (given.first().unwrap_or(pattern), Silence::stated(reason))
                     }
-                    _ => (pattern, false),
+                    _ => (pattern, Silence::Plain),
                 };
-                if let Some(text) = pattern.as_str() {
-                    rule.exclusions
-                        .push(eess_kernel::filters::Exclusion::Text(text.to_string()));
+                let entry = if let Some(text) = pattern.as_str() {
+                    Exclusion::Text(text.to_string())
                 } else if let Some(source) = pattern.get("regex").and_then(Value::as_str) {
                     let flags = pattern.get("flags").and_then(Value::as_str).unwrap_or("");
-                    rule.exclusions
-                        .push(eess_kernel::filters::Exclusion::pattern(source, flags)?);
+                    Exclusion::pattern(source, flags)?
                 } else {
                     continue;
-                }
-                if silent {
-                    rule.silent.insert(rule.exclusions.len() - 1);
-                }
+                };
+                rule.exclusions.push((entry, silence));
             }
         }
     }
@@ -2029,7 +2035,8 @@ impl Context<'_> {
     /// importing module's root and from the repository's, whether or not that is a source file (`./a.css`,
     /// bug 1189); and its specifier unless that is the path of one. One with a query or a fragment is a path
     /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168). A module of Node's own
-    /// has two ([`ModuleEdge::other_name`]).
+    /// has two ([`ModuleEdge::other_name`]). A package has one more, by its folder, that [`Context::target`] asks of the globs that
+    /// name such a folder ([`ModuleEdge::by_folder`]).
     fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
         use eess_kernel::path_universe::name_under;
         let leads_to = edge.path();
@@ -2071,14 +2078,25 @@ impl Context<'_> {
             other,
             leads_to,
         } = self.import_names(file, edge);
+        let folders_named = globs.iter().any(|g| !g.folders.is_empty());
+        let by_folder = folders_named.then(|| edge.by_folder()).flatten();
+        let by_folder = by_folder.as_deref();
         let by = globs
             .iter()
             .filter_map(|g| {
                 let ours = |first: &_| self.world.begins_a_path(first);
                 let other = other.filter(|name| g.modules.hold(name, ours));
-                g.glob.target(leads_to, specifier.into_iter().chain(other))
+                let texts = specifier.into_iter().chain(other);
+                let by = g.glob.target(leads_to, texts.clone());
+                let Some(folder) = by_folder.filter(|name| g.folders.hold(name)) else {
+                    return by.map(|by| (false, by));
+                };
+                // One that holds by another name too is told by that, as it was before: a baseline knows a finding by its text.
+                let or_by_folder = g.glob.target(leads_to, texts.chain([folder]))?;
+                Some(by.map_or((true, or_by_folder), |by| (false, by)))
             })
-            .min()?;
+            .min()?
+            .1;
         let (path, from_root) = leads_to.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(
             match by {
@@ -2328,13 +2346,59 @@ pub fn needs_exports(rule: &Rule) -> bool {
         .any(|c| matches!(c, Cond::NoUnusedExports))
 }
 
+/// How many units a detector or a rule judged whole examined, and the files they are in; `None` where they are in none of the
+/// project's (a tsconfig's options).
+#[derive(Clone, Default)]
+pub(crate) struct Units {
+    pub(crate) count: usize,
+    pub(crate) files: Option<std::collections::BTreeSet<String>>,
+}
+
+impl Units {
+    /// `count` units, which are in `files`.
+    pub(crate) fn of<'f>(count: usize, files: impl IntoIterator<Item = &'f File>) -> Self {
+        let held: std::collections::BTreeSet<&str> =
+            files.into_iter().map(|f| f.path.as_str()).collect();
+        Self {
+            count,
+            files: Some(held.into_iter().map(str::to_owned).collect()),
+        }
+    }
+}
+
+/// Units that are in no file of the project, or in none that is known.
+impl From<usize> for Units {
+    fn from(count: usize) -> Self {
+        Self { count, files: None }
+    }
+}
+
 /// What the engine knows of a rule's evidence when it has judged it.
-#[derive(Clone, Copy, Default)]
+#[derive(Default)]
 struct Counted {
     /// How many subjects the rule examined; `None` where this engine does not count them.
     examined: Option<usize>,
     /// The rule asserts absence over nothing, or declares `.expectEmpty()` over nothing.
     declared_empty: bool,
+    /// The files that hold a subject the rule examined; `None` where they are not known.
+    files: Option<std::collections::BTreeSet<String>>,
+    /// How many each side holds, of a rule that compares two.
+    sides: [usize; 2],
+    /// The rule in words, where judging it made them ([`crate::eval_rest::JudgedWhole::words`]).
+    words: Option<String>,
+}
+
+impl Counted {
+    /// So many examined, by a rule whose words judging it does not make.
+    fn of(examined: impl Into<Units>, declared_empty: bool) -> Counted {
+        let Units { count, files } = examined.into();
+        Counted {
+            examined: Some(count),
+            declared_empty,
+            files,
+            ..Counted::default()
+        }
+    }
 }
 
 /// The subjects a selection matches, as a finding about each would name it and as a key reads it.
@@ -2602,7 +2666,7 @@ pub(crate) fn cannot_judge_on(
     {
         match crate::smells::detect_duplicates(&context, rule, duplicates) {
             Err(reason) => return Some(reason),
-            Ok((_, examined)) if examined > 0 && rule.expect_empty => return Some("expectEmpty() over function bodies that exist (the expired declaration is not ported for smells)".to_string()),
+            Ok((_, examined)) if examined.count > 0 && rule.expect_empty => return Some("expectEmpty() over function bodies that exist (the expired declaration is not ported for smells)".to_string()),
             Ok(_) => {}
         }
     }
@@ -2699,6 +2763,19 @@ impl WaiverSource for ProjectWaivers<'_> {
             Some(&i) => Waivers::Read(self.project.files[i].facts.waivers.clone()),
             None => self.others.waivers(file),
         }
+    }
+
+    /// The project's own files that hold a waiver, each by the path a finding names it by (ADR-028
+    /// clause 2), whether or not a rule selects them: those its tsconfigs take in, not one that an
+    /// import alone brought in (`Project::brought_in`), whose waivers are for the project that takes it
+    /// in to answer for, and not a dependency's sources under `node_modules`, though a tsconfig names them.
+    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+        let own = self.project.files.iter().filter(|f| {
+            !f.facts.waivers.exclusions.is_empty()
+                && !f.path.split('/').any(|part| part == "node_modules")
+                && !self.project.brought_in.contains(&f.path)
+        });
+        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())
     }
 }
 
@@ -3006,17 +3083,10 @@ pub fn collected(
         .into_iter()
         .flat_map(|f| hosted_or(f, rule, &frame))
         .collect();
-    let counted = counted.get();
-    let examined = counted.examined? as i64;
-    Some(CollectResult::new(
-        violations,
-        Evidence {
-            examined,
-            declared_empty: counted.declared_empty,
-            declared_missing: missing::declares(rule, examined, &context_of(project, world)),
-            ..Evidence::default()
-        },
-    ))
+    let counted = counted.take();
+    counted.examined?;
+    let evidence = looked::evidence(rule, counted, &context_of(project, world), &session.cwd);
+    Some(CollectResult::new(violations, evidence))
 }
 
 /// The rule judged for a query, as eess-ts reads `subjects()`, `select()` and `examinedUnits()`:
@@ -3891,9 +3961,11 @@ fn filtered(
             because: None,
             suggestion: rule.suggestion.clone(),
             docs: rule.docs.clone(),
-            exclusions: rule.exclusions.clone(),
+            exclusions: rule.exclusions.iter().map(|(e, _)| e.clone()).collect(),
             expect_all_excluded: rule.expect_all_excluded,
-            silent: rule.silent.clone(),
+            expect_empty: rule.expect_empty,
+            silent: Silence::Stated.places(&rule.exclusions),
+            unstated: Silence::Unstated.places(&rule.exclusions),
         },
         accepted: rule.accepted.as_deref(),
         severity: rule.severity,
@@ -3904,15 +3976,9 @@ fn filtered(
         index: &index,
         others: Default::default(),
     };
-    let counted = counted.get();
-    let examined = counted.examined.unwrap_or(0) as i64;
-    let evidence = Evidence {
-        examined,
-        declared_empty: counted.declared_empty,
-        declared_missing: missing::declares(rule, examined, &context_of(project, world)),
-        ..Evidence::default()
-    };
-    let counted = counted.examined.is_some();
+    let judged = counted.take();
+    let counted = judged.examined.is_some();
+    let evidence = looked::evidence(rule, judged, &context_of(project, world), &session.cwd);
     filters(
         session,
         violations,
@@ -3970,7 +4036,15 @@ pub(crate) fn filters(
     } else {
         Vec::new()
     };
-    let mut filtered = apply_filters(session, violations, context, waivers, Flavor::TS);
+    // `violations()` may feed a run, which sees every rule; `check()` and `warn()` see this one alone (ADR-028 clause 7).
+    let mut sight = if stamp {
+        Sight::of(Some(&evidence))
+    } else {
+        Sight::alone(Some(&evidence))
+    };
+    sight.examined = sight.examined.filter(|_| counted);
+    let of = (Flavor::TS, &sight);
+    let mut filtered = apply_filters_with(session, violations, context, waivers, of, None);
     if let Some((accepted, collision, repository)) = deferred.as_ref().filter(|_| stamp) {
         // Only a finding whose subject is in the list stays a warning; anything else is new.
         for v in &mut filtered.kept {

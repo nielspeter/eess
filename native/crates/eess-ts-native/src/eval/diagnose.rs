@@ -155,7 +155,7 @@ impl Diagnosis {
     ) -> Result<bool, String> {
         let mut explains = false;
         for one in forbidden {
-            let said = asked.ask(one)?;
+            let said = asked.ask(one, forbidden)?;
             let mut target = said.entry;
             target["rule"] = name.into();
             self.targets.push(target);
@@ -219,9 +219,12 @@ fn assertion(rule: &Rule, target: Option<&Target>) -> Result<Option<String>, Str
     if rule.duplicates.is_some() {
         return Ok(None);
     }
-    // A `GraphqlRuleBuilder` asserts something once it has a condition, whatever its project.
+    // A `GraphqlRuleBuilder` asserts something once it has a condition that names something, whatever its project.
     if let Some(advice) = crate::graphql::assertion_advice(rule) {
-        return Ok(rule.words.1.is_empty().then_some(advice));
+        return Ok(match rule.words.1.is_empty() {
+            true => Some(advice),
+            false => crate::graphql::asserts_nothing(rule),
+        });
     }
     let target =
         target.ok_or("assertionAdvice() of a rule read against no project is not ported")?;
@@ -299,11 +302,11 @@ pub(crate) fn cross_examined(
     }
     let context = super::context_of(own.project, own.world);
     let mut subjects = |selection: &Rule| super::subjects_of(selection, own.project, &context);
-    let examined = crate::cross_project::judge(rule, cross, &mut subjects).1;
+    let (_, sides) = crate::cross_project::judge(rule, cross, &mut subjects);
     // A side's subject kept on a type read TypeScript's checker has not answered is no count
     // (finding 5815).
     context.declined("examinedUnits")?;
-    Ok(examined)
+    Ok(sides.iter().sum())
 }
 
 /// `zeroSubjectsAdviceOf` for `crossProject()`: its unit is keys, it names no project (so no count

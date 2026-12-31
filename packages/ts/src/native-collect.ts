@@ -96,6 +96,7 @@ import {
   isRecord,
   registerCacheReset,
   declaredMissingOf,
+  lookedOf,
 } from '@nielspeter/eess/internal'
 import { Baseline } from './helpers/baseline.js'
 import { archCallAt, archCallOf, callPlacesOf } from './models/arch-call.js'
@@ -489,14 +490,20 @@ function heldRead(v: object, subject: string): HeldSent {
   // As eess-ts reads them: the stand-in's own `getCompilerOptions()` first, else its ts-morph project's.
   const options = callMethod(v, 'getCompilerOptions') ?? callMethod(tsm, 'getCompilerOptions') ?? {}
   const memory = classNameOf(callMethod(tsm, 'getFileSystem'), '') === 'InMemoryFileSystemHost'
-  // A `project()`/`workspace()` the caller took in hand: each of its tsconfigs' folders is a root.
+  // A `project()`/`workspace()` the caller took in hand: each of its tsconfigs' folders is a root, and
+  // the files they take in are told by them from those an import brought in (ADR-028 clause 2).
   const made = nativeRecipes.get(v)
   const configs =
     made !== undefined && projectCall(made)
       ? [made[0]?.args[0]].flat().filter((c): c is string => typeof c === 'string')
       : []
   const rest = {
-    ...(configs.length > 0 ? { roots: configs.map((c) => dirname(resolve(c))).sort() } : {}),
+    ...(configs.length > 0
+      ? {
+          roots: configs.map((c) => dirname(resolve(c))).sort(),
+          configs: configs.map((c) => resolve(c)),
+        }
+      : {}),
     tsConfigPath: str(member(v, 'tsConfigPath')) ?? null,
     options: nativeDataCopy(rec(options)),
     disk: !memory,
@@ -1526,6 +1533,7 @@ export function replay(
     ...(result?.['sourceEmpty'] === true ? { sourceEmpty: true } : {}),
     ...(result?.['declaredEmpty'] === true ? { declaredEmpty: true } : {}),
     declaredMissing: declaredMissingOf(result?.['declaredMissing']),
+    looked: lookedOf(result?.['looked']),
   })
   receipts.set(held, held)
   return held
@@ -3263,7 +3271,7 @@ function planFact(builder: object, name: string): unknown {
 }
 
 /**
- * The globs that `rule` forbids an import by, `{ glob, origin, declared }`, for `diagnose()` to ask what meets each (plan 1248).
+ * The globs that `rule` forbids an import by, `{ glob, origin, declared, passesTypes }`, for `diagnose()` to ask what meets each (plan 1248).
  * `null` for a rule that is no builder of eess-ts's, or that has no plan: what it forbids is its own to say.
  */
 export function nativeForbiddenTargets(rule: object): unknown {

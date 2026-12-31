@@ -1,7 +1,8 @@
 # Proposal 044 — ts: a module is selected by its directive, and a rule follows what it imports
 
-**State:** Draft — filed 2026-12-28, not reviewed, no ruling. Input only: surveyed in eess-ts's description and the existing proposals; the stopgap was run on `@nielspeter/eess-ts` 1.0.7 on an invented project; no design spiked.
+**State:** Draft — filed 2026-12-28, not reviewed, no ruling. Input only: surveyed in eess-ts's description and the existing proposals; the stopgap was run on `@nielspeter/eess-ts` 1.0.7 on an invented project. The need of half B was spiked 2026-12-31 with [proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md); no design was built.
 **Priority:** Low — both can be written today with a predicate of the author's own, in about fifteen lines, and no verdict of a rule that is judged today moves. An App Router project writes those fifteen lines for its first rule.
+Half B, since 2026-12-31: by Next.js's documents the adopter's build holds its rule already, and the condition is taken up with [proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md#when-to-take-it-up), as one word: `notLoad`.
 **Origin:** inbound · a second Python adopter's question on holding its Next.js App Router site with eess-ts, 2026-12-28, answered by a run of the released package on an invented project.
 **Affects:** `@nielspeter/eess-ts` (`modules(p).that()`, and a condition beside `notImportFrom`). Nothing in the kernel.
 
@@ -72,6 +73,14 @@ The survey:
 **Added 2026-12-30: B is one design with [proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md), for both dialects.** Neither eess-ts nor eess-py can say "does not reach
 through others", and each has an adopter who asked. Whichever is reviewed first, the other is ruled with it: one word, one meaning, a plan for each engine. A is eess-ts's alone and waits for neither.
 
+**Added 2026-12-31: what the spike says of B.**
+
+- **The adopter's rule has a holder already.** The site's server file begins with `import "server-only"`. By [Next.js's documents](https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning), the build fails where a Client Component imports such a file. How that acts through another file was not read there, and no build was run. [The guide](../../docs/modules.md#what-a-module-loads) names it.
+- **The design is in [proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md#proposed-api)**: the condition, `notLoad`, and not a predicate. With A, or a predicate of the author's own for the directive, the rule reads
+  `modules(p).that().satisfy(areClientComponents).should().notLoad('src/core/http/backend.ts')`, and its finding names the way.
+- **An `import()` made later is not on the way**, and a type-only import neither. A re-export is.
+- Over 70 import rules of four TypeScript projects, 19 are about what is loaded or shipped, and none of the 19 would find more today inside its own project if it followed imports.
+
 ## Proposed API
 
 Shapes to argue with; none is designed.
@@ -99,8 +108,9 @@ Shapes to argue with; none is designed.
 
 ## Open questions
 
-- Whether B is 037's condition or a predicate of its own; they are one walk.
-- Whether a dynamic `import()` is on the way, and a re-export.
+- ~~Whether B is 037's condition or a predicate of its own; they are one walk.~~ The condition, since 2026-12-31.
+- ~~Whether a dynamic `import()` is on the way, and a re-export.~~ The first is not and the second is, since 2026-12-31.
+- What an import that does not resolve is on the way: [proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md#open-questions) asks it.
 - Whether a directive is eess-ts's to know, or a framework preset's.
 
 ## Scope

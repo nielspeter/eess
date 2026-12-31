@@ -35,7 +35,7 @@ fn the_request(dir: &Path, subject: &str, options: Value, steps: Value) -> Value
         "plan": { "chain": chain },
         "environment": {
             "version_info": [3, 12, 0], "sys_path": ["site/site-packages"], "builtin_module_names": ["os", "enum"],
-            "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "enum"],
+            "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "enum"], "compiled_classes": {},
             "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": [],
             "builtin_names": ["print"], "named_stdlib_modules": { "os": ["environ"], "enum": ["Enum"] },
         },
@@ -59,6 +59,12 @@ fn texts(notes: &[Note]) -> Vec<String> {
 /// The texts of `answer`'s notes.
 fn notes(answer: &RuleAnswer) -> Vec<String> {
     texts(&answer.notes)
+}
+
+/// The rule's own entry, as a program reads it.
+fn entry(answer: &RuleAnswer) -> Value {
+    let mut notes = answer.notes.iter().map(Note::for_host);
+    notes.find_map(|note| note.get("looked").cloned()).unwrap()
 }
 
 /// `.should()` and the step `name` with `args`.
@@ -481,6 +487,51 @@ fn a_long_list_is_counted_past_its_eighth() {
     );
 }
 
+/// A class that the rule names an enumeration, and that nothing here holds, is taken for one on the rule's word: how often, by which
+/// name, is said beside the verdict and on the rule's entry. A base may be either of two; what a call gives counts where it gives a
+/// member; one that no class is under is told of too; and one that is held is not on the rule's word.
+#[test]
+fn a_rule_says_which_class_it_takes_for_an_enumeration_on_its_word() {
+    let source = "from gone import Choices, Numbers, Others\nimport enum\n\
+        class A(Choices):\n    ONE = 1\n    TWO = 2\n\
+        class B(Numbers):\n    ONE = 1\n\
+        class C(Others):\n    ONE = enum.auto()\n\
+        class D(enum.Enum):\n    ONE = 1\n\
+        if A:\n    from enum import Enum as Either\nelse:\n    from gone import Choices as Either\n\
+        class E(Either):\n    ONE = 1\n\
+        if A:\n    from gone import Choices as Two\nelse:\n    from gone import Others as Two\n\
+        class F(Two):\n    ONE = 1\n";
+    let held = "import enum\nclass Kind(enum.Enum): ...\n";
+    let files = [
+        ("app/a.py", source),
+        ("site/site-packages/held.py", held),
+        ("site/pyvenv.cfg", ""),
+    ];
+    let dir = project("on-its-word", &files);
+    let names = json!([
+        "gone.Choices",
+        "gone.Numbers",
+        "gone.Others",
+        "gone.Never",
+        "held.Kind"
+    ]);
+    let steps = json!([
+        { "name": "should", "args": [] }, { "name": "haveTypeHints", "args": [{ "enumerations": names }] },
+        { "name": "rule", "args": [{ "id": "app/hints", "because": "read" }] },
+    ]);
+    let answer = asked(&dir, "variables", json!({ "root": "." }), steps);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(answer.said["findings"], json!([]), "{}", answer.said);
+    assert_eq!(
+        notes(&answer).last().map(String::as_str),
+        Some(
+            "`app/hints` takes a class for an enumeration on the rule's word, for nothing in this environment holds it, and asks its members no hint: `gone.Choices` (4), `gone.Never` (0), `gone.Numbers` (1), `gone.Others` (2)"
+        )
+    );
+    let counts = json!({ "gone.Choices": 4, "gone.Never": 0, "gone.Numbers": 1, "gone.Others": 2 });
+    assert_eq!(entry(&answer)["declaredMissing"], counts);
+}
+
 #[test]
 fn a_rule_says_of_how_many_variables_it_asks_no_hint() {
     let dir = project(
@@ -537,13 +588,6 @@ fn a_rule_says_which_imports_it_passed_as_declared_missing() {
     let line = "the rules declare missing";
     assert!(!said.iter().any(|note| note.contains(line)), "{said:?}");
     // A program reads it on the rule's own entry, and a rule that rests on no declaration has no such member.
-    let entry = |answer: &RuleAnswer| -> Value {
-        let notes = answer.notes.iter().map(Note::for_host);
-        notes
-            .filter_map(|note| note.get("looked").cloned())
-            .next()
-            .unwrap()
-    };
     assert_eq!(
         entry(&answer)["declaredMissing"],
         json!({ "MySQLdb": 2, "psycopg2": 1 })
@@ -585,8 +629,11 @@ fn a_source_that_loaded_nothing_says_what_the_walk_left_out() {
     );
     // A rule that fails says what it rests on after its report.
     let last = said["writes"].as_array().unwrap().last().unwrap();
-    // No file, so no import, and nothing a rule looked at: what was read, and where modules would be looked up.
-    let read = format!("  {}\n  {}\n", answer.notes[0].text, answer.notes[1].text);
+    // No file, so no import: what was read, where modules would be looked up, and that the rule looked at nothing.
+    let read = format!(
+        "  {}\n  {}\n  `modules should be free of cycles` looked at no Python files read\n",
+        answer.notes[0].text, answer.notes[1].text
+    );
     assert!(last[1].as_str().unwrap().ends_with(&read), "{said}");
     assert!(read.starts_with("  read 0 Python files under "), "{read}");
 }
@@ -1235,7 +1282,7 @@ fn a_filter_that_keeps_nothing_is_named() {
         ),
         (
             "app/b.py",
-            "def registered(f): return f\ndef register(f): return f\n",
+            "def registered(f): return f\ndef register(f): return f\nclass Base: ...\n",
         ),
         (
             "lib/c.py",
@@ -1299,6 +1346,16 @@ fn a_filter_that_keeps_nothing_is_named() {
         ),
         (
             (
+                "classes",
+                json!([
+                    { "name": "that", "args": [] }, { "name": "extend", "args": ["app.b.Base"] }, { "name": "should", "args": [] },
+                ]),
+            ),
+            "the only class in the 3 Python files read is not one that extends `app.b.Base`",
+            "correct the name",
+        ),
+        (
+            (
                 "comments",
                 that(json!([["areTypeIgnores", []]]), "haveAReason", json!([])),
             ),
@@ -1316,6 +1373,49 @@ fn a_filter_that_keeps_nothing_is_named() {
             ]
         );
     }
+}
+
+/// A function is no base, but a name that a module gives a value too may be a class, and is one that a rule can ask for.
+#[test]
+fn a_function_that_is_given_a_value_too_may_be_a_class() {
+    let extended = |source: &str, name: &str| {
+        let files = [("app/b.py", source)];
+        let steps = that(json!([["extend", [name]]]), "notExist", json!([]));
+        let (found, ..) = told("function-and-value", &files, ("classes", steps));
+        let said = found.iter().map(|each| {
+            ["message", "suggestion"].map(|key| each[key].as_str().unwrap().to_owned())
+        });
+        said.collect::<Vec<_>>()
+    };
+    let both = extended(
+        "def Base(): ...\nBase = made()\nclass Of(Base): ...\n",
+        "app.b.Base",
+    );
+    assert!(
+        both.len() == 1 && both[0][0] == "`Of` should not exist",
+        "{both:?}"
+    );
+    // So may one that is a class in one branch and a function in the other: where it is a base, it is the class.
+    let branches =
+        "if made:\n    class Base: ...\nelse:\n    def Base(): ...\nclass Of(Base): ...\n";
+    let either = extended(branches, "app.b.Base");
+    assert!(
+        either.len() == 1 && either[0][0] == "`Of` should not exist",
+        "{either:?}"
+    );
+    let function = extended("def Base(): ...\nclass Of(Base): ...\n", "app.b.Base");
+    let is_none = "`app.b.Base` is a function, which no class extends";
+    assert!(
+        function.iter().any(|said| said[0].contains(is_none)),
+        "{function:?}"
+    );
+    // What to name of a module is a class of it, whichever function stands above that.
+    let module = extended("def made(): ...\nclass Base: ...\n", "app.b");
+    let one_of_it = "Name what the module defines, such as `app.b.Base`.";
+    assert!(
+        module.iter().any(|said| said[1].contains(one_of_it)),
+        "{module:?}"
+    );
 }
 
 /// What another thing says of a rule that examined nothing is said alone, and a filter is not blamed for it.
@@ -1521,6 +1621,23 @@ fn a_module_another_finder_may_serve_is_no_missing_name() {
     );
 }
 
+/// A decorated class as a function is: found at its first decorator, shown as far as its `class`, and waived there.
+#[test]
+fn a_decorated_class_is_shown_and_waived_at_its_class() {
+    let rule = || {
+        let steps = should("notExist", json!([]));
+        ("classes", of_id(steps, "app/none"))
+    };
+    let ask = |name: &str, text: &str| told(name, &[("a.py", text)], rule());
+    let (found, ..) = ask("class", "@print\n@print\nclass C: ...\n");
+    assert_eq!((&found[0]["line"], found.len()), (&json!(1), 1));
+    let frame = "  > 1 | @print\n    2 | @print\n    3 | class C: ...";
+    assert_eq!(found[0]["codeFrame"], frame);
+    let waived = "@print\n# eess-exclude app/none: read once\nclass C: ...\n";
+    let (found, stderr, _) = ask("waived", waived);
+    assert_eq!((found, stderr.as_str()), (vec![], ""));
+}
+
 /// A decorated function is found at its first decorator, shown as far as its `def`, and waived from the line above any line of
 /// the two (bug 0859).
 #[test]
@@ -1562,9 +1679,14 @@ fn a_decorated_function_is_shown_and_waived_at_its_def() {
         ("inside-decorated", format!("@print\ndef f(x):\n{inside}")),
         ("behind", format!("@print\ndef f(x):  {waiver}    ...\n")),
     ] {
+        // The function's finding, and the comment's own: it waives nothing (ADR-028).
         let (found, stderr, _) = ask(name, &text);
-        assert_eq!(found.len(), 1, "{name}");
-        assert!(stderr.contains("suppressed nothing"), "{name}: {stderr}");
+        assert_eq!((found.len(), stderr.as_str()), (2, ""), "{name}");
+        let said = found[1]["message"].as_str().unwrap();
+        assert!(
+            said.starts_with("This waiver waives nothing: 'app/hints'"),
+            "{name}: {said}"
+        );
     }
 }
 
@@ -1609,23 +1731,35 @@ fn a_waiver_that_waives_nothing_says_why() {
             "# eess-exclude app/os only once",
             "[eess] The waiver at app/a.py:2 waives nothing of 'app/os', which has a finding there: it names 'app/os only once'.",
         ),
-        (
-            "too-far",
-            "# eess-exclude app/os: once\n",
-            "[eess] Exclusion comment for 'app/os' at app/a.py:2 suppressed nothing.",
-        ),
     ] {
         let (found, stderr, _) = ask(name, waiver);
         assert_eq!(found.len(), 1, "{name}: {found:?}");
         assert!(stderr.starts_with(says), "{name}: {stderr}");
         assert_eq!(stderr.matches("[eess]").count(), 1, "{name}: {stderr}");
     }
-    let (_, stderr, _) = ask("stale", "# eess-exclude app/os: once\n");
+    // One line too far from its finding, it waives nothing and is a finding of that beside the import's (ADR-028),
+    // which names the ways it comes about and what to do; the notice it was until then is said nowhere.
+    let (found, stderr, _) = ask("too-far", "# eess-exclude app/os: once\n");
+    assert_eq!((found.len(), stderr.as_str()), (2, ""), "{found:?}");
+    let stale = &found[1];
+    assert_eq!(
+        (&stale["line"], &stale["bypassFilters"]),
+        (&json!(2), &json!(true)),
+        "{stale}"
+    );
+    let said = stale["message"].as_str().unwrap();
     assert!(
-        stderr
-            .trim_end()
-            .ends_with("Remove it, or write it above the line it is to waive."),
-        "{stderr}"
+        said.starts_with(
+            "This waiver waives nothing: 'app/os' has no finding on the line under it."
+        ),
+        "{said}"
+    );
+    let fix = stale["suggestion"].as_str().unwrap();
+    assert!(
+        fix.starts_with(
+            "Remove the comment; or, if it is one line away from what it is to waive, move it."
+        ),
+        "{fix}"
     );
     // One of another rule is that rule's own, but over a finding that it could waive if it named this one.
     let bearer = (".gen/absentlib.py", "");
@@ -1684,17 +1818,31 @@ fn an_exclusion_that_waives_nothing_says_to_remove_it() {
         .unwrap()
         .clone();
     steps.push(json!({ "name": "excluding", "args": ["b.g"] }));
-    let (_, stderr, _) = told(
+    let (found, stderr, _) = told(
         "unused",
         &[("a.py", "def f() -> None: ...\n")],
         ("functions", json!(steps)),
     );
+    let [one] = found.as_slice() else {
+        panic!("not the one finding of the exclusion: {found:?}");
+    };
+    assert_eq!(one["element"], "\"b.g\"", "{one}");
+    let fix = one["suggestion"].as_str().unwrap();
     assert!(
-        stderr
-            .trim_end()
-            .ends_with("it may be stale after a rename. Remove it, or correct it."),
-        "{stderr}"
+        fix.starts_with(
+            "First see whether what the entry is for is still in the code: where it is and the rule no longer looks at it, mend what the rule selects (its `.that()`,"
+        ),
+        "{fix}"
     );
+    assert!(
+        fix.contains("Else take it out of this rule's exclusions, or correct it;"),
+        "{fix}"
+    );
+    assert!(
+        fix.contains("silent(\"b.g\", \"<why it may match nothing here>\")"),
+        "{fix}"
+    );
+    assert_eq!(stderr, "");
 }
 
 /// `request` judged in the runs of pytest from `folders`, each with its own `tests`, and those of `also` on the path too.

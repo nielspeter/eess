@@ -25,6 +25,7 @@ use std::sync::Arc;
 use serde::Serialize;
 
 use crate::PyVersion;
+use crate::compiled::Compiled;
 use crate::disk::Reading;
 use crate::facts::{Facts, ImportKind};
 use crate::modules::INSTALL_OR_CORRECT;
@@ -61,6 +62,9 @@ pub struct Environment {
     /// Each module of the standard library that a name the rule asks for lies in, with the names it holds as that
     /// interpreter imports it; `None` for one that cannot be imported there (another platform's).
     pub named_stdlib_modules: BTreeMap<String, Option<BTreeSet<String>>>,
+    /// Of `builtins` and of each compiled module of the standard library, its classes, or why it cannot be imported there; sent
+    /// for a rule that asks what a class extends.
+    pub compiled_classes: BTreeMap<String, Compiled>,
 }
 
 /// A source root and why it is one (ADR-026 clause 2).

@@ -485,9 +485,17 @@ pub(super) fn not_checked(names: &[Unchecked], used: &BTreeSet<String>) -> Optio
     })
 }
 
-/// How much of what it is about the rule `looked` at: `subjects` in as many of the Python files as `files`.
-pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: usize) -> Note {
-    let count = match (looked.examined, looked.of) {
+/// How much of what it is about the rule `looked` at: of the `of` `subjects` there are, in as many of the Python files as `files`.
+pub(super) fn looked(
+    project: &Project,
+    looked: Looked,
+    of: u64,
+    subjects: &str,
+    files: usize,
+) -> Note {
+    let count = match (looked.examined, of) {
+        (0, 0) => "no".to_owned(),
+        (0, of) => format!("none of {of}"),
         (1, 1) => "the only".to_owned(),
         (examined, of) if examined == of => format!("all {of}"),
         (examined, of) => format!("{examined} of the {of}"),
@@ -496,6 +504,8 @@ pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: u
     let file = if read == 1 { "file" } else { "files" };
     let text = if matches!(subjects, "module" | "modules") {
         format!("{count} Python {file} read")
+    } else if looked.examined == 0 {
+        format!("{count} {subjects} in the {} read", python_files(read))
     } else if read == 1 {
         format!("{count} {subjects}, in the Python file read")
     } else {
@@ -520,6 +530,21 @@ pub(super) fn passed_as_declared(named: &str, passed: &BTreeMap<String, usize>) 
         Note::says(format!(
             "`{named}`: a condition let an import by {imports} time{} on what the rule declares missing: {}",
             if imports == 1 { "" } else { "s" },
+            listed(&each, ", ")
+        ))
+    })
+}
+
+/// What the rule `named` is taken at its word for: each class that it names an enumeration and nothing here holds, with how many
+/// variables no hint is asked of for it.
+pub(super) fn on_its_word(named: &str, names: &BTreeMap<String, usize>) -> Option<Note> {
+    let each = names
+        .iter()
+        .map(|(name, count)| format!("`{name}` ({count})"));
+    let each: Vec<String> = each.collect();
+    (!each.is_empty()).then(|| {
+        Note::says(format!(
+            "`{named}` takes a class for an enumeration on the rule's word, for nothing in this environment holds it, and asks its members no hint: {}",
             listed(&each, ", ")
         ))
     })

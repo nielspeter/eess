@@ -128,6 +128,7 @@ export {
   chainToPlan as nativeChainToPlan,
   receiptOf as nativeReceiptOf,
   declaredMissingOf,
+  lookedOf,
   findingsReceiptOf as nativeFindingsReceipt,
   violationOf as nativeViolationOf,
   clearNative,
@@ -184,6 +185,7 @@ export {
   registerEntryMade as nativeRegisterEntryMade,
   adopterWrote as nativeAdopterWrote,
   kernelCall as nativeKernelCall,
+  kernelWithoutWaiversInUse as nativeWithoutWaiversInUse,
   kernelDecided as nativeKernelDecided,
 } from './native-seam.js'
 export { environmentVariable as nativeEnvironmentVariable } from './environment.js'

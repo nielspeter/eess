@@ -1,8 +1,8 @@
 /**
  * What inline exclusion comments suppressed, said out loud.
  *
- * Every other filter in the pipeline discloses itself: `.excluding()` warns on
- * a pattern that matched nothing (`execute-rule.ts`), diff-aware has
+ * Every other filter in the pipeline discloses itself: an entry of `.excluding()`
+ * that matches nothing is a finding of its rule (ADR-028), diff-aware has
  * `suppressionNotice`, the baseline has `unmatchedBaselineFinding`. The inline
  * comment filter dropped violations and returned no count — and after
  * [ts-archunit bug 0041](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0041-an-exclusion-comment-is-a-no-op-for-most-conditions.md)

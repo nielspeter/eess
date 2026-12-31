@@ -997,21 +997,13 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "either name is an enumeration's; what another package defines, or nothing holds, is not read, and its members are asked",
+    "note": "either name is an enumeration's; what an installed package defines is read, and `TextChoices` is one; what nothing holds is not, and its members are asked",
     "because": [
      {
       "file": "open/compat.py",
       "line": 35,
       "says": [
        "`Number.ONE`",
-       "has no type hint"
-      ]
-     },
-     {
-      "file": "open/compat.py",
-      "line": 39,
-      "says": [
-       "`Choice.ONE`",
        "has no type hint"
       ]
      },
@@ -1459,6 +1451,2770 @@
    "roots": [
     "runs"
    ]
+  },
+  {
+   "name": "the members of enumerations that a package which is not installed has",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the backport of `StrEnum` is known, and what `gone` has is not",
+    "because": [
+     {
+      "file": "open/idiom.py",
+      "line": 19,
+      "says": [
+       "`Status.OPEN`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 23,
+      "says": [
+       "`Priority.LOW`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 39,
+      "says": [
+       "`OfText.CLOSED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 43,
+      "says": [
+       "`Order.name`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an enumeration that the rule names",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "gone.db.models.TextChoices"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a class under it, and one under that, is an enumeration; any other of the package's is none",
+    "because": [
+     {
+      "file": "open/idiom.py",
+      "line": 23,
+      "says": [
+       "`Priority.LOW`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 43,
+      "says": [
+       "`Order.name`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "two enumerations that the rule names",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "gone.db.models.TextChoices",
+         "gone.db.models.IntegerChoices"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a field of a model is asked for its hint",
+    "because": [
+     {
+      "file": "open/idiom.py",
+      "line": 43,
+      "says": [
+       "`Order.name`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a base that is an enumeration or one that the rule names",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "compat.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "backports.enums.IntEnum"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "whichever of the two it is, it is one",
+    "because": [
+     {
+      "file": "open/compat.py",
+      "line": 43,
+      "says": [
+       "`Unknown.ONE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/compat.py",
+      "line": 47,
+      "says": [
+       "`Round.ONE`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an enumeration that the rule names and no file imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "absent.Choices"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "nothing here says that there is one",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['absent.Choices'] }) names nothing",
+       "`absent`"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 19,
+      "says": [
+       "`Status.OPEN`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 23,
+      "says": [
+       "`Priority.LOW`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 39,
+      "says": [
+       "`OfText.CLOSED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 43,
+      "says": [
+       "`Order.name`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an enumeration that the rule names and its module has not",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices.TextChoice"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the package is installed, and has another",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['choices.TextChoice'] }) names nothing",
+       "`choices` binds no `TextChoice`"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 19,
+      "says": [
+       "`Status.OPEN`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 23,
+      "says": [
+       "`Priority.LOW`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 39,
+      "says": [
+       "`OfText.CLOSED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 43,
+      "says": [
+       "`Order.name`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an enumeration that the rule names and Python has not",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "enum.Strenum"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "Python's own say what they hold, on whatever platform",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['enum.Strenum'] }) names nothing",
+       "`enum` binds no `Strenum`"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 19,
+      "says": [
+       "`Status.OPEN`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 23,
+      "says": [
+       "`Priority.LOW`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 39,
+      "says": [
+       "`OfText.CLOSED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 43,
+      "says": [
+       "`Order.name`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the rule names an enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no class",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['choices'] }) names nothing",
+       "is a module, which no class extends"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 19,
+      "says": [
+       "`Status.OPEN`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 23,
+      "says": [
+       "`Priority.LOW`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 39,
+      "says": [
+       "`OfText.CLOSED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/idiom.py",
+      "line": 43,
+      "says": [
+       "`Order.name`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an enumeration that the rule names and is installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "compat.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices.TextChoices"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no enumerations named",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": []
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an enumeration that is no list",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": "gone.db.models.TextChoices"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an enumeration that is no dotted name",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "gone/db"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "enumerations named of functions",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "idiom.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "gone.db.models.TextChoices"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a call in a class that the rule names an enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "gone.db.models.IntegerChoices"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what a call gives may be anything, but for `auto()` and `member()`",
+    "because": [
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of models that the rule names an enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "gone.db.models.Model"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "nothing here says that it is none, and each field that a call gives is asked still",
+    "because": [
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that is no enumeration, installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices.more.Model"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "its source says that it extends nothing",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['choices.more.Model'] }) names no enumeration",
+       "`choices.more.Model` does not extend `enum.Enum`"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of Python's that is no enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "str"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "no builtin extends a class of the standard library's",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['str'] }) names no enumeration",
+       "`str` does not extend `enum.Enum`"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that may be an enumeration, installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices.more.Kinds"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "its base is of a package that is not",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target haveTypeHints({ enumerations: ['choices.more.Kinds'] }) names an enumeration is not known",
+       "what `absent_enums.Kind` extends is not read"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that is an enumeration in one branch, installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices.more.Either"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "in the other it is none",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target haveTypeHints({ enumerations: ['choices.more.Either'] }) names an enumeration is not known",
+       "may be more than one thing, and not each of them extends `enum.Enum`"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a value that the rule names an enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices.more.Made"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a call gives it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target haveTypeHints({ enumerations: ['choices.more.Made'] }) names an enumeration is not known",
+       "`choices.more.Made` is a value"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of the project's that the rule names an enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "worded.Size"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "what it extends is read, and that is what to name",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['worded.Size'] }) names no class of a package",
+       "`worded.Size` is the project's own"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that is not installed, named an enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "gone.db"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the project imports it, so it is a module",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target haveTypeHints({ enumerations: ['gone.db'] }) names nothing",
+       "`gone.db` is a module, which no class extends"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an enumeration of Python's that the rule names",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "enum.Enum"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it is known without being named",
+    "because": [
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an enumeration of Python's that a package hands on, named by the package",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "worded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "enumerations": [
+         "choices.more.Enum"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it is the class itself, whichever module it is taken from",
+    "because": [
+     {
+      "file": "open/worded.py",
+      "line": 11,
+      "says": [
+       "`Size.SMALL`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 12,
+      "says": [
+       "`Size.PAIR`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 13,
+      "says": [
+       "`Size.BIG`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 14,
+      "says": [
+       "`Size.HUGE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 15,
+      "says": [
+       "`Size.ODD`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 16,
+      "says": [
+       "`Size.LENT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 20,
+      "says": [
+       "`Order.number`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 21,
+      "says": [
+       "`Order.kind`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 25,
+      "says": [
+       "`Held.held`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 29,
+      "says": [
+       "`OfKinds.KIND`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 33,
+      "says": [
+       "`OfMade.ONCE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/worded.py",
+      "line": 37,
+      "says": [
+       "`OfEither.EITHER`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
   }
  ],
  "hinted": {
@@ -1479,5 +4235,77 @@
    "app.again.OfTried",
    "app.bases.Perhaps.Of"
   ]
- }
+ },
+ "remedies": [
+  {
+   "rule": "a class that is no enumeration, installed",
+   "file": "",
+   "line": 0,
+   "try": "take the name out",
+   "says": "Take it out: what is bound in a class under it is asked for its hint, as in any other.",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "haveTypeHints",
+     "args": []
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a value that the rule names an enumeration",
+   "file": "",
+   "line": 0,
+   "try": "take the name out",
+   "says": "take it out",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "haveTypeHints",
+     "args": []
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a class of the project's that the rule names an enumeration",
+   "file": "",
+   "line": 0,
+   "try": "name the package's class that it extends",
+   "says": "Where it extends an enumeration of a package that is not installed, name that one.",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "haveTypeHints",
+     "args": [
+      {
+       "enumerations": [
+        "gone.db.models.IntegerChoices"
+       ]
+      }
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a class that may be an enumeration, installed",
+   "file": "",
+   "line": 0,
+   "try": "install the package that holds its base",
+   "says": "install the package that holds it in this environment",
+   "edits": [],
+   "clears": 1,
+   "left": "violation",
+   "write": {
+    "site/absent_enums.py": "import enum\n\n\nclass Kind(enum.IntEnum): ...\n"
+   }
+  }
+ ]
 }

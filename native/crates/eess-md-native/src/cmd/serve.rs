@@ -20,6 +20,8 @@
 //!     With `"corpora": {"<id>": {"ticket", "key"}}` the request says itself what its plan's names
 //!     are, each a corpus the host loaded (`cmd::named`). With `"context": true` the answer is what
 //!     the kernel's `terminal` takes, `{"receipt", "rule"}` (`judge::terminal_json`).
+//!     Before its filters a rule with an id is said with the documents that hold a waiver of it
+//!     (`"waiverFiles"`: of the rule, or beside the findings), which that `terminal` reads (ADR-028).
 //!   {"op":"drop","id":"c1"} → {"ok":true}
 //!   {"op":"corpus","id":"c1","ticket":7} → as above: the corpus a host loaded (`load`, below)
 //!   {"op":"load", …}, {"op":"read", …}, {"op":"release", …}: a corpus held for the host by ticket,
@@ -1577,6 +1579,91 @@ mod tests {
         );
         assert_eq!(loaded["ok"], false, "{loaded}");
         assert!(held.is_empty());
+    }
+
+    /// ADR-028 clause 2: a rule handed on before its filters is said with the documents of its corpus that hold a waiver of
+    /// it, by the paths its findings name them by, and no document of another rule's: among the rule's members where the
+    /// host hands those on unread, beside the receipt where it has them itself. A rule with no id is said with none. A document
+    /// that holds nothing the rule examined is said so (clause 7).
+    #[test]
+    fn a_rule_is_handed_on_with_the_documents_that_hold_a_waiver_of_it() {
+        let (mut held, mut kept) = (HashMap::new(), Kept::new());
+        let documents = json!([
+            ["a.md", false, "# A\n"],
+            [
+                "b.md",
+                false,
+                "# B\n\n<!-- eess-exclude t/r: left over -->\n"
+            ],
+            [
+                "c.md",
+                false,
+                "# C\n\n<!-- eess-exclude t/other: left over -->\n"
+            ],
+            [
+                "done/d.md",
+                true,
+                "# D\n\n<!-- eess-exclude-start t/r: left over -->\n\n<!-- eess-exclude-end -->\n"
+            ],
+        ]);
+        let texts: Value = documents
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|d| (d[0].as_str().unwrap_or("").to_string(), d[2].clone()))
+            .collect::<serde_json::Map<_, _>>()
+            .into();
+        let files = json!(["a.md", "b.md", "c.md", "done/d.md"]);
+        let mut asked = |request: &Value| {
+            answer(
+                request,
+                &eess_kernel::Invocation::default(),
+                (&mut held, &mut Named::default()),
+                &mut kept,
+                &mut Vec::new(),
+                None,
+            )
+        };
+        let loaded = asked(
+            &json!({ "op": "corpus", "id": "c1", "root": "/__t__/h", "documents": documents,
+            "fileIndex": files, "roots": files, "ignore": [], "texts": texts }),
+        );
+        assert_eq!(loaded["ok"], true, "{loaded}");
+        let mut judged = |how: &str, id: Option<&str>, live: bool| {
+            let mut chain = vec![json!({ "name": "docs", "args": [{ "corpus": "c1" }] })];
+            if live {
+                chain.push(json!({ "name": "that", "args": [] }));
+                chain.push(json!({ "name": "areLive", "args": [] }));
+            }
+            chain.extend([
+                json!({ "name": "should", "args": [] }),
+                json!({ "name": "haveTitle", "args": [] }),
+            ]);
+            chain.extend(id.map(|id| json!({ "name": "rule", "args": [{ "id": id }] })));
+            let said = asked(
+                &json!({ "op": "judge", "kind": "rule", how: true, "plan": { "chain": chain } }),
+            );
+            assert_eq!(said["judged"], true, "{said}");
+            said
+        };
+        let of_r = json!(["/__t__/h/b.md", "/__t__/h/done/d.md"]);
+        let of_live = json!(["/__t__/h/b.md", { "file": "/__t__/h/done/d.md", "examined": false }]);
+        for (live, files) in [(false, of_r), (true, of_live)] {
+            let context = judged("context", Some("t/r"), live);
+            assert_eq!(context["rule"]["waiverFiles"], files);
+            assert_eq!(
+                judged("unfiltered", Some("t/r"), live)["waiverFiles"],
+                files
+            );
+        }
+        assert_eq!(
+            judged("unfiltered", Some("t/none"), false)["waiverFiles"],
+            json!([])
+        );
+        assert_eq!(
+            judged("unfiltered", None, false)["waiverFiles"],
+            Value::Null
+        );
     }
 
     /// A rule holding hand-written functions is judged with a host (decision 4200 item 3): the

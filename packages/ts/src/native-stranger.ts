@@ -190,7 +190,7 @@ function nativeStrangerSide(
   return { outside: { subjects } }
 }
 
-/** A builder's `_silentIndices` (a `Set` of numbers), as a list. */
+/** A builder's `_silentIndices` or `_unstatedIndices` (a `Set` of numbers), as a list. */
 function indicesOf(v: unknown): number[] {
   return v instanceof Set ? [...v].filter((i): i is number => typeof i === 'number') : []
 }
@@ -269,6 +269,7 @@ function ask(
       x instanceof RegExp ? { regex: x.source, flags: x.flags } : x,
     ),
     silent: indicesOf(b('_silentIndices')),
+    unstated: indicesOf(b('_unstatedIndices')),
     expectAllExcluded: b('_expectAllExcluded') === true,
     ...(at.rule
       ? {

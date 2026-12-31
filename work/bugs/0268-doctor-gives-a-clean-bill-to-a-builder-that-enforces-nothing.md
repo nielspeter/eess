@@ -113,5 +113,5 @@ Deferred: none.
   rationale until this record replaced it.
 - [Plan 0263](../plans/completed/0263-adr-014s-residual-enforcement-rows.md) — Phase 2
   gated the four verdict doors; this is the diagnostic beside them.
-- [0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the same
+- [0174](./fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the same
   family: a surface reporting green without the evidence to say so.

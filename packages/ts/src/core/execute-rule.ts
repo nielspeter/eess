@@ -23,6 +23,7 @@ interface ExecuteRuleContext {
   metadata?: RuleMetadata
   exclusions?: (string | RegExp)[]
   silentIndices?: Set<number>
+  unstatedIndices?: Set<number> | undefined
 }
 
 /**

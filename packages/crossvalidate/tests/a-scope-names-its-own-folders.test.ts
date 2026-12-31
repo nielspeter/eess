@@ -51,3 +51,18 @@ describe('the scope of a diagram, where its last level ends in a star (bug 1126)
     expect(said(found)).toEqual([])
   })
 })
+
+describe('the scope of a diagram, in braces (bug 1225)', () => {
+  // Each of the two by itself names the files directly in its folder, and in braces it did not.
+  it.each([
+    ['two folders of the project', '{src/core/http/**,src/core/db/**}'],
+    ['two absolute ones', `{${cwd}/src/core/http/**,${cwd}/src/core/db/**}`],
+    ['their one end outside the braces', '{src/core/http,src/core/db}/**'],
+  ])('%s', (_, braces) => {
+    const found = diagramMatchesCode(holding('Client'), p, { scope: braces, report: 'return' })
+    expect(said(found)).toEqual([
+      expect.stringContaining('TS class "Backend" has no matching diagram class'),
+      expect.stringContaining('TS class "Pool" has no matching diagram class'),
+    ])
+  })
+})

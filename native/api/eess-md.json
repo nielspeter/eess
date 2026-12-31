@@ -3197,6 +3197,10 @@
    "dialect": "kernel"
   },
   {
+   "name": "silent",
+   "dialect": "kernel"
+  },
+  {
    "name": "validateOverrides",
    "dialect": "kernel"
   }

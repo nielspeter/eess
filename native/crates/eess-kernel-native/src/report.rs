@@ -80,8 +80,9 @@ pub struct RuleError {
     pub violations: Vec<Violation>,
     pub reason: Option<String>,
     /// The receipt's evidence when the throw carries the whole receipt (`new ArchRuleError(gated)`:
-    /// JavaScript's `violations` is then the receipt itself); `None` for a list filtered from it.
-    pub evidence: Option<Evidence>,
+    /// JavaScript's `violations` is then the receipt itself); `None` for a list filtered from it. Behind a pointer: it is the
+    /// largest part of what is thrown.
+    pub evidence: Option<Box<Evidence>>,
 }
 
 impl RuleError {
@@ -135,6 +136,18 @@ pub fn warned_kept(violations: &[Violation]) -> Vec<usize> {
         .collect()
 }
 
+/// What `dispatchRule` writes of a `'warn'` rule's findings: all but those that say a waiver waives nothing, a comment or an
+/// entry of `.excluding()`. Such a finding is kept ([`warned_kept`]) and said at the preset's end, which alone knows whether a
+/// rule of its id uses the waiver (ADR-028 clause 7): written here, it would tell an author to remove what the end then says
+/// nothing of.
+pub fn warned_written(violations: &[Violation]) -> Vec<Violation> {
+    violations
+        .iter()
+        .filter(|v| !crate::filters::settled_at_the_runs_end(v))
+        .cloned()
+        .collect()
+}
+
 /// `validateOverrides(overrides, knownIds)`: a line on stderr for each key of the caller's overrides
 /// (`None`: no overrides) that names no rule of the preset, every known id listed.
 pub fn validate_overrides(session: &mut Session, keys: Option<&[String]>, known: &[String]) {
@@ -185,6 +198,7 @@ pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
     let mut gated = gated(evidence, count);
     if let Gate::Appended(_, after) | Gate::Replaced(_, after) = &mut gated {
         after.declared_missing = evidence.and_then(|before| before.declared_missing.clone());
+        after.looked = evidence.and_then(|before| before.looked.clone());
     }
     gated
 }
@@ -340,7 +354,7 @@ pub fn report_violations_with(
         return Err(RuleError {
             violations: gated.violations,
             reason: reason.map(str::to_string),
-            evidence: gated.evidence,
+            evidence: gated.evidence.map(Box::new),
         });
     }
     Ok(gated)
@@ -383,6 +397,11 @@ pub fn finish_preset_with(
     options: &PresetReportOptions,
     writer: Option<&dyn MemberWriter>,
 ) -> Result<CollectResult, RuleError> {
+    // A waiver that one of the preset's rules spent is in use, whatever another of its id found under it (ADR-028).
+    let result = CollectResult {
+        violations: crate::filters::without_waivers_in_use(session, result.violations),
+        ..result
+    };
     let declared = match &result.evidence {
         Some(evidence) if options.expect_empty && !evidence.declared_empty => CollectResult::new(
             result.violations.clone(),
@@ -392,6 +411,7 @@ pub fn finish_preset_with(
                 dead_glob: evidence.dead_glob.clone(),
                 declared_empty: true,
                 declared_missing: evidence.declared_missing.clone(),
+                looked: evidence.looked.clone(),
                 ..Evidence::default()
             },
         ),
@@ -416,7 +436,7 @@ pub fn finish_preset_with(
         return Err(RuleError {
             violations: gated.violations,
             reason,
-            evidence: gated.evidence,
+            evidence: gated.evidence.map(Box::new),
         });
     }
     let escalated: Vec<Violation> = gated
@@ -566,7 +586,7 @@ mod tests {
             ),
             Some(Err(e)) => (
                 Value::Null,
-                json!({ "name": "ArchRuleError", "message": e.message(), "violations": listed(&e.violations), "evidence": evidence(e.evidence.as_ref()) }),
+                json!({ "name": "ArchRuleError", "message": e.message(), "violations": listed(&e.violations), "evidence": evidence(e.evidence.as_deref()) }),
             ),
         };
         let writes: Vec<Value> = session
@@ -615,6 +635,84 @@ mod tests {
                 .suggestion
                 .unwrap_or_default()
         );
+    }
+
+    /// A preset's end sees its rules together (ADR-028): a waiver that one of them spent is no finding of another that
+    /// shares its id, and the preset passes on what it examined; one that none spent fails it, once.
+    #[test]
+    fn a_preset_folds_a_waiver_that_another_of_its_rules_spent() {
+        let comment = crate::exclusion_comments::ExclusionComment {
+            rule_id: "preset/r".into(),
+            reason: "the other half's".into(),
+            file: "/r/shared.ts".into(),
+            line: 3,
+            is_block: false,
+            end_line: None,
+        };
+        let receipt = || {
+            let ctx = crate::filters::RuleContext::default();
+            let stale = || {
+                crate::filters::stale_waiver_violation((&comment, &[]), "/r/shared.ts", true, &ctx)
+            };
+            CollectResult::new(vec![stale(), stale()], Evidence::examined(2))
+        };
+        let mut session = Session::new("/r");
+        session.record_comment_suppression("preset/r", "/r/shared.ts");
+        session.spent_by(vec![("preset/r".into(), 3)]);
+        let options = PresetReportOptions::default();
+        let passed = finish_preset(&mut session, receipt(), &options).unwrap();
+        assert!(passed.is_empty() && passed.evidence.unwrap().examined == 2);
+        let failed = finish_preset(&mut Session::new("/r"), receipt(), &options).unwrap_err();
+        assert_eq!(failed.violations.len(), 1, "{:?}", failed.violations);
+    }
+
+    /// The same of an entry of `.excluding()` that another of its rules used, and of what its warning rule writes.
+    #[test]
+    fn a_preset_folds_an_entry_of_a_list_that_another_of_its_rules_used() {
+        let ctx = crate::filters::RuleContext {
+            id: Some("preset/r".into()),
+            exclusions: vec![crate::filters::Exclusion::Text("gone".into())],
+            ..Default::default()
+        };
+        let unused = || crate::filters::unused_exclusion_violation(&ctx, None, None, 0);
+        let receipt = || CollectResult::new(vec![unused(), unused()], Evidence::examined(2));
+        let options = PresetReportOptions::default();
+        let mut session = Session::new("/r");
+        session.exclusion_used("preset/r", "'gone'");
+        assert!(
+            finish_preset(&mut session, receipt(), &options)
+                .unwrap()
+                .is_empty()
+        );
+        let failed = finish_preset(&mut Session::new("/r"), receipt(), &options).unwrap_err();
+        assert_eq!(failed.violations.len(), 1, "{:?}", failed.violations);
+        assert_eq!(warned_written(&[unused()]), []);
+        assert_eq!(warned_kept(&[unused()]), [0]);
+    }
+
+    /// What a preset's warning rule writes leaves out a waiver that waives nothing, which the preset's end says where no rule
+    /// used it (ADR-028 clause 7); it is kept, as each configuration finding is, and every other finding is written.
+    #[test]
+    fn a_warning_rule_writes_no_waiver_that_waives_nothing_and_keeps_it() {
+        let comment = crate::exclusion_comments::ExclusionComment {
+            rule_id: "r".into(),
+            reason: "why".into(),
+            file: "/r/a.ts".into(),
+            line: 3,
+            is_block: false,
+            end_line: None,
+        };
+        let ctx = crate::filters::RuleContext::default();
+        let stale = crate::filters::stale_waiver_violation((&comment, &[]), "/r/a.ts", true, &ctx);
+        let cause = Violation {
+            bypass_filters: true,
+            message: "the selector matched nothing".into(),
+            ..Violation::default()
+        };
+        let found = [Violation::default(), stale, cause.clone()];
+        let written = warned_written(&found);
+        assert_eq!(written, [Violation::default(), cause]);
+        assert_eq!(warned_kept(&found), [1, 2]);
     }
 
     /// What a verdict over nothing is told to do has each host's own names (plan 0686, task 114): no Python author has a
@@ -989,6 +1087,74 @@ mod tests {
         }
     }
 
+    /// How much each rule looked at (plan 1285) stands on the receipt as what it declares missing does: merged, over a source that
+    /// loaded nothing, found empty, or declared empty by the preset's caller; and the run that gates it says so.
+    #[test]
+    fn how_much_each_rule_looked_at_stands_on_the_receipt_whatever_becomes_of_it() {
+        use crate::collect_result::{Each, merge_collect_results, with_source_empty};
+        let part = |id: &str, examined: i64| {
+            let looked = crate::notes::Looked {
+                rule: "modules should not import".into(),
+                id: Some(id.to_owned()),
+                examined: examined.unsigned_abs(),
+                of: Some(9),
+                unit: "modules".to_owned(),
+                ..crate::notes::Looked::default()
+            };
+            let evidence = Evidence {
+                examined,
+                looked: Each::of(vec![looked]),
+                ..Evidence::default()
+            };
+            CollectResult::new(Vec::new(), evidence)
+        };
+        let stands = |result: &CollectResult| -> Vec<(String, u64)> {
+            let evidence = result.evidence.as_ref();
+            let looked = evidence.and_then(|evidence| evidence.looked.as_ref());
+            let rules = looked.unwrap().rules();
+            rules
+                .map(|one| (one.id.clone().unwrap(), one.examined))
+                .collect()
+        };
+        let of = |id: &str, examined: u64| (id.to_owned(), examined);
+        // Dialects that say nothing of it leave none.
+        let plain = CollectResult::new(Vec::new(), Evidence::examined(1));
+        let merged = merge_collect_results(&[plain.clone(), plain]);
+        assert!(merged.evidence.unwrap().looked.is_none());
+        // A preset's rules in one receipt, each with its own number, though one of them is a finding.
+        let merged = merge_collect_results(&[part("a", 2), part("b", 0)]);
+        assert_eq!(
+            (merged.violations.len(), stands(&merged)),
+            (1, vec![of("a", 2), of("b", 0)])
+        );
+        for examined in [0, 2] {
+            let loaded_nothing = with_source_empty(true, part("a", examined));
+            assert_eq!(stands(&loaded_nothing), [of("a", examined.unsigned_abs())]);
+        }
+        let gated = with_evidence_gate(part("a", 0));
+        assert_eq!(
+            (gated.violations.len(), stands(&gated)),
+            (1, vec![of("a", 0)])
+        );
+        let mut session = Session::new(String::new());
+        let options = PresetReportOptions {
+            report: ReportMode::Return,
+            expect_empty: true,
+            ..PresetReportOptions::default()
+        };
+        let declared = finish_preset(&mut session, part("a", 0), &options).unwrap();
+        assert_eq!(
+            (declared.violations.len(), stands(&declared)),
+            (0, vec![of("a", 0)])
+        );
+        assert!(session.notes().is_empty(), "only a run says it");
+        crate::cli::gate(&mut session, merged);
+        assert_eq!(
+            crate::notes::said(session.notes())[0].whole(),
+            "what each rule looked at: none of 9 modules: `b`; 2 of 9 modules: `a`"
+        );
+    }
+
     /// What rules declare missing (plan 1248) stands on the receipt whatever becomes of it: merged, found empty, or declared empty
     /// by the preset's caller; and the run that gates it says so.
     #[test]
@@ -1027,7 +1193,7 @@ mod tests {
         );
         let mut session = Session::new(String::new());
         assert_eq!(stands(&crate::cli::gate(&mut session, merged)), both);
-        assert!(crate::notes::said(session.notes())[0].0.ends_with(
+        assert!(crate::notes::said(session.notes())[0].text.ends_with(
             "`src/v1/**` (`modules should not import`); `src/v0/**` (`modules should not import`)"
         ));
         let gated = with_evidence_gate(part(0, both[0]));

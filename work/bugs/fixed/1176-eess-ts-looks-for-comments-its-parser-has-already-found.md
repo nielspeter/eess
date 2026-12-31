@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-29, on `a-waiver-in-a-hole-of-a-template`: the literals eess-ts blanks are exactly the literals, so that beside them only the file's comments are left, and a file that is no code goes to the kernel as it is. Every text below was reproduced on 1.2.0 first.
+- **State:** Fixed — 2026-12-29, on `a-waiver-in-a-hole-of-a-template`: the literals eess-ts blanks are exactly the literals, so that beside them only the file's comments are left, and a file that is no code goes to the kernel as it is. Every text below was reproduced first on eess-ts 1.3.0, of the release v1.2.0.
 - **Severity:** High. **A false green, in released code:** the first text below. Not known to be met as a region; a comment in such a place is ordinary.
 - **Origin:** self-found · [bug 1171](./1171-a-waiver-in-the-braces-of-jsx-is-not-read.md), [bug 1174](./1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md) and [bug 1175](./1175-a-glob-in-a-line-comment-hides-the-waivers-below-it.md), 2026-12-29
 - **Reported:** 2026-12-29 · **Fixed:** 2026-12-29
@@ -46,7 +46,7 @@ A waiver is read out of a file in three steps: eess-ts blanks the literals of it
 
 | What is read                           | Lost                                                                  | Read, and no comment                         |
 | -------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------- |
-| eess-ts of 1.2.0                       | 252 or 253 waivers, in 43 or 44 files, each in the hole of a template | 7, on a first line that names an interpreter |
+| eess-ts 1.3.0                          | 252 or 253 waivers, in 43 or 44 files, each in the hole of a template | 7, on a first line that names an interpreter |
 | what lies outside the exact literals   | none                                                                  | the same 7                                   |
 | the parser's comments, where it parses | none                                                                  | none                                         |
 
@@ -60,7 +60,7 @@ In `native/crates/eess-ts-native/src/reader.rs` and its reading of what does not
 
 - **A template blanks its own text,** from delimiter to delimiter, and a template type the same. What its holes hold is code: a string there is blanked as a string, and a comment is left.
 - **The line that names an interpreter is blanked.**
-- **A file that is not TypeScript or JavaScript goes to the kernel with no mask of eess-ts's,** a `.vue` or `.svelte` file too, which the kernel reads as code. Of 10,881 waivers in the scripts of 181 `.vue` files 3 are lost, as in 1.2.0. Markdown is read by the kernel's own mask of Markdown. Set against a CommonMark parse of 4,381 Markdown files with 155,110 marks, eess-ts of 1.2.0 lost 8,376 and read 1,348 that are none, in 309 files; the kernel alone loses 354 and reads 14, in 12 files. What the kernel misreads in Markdown is [bug 0291](../0291-the-markdown-masker-honours-a-directive-inside-code.md)'s subject.
+- **A file that is not TypeScript or JavaScript goes to the kernel with no mask of eess-ts's,** a `.vue` or `.svelte` file too, which the kernel reads as code. Of 10,881 waivers in the scripts of 181 `.vue` files 3 are lost, as in eess-ts 1.3.0. Markdown is read by the kernel's own mask of Markdown. Set against a CommonMark parse of 4,381 Markdown files with 155,110 marks, eess-ts 1.3.0 lost 8,376 and read 1,348 that are none, in 309 files; the kernel alone loses 354 and reads 14, in 12 files. What the kernel misreads in Markdown is [bug 0291](../0291-the-markdown-masker-honours-a-directive-inside-code.md)'s subject.
 
 **A law holds it,** which would have found this record's texts and the three before it: of a text TypeScript reads without a fault, the mask leaves each `//` comment of the parser's as it is written, and beside the parser's comments no quote, no backtick and no slash. So nothing is left that the kernel could guess at. It is asked of the literals of the parse, and of those of the reading of what does not parse, over every source of the recorded cases and of this repository: 5,299 texts and 25,639 comments, in 1.5 seconds.
 
@@ -68,7 +68,7 @@ A rule built on the kernel alone, with no dialect to blank the literals, has onl
 
 ## Verification
 
-- [x] Red first, on 1.2.0. Through `eess-ts check`: `packages/ts/tests/cli/a-region-ends-where-it-is-written.test.ts`, the text above (exit 0) and a waiver of one line in the hole of a `className` and below a template type (exit 1). In the engine: three tests in `native/crates/eess-ts-native/src/reader/tests.rs`, each text of code also with a parse error behind it.
+- [x] Red first, on eess-ts 1.3.0. Through `eess-ts check`: `packages/ts/tests/cli/a-region-ends-where-it-is-written.test.ts`, the text above (exit 0) and a waiver of one line in the hole of a `className` and below a template type (exit 1). In the engine: three tests in `native/crates/eess-ts-native/src/reader/tests.rs`, each text of code also with a parse error behind it.
 - [x] The law: `the_mask_leaves_the_line_comments_and_nothing_to_guess_at` in `native/crates/eess-ts-native/src/reader/tsx_mask/tests.rs`.
 - [x] The mended reader over the same 1,984 files, with a waiver at the end of every line, in the four variants that have them: of 223,097 to 232,364 waivers none lost, and none read that stands in no comment.
 - [x] Thirteen sabotage rows for what eess-ts blanks, eight of them new, each broken in place and red.

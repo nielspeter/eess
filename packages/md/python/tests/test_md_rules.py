@@ -196,7 +196,7 @@ def test_a_plan_is_as_every_host_writes_it() -> None:
     rules: list[eess.Rule] = [
         docs(c).that().reside_in_folder("docs/adr/**").should().have_section("Enforcement", depth=2).and_should().have_title().rule(id="a"),
         links(c).that().are_internal().and_().satisfy(in_documents(are_live())).should().resolve(),
-        pointers(c).that().are_live().should().resolve(paths="exact").excluding("a", eess_md.silent("b")),
+        pointers(c).that().are_live().should().resolve(paths="exact").excluding("a", eess_md.silent("b", "why")),
         task_items(c, marks={"~": "open"}).that().are_open().should().not_exist().expect_empty(),
         rows(c, columns={"name": pattern("^Name$")}).should().satisfy(eess_md.define_condition("ok", lambda found, context: [])),
         sections(c).that().are_at_depth(2).should().have_content(),

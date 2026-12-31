@@ -1770,7 +1770,9 @@ fn rule_context(ctx: &Value) -> Result<RuleContext, String> {
         docs: text(&meta["docs"]),
         exclusions,
         expect_all_excluded: false,
+        expect_empty: false,
         silent,
+        unstated: HashSet::new(),
     })
 }
 

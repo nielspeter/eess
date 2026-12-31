@@ -3,9 +3,9 @@ disk between two checks of one `Project` is read again, so `.check()` on the hel
 `Project` does. Each case judges a rule, settles, changes the disk, and judges again on the held handle and on a
 fresh one: the two agree, and the change alters the answer, so the case could have gone red.
 
-A read is kept only where every path it touched changed at least two seconds before it began (the kernel's
-racily-clean rule), so each case settles before its first check: the held read is kept, and the change is told
-by the stamps, not by the read being too new to keep."""
+A path that changed less than two seconds before the read began is not told by its stamp (the kernel's racily-clean
+rule): it is read again and compared, and what the host derived of one is derived again. So each case settles before its
+first check: the held read is kept, and the change is told by the stamps alone."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import multiprocessing
 import os
 import pathlib
 import site
+import subprocess
 import sys
 import threading
 import time
@@ -115,6 +116,18 @@ def test_a_link_retargeted_between_two_checks_is_followed_anew(app: pathlib.Path
 
     before, held, fresh = held_after(app, retarget)
     assert held == fresh and fresh != before
+
+
+def test_a_project_written_just_now_is_read_once_for_all_its_checks(app: pathlib.Path) -> None:
+    # Plan 1102: what a file held is compared where its stamp is too young to be trusted. Each check read the project again
+    # until two seconds had passed (bug 1085).
+    held = project()
+    before = projects_read()
+    first = verdict(held)
+    assert verdict(held) == verdict(held) == first
+    assert projects_read() - before == 1, "the project read once for its three checks"
+    write(app, {"app/a.py": "import lib.x\n"})
+    assert verdict(held) == verdict(project()) != first
 
 
 def test_an_edit_within_two_seconds_of_the_read_is_never_answered_from_it(app: pathlib.Path) -> None:
@@ -407,21 +420,26 @@ def test_a_folder_a_pth_file_names_made_while_the_interpreter_runs_is_read_again
 ) -> None:
     # Its N1. The environment is stamped after the interpreter returns; a folder `site` found absent and that appears
     # before the host stamps it was stamped present with no time to judge, and held for good. Here a later `.pth` makes
-    # the folder as the interpreter exits (`atexit`): after `site` read the earlier one, before the host stamps it.
+    # the folder as the interpreter exits (`atexit`): after `site` read the earlier one, before the host stamps it. Every
+    # interpreter of this environment reads the line, those of tests that run beside this one too: it acts in this test's own.
     name = f"eessmade{os.getpid()}"
     served = tmp_path / "served"
     write(served.parent / "seed", {f"{name}.py": ""})
     write(tmp_path / "project", {"pyproject.toml": SETUPTOOLS, "app/a.py": f"import {name}\n", "lib/x.py": ""})
     monkeypatch.chdir(tmp_path / "project")
+    others = dict(os.environ)
+    monkeypatch.setenv("EESSMADE", name)
     folder = pathlib.Path(site.getsitepackages()[0])
     names, makes = folder / f"aaa_{name}.pth", folder / f"zzz_{name}.pth"
     try:
         names.write_text(f"{served}\n", encoding="utf-8")
         makes.write_text(
-            f"import atexit; atexit.register(lambda: __import__('os').path.isdir({str(served)!r})"
+            f"import atexit, os; os.environ.get('EESSMADE') == {name!r} and atexit.register(lambda: os.path.isdir({str(served)!r})"
             f" or __import__('shutil').copytree({str(served.parent / 'seed')!r}, {str(served)!r}))\n",
             encoding="utf-8",
         )
+        # Another test's interpreter, started meanwhile in this environment.
+        subprocess.run([sys.executable, "-c", ""], env=others, check=True)
         held = project()
         time.sleep(SETTLE)
         before = judged(held)

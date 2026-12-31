@@ -39,6 +39,20 @@ const CLASSIC: Setting = {
 /** Where eess goes on to `baseUrl` for a name that a `paths` pattern matches, and TypeScript does not: bug 1259. */
 const ASKS_BASE_URL_TOO = new Set(['nodenext, a CommonJS file', 'bundler', 'node10'])
 
+/** A name of a package that is in `node_modules`. */
+const INSTALLED = /^(plain|gone|part|exporting|typed|@scope\/typed)(\/|$)/
+/**
+ * Those of them that TypeScript leads to no file, for each setting that has one: an ES module writes the ending of a file, and
+ * `classic` looks in `node_modules/@types` alone.
+ */
+const NOWHERE: Record<string, string[]> = {
+  'nodenext, an ES module': ['part/known'],
+  'node16, an ES module': ['part/known'],
+  'nodenext, a .mts file of a CommonJS project': ['part/known'],
+  'nodenext, an import() of a CommonJS file': ['part/known'],
+  classic: ['plain', 'plain/sub.js', 'exporting', 'gone', 'part/sub.js'],
+}
+
 let folder: TestFolder
 beforeAll(() => {
   folder = new TestFolder('eess-1255-')
@@ -80,8 +94,12 @@ describe.each([...SETTINGS, ['classic', CLASSIC] as const])('%s', (name, setting
       imports.map((it) => [it.specifier, it.says]),
     )
     const banned = modules(p).should().notImportFrom('**/node_modules/**').violations()
-    const led = imports.filter((it) => it.says?.includes('/node_modules/')).map((it) => it.file)
-    expect(banned.map((v) => v.file).sort()).toEqual(led.sort())
+    const led = imports.filter((it) => it.says?.includes('/node_modules/'))
+    // One that leads to no file is an import of its package all the same, where that is installed (bug 1281).
+    const nowhere = imports.filter((it) => it.says === undefined && INSTALLED.test(it.specifier))
+    expect(nowhere.map((it) => it.specifier)).toEqual(NOWHERE[name] ?? [])
+    const files = [...led, ...nowhere].map((it) => it.file)
+    expect(banned.map((v) => v.file).sort()).toEqual(files.sort())
     expect(led.length > 0).toBe(true)
   })
 })

@@ -16,8 +16,10 @@ use crate::tsconfig::{Config, Resolution};
 mod cache;
 mod classic;
 pub(crate) use classic::names_by_options;
+pub(crate) use installed::is_installed;
 mod esm;
 mod exports;
+mod installed;
 mod type_directives;
 mod typescript_first;
 mod unread;
@@ -97,6 +99,9 @@ pub struct ModuleEdge {
     /// The other name of the module of Node's own that it names (bug 1240): `node:fs` where `fs` is written.
     #[serde(skip)]
     pub other_name: Option<&'static str>,
+    /// Its name leads to no file, and is of a package that is installed ([`ModuleEdge::by_folder`]).
+    #[serde(skip)]
+    installed: bool,
     /// The mode stock's program resolved it in ([`Mode`]).
     #[serde(skip)]
     pub mode: Mode,
@@ -109,6 +114,22 @@ impl ModuleEdge {
     /// The path its name leads to: the file TypeScript gives the import, else [`ModuleEdge::leads`]'s.
     pub fn path(&self) -> Option<&str> {
         self.resolved_path.as_deref().or(self.leads_to.as_deref())
+    }
+    /// Its name by the folder of the package that it leads to, `node_modules/express/index.d.ts`, whichever folder that has
+    /// (bug 1281). What an import of a package with no types leads to is told by its name alone: `node_modules/<its name>`, and
+    /// the folder itself for the package as a whole.
+    pub(crate) fn by_folder(&self) -> Option<String> {
+        use crate::package_names::{MODULES, by_folder};
+        if let Some(path) = self.path() {
+            return by_folder(path);
+        }
+        if !self.installed {
+            return None;
+        }
+        let name = without_mark(&self.specifier);
+        let whole = typescript_first::package_name(name) == name;
+        let end = if whole { "/" } else { "" };
+        by_folder(&format!("/{MODULES}/{name}{end}"))
     }
     /// TypeScript gives this import no file, though its name leads to one: that one is where it leads.
     fn withhold(&mut self) {
@@ -225,6 +246,10 @@ pub struct Project {
     /// ([`resolve`], finding 5540).
     pub takes_js: TakesJs,
     pub roots: Vec<String>,
+    /// The files the project holds that none of its tsconfigs takes in (`files`, `include`): an import or
+    /// a reference brought each in, from a neighbouring package or from the package's other tsconfig. A
+    /// waiver in one is for the project that takes the file in to answer for (ADR-028 clause 2).
+    pub brought_in: Arc<HashSet<String>>,
     pub files: Vec<File>,
     /// A project the host holds ([`crate::held`]): how its program reaches a file outside the
     /// files it selects. `None` for a project read from its tsconfig, whose program is the disk.
@@ -257,6 +282,13 @@ impl Project {
             .map(|f| (f.path.as_str(), f.facts.source.as_str()))
             .collect()
     }
+}
+
+/// The files of a project that none of its tsconfigs takes in ([`Project::brought_in`]).
+fn brought_in(configs: &[Config], files: &[File]) -> Arc<HashSet<String>> {
+    let taken: HashSet<&String> = configs.iter().flat_map(|c| &c.files).collect();
+    let paths = files.iter().map(|f| &f.path);
+    Arc::new(paths.filter(|p| !taken.contains(p)).cloned().collect())
 }
 
 /// Name `project`'s read by its content: its files' paths in order, each file's text, and
@@ -441,12 +473,14 @@ pub fn is_module_text(path: &str, text: &str) -> bool {
 /// same, so the files it reads are what they were. A file of the project is told by its facts, one
 /// outside it by `outside`. This is the last a load does to its imports, so where each leads is
 /// settled here too ([`ModuleEdge::leads`]), and which are of a module of Node's own, by what the nearest
-/// `package.json` asks for.
+/// `package.json` asks for, and which of those that lead to no file are of a package that is `installed`, for a file in a folder.
 pub(crate) fn unresolve_scripts<'f>(
     files: impl IntoIterator<Item = &'f mut File>,
     outside: &dyn Fn(&str) -> bool,
     texts: Texts,
+    installed: &dyn Fn(&str, &str) -> bool,
 ) {
+    let mut found: HashMap<(String, String), bool> = HashMap::new();
     let mut asked: HashMap<String, Vec<String>> = HashMap::new();
     let mut asks_for = |file: &str, package: &str| {
         let folder = parent(file);
@@ -479,6 +513,15 @@ pub(crate) fn unresolve_scripts<'f>(
                     crate::node_names::other_name_beside(&edge.specifier, |package| {
                         asks_for(&file.path, package)
                     });
+            }
+            if edge.path().is_none() && edge.other_name.is_none() {
+                let named = (parent(&file.path), edge.specifier.clone());
+                // The name of the file's own package is that package's, as Node reads it, whatever is installed.
+                let is_one = |(folder, name): &(String, String)| {
+                    installed(folder, name)
+                        && !cache::names_own_package(folder, without_mark(name), texts)
+                };
+                edge.installed = *found.entry(named).or_insert_with_key(is_one);
             }
         }
     }
@@ -1219,6 +1262,7 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
         maps_paths: project.maps_paths,
         takes_js: project.takes_js.clone(),
         roots: project.roots.clone(),
+        brought_in: Arc::clone(&project.brought_in),
         held: project.held.clone(),
         exports: OnceLock::new(),
         type_packages: project.type_packages.clone(),
@@ -1335,38 +1379,43 @@ pub fn load_through(
     }
     let takes_js = TakesJs::of(primary);
     unresolve_unheld_jsx(&takes_js, &mut files);
-    unresolve_scripts(files.values_mut(), &|path| door.is_module(path), &|path| {
-        door.text(path)
-    });
+    unresolve_scripts(
+        files.values_mut(),
+        &|path| door.is_module(path),
+        &|path| door.text(path),
+        &|folder, name| is_installed(&resolver, folder, name),
+    );
     let ordered = in_project_order(&added_order(
         configs,
         &automatic_files,
         &dependencies,
         &files,
     ));
+    let files: Vec<File> = ordered
+        .into_iter()
+        .filter_map(|path| files.remove(&path))
+        .collect();
     Ok(Project {
         config_path: primary.path.clone(),
         custom_conditions: primary.custom_conditions.clone(),
         maps_paths: primary.maps_paths,
         takes_js,
         roots: configs.iter().map(|c| c.root.clone()).collect(),
-        files: ordered
-            .into_iter()
-            .filter_map(|path| files.remove(&path))
-            .collect(),
+        brought_in: brought_in(configs, &files),
+        files,
         held: None,
         exports: OnceLock::new(),
-        type_packages: Some(
-            automatic
-                .iter()
-                .filter(|file| file.contains("/node_modules/"))
-                .cloned()
-                .collect(),
-        ),
+        type_packages: Some(type_packages_of(&automatic)),
         read: 0,
         content: String::new(),
         text_keys: Vec::new(),
     })
+}
+
+/// Those of the automatic type directives' files that are a package's, in `node_modules`.
+fn type_packages_of(automatic: &[String]) -> Vec<String> {
+    let of_a_package = |file: &&String| file.contains("/node_modules/");
+    automatic.iter().filter(of_a_package).cloned().collect()
 }
 
 /// The files the reading of a project starts from, each once: those its tsconfigs take in, then those of its
@@ -1759,6 +1808,7 @@ pub(crate) fn module_edges(
                 resolved_path,
                 leads_to: None,
                 other_name: None,
+                installed: false,
                 line: edge.line,
                 type_only: edge.type_only,
                 erases_module_request: edge.type_only

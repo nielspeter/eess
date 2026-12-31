@@ -156,7 +156,8 @@ of every file for an absolute glob. A project built in memory from
 **A `!` negates over all the names.** `'!g'` holds for a path where `g` matches none of its
 names, so `resideInFolder('!src/**')` selects no file in or under `src/`, wherever the
 checkout sits. An import target (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`)
-is named the same way: the path it leads to by these names, and a bare specifier as written. A
+is named the same way: the path it leads to by these names, and a bare specifier as written. (A package
+has one more name, [by its folder](/modules#a-package-by-its-folder), for a glob that names `node_modules`.) A
 stylesheet, an image or a file that is gone has such a path too: in `src/ui/button.ts`,
 `import './button.css'` leads to `src/ui/button.css`, which `'**/*.css'` and `'src/ui/**'` match.
 
@@ -192,8 +193,8 @@ To allow its index, write `.onlyImportFrom('!src/infra/**', 'src/infra/index.ts'
 does what it says, and so does one with exceptions to it.
 
 This is told only where another glob ends in `/**` and stands above the `!`, and where both are made of plain
-names, `*` and `**` between the slashes, and at most one `{a,b}`. `'**', '!**/*.test.ts'` finds nothing either,
-and is not told.
+names, `*` and `**` between the slashes, and at most one `{a,b}`. The `!` may have a `*` beside letters too:
+`'**', '!**/*.test.ts'` is told. `'**', '!**/*.{test,spec}.ts'` finds nothing either, and is not.
 
 Two more forms find less than they read as, and say nothing. `'!src/infra/**', '!src/old/**'` allows everything
 between them: write `.notImportFrom('src/infra/**', 'src/old/**')`. `'src/shared/**', '!src/infra/**'` finds an
@@ -202,13 +203,48 @@ import from `src/infra`, and passes over one from anywhere else: to allow `src/s
 
 `onlyBeImportedVia()` reads its globs in the same way, of the files that import a module, and fails in the same
 case. There each `!` has a step of its own:
-`.onlyBeImportedVia('src/**').andShould().onlyBeImportedVia('!src/old/**')`.
+`.onlyBeImportedVia('src/**').andShould().onlyBeImportedVia('!src/old/**')`. Nor is a folder's own path the path
+of a file that imports: `onlyBeImportedVia('!src/old')` would let every importer in. It fails, and `'!old'` and
+`'!**/old'` do too where they name a folder that is there. Write `'!src/old/**'`.
+
+`dependOn()` is met by an import that any one of its globs matches, so any import at all would meet
+`dependOn('src/log/**', '!src/log/old/**')`, and it would find only a module that imports nothing. It fails in the
+same case. Write two steps:
+`.satisfy(dependOn('src/log/**')).andShould().notImportFrom('src/log/old/**')`. They also find a module that
+imports both.
+
+A selection reads its globs so too: `.that().notImportFrom('src/infra/**', '!src/infra/pub.ts')` would leave out
+each module that imports anything, and it fails. Write
+`.that().satisfy(or(predicateNotImportFrom('src/infra/**'), importFrom('src/infra/pub.ts')))`. It also selects a
+module that imports both. In both words a `!` alone, or one with exceptions to it, is right as it is:
+`dependOn('!src/log/**', 'src/log/index.ts')`. With a folder's own path, `dependOn('!src/log')`, any import would
+pass, so that fails too, and the finding gives `'!src/log/**'`.
 
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
 literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,
 where the dot is ordinary text. A dot-segment in the path the project sits under (a worktree
 manager's layout, a cache directory, some CI workspaces) decides nothing: it is no name.
+
+### Several globs in braces
+
+Braces with a comma in them write several globs as one, and the glob finds what each of them finds by itself:
+
+| glob                         | is                                     |
+| ---------------------------- | -------------------------------------- |
+| `'src/{infra,old}/**'`       | `'src/infra/**'` and `'src/old/**'`    |
+| `'{src/infra/**,**/old/**}'` | `'src/infra/**'` and `'**/old/**'`     |
+| `'{zod/**,pg/**}'`           | `'zod/**'` and `'pg/**'`, in an import |
+
+So each may begin in its own way: with a name, with `**/`, or as an absolute path. With a `!` before the
+braces the glob finds what none of them does.
+
+One whose text can match no path in any project, as `'./src/old/**'` in `'{src/infra/**,./src/old/**}'`, fails
+a selection, `inFolder()` of a detector and `strictBoundaries()`, as it does by itself. One that names a folder
+that is not there is not told where another finds something.
+
+Braces may stand in braces, and one glob may make 256 so: one that makes more is refused with their number.
+`{a}` is a name, as no comma is in it, and `{1..3}` is `1`, `2` or `3`.
 
 ### Which files a folder glob selects
 
@@ -384,7 +420,9 @@ classes(p)
 
 Exclusions that suppress every violation the rule found fail it, unless the rule declares
 `.expectAllExcluded()` after them: an allow-list rule, whose every current finding is an accepted
-exception. A violation no exclusion matches still fails the rule.
+exception. A violation no exclusion matches still fails the rule. So does an exclusion that matches no
+violation: take it out of the list with the fix, or, where only some projects have the violation, declare
+it with the reason, `silent('LegacyRepo', 'only the api has one')`.
 
 See [Violation Reporting](/violation-reporting#excluding-intentional-violations) for full details including inline exclusion comments.
 

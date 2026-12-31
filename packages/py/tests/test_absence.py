@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Rule, calls, classes, comments, except_handlers, functions, modules, project, references, variables
+from eess_py import ArchRuleError, Rule, calls, classes, comments, except_handlers, functions, modules, project, references, variables
 from eess_py._runtime import Project
 
 
@@ -135,9 +135,8 @@ def test_a_selector_at_fault_is_no_absence_whatever_the_rule_declares(at: Write,
     (found,) = failed.value.violations
     assert found.message == BROKEN.format(glob, why), found.message
     assert found.suggestion == f"Correct the glob, so that the rule looks through the files it is about. {UNSUPPRESSABLE}"
-    # Nothing waives it, and the receipt claims no emptiness declared.
-    with pytest.warns(ArchWarning, match="Unused exclusion"):
-        receipt = rule.excluding(found.message).violations()
+    # Nothing waives it, nothing is said of the list of a rule that did not judge, and the receipt claims no emptiness declared.
+    receipt = rule.excluding(found.message).violations()
     assert [f.message for f in receipt] == [found.message] and "declaredEmpty" not in receipt.evidence, receipt.evidence
     # Written as the finding says, it finds what was planted.
     with pytest.raises(ArchRuleError) as failed:
@@ -308,8 +307,7 @@ def test_an_absence_asked_beside_another_condition_is_none(at: Write) -> None:
 
 
 def test_a_green_absence_says_what_it_looked_through(at: Write) -> None:
-    """In the report a program reads: none of how many. A person is told of the rule that looked at least of those that looked at
-    something, which this one declares it does not."""
+    """None of how many, in the report a program reads and to a person."""
     at({**CLEAN, MODEL: NARROW})
     pathlib.Path("arch_rules.py").write_text(textwrap.dedent('''
         from eess_py import except_handlers, project
@@ -319,5 +317,6 @@ def test_a_green_absence_says_what_it_looked_through(at: Write) -> None:
     assert ran.returncode == 0, ran.stdout + ran.stderr
     document = json.loads(ran.stdout)
     assert document["rules"] == [{"rule": "except handlers that reside in 'domain/**' and catch broadly should not exist",
-                                  "ruleId": "domain/no-broad-handler", "examined": 0, "of": 2}]
+                                  "ruleId": "domain/no-broad-handler", "examined": 0, "of": 2, "unit": "except handlers"}]
+    assert any(note["text"].startswith("`domain/no-broad-handler` looked at none of 2 except handlers in the ") for note in document["notes"]), document["notes"]
     assert document["summary"]["total"] == 0 and document["violations"] == []

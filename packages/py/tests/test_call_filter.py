@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable
 
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Finding, Refused, calls, project
+from eess_py import ArchRuleError, Finding, Refused, calls, project
 from eess_py._builder import CallsFilters
 
 Write = Callable[[str], CallsFilters]
@@ -76,8 +76,7 @@ def test_a_call_that_may_be_of_the_name_is_a_line_that_cannot_be_judged(at: Writ
         at(EITHER).call("subprocess.run").should().expect_empty().check()
     assert lines(failed.value.violations) == [8]
     # No exclusion waives it, for it is no finding of the rule's.
-    with pytest.warns(ArchWarning, match="Unused exclusion 'go'"):
-        assert lines(at(EITHER).call("subprocess.run").should().not_call("subprocess.run").excluding("go").violations()) == [8]
+    assert lines(at(EITHER).call("subprocess.run").should().not_call("subprocess.run").excluding("go").violations()) == [8]
     # Where the verdict does not turn on it, nothing is said: every way is asked for, or another filter drops the call.
     assert list(at(EITHER).call("subprocess.run", "subprocess.call").should().expect_non_empty().violations()) == []
     elsewhere = at(EITHER).do_not_reside_in("app/uses.py").call("subprocess.run").should().expect_empty().violations()

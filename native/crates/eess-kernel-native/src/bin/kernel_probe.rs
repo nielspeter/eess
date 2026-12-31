@@ -162,6 +162,7 @@ fn filters(case: &Value, session: &mut Session) -> Result<Value, Fail> {
         .map(|l| l.iter().filter_map(index).collect())
         .unwrap_or_default();
     let context = RuleContext {
+        unstated: HashSet::new(),
         words: eess_kernel::words::TYPESCRIPT,
         reason: text(&ctx["reason"]),
         describe: text(&ctx["describe"]),
@@ -171,6 +172,7 @@ fn filters(case: &Value, session: &mut Session) -> Result<Value, Fail> {
         docs: text(&ctx["docs"]),
         exclusions,
         expect_all_excluded: false,
+        expect_empty: false,
         silent,
     };
     let flavor = if case["flavor"] == "ts" {

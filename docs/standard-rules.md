@@ -263,7 +263,7 @@ import {
 
 ### Dead module detection
 
-`noDeadModules()` checks the reverse import graph. A file with zero importers is flagged. Entry points (`index.ts`, `main.ts`, config files) should be excluded:
+`noDeadModules()` checks the reverse import graph. A file with zero importers is flagged. Entry points should be excluded. Name the ones your project has: an exclusion that matches no violation [fails the rule](/violation-reporting#an-exclusion-that-excludes-nothing).
 
 ```typescript
 modules(p)
@@ -271,7 +271,7 @@ modules(p)
   .resideInFolder('src/**')
   .should()
   .satisfy(noDeadModules())
-  .excluding('index.ts', 'main.ts', 'config.ts')
+  .excluding('main.ts')
   .check()
 ```
 

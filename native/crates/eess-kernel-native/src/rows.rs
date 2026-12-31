@@ -7,12 +7,13 @@
 //! The terminals of the kernel's own flavour ([`Flavor::KERNEL`]) only, with no baseline or diff
 //! and the terminal format; every other is the receipt's findings made and judged as before.
 use std::borrow::Cow;
+use std::collections::HashSet;
 
 use crate::collect_result::{Columns, Evidence};
 use crate::filters::{
-    Flavor, Matched, RuleContext, ScannedFiles, Waivable, WaiverSource, excluded_said,
-    read_scanned, refused_waivers, say_no_id, stale_said, stamp_after, undocumented_findings,
-    waivable_ids, waived,
+    Flavor, Matched, RuleContext, ScannedFiles, Sight, Waivable, WaiverSource, excluded_said,
+    named_files, read_scanned, refused_waivers, say_no_id, stale_elsewhere, stale_said,
+    stamp_after, undocumented_findings, waivable_ids, waived,
 };
 use crate::report::{Gate, evidence_gate};
 use crate::session::Session;
@@ -263,30 +264,67 @@ fn exclude_rows(
     session: &mut Session,
     result: &mut Vec<Row>,
     columns: &Columns<'_>,
-    ctx: &RuleContext,
+    (ctx, sight): (&RuleContext, &Sight),
     writer: Option<&dyn MemberWriter>,
-) {
+) -> Vec<Violation> {
     let produced = result.len();
     let mut matched = Matched::default();
-    result.retain(|r| {
-        let Row::Given(k) = *r else { return true };
-        let texts = [
+    let mut taken = Vec::new();
+    let texts = |k: usize| {
+        [
             columns.element_of(k),
             columns.file_of(k),
             columns.message_of(k),
-        ];
-        match ctx.exclusions.iter().position(|x| x.matches_texts(texts)) {
+        ]
+    };
+    result.retain(|r| {
+        let Row::Given(k) = *r else { return true };
+        match ctx
+            .exclusions
+            .iter()
+            .position(|x| x.matches_texts(texts(k)))
+        {
             Some(index) => {
                 matched.matched.insert(index);
+                taken.push(k);
                 false
             }
             None => true,
         }
     });
-    let emptied = result.is_empty();
-    if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched, writer) {
-        result.push(Row::made(v));
+    // One that matches a finding another entry took is in use all the same, as in `crate::filters`.
+    for (at, entry) in ctx.exclusions.iter().enumerate() {
+        if !matched.matched.contains(&at) {
+            let entry = entry.clone();
+            if taken.iter().any(|k| entry.matches_texts(texts(*k))) {
+                matched.matched.insert(at);
+            }
+        }
     }
+    // A receipt with a configuration finding is never handed as columns, so the rule judged.
+    let found = (produced, result.is_empty(), true);
+    let said = excluded_said(session, (ctx, sight), found, &matched, writer);
+    result.extend(said.all_excluded.map(Row::made));
+    said.unused
+}
+
+/// The files the rows name, each once, in the order first named: the given findings' (`all` of them, or those the
+/// exclusions left), then each the kernel made, which follow them.
+fn files_of_rows<'v>(rows: &'v [Row], columns: &'v Columns<'_>, all: bool) -> ScannedFiles<'v> {
+    let mut files = ScannedFiles::default();
+    if all {
+        for file in columns.files() {
+            files.add_file(file);
+        }
+    }
+    for r in rows {
+        match r {
+            Row::Given(_) if all => {}
+            Row::Given(k) => files.add_file(columns.file_of(*k)),
+            Row::Made(v) => files.add(v, Flavor::KERNEL),
+        }
+    }
+    files
 }
 
 /// `applyFilters(violations, ctx)` of the kernel ([`crate::filters::apply_filters_with`] with
@@ -295,20 +333,39 @@ fn exclude_rows(
 pub fn apply_filters_rows(
     session: &mut Session,
     columns: &Columns<'_>,
-    ctx: &RuleContext,
+    (ctx, sight): (&RuleContext, &Sight),
     source: &mut dyn WaiverSource,
     writer: Option<&dyn MemberWriter>,
 ) -> RowsFiltered {
     let flavor = Flavor::KERNEL;
     let mut result: Vec<Row> = (0..columns.len()).map(Row::Given).collect();
-    if !ctx.exclusions.is_empty() {
-        exclude_rows(session, &mut result, columns, ctx, writer);
-    }
+    let unused = if ctx.exclusions.is_empty() {
+        Vec::new()
+    } else {
+        exclude_rows(session, &mut result, columns, (ctx, sight), writer)
+    };
     let receipt_kept = ctx.exclusions.is_empty();
+    // As `apply_filters_with` has it: a rule that did not judge says nothing of its waivers. Here that is one whose every
+    // finding an `.excluding()` took, for a receipt with another such finding is never handed as columns.
+    let made = |r: &Row| matches!(r, Row::Made(v) if v.bypass_filters);
+    let named = if result.iter().any(made) {
+        None
+    } else {
+        named_files(ctx, source)
+    };
     if result.is_empty() {
+        let mut kept = unused;
+        let read = HashSet::new();
+        kept.extend(stale_elsewhere(
+            session,
+            (ctx, sight),
+            (&named, &read),
+            source,
+            flavor,
+        ));
         return RowsFiltered {
-            kept: result,
-            receipt_kept,
+            receipt_kept: receipt_kept && kept.is_empty(),
+            kept: kept.into_iter().map(Row::made).collect(),
         };
     }
     // `stamp_after`: each given finding is stamped where it is read ([`Stamps`]).
@@ -317,30 +374,11 @@ pub fn apply_filters_rows(
             stamp_after(std::slice::from_mut(v), ctx);
         }
     }
-    // Each file once, in the order first named: the given findings' (those the exclusions left),
-    // then each the kernel made, which follow them.
-    let mut files = ScannedFiles::default();
-    let given: Vec<&str> = if receipt_kept {
-        columns.files()
-    } else {
-        let mut seen = std::collections::HashSet::new();
-        result
-            .iter()
-            .filter_map(|r| match r {
-                Row::Given(k) => Some(columns.file_of(*k)),
-                Row::Made(_) => None,
-            })
-            .filter(|file| seen.insert(*file))
-            .collect()
+    let files = files_of_rows(&result, columns, receipt_kept);
+    let of_findings: HashSet<String> = match &named {
+        Some(_) => files.named().map(str::to_string).collect(),
+        None => HashSet::new(),
     };
-    for file in given {
-        files.add_file(file);
-    }
-    for r in &result {
-        if let Row::Made(v) = r {
-            files.add(v, flavor);
-        }
-    }
     let read = read_scanned(session, files.files, ctx, source, (flavor, writer));
     if session.has_raised() {
         return RowsFiltered::ended();
@@ -358,13 +396,15 @@ pub fn apply_filters_rows(
             }),
         )
     });
+    let mut stale: Vec<Violation> = Vec::new();
     match &ctx.id {
         Some(rule_id) if !read.comments.is_empty() => {
-            let Some(kept) = waive_rows(session, result, columns, ctx, rule_id, &read, writer)
+            let Some((kept, made)) =
+                waive_rows(session, result, columns, ctx, rule_id, &read, writer)
             else {
                 return RowsFiltered::ended();
             };
-            result = kept;
+            (result, stale) = (kept, made);
             receipt_kept = false;
         }
         Some(_) => {}
@@ -374,13 +414,9 @@ pub fn apply_filters_rows(
         return RowsFiltered::ended();
     }
     if let Some(ids) = &ids {
-        let made = undocumented_findings(
-            session,
-            ids,
-            read.undocumented,
-            (flavor, writer),
-            &ctx.words,
-        );
+        // One with no reason that waived nothing is said once, as the waiver that waives nothing.
+        let undocumented = crate::filters::with_reason_or_spent(read.undocumented, &stale);
+        let made = undocumented_findings(session, ids, undocumented, (flavor, writer), &ctx.words);
         result.extend(made.into_iter().map(Row::made));
     }
     if session.has_raised() {
@@ -399,6 +435,13 @@ pub fn apply_filters_rows(
     if session.has_raised() {
         return RowsFiltered::ended();
     }
+    // Each waiver of the rule that waived nothing, a finding after the rest (ADR-028): in the files its findings name, and
+    // then in the others of its project.
+    let rest = (&named, &of_findings);
+    let elsewhere = stale_elsewhere(session, (ctx, sight), rest, source, flavor);
+    receipt_kept &= elsewhere.is_empty();
+    stale.extend(elsewhere);
+    result.extend(unused.into_iter().chain(stale).map(Row::made));
     RowsFiltered {
         kept: result,
         receipt_kept,
@@ -415,7 +458,7 @@ fn waive_rows(
     rule_id: &str,
     read: &crate::filters::Read,
     writer: Option<&dyn MemberWriter>,
-) -> Option<Vec<Row>> {
+) -> Option<(Vec<Row>, Vec<Violation>)> {
     let flavor = Flavor::KERNEL;
     let comments = &read.comments;
     let mut spent = vec![false; comments.len()];
@@ -455,7 +498,15 @@ fn waive_rows(
             kept.push(r);
         }
     }
-    stale_said(session, rule_id, comments, (&spent, &reached), writer).then_some(kept)
+    let stamped = flavor.undocumented_is_stamped_error;
+    let stale = stale_said(
+        session,
+        (ctx, rule_id),
+        comments,
+        (&spent, &reached),
+        (writer, stamped),
+    )?;
+    Some((kept, stale))
 }
 
 /// What `executeCheck` threw over the rows: the list its report gated, its first `filtered` being
@@ -464,7 +515,8 @@ fn waive_rows(
 pub struct RowsThrown {
     pub violations: Vec<Row>,
     pub reason: Option<String>,
-    pub evidence: Option<Evidence>,
+    /// Behind a pointer: it is the largest part of what is thrown.
+    pub evidence: Option<Box<Evidence>>,
     /// Thrown by `reportViolations` itself, for an emitter's own finding, rather than the terminal.
     pub by_report: bool,
 }
@@ -484,11 +536,13 @@ pub struct RowsOptions<'a> {
 fn narrowed_rows(
     session: &mut Session,
     columns: &Columns<'_>,
-    ctx: &RuleContext,
+    (ctx, evidence): (&RuleContext, Option<&Evidence>),
     source: &mut dyn WaiverSource,
     options: &RowsOptions,
 ) -> (Vec<Row>, bool) {
-    let filtered = apply_filters_rows(session, columns, ctx, source, options.writer);
+    // As `terminal.rs`'s: `.check()` and `.warn()` see the rule alone (ADR-028 clause 7).
+    let ruled = (ctx, &Sight::alone(evidence));
+    let filtered = apply_filters_rows(session, columns, ruled, source, options.writer);
     if session.has_raised() {
         return (Vec::new(), false);
     }
@@ -540,7 +594,8 @@ pub fn execute_check_rows(
     source: &mut dyn WaiverSource,
     options: &RowsOptions,
 ) -> Result<(), RowsThrown> {
-    let (mut list, same) = narrowed_rows(session, columns, ctx, source, options);
+    let of = (ctx, evidence.as_ref());
+    let (mut list, same) = narrowed_rows(session, columns, of, source, options);
     // What a filter threw ends the terminal.
     if session.has_raised() || list.is_empty() {
         return Ok(());
@@ -585,7 +640,7 @@ pub fn execute_check_rows(
         return Err(RowsThrown {
             violations: list,
             reason: ctx.reason.clone(),
-            evidence: gated,
+            evidence: gated.map(Box::new),
             by_report,
         });
     }
@@ -593,7 +648,7 @@ pub fn execute_check_rows(
     Err(RowsThrown {
         violations: list,
         reason: ctx.reason.clone(),
-        evidence: evidence.filter(|_| same),
+        evidence: evidence.filter(|_| same).map(Box::new),
         by_report,
     })
 }
@@ -609,7 +664,7 @@ pub fn execute_warn_rows(
     source: &mut dyn WaiverSource,
     options: &RowsOptions,
 ) -> Result<(), RowsThrown> {
-    let (list, same) = narrowed_rows(session, columns, ctx, source, options);
+    let (list, same) = narrowed_rows(session, columns, (ctx, evidence), source, options);
     // What the filters threw ends the terminal before it writes anything (finding 5850).
     if session.has_raised() {
         return Ok(());

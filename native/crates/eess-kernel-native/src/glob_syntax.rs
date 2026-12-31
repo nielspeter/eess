@@ -335,6 +335,116 @@ fn ask_halves(
     Ok(())
 }
 
+/// The most globs that the braces of one glob may make.
+pub const MOST_GLOBS_OF_BRACES: usize = 256;
+
+/// How many globs the braces of `glob` make; `None` where that is no number to say, or they are in one another deeper than
+/// any glob of [`MOST_GLOBS_OF_BRACES`] can have them.
+fn count_of_braces(glob: &str, depth: usize) -> Option<usize> {
+    if depth > MOST_GLOBS_OF_BRACES {
+        return None;
+    }
+    let mut all = 1usize;
+    for halves in braces(glob, 0..glob.len()) {
+        let mut made = 0usize;
+        for half in &halves {
+            let of_half = count_of_braces(&half.glob[half.within.clone()], depth + 1)?;
+            made = made.checked_add(of_half)?;
+        }
+        all = all.checked_mul(made)?;
+    }
+    Some(all)
+}
+
+/// The globs that `glob`, written without its leading `!`, is: those that its braces make, in the order they are written and each
+/// once, `src/a/**`, `src/b/**` and `knex` of `{src/{a,b}/**,knex}`, and itself where it has no braces. Never none.
+///
+/// Braces are what [`braces`] reads as such: a comma is in them. `{1..3}` is a range and `{a}` is a name. A half that would be
+/// another glob without them is left out: one that opens with `!`, which is a letter in braces, and one of no letters.
+///
+/// # Errors
+/// They make more than [`MOST_GLOBS_OF_BRACES`]: how many, and what to write. What was not read is not said to match nothing
+/// (ADR-016).
+pub fn globs_of_braces(glob: &str) -> Result<Vec<String>, String> {
+    let made = count_of_braces(glob, 0);
+    if made.is_none_or(|made| made > MOST_GLOBS_OF_BRACES) {
+        let made = made.map_or(format!("more than {MOST_GLOBS_OF_BRACES}"), |made| {
+            made.to_string()
+        });
+        let shown: String = glob.chars().take(80).collect();
+        let more = if shown.len() < glob.len() { "…" } else { "" };
+        return Err(format!(
+            "the braces of \"{shown}{more}\" make {made} globs, and eess reads {MOST_GLOBS_OF_BRACES} of one glob at the most: write two rules, or braces with fewer halves"
+        ));
+    }
+    let mut found = Vec::new();
+    if made > Some(1) {
+        add_globs_of_braces(glob, &mut found);
+    }
+    if found.is_empty() {
+        found.push(glob.to_string());
+    }
+    Ok(found)
+}
+
+/// [`globs_of_braces`] beside the glob itself: none where it has no braces.
+///
+/// # Errors
+/// As [`globs_of_braces`].
+pub fn globs_beside_the_braces(glob: &str) -> Result<Vec<String>, String> {
+    let mut made = globs_of_braces(glob)?;
+    made.retain(|one| one != glob);
+    Ok(made)
+}
+
+fn add_globs_of_braces(glob: &str, found: &mut Vec<String>) {
+    let Some(halves) = braces(glob, 0..glob.len()).into_iter().next() else {
+        let as_it_is = crate::glob::negation(glob).0.len() == glob.len();
+        if as_it_is && !glob.is_empty() && !found.iter().any(|one| one == glob) {
+            found.push(glob.to_string());
+        }
+        return;
+    };
+    for half in halves {
+        add_globs_of_braces(&half.glob, found);
+    }
+}
+
+/// Whether a half of `glob`'s braces has `..` as a step of its path. picomatch takes such braces for a range, and reads one letter
+/// of them: `{src/a/**,../b/**}` is the class `[../b/**-src/a/**]` to it, and none of its halves. `{1..3,x}` has no such step.
+pub fn braces_hold_a_step_up(glob: &str) -> bool {
+    fn step_up(half: &str) -> bool {
+        let bytes = half.as_bytes();
+        let ends_a_step = |at: Option<usize>| {
+            let byte = at.and_then(|at| bytes.get(at));
+            byte.is_none_or(|byte| matches!(byte, b'/' | b'(' | b'|' | b')'))
+        };
+        let mut i = 0;
+        while i < bytes.len() {
+            let past = |close: Option<usize>| close.unwrap_or(i);
+            match bytes[i] {
+                b'\\' => i += 1,
+                b'[' => i = past(bytes[i..].iter().position(|&b| b == b']').map(|at| i + at)),
+                b'{' => i = past(closing(bytes, i)),
+                b'.' if bytes[i..].starts_with(b"..")
+                    && ends_a_step(i.checked_sub(1))
+                    && ends_a_step(Some(i + 2)) =>
+                {
+                    return true;
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        false
+    }
+    let mut halves = braces(glob, 0..glob.len()).into_iter().flatten();
+    halves.any(|half| {
+        let half = &half.glob[half.within];
+        step_up(half) || braces_hold_a_step_up(half)
+    })
+}
+
 /// The globs that the first braces of `glob` make, where they are in its first name, which is another in each: `src/a/**` and
 /// `knex/**` of `{src/a,knex}/**`. None where its first name has no braces.
 pub fn halves_of_the_first_name(glob: &str) -> Vec<FirstHalf> {
@@ -369,6 +479,114 @@ pub struct FirstHalf {
 mod tests {
     use super::*;
     use crate::glob::Glob;
+
+    #[test]
+    fn braces_make_the_globs_of_each_half() {
+        for (glob, made) in [
+            ("{src/a/**,knex}", &["src/a/**", "knex"][..]),
+            ("src/{a,b}/**", &["src/a/**", "src/b/**"]),
+            ("{a,b}/{c,d}", &["a/c", "a/d", "b/c", "b/d"]),
+            (
+                "{src/{a,b}/**,c{d,e}}",
+                &["src/a/**", "src/b/**", "cd", "ce"],
+            ),
+            ("{a,b,a}", &["a", "b"]),
+            // An empty half is the glob without the brace, and one that is empty itself is none.
+            ("{,src/}a", &["a", "src/a"]),
+            ("{a,}", &["a"]),
+            // What is no glob by itself as it is in the braces.
+            ("{!a,b}", &["b"]),
+            ("{!(a),b}", &["!(a)", "b"]),
+            // A range in a half is that half's, as a path that goes up is.
+            ("{a{1..3},../b}", &["a{1..3}", "../b"]),
+        ] {
+            assert_eq!(globs_of_braces(glob).unwrap(), made, "{glob}");
+            assert_eq!(globs_beside_the_braces(glob).unwrap(), made, "{glob}");
+        }
+    }
+
+    /// A glob that has no braces is itself, so that one who asks each of its globs asks something.
+    #[test]
+    fn a_glob_without_braces_is_its_own() {
+        for glob in [
+            "a",
+            "",
+            "!a",
+            "{a}/b",
+            "a{1..3}",
+            "\\{a,b\\}",
+            "[{,}]a",
+            "@(a|{b,c})",
+            "{a,b}+",
+            "{a,b",
+            // Braces of which nothing is a glob by itself.
+            "{!a,!b}",
+            "{,}",
+            "!{a,b}",
+        ] {
+            assert_eq!(globs_of_braces(glob).unwrap(), [glob], "{glob}");
+            assert!(globs_beside_the_braces(glob).unwrap().is_empty(), "{glob}");
+        }
+    }
+
+    #[test]
+    fn a_step_up_in_a_half_is_read_as_a_range() {
+        let a_class = |glob: &str| Glob::new(glob, true).unwrap().is_match("a");
+        for glob in [
+            "{../a,b}",
+            "{a/..,b}",
+            "{x/../a,b}",
+            "{x,{../a,b}}",
+            "{x,(../a)}",
+            "{x,..,a}",
+        ] {
+            assert!(braces_hold_a_step_up(glob) && a_class(glob), "{glob}");
+        }
+        // What is a range, and what is not read as one.
+        for glob in [
+            "{1..3,a}",
+            "{x...a,b}",
+            "{.../a,b}",
+            "../{a,b}",
+            "a{1..3}",
+            "{a{1..3},b}",
+            "{[..a],b}",
+            "{x\\../a,b}",
+            "{a.b,c}",
+            "{../a}",
+        ] {
+            assert!(!braces_hold_a_step_up(glob), "{glob}");
+        }
+    }
+
+    /// 256 globs are read, and one more is refused with how many there are; a brace within a brace that goes on without an
+    /// end is refused too, and is not counted to it.
+    #[test]
+    fn braces_that_make_too_many_globs_are_refused_by_their_number() {
+        let names = |many: usize| {
+            let names: Vec<String> = (0..many).map(|at| format!("n{at}")).collect();
+            format!("{{{}}}", names.join(","))
+        };
+        assert_eq!(globs_of_braces(&names(256)).unwrap().len(), 256);
+        assert_eq!(
+            globs_of_braces("{a,b}{c,d}{e,f}{g,h}{i,j}{k,l}{m,n}{o,p}")
+                .unwrap()
+                .len(),
+            256
+        );
+        let refused = |glob: &str| globs_of_braces(glob).unwrap_err();
+        assert!(refused(&names(257)).contains(
+            "…\" make 257 globs, and eess reads 256 of one glob at the most: write two rules"
+        ));
+        assert_eq!(
+            refused("{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}/x"),
+            "the braces of \"{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}/x\" make 512 globs, and eess reads 256 of one glob at the most: write two rules, or braces with fewer halves"
+        );
+        let deep = format!("{}a{}", "{a,".repeat(5000), "}".repeat(5000));
+        for without_a_number in ["{a,b}".repeat(200), deep] {
+            assert!(refused(&without_a_number).contains(" make more than 256 globs, "));
+        }
+    }
 
     #[test]
     fn the_first_name_is_as_many_as_its_braces_make() {

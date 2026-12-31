@@ -111,6 +111,8 @@ abstract class RuleDeclaration {
   // kept `globs()` concrete rather than abstract.
   protected _exclusions: (string | RegExp)[] = []
   protected _silentIndices: Set<number> = new Set()
+  /** The entries in `silent()` with no reason, which declare nothing (ADR-028). Held only where there are any. */
+  declare protected _unstatedIndices?: Set<number>
   /**
    * The declared-empty grammar — plan 0097, and [ts-archunit ADR-010](https://github.com/nielspeter/ts-archunit/blob/main/adr/010-the-extension-surface-is-a-contract.md)
    * rule 3(a).
@@ -299,8 +301,9 @@ abstract class RuleDeclaration {
    * matching, to avoid accidentally suppressing unrelated violations whose
    * messages happen to contain the same text.
    *
-   * Emits a warning if an exclusion matches zero violations — so renamed
-   * or deleted exceptions don't silently stay in the rule.
+   * An entry that matches no violation of the rule is an error, which nothing
+   * suppresses: left in the list, it excuses the next violation it matches. One
+   * that may match nothing says so, with the reason: `silent(pattern, reason)`.
    *
    * A configuration meta-finding — one that reports the rule enforces
    * nothing — is never excludable, and an exclusion that would have matched
@@ -326,7 +329,10 @@ abstract class RuleDeclaration {
     const next = this.copy()
     // The kernel's — this was byte-identical to its `excluding`, and the two
     // builders cannot share it by inheritance because the hierarchies differ.
-    recordExclusions(patterns, next._exclusions, next._silentIndices)
+    const unstated = recordExclusions(patterns, next._exclusions, next._silentIndices)
+    if (unstated.length > 0) {
+      next._unstatedIndices = new Set([...(next._unstatedIndices ?? []), ...unstated])
+    }
     return next
   }
 
@@ -753,7 +759,9 @@ export abstract class TerminalBuilder extends RuleDeclaration {
     metadata?: RuleMetadata
     exclusions: (string | RegExp)[]
     silentIndices: Set<number>
+    unstatedIndices: Set<number> | undefined
     expectAllExcluded: boolean
+    expectEmpty: boolean
     describe: () => string
   } {
     return {
@@ -761,7 +769,9 @@ export abstract class TerminalBuilder extends RuleDeclaration {
       metadata: this._metadata,
       exclusions: this._exclusions,
       silentIndices: this._silentIndices,
+      unstatedIndices: this._unstatedIndices,
       expectAllExcluded: this._expectAllExcluded === true,
+      expectEmpty: this._expectEmpty,
       // Bug 0258 round 2: an id-less rule still has a sentence, and every
       // builder already implements `describeRule()`. Deferred, because this
       // runs on every terminal call and is read only when an id-less rule meets

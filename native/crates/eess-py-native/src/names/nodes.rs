@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use super::walk::{ByOrder, Everywhere, Ground, Leads, Placed};
-use super::ways::{Told, Word};
+use super::ways::{Gap, Told, Word};
 use super::{OfItsOwn, Read};
 use crate::facts::Facts;
 use crate::modules::Modules;
@@ -75,6 +75,8 @@ pub(crate) struct Kept {
     ids: RefCell<HashMap<Arc<Node>, Id>>,
     pub(super) leads: ByOrder<Leads>,
     pub(super) placed: ByOrder<Placed>,
+    /// Of each file, what is not known of its `*` imports.
+    pub(super) stars: ByOrder<Vec<Vec<Gap>>>,
     pub(super) grounds: RefCell<HashMap<(Id, Order), Arc<Ground>>>,
     pub(super) everywhere: RefCell<HashMap<Id, Arc<Everywhere>>>,
 }
@@ -84,6 +86,7 @@ impl Kept {
     pub(crate) fn len(&self) -> usize {
         let nodes = self.nodes.borrow().len() + self.files.borrow().len();
         let walked = self.leads.borrow().len() + self.placed.borrow().len();
+        let walked = walked + self.stars.borrow().len();
         let known = self.grounds.borrow().len() + self.everywhere.borrow().len();
         nodes + walked + known
     }

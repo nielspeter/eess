@@ -325,9 +325,12 @@ pub fn violations(
         }
     };
     let extra = |_: &Ctx, _: &Receipt| (instrument(parsed).into_iter().collect(), 0);
+    let unit = format!("{} blocks", parsed.language);
     let run = Run {
         elements,
         noun: "blocks",
+        unit: Some(&unit),
+        of: None,
         locate: &locate,
         visible: None,
         own_sections: Vec::new(),
@@ -344,12 +347,14 @@ pub fn violations(
         rule.asserts_cardinality(),
         || corpus_rule::selector_fault_over(&sites, &[], &[], &|_| false),
     );
-    let text_of = |file: &str| c.text_of_file(file);
     Ok(builder::violations(
         &rule.t,
         &sentence,
         evidenced,
-        &mut builder::CorpusWaivers { text_of: &text_of },
+        &mut builder::CorpusWaivers {
+            corpus: c,
+            id: rule.t.id(),
+        },
     )?)
 }
 

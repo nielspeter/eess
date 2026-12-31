@@ -742,7 +742,7 @@ modules(p)
   .resideInFolder('src/**')
   .should()
   .notImportFrom('**/legacy/**')
-  .excluding('src/legacy-bridge.ts')
+  .excluding(/\/src\/legacy-bridge\.ts$/)
   .check()
 ```
 
@@ -757,13 +757,15 @@ modules(p)
   .resideInFolder('src/**')
   .should()
   .notImportFrom('**/legacy/**')
-  .excluding('src/legacy-bridge.ts')
+  .excluding(/\/src\/legacy-bridge\.ts$/)
   .expectAllExcluded()
   .check()
 ```
 
 If an exclusion matches more than you meant, narrow it instead. A rule that finds nothing, or whose
-exclusions leave a finding, is not affected. `silent()` does not stand in for the declaration.
+exclusions leave a finding, is not affected. `silent()` does not stand in for the declaration. A string
+is compared whole with a finding's element, its file (an absolute path) and its message, so one file is
+excluded by a pattern at the end of its path, as above.
 
 #### A body finding names its line, so a waiver above the declaration no longer covers it
 

@@ -16,6 +16,7 @@ use eess_kernel::words::Words;
 
 use crate::PyVersion;
 use crate::bindings::{self, Binds, always_binds};
+use crate::compiled::Compiled;
 use crate::facts::{Facts, Import};
 use crate::imports;
 use crate::names::{self, prefixes};
@@ -232,6 +233,9 @@ pub(crate) struct Modules<'p> {
     /// What the request says the standard library's modules hold, for the names its rule asks for: the
     /// rule's, never the run's ([`crate::judge`] keeps the runs for rules of other names).
     pub(crate) named_stdlib_modules: &'p BTreeMap<String, Option<BTreeSet<String>>>,
+    /// What the interpreter says of the classes of Python's compiled modules; empty for a rule that does not ask what a class
+    /// extends. What a run keeps by it is kept beside ([`Reads::Python`]).
+    pub(crate) compiled_classes: &'p BTreeMap<String, Compiled>,
     /// The run's folder as the request spells it; empty where the request names no runs.
     pub(crate) run: String,
     /// The other runs of pytest of the request, each by its folder as the request spells it, and their
@@ -260,12 +264,14 @@ type EveryWay = (PathBuf, String, bindings::Asked);
 ///   made from the project's files and the read alone, whichever rule asks first.
 /// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
 ///   and a name, with a line and the module's imports of itself, a first name), each made whole by a function of the project, the read and the run's resolver.
-/// - `readings` is kept by the file and the whole import. Two things here are a rule's. What the rule says the standard
+/// - `readings` is kept by the file and the whole import. Three things here are a rule's. What the rule says the standard
 ///   library's modules hold is a field of [`Modules`], and a reading is worked out by modules where it is empty
 ///   ([`Modules::of_no_rule`]), so no reading can have read it. `by_name` (below) is reached through the memo, which those
 ///   modules share: no reading asks it, which the test of the kept readings holds (`by_name` is unset after them), and
 ///   nothing in the type. The run's folder and the other runs are what the runs were made from, and the words are the
 ///   host's, for which alone runs are kept.
+///   What the interpreter says of its classes is asked only where the sources of all are read ([`Reads::Python`]), whose memo is its
+///   own (`wider`) and let go where another interpreter's word comes ([`Memo::forget_the_compiled`]).
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
 ///   rule's question is its key, so another rule's is another entry.
 /// - `names` holds the nodes of the project's names and what each is under each order, whatever a rule asks for;
@@ -274,6 +280,11 @@ type EveryWay = (PathBuf, String, bindings::Asked);
 ///   the runs are kept for the next rule ([`Memo::forget_the_rule`]), and each rule makes it again, with a
 ///   budget of its own, as before the runs were kept.
 pub(crate) struct Memo {
+    /// Whose sources are read for what a name of theirs is.
+    reads: Reads,
+    /// What is kept where more than the project's own are: of the installed packages' too, of the standard library's too, and by
+    /// what the interpreter says of its classes too.
+    wider: [OnceCell<Box<Memo>>; 3],
     /// The project's root, as the request spells it and with its links followed.
     root: PathBuf,
     real_root: PathBuf,
@@ -317,6 +328,31 @@ pub(crate) struct Memo {
     readings: RefCell<HashMap<(PathBuf, Import), Arc<Readings>>>,
 }
 
+/// Whose sources are read for what a name of a module is, the fewest first: a name that a rule asks for as a class may be reached
+/// through a package's own classes, and no other question reads them (plan 1235, decision 2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Reads {
+    #[default]
+    Project,
+    Installed,
+    /// Those of the standard library, and all others.
+    Stdlib,
+    /// The same, and what the interpreter says of the classes that no source does ([`crate::compiled`]).
+    Python,
+}
+
+impl Reads {
+    /// Whether those of `owner` are among them.
+    fn holds(self, owner: Option<ModuleOrigin>) -> bool {
+        match owner {
+            Some(ModuleOrigin::Project) => true,
+            Some(ModuleOrigin::ThirdParty) => self >= Reads::Installed,
+            Some(ModuleOrigin::Stdlib) => self >= Reads::Stdlib,
+            None => false,
+        }
+    }
+}
+
 /// What an import names under each order of the roots that can be, each once; and whether no order that was not tried could
 /// name another ([`Modules::readings`]).
 pub(crate) type Readings = (Vec<Named>, bool);
@@ -351,6 +387,12 @@ impl Memo {
         self.by_name = OnceCell::new();
     }
 
+    /// Lets go of what is kept by what an interpreter says of its classes ([`Reads::Python`]), before another is asked.
+    pub(crate) fn forget_the_compiled(&mut self) {
+        let [.., python] = &mut self.wider;
+        *python = OnceCell::new();
+    }
+
     /// About what it has kept weighs, in bytes: the facts it holds are the read's, weighed there.
     pub(crate) fn weight(&self) -> usize {
         let places = self.places.borrow().len() + self.read.borrow().len();
@@ -362,8 +404,11 @@ impl Memo {
         let named: usize = readings.values().map(|kept| kept.0.len()).sum();
         drop(readings);
         let kept = self.kept.len() + self.seen.len();
+        let wider = self.wider.iter().filter_map(OnceCell::get);
+        let wider: usize = wider.map(|memo| memo.weight()).sum();
         crate::resolve::KEPT_ANSWER * (places + more + kept + self.names.len())
             + KEPT_READING * named
+            + wider
     }
 
     /// What a run whose resolver is `resolver` keeps of `project`'s modules, nothing asked yet.
@@ -393,6 +438,8 @@ impl Memo {
             .map(str::to_owned)
             .collect();
         Memo {
+            reads: Reads::Project,
+            wider: Default::default(),
             real_root: reading.real_path(&root).unwrap_or_else(|| root.clone()),
             root,
             kept,
@@ -434,9 +481,72 @@ impl<'p> Modules<'p> {
             words,
             memo,
             named_stdlib_modules: &resolver.environment().named_stdlib_modules,
+            compiled_classes: &resolver.environment().compiled_classes,
             run: String::new(),
             elsewhere: Vec::new(),
         }
+    }
+
+    /// These modules with the sources of `reads` read: what is kept of them is kept beside, for the names of the project alone
+    /// have another meaning there.
+    pub(crate) fn reading(&self, reads: Reads) -> Modules<'p> {
+        let [installed, stdlib, python] = &self.memo.wider;
+        let wider = match reads {
+            Reads::Project => None,
+            Reads::Installed => Some(installed),
+            Reads::Stdlib => Some(stdlib),
+            Reads::Python => Some(python),
+        };
+        let memo = wider.map_or(self.memo, |wider| {
+            wider.get_or_init(|| {
+                let memo = Memo::new(self.project, self.resolver);
+                Box::new(Memo { reads, ..memo })
+            })
+        });
+        Modules {
+            memo,
+            ..self.of_the_same()
+        }
+    }
+
+    /// These modules with every source read that there is, and what the interpreter says of what has none, where it was asked.
+    pub(crate) fn reading_all(&self) -> Modules<'p> {
+        self.reading(if self.compiled_classes.is_empty() {
+            Reads::Stdlib
+        } else {
+            Reads::Python
+        })
+    }
+
+    /// Whether what the interpreter says of its classes is asked of these modules.
+    pub(crate) fn asks_python(&self) -> bool {
+        self.reads == Reads::Python
+    }
+
+    /// These modules, held once more.
+    pub(crate) fn of_the_same(&self) -> Modules<'p> {
+        Modules {
+            named_stdlib_modules: self.named_stdlib_modules,
+            ..self.of_no_rule()
+        }
+    }
+
+    /// What the module `name` is found as; where the standard library's sources are read, one that Python holds frozen is its
+    /// file there.
+    pub(crate) fn found(&self, name: &str, order: Order) -> Found {
+        self.with_its_source(name, self.resolver.find_in(name, order))
+    }
+
+    fn with_its_source(&self, name: &str, found: Found) -> Found {
+        if found != Found::Frozen || self.reads < Reads::Stdlib {
+            return found;
+        }
+        let path = self.resolver.source_of(name);
+        path.map_or(found, |path| Found::File {
+            path,
+            package: false,
+            entry: None,
+        })
     }
 
     /// The file, or the namespace package's `folder`, found at `path`.
@@ -981,6 +1091,7 @@ impl<'p> Modules<'p> {
             words: self.words,
             memo: self.memo,
             named_stdlib_modules: &OF_NO_RULE,
+            compiled_classes: self.compiled_classes,
             run: self.run.clone(),
             elsewhere: self.elsewhere.clone(),
         }
@@ -1119,6 +1230,16 @@ impl<'p> Modules<'p> {
             runs,
             ..self.named_things(written, &resolution)
         }
+    }
+
+    /// The same, but nothing of what the import runs on the way.
+    pub(crate) fn names_alone(&self, written: Written<'_>) -> Named {
+        let import = written.import;
+        let (module, name) = (import.module.as_deref(), import.name.as_deref());
+        let resolver = self.resolver;
+        let resolution =
+            resolver.resolve_in(written.order, written.file, import.level, module, name);
+        self.named_things(written, &resolution)
     }
 
     /// The packages that an import of `module` runs ([`Named::runs`]); and, of one that is not found, the module over it that
@@ -1421,8 +1542,18 @@ impl<'p> Modules<'p> {
 
     pub(crate) fn resolve(&self, file: &Path, import: &Import, order: Order) -> ImportResolution {
         let (module, name) = (import.module.as_deref(), import.name.as_deref());
-        self.resolver
-            .resolve_in(order, file, import.level, module, name)
+        let resolution = self
+            .resolver
+            .resolve_in(order, file, import.level, module, name);
+        self.with_the_source(resolution)
+    }
+
+    /// A resolution whose module is found as [`Modules::found`] says.
+    pub(crate) fn with_the_source(&self, mut resolution: ImportResolution) -> ImportResolution {
+        if let Some(module) = &resolution.module {
+            resolution.found = self.with_its_source(module, resolution.found);
+        }
+        resolution
     }
 
     /// The functions that import a module by name when they run, as a rule would ask for them: those that import the one
@@ -1545,11 +1676,11 @@ impl<'p> Modules<'p> {
         self.resolver.reading().body(at, self.version)
     }
 
-    /// The facts of the module whose source is at `path`; `None` for one that is not the project's, or has
-    /// none.
+    /// The facts of the module whose source is at `path`; `None` for one that is not the project's, where no other's are read
+    /// ([`Reads`]), or has none.
     pub(crate) fn facts_at(&self, path: &Path) -> Option<std::sync::Arc<Facts>> {
         let place = self.place(path, false);
-        if place.owner != Some(ModuleOrigin::Project) && place.paths.is_empty() {
+        if !self.reads.holds(place.owner) && place.paths.is_empty() {
             return None;
         }
         if let Some(read) = self.read.borrow().get(&place.file) {

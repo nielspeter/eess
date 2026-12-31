@@ -106,8 +106,8 @@ OURS = (os.path.join(os.path.dirname(__file__), ""),)
 
 
 class ArchWarning(UserWarning):
-    """What the kernel's terminal said beside a verdict that does not fail it: a notice (an `.excluding()` that waives
-    nothing, `[eess] Unused exclusion …`) and `.warn()`'s report. Warned, not written to `sys.stderr`, which pytest
+    """What the kernel's terminal said beside a verdict that does not fail it: a notice (a waiver that no rule can honour, for
+    one) and `.warn()`'s report. Warned, not written to `sys.stderr`, which pytest
     shows only for a failing test: a notice nobody reads has not been said. pytest shows it in a run's warnings summary; `eess check` writes the kernel's notice as every
     dialect's command line does."""
 
@@ -552,7 +552,7 @@ class Terminals(Chain):
         """Judges the rule and returns its findings, the filters applied, with what it examined beside
         them: a rule that examined nothing returns the kernel's finding that says so."""
         said = self._received()
-        # What the kernel's terminal said (an exclusion's notice, for one) is warned, as `check()` warns it.
+        # What the kernel's terminal said (that a waiver names another rule, for one) is warned, as `check()` warns it.
         _write(said)
         return self._receipt(said)
 

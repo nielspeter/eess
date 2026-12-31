@@ -20,6 +20,7 @@ mod characters;
 mod checks;
 mod classes;
 mod comments;
+pub mod compiled;
 mod cycles;
 mod defined;
 pub mod disk;

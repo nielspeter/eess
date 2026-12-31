@@ -752,6 +752,8 @@ pub fn violations_with(
     let run = Run {
         elements,
         noun: "terms",
+        unit: matches!(rule.source, Source::Fields(_)).then_some("fields"),
+        of: None,
         locate: &locate,
         visible: None,
         own_sections: own,

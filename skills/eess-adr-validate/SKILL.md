@@ -115,9 +115,9 @@ narrower exclusion, a wider scope) so the author can act.
   `.test()`-matched against those three. So `.excluding(/\/generated\//)` (regex)
   suppresses violations whose file path contains `/generated/`, but
   `.excluding('**/*.ts')` (a string) equals no real path — it suppresses nothing
-  and only prints an "unused exclusion" warning; it does **not** neuter the rule.
-  A glob string in `.excluding()` is a bug (a dead line), not a way to exclude by
-  path — that's what regexes are for.
+  and fails the rule ("This exclusion excludes nothing"); it does **not** neuter
+  the rule. A glob string in `.excluding()` is a bug, not a way to exclude by path —
+  that's what regexes are for.
 
 ## Worked examples
 
@@ -128,7 +128,7 @@ Rule: `modules(p).that().resideInFolder('**/packages/*/src/**').excluding(/\/par
 
 **Partial (escape hatch):**
 Clause: "All AST work goes through ts-morph, never the raw `typescript` compiler API."
-Rule: `modules(p).that().resideInFolder('**/packages/*/src/**').should().notImportFrom('**/node_modules/typescript/**')`
+Rule: `modules(p).that().resideInFolder('**/packages/*/src/**').should().notImportFrom('typescript/**')`
 → VERDICT: PARTIAL — bans the direct `typescript` import, but the same compiler API is reachable via ts-morph's re-exported `ts` namespace, which the rule doesn't catch.
 
 **Drifted (real vacuity — empty selection):**
@@ -139,7 +139,7 @@ Rule: `modules(p).that().resideInFolder('source/**').should().satisfy(moduleNoTy
 **Not vacuity — a dead exclusion (the trap):**
 Clause: "No `as` type assertions in source, outside documented interop boundaries."
 Rule: `…resideInFolder('**/packages/*/src/**').excluding('**/*.ts').should().satisfy(moduleNoTypeAssertions())`
-→ VERDICT: FAITHFUL — tempting to call this vacuous, but `.excluding()` is a violation _suppressor_ matched by exact string / regex, not a file glob. The string `'**/*.ts'` equals no violation's path, so it suppresses nothing and the rule still bans `as` across all source (it just emits an "unused exclusion" warning). Flag the dead line as a lint nit, but the clause is enforced.
+→ VERDICT: FAITHFUL — tempting to call this vacuous, but `.excluding()` is a violation _suppressor_ matched by exact string / regex, not a file glob. The string `'**/*.ts'` equals no violation's path, so it suppresses nothing and the rule still bans `as` across all source. The rule is red for the dead entry until it is taken out ("This exclusion excludes nothing"): say so, but the clause is enforced.
 
 **Drifted (under-enforcement):**
 Clause: "No `as` type assertions AND no `satisfies` operator in source."

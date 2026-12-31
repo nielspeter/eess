@@ -1993,7 +1993,7 @@ mod tests {
             viewed: false,
         };
         let none = crate::reader::Matchers::none();
-        // A read of files written less than two seconds before is never kept (bug 0716).
+        // Settled, so that the read is kept by its stamps alone.
         crate::disk::settle();
         let held = project_of(&call, &none, None).unwrap();
         let again = project_of(&call, &none, None).unwrap();

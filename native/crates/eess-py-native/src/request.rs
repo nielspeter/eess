@@ -8,6 +8,8 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::PyVersion;
+use crate::compiled::Compiled;
+use crate::plan;
 use crate::resolve::{Environment, Root};
 
 /// One run of pytest the host derived (plan 0686, task 97): the folder it is run from, why it is a
@@ -56,13 +58,49 @@ fn named_modules(modules: &Value) -> Result<BTreeMap<String, Option<BTreeSet<Str
     modules.iter().map(of_one).collect()
 }
 
+/// `compiled_classes`: each module with its classes, or with why it cannot be imported.
+fn compiled_classes(modules: &Value) -> Result<BTreeMap<String, Compiled>, String> {
+    let of_one = |(module, held): (&String, &Value)| {
+        let key = format!("compiled_classes.{module}");
+        let said = match held {
+            Value::String(why) => Compiled::NotImported(why.clone()),
+            Value::Object(classes) => {
+                let classes = classes.iter().map(|(name, class)| {
+                    let key = format!("{key}.{name}");
+                    match texts(Some(class), &key)? {
+                        class if class.is_empty() => Err(format!("`{key}` that names no class")),
+                        class => Ok((name.clone(), class)),
+                    }
+                });
+                Compiled::Classes(classes.collect::<Result<_, String>>()?)
+            }
+            _ => {
+                return Err(format!(
+                    "`{key}` that is neither an object of classes nor why the module cannot be imported"
+                ));
+            }
+        };
+        Ok((module.clone(), said))
+    };
+    let modules = modules.as_object();
+    let modules = modules.ok_or("`compiled_classes` that is not an object of modules")?;
+    modules.iter().map(of_one).collect()
+}
+
 /// The environment of a rule, which also says what the names the rule asks for may be: the builtins, and the standard
-/// library's modules they lie in. Left out, a misspelt name would pass, so neither may be.
-pub fn environment_of_a_rule(sent: Option<&Value>, cwd: &str) -> Result<Environment, String> {
+/// library's modules they lie in; and, of a rule that asks what a class extends, the classes that no source says. Left out, a
+/// misspelt name would pass, or a class of theirs be under none, so none of them may be.
+pub fn environment_of_a_rule(
+    sent: Option<&Value>,
+    plan: &Value,
+    cwd: &str,
+) -> Result<Environment, String> {
     let read = environment(sent, cwd)?;
     let sends = |key: &str| sent.is_some_and(|sent| sent.get(key).is_some());
+    let of_classes = plan::asks_what_classes_extend(plan).then_some("compiled_classes");
     match ["builtin_names", "named_stdlib_modules"]
         .into_iter()
+        .chain(of_classes)
         .find(|key| !sends(key))
     {
         Some(key) => Err(format!("a rule's `environment` with no `{key}`")),
@@ -101,6 +139,10 @@ pub fn environment(environment: Option<&Value>, cwd: &str) -> Result<Environment
         },
         named_stdlib_modules: match environment.get("named_stdlib_modules") {
             Some(modules) => named_modules(modules)?,
+            None => BTreeMap::new(),
+        },
+        compiled_classes: match environment.get("compiled_classes") {
+            Some(modules) => compiled_classes(modules)?,
             None => BTreeMap::new(),
         },
     })
@@ -230,4 +272,63 @@ pub fn contradicted(declared: &Value) -> Option<String> {
     Some(format!(
         "judged as the caller declared its tests run (runs=\"{runs}\"), which the project's configuration contradicts: {contradicts}"
     ))
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    /// An interpreter's environment that holds nothing, as a rule request carries it.
+    pub(crate) fn bare_environment() -> Value {
+        json!({
+            "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": [],
+            "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": [],
+            "extension_suffixes": [], "meta_path_finders": [], "pth_import_lines": [],
+            "builtin_names": [], "named_stdlib_modules": {},
+        })
+    }
+
+    /// What an interpreter says of its classes is read whole, or refused by name; and a rule that asks what a class extends is
+    /// never judged without it, where every other is.
+    #[test]
+    fn what_an_interpreter_says_of_its_classes_is_read_or_refused_by_name() {
+        let extend =
+            json!({ "chain": [{ "name": "classes" }, { "name": "extend", "args": ["a.B"] }] });
+        let plain = json!({ "chain": [{ "name": "classes" }] });
+        let read = |plan: &Value, classes: Option<Value>| {
+            let mut sent = bare_environment();
+            if let Some(classes) = classes {
+                sent["compiled_classes"] = classes;
+            }
+            environment_of_a_rule(Some(&sent), plan, "/").map(|read| read.compiled_classes)
+        };
+        let none = Ok(BTreeMap::new());
+        assert_eq!(read(&plain, None), none);
+        assert_eq!(read(&extend, Some(json!({}))), none);
+        let said =
+            json!({ "_io": { "FileIO": ["_io.FileIO", "object"] }, "_tkinter": "no library" });
+        let file = vec!["_io.FileIO".to_owned(), "object".to_owned()];
+        let of_io = Compiled::Classes([("FileIO".to_owned(), file)].into());
+        let lacks = Compiled::NotImported("no library".to_owned());
+        let held = [("_io".to_owned(), of_io), ("_tkinter".to_owned(), lacks)];
+        assert_eq!(read(&extend, Some(said)), Ok(held.into()));
+        for (classes, named) in [
+            (None, "no `compiled_classes`"),
+            (Some(json!(["_io"])), "`compiled_classes` that is not"),
+            (Some(json!({ "_io": 0 })), "`compiled_classes._io` that is"),
+            (
+                Some(json!({ "_io": { "FileIO": "object" } })),
+                "`compiled_classes._io.FileIO` that is not a list",
+            ),
+            (
+                Some(json!({ "_io": { "FileIO": [] } })),
+                "`compiled_classes._io.FileIO` that names no class",
+            ),
+        ] {
+            let refused = read(&extend, classes).unwrap_err();
+            assert!(refused.contains(named), "{refused}");
+        }
+    }
 }

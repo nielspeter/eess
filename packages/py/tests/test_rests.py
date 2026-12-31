@@ -5,9 +5,7 @@ the summary of `eess check`, after the report of a rule that fails, and handed b
 from __future__ import annotations
 
 import json
-import os
 import pathlib
-import site
 import subprocess
 import sys
 import textwrap
@@ -16,7 +14,7 @@ import warnings
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, calls, modules, modules_named, project, stdlib
+from eess_py import ArchRuleError, ArchWarning, calls, modules, modules_named, project, stdlib, variables
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -53,24 +51,30 @@ def test_a_green_run_says_once_what_it_rests_on(app: pathlib.Path) -> None:
     # The environment is this one: its folder as a path from here, or whole.
     assert notes[1].startswith(f"imports resolved as Python {sys.version_info.major}.{sys.version_info.minor} does, with the packages in `")
     assert notes[1].endswith(": nothing holds 1 of the 2 modules the files import (`nobodys_package`): run the rules where their packages are installed")
+    looked = ["what each rule looked at:", "  no calls in the 1 Python file read: `calls should not call 'os.environ.get', 'os.environ.pop'`, `calls should not call 'os.environ.pop'`",
+              "  the only Python file read: `app/no-cycles`"]
     assert notes[2:] == [
         # Where the project's own modules are looked up, and why there (bug 1080).
         "the project's modules are imported from 1 folder (its roots): `app` (the project folder)",
-        "`app/no-cycles` looked at the only Python file read",
+        # One text in the document, and the lines of it for a person.
+        " ".join([looked[0], "; ".join(line.strip() for line in looked[1:])]),
         "not checked, so that a misspelling would pass: whether `os.environ` has a `get`; whether `os.environ` has a `pop`",
     ]
     # Each rule's, the one that looked at nothing too: it declares that it may.
     assert document["rules"] == [
-        {"rule": "modules should be free of cycles", "ruleId": "app/no-cycles", "examined": 1, "of": 1},
-        {"rule": "calls should not call 'os.environ.get', 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0},
-        {"rule": "calls should not call 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0},
+        {"rule": "modules should be free of cycles", "ruleId": "app/no-cycles", "examined": 1, "of": 1, "unit": "modules"},
+        {"rule": "calls should not call 'os.environ.get', 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0, "unit": "calls"},
+        {"rule": "calls should not call 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0, "unit": "calls"},
     ]
+    # After the findings, which a reader that cuts a long text then keeps.
+    assert list(document)[-2:] == ["violations", "rules"]
     # After the summary, each once, however many rules rest on it.
-    [summary, *after] = said["terminal"].stderr.splitlines()[-6:]
+    lines = [f"  {line}" for line in (*notes[:3], *looked, *notes[4:])]
+    [summary, *after] = said["terminal"].stderr.splitlines()[-1 - len(lines):]
     assert "3 rules across 1 file" in summary, said["terminal"].stderr
-    assert after == [f"  {note}" for note in notes]
+    assert after == lines
     # An annotation is for what somebody must look at: a step shows no more than ten.
-    assert said["github"].stdout.splitlines() == [f"  {note}" for note in notes]
+    assert said["github"].stdout.splitlines() == lines
 
 
 def test_a_missing_package_is_said_with_what_to_do_beside_a_start_up_line(app: pathlib.Path) -> None:
@@ -78,13 +82,17 @@ def test_a_missing_package_is_said_with_what_to_do_beside_a_start_up_line(app: p
     knows (ADR-026 clause 3): the file is named, and what helps is said all the same."""
     (app / "arch_rules.py").write_text(
         "from eess_py import modules, project\nRULES = [modules(project(\"app\")).should().be_free_of_cycles()]\n", encoding="utf-8")
-    pth = pathlib.Path(site.getsitepackages()[0]) / f"eessprobe{os.getpid()}.pth"
+    # An environment of its own, with what this one holds: each rule that is judged in this one, by a test that runs beside this one
+    # too, would name the file.
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(app / ".own")], check=True)
+    python = app / ".own/bin/python"
+    asked = "import site; print(site.getsitepackages()[0])"
+    installed = pathlib.Path(subprocess.run([python, "-c", asked], capture_output=True, text=True, check=True).stdout.strip())
+    held = [folder for folder in sys.path if folder and not pathlib.Path(folder).is_relative_to(sys.base_prefix)]
+    (installed / "held.pth").write_text("".join(f"{folder}\n" for folder in held), encoding="utf-8")
+    pth = installed / "eessprobe.pth"
     pth.write_text("import sys; sys.dont_write_bytecode\nimport sys\n", encoding="utf-8")
-    try:
-        ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "arch_rules.py"], cwd=app,
-                             capture_output=True, text=True)
-    finally:
-        pth.unlink()
+    ran = subprocess.run([python, "-m", "eess", "check", "--format", "terminal", "arch_rules.py"], cwd=app, capture_output=True, text=True)
     assert "no folder holds 1 of the 2 modules the files import (`nobodys_package`), and whether " in ran.stderr, ran.stderr
     assert ran.stderr.count(f"`{pth.name}`") == 1, ran.stderr
     assert " serves it is not known: run the rules where their packages are installed" in ran.stderr
@@ -136,6 +144,51 @@ def test_a_green_says_what_is_python_and_was_not_read(app: pathlib.Path) -> None
     with pytest.raises(ArchRuleError, match="it matches `run`, a script whose first line names Python, so nothing can be said of what is there"):
         calls(p).that().reside_in("ru*").should().not_exist().check()
     calls(p).that().reside_in("ru*.py").should().not_exist().check()
+
+
+def test_a_rule_names_the_enumerations_of_a_package_that_is_not_installed(app: pathlib.Path) -> None:
+    """Bug 1214: a type checker refuses a hint on a member. Where the package is not here, the rule names its class, and the run says
+    that it is taken at its word. The fallback for an older Python needs no name."""
+    (app / "app/a.py").write_text(textwrap.dedent("""
+        import sys
+
+        from nobodys_package.db import models
+
+        if sys.version_info >= (3, 11):
+            from enum import StrEnum
+        else:
+            from backports.strenum import StrEnum
+
+
+        class Status(models.TextChoices):
+            OPEN = "open"
+            DONE = "done"
+
+
+        class Level(StrEnum):
+            HIGH = "high"
+    """), encoding="utf-8")
+    fields = variables(project()).that().are_class_fields().should()
+    without = [each.element for each in fields.have_type_hints().violations()]
+    assert without == ["Status.OPEN", "Status.DONE"]
+    name = "nobodys_package.db.models.TextChoices"
+    fields.have_type_hints(enumerations=[name]).check()
+    [found] = fields.have_type_hints(enumerations=[name, "another.db.Kind"]).violations()
+    assert found.message.startswith('this rule\'s target have_type_hints(enumerations=["another.db.Kind"]) names nothing: '), found.message
+    assert "expect_missing" not in f"{found.message} {found.suggestion}"
+    (app / "arch_rules.py").write_text(textwrap.dedent(f"""
+        from eess_py import project, variables
+        fields = variables(project()).that().are_class_fields()
+        RULES = [fields.should().have_type_hints(enumerations=["{name}", "{name}s"]).rule(id="app/hints")]
+    """), encoding="utf-8")
+    check = [sys.executable, "-m", "eess", "check", "--format", "json", "arch_rules.py"]
+    ran = subprocess.run(check, cwd=app, capture_output=True, text=True)
+    assert ran.returncode == 0, ran
+    document = json.loads(ran.stdout)
+    assert document["notes"][-1]["text"] == (
+        "`app/hints` takes a class for an enumeration on the rule's word, for nothing in this environment holds it, and asks its members "
+        f"no hint: `{name}` (2), `{name}s` (0)")
+    assert document["rules"][0]["declaredMissing"] == {name: 2, f"{name}s": 0}
 
 
 def test_run_from_another_folder_than_the_projects_it_names_the_folder_it_read(

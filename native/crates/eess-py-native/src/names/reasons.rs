@@ -3,10 +3,17 @@
 //! on nothing but the source.
 use std::collections::{BTreeSet, HashSet};
 
+use super::Asks;
 use super::nodes::{Id, Node};
-use super::sought::Sought;
-use super::walk::{Bound, GoalId, Lies, Seeking};
+use super::sought::{NONE, Sought};
+use super::walk::{Bound, GoalId, Lies, Said, Seeking};
 use super::ways::Word;
+
+/// Whether a name may be one that is asked for, or is one of several of the project's own classes, where those are asked for too
+/// ([`Asks::ItOrOurs`]): which of them it is may decide.
+fn is_open(said: &Said) -> bool {
+    said.may_be() || said.ours.len() > 1
+}
 
 impl Seeking<'_, '_, '_> {
     /// Why `id` may be one of `goal` and may be another; `None` where no statement says.
@@ -30,16 +37,13 @@ impl Seeking<'_, '_, '_> {
         waiting: &mut Vec<(Id, GoalId)>,
     ) {
         let said = self.said(id, goal);
-        let (true, Some(node)) = (said.may_be(), self.walk.modules.names.node(id)) else {
+        let (true, Some(node)) = (is_open(&said), self.walk.modules.names.node(id)) else {
             return;
         };
         match &*node {
-            Node::Itself(names) => {
+            // One of what a body defines is open by the whole of its name alone, and by each that it has.
+            Node::Itself(names) | Node::OfItsBody(names) => {
                 why.extend(names.iter().filter_map(|name| self.named(goal, name)?.1));
-            }
-            Node::OfItsBody(names) => {
-                let named = names.iter();
-                why.extend(named.filter_map(|name| self.named_whole(goal, name)?.1));
             }
             Node::Dotted(name) => {
                 let placed = self.walk.placed(id, name);
@@ -61,7 +65,7 @@ impl Seeking<'_, '_, '_> {
                 let mut modules = Vec::new();
                 for module in self.walk.ground(*of).modules.keys() {
                     let taken = self.walk.modules.names.dotted(&format!("{module}.{part}"));
-                    if self.said(taken, goal).may_be() {
+                    if is_open(&self.said(taken, goal)) {
                         modules.push(module.clone());
                         waiting.push((taken, goal));
                     }
@@ -69,20 +73,23 @@ impl Seeking<'_, '_, '_> {
                 if !modules.is_empty() {
                     waiting.push((*of, self.one_of(&modules)));
                 }
-                waiting.extend(self.left(goal, part).map(|left| (*of, left)));
+                let nothing = (self.asks == Asks::ItOrOurs).then_some(NONE);
+                let left = self.left(goal, part).or(nothing);
+                waiting.extend(left.map(|left| (*of, left)));
             }
             Node::Read { .. } | Node::OfAModule { .. } => {
                 let leads = self.walk.leads(id, &node);
                 for (to, way) in &leads.ways {
                     let of = self.said(*to, goal);
-                    if of.may_be() {
+                    if is_open(&of) {
                         waiting.push((*to, goal));
                     }
-                    if of.may_be() || way.stand.counts && (of.other || of.module) {
+                    let is_another = of.other || of.module || !of.ours.is_empty();
+                    if of.may_be() || way.stand.counts && is_another {
                         why.extend(way.why.clone());
                     }
                 }
-                if said.other || said.module {
+                if said.other || said.module || !said.ours.is_empty() {
                     why.extend(leads.parted.clone());
                 }
             }

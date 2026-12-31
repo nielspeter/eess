@@ -125,21 +125,22 @@ def test_an_exclusion_is_the_judges_and_the_reports(docs_folder: pathlib.Path) -
     for judge in (rule.excluding(pattern(".")).check, rule.excluding(pattern("c.md"), pattern("d.md")).check):
         with pytest.raises(ArchRuleError, match="suppressed every one of them"):
             judge()
-    with pytest.raises(ArchRuleError, match=r"(?s)Unused exclusion 'gone\.md' in rule 'docs/links'.*\[2 of 2\]"):
+    # One that matches no finding is a finding of the rule (ADR-028 clause 6), but where `silent()` says why it may (bug 0918).
+    with pytest.raises(ArchRuleError, match=r"(?s)\[3 of 3\].*This exclusion excludes nothing: \"gone\.md\" matches no finding of 'docs/links'"):
         rule.excluding("gone.md").check()
-    with pytest.warns(ArchWarning, match="Unused exclusion 'gone.md'"):
-        assert len(rule.excluding("gone.md").violations()) == 2
+    assert [one.element for one in rule.excluding("gone.md").violations()][2:] == ['"gone.md"']
+    assert len(rule.excluding(silent("gone.md", "only one of the corpora has it")).violations()) == 2
 
 
-def test_an_exclusion_the_judge_refuses_is_never_reported_as_taken(docs_folder: pathlib.Path) -> None:
-    rule = links(corpus(roots=["docs/**"])).should().resolve().excluding(silent("c.md")).rule(id="docs/links")
+def test_a_rule_the_judge_refuses_is_never_reported_as_judged(docs_folder: pathlib.Path) -> None:
+    rule = links(corpus(roots=["docs/**"])).should().resolve().excluding("c.md").rule(id="docs/links", imperative="Mend the link")
     for judge in (rule.check, rule.warn, rule.violations):
-        with pytest.raises(Refused, match=r"silent\(\)") as refused:
+        with pytest.raises(Refused, match="`imperative`") as refused:
             judge()
         assert refused.value.subject == "docs/links"
     # A later `rule()` without an id takes the first one's away, from the refusal as from the findings.
-    with pytest.raises(Refused, match=r"silent\(\)") as refused:
-        rule.rule(because="a reader follows them").check()
+    with pytest.raises(Refused, match="`imperative`") as refused:
+        rule.rule(because="a reader follows them", imperative="Mend the link").check()
     assert refused.value.subject == "(no id)"
 
 
@@ -149,7 +150,7 @@ def test_a_rule_with_no_id_is_named_by_its_sentence(docs_folder: pathlib.Path) -
         links(c).that().are_internal().should().resolve().check()
     assert failed.value.violations[0].rule == "that are internal should resolve to an existing file"
     with pytest.raises(Refused) as refused:
-        links(c).that().are_internal().should().resolve().excluding(silent("x")).check()
+        links(c).that().are_internal().should().resolve().rule(because="a reader follows them", imperative="Mend it").check()
     assert refused.value.subject == "(no id)", "the engine gives no sentence of a chain it does not take"
 
 
@@ -350,7 +351,7 @@ def test_a_file_is_named_by_its_own_corpus_and_not_by_one_whose_words_a_rule_rea
     assert [one.file for one in rule.violations()] == [file]
     rule.excluding(file).expect_all_excluded().check()
     for other in {"docs/b.md", "./docs/b.md", f"{docs_folder}/docs/b.md"} - {file}:
-        with pytest.raises(ArchRuleError, match=f"(?s)Unused exclusion '{re.escape(other)}'.*'Nope'"):
+        with pytest.raises(ArchRuleError, match=f"(?s)'Nope'.*This exclusion excludes nothing: \"{re.escape(other)}\""):
             rule.excluding(other).expect_all_excluded().check()
 
 
@@ -389,6 +390,51 @@ def test_a_waiver_is_read_in_the_folder_a_rule_is_judged_from(tmp_path: pathlib.
     monkeypatch.setattr("eess._runtime.reported", moved)
     with pytest.raises(ArchRuleError, match="broken link"):
         rule.check()
+
+
+LEFT_OVER = "# A\n\n<!-- eess-exclude docs/links: the page was missing once -->\n[b](b.md)\n"
+IN_USE = "# C\n\n<!-- eess-exclude docs/links: written later -->\n[c](gone.md)\n"
+B = {"docs/b.md": "# B\n"}
+
+
+@pytest.mark.parametrize("texts", [False, True], ids=["on disk", "of texts"])
+def test_a_waiver_that_waives_nothing_is_an_error_in_every_document_of_the_corpus(
+        texts: bool, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ADR-028: the engine that judged the rule names the documents that hold a waiver of it, and the kernel's terminal, which
+    has the receipt and no corpus, reads them: where the rule has no finding, does not select the document, or both."""
+    monkeypatch.chdir(tmp_path)
+
+    def judged(files: dict[str, str], roots: str = "docs/**") -> tuple[Any, list[str]]:
+        """The rule over `files`, and `<document>:<line>` of each waiver it says waives nothing."""
+        folder = tmp_path / str(len([*tmp_path.iterdir()]))
+        write(folder, files)
+        c = corpus_from_text(files) if texts else corpus(roots=["**"], cwd=folder.name)
+        selected: Any = define_predicate(f"under {roots}", lambda link: link.doc.rel_path.startswith(roots[:-2]))
+        rule = links(c).that().satisfy(selected).should().resolve().rule(id="docs/links")
+        stale = [one for one in rule.violations() if "waives nothing" in one.message]
+        return rule, [f"{one.file[one.file.index(top):]}:{one.line}" for one in stale for top in ("docs/", "other/") if top in one.file]
+
+    rule, stale = judged({"docs/a.md": LEFT_OVER, **B})
+    assert stale == ["docs/a.md:3"]
+    for ended in (rule.check, rule.warn):
+        with pytest.raises(ArchRuleError, match=r"(?s)waives nothing.*docs/a\.md:3"):
+            ended()
+    # In a document the rule does not select, and beside one in use, which is no finding: said to a run, which `violations()` is
+    # for. A rule ended alone speaks of the documents that hold what it examined (clause 7), and there is none.
+    rule, stale = judged({"docs/c.md": IN_USE, **B, "other/a.md": LEFT_OVER.replace("b.md", "../docs/b.md")})
+    assert stale == ["other/a.md:3"]
+    rule.check()
+    rule.warn()
+    # A rule that did not judge says nothing of it.
+    assert judged({"docs/a.md": LEFT_OVER, **B}, roots="dcos/**")[1] == []
+
+
+def test_a_presets_rule_says_it_of_a_record_with_no_finding(tmp_path: pathlib.Path) -> None:
+    text = DECIDED["adr/001.md"].replace("| 9 |", "| 3 |").replace("## Enf", "<!-- eess-exclude adr/valid-tiers: undecided once -->\n\n## Enf")
+    write(tmp_path, {"adr/001.md": text})
+    for c in (corpus_from_text({"adr/001.md": text}), corpus(roots=["**"], cwd=str(tmp_path))):
+        (one,) = adr_enforcement(c, dir="adr/**", verify_citations=False, report="return")
+        assert (one.rule_id, "waives nothing" in one.message) == ("adr/valid-tiers", True), one
 
 
 STATE: Any = {"label": "State", "forms": ["plain"]}

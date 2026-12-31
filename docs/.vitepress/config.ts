@@ -35,6 +35,7 @@ export default defineConfig({
         // them arrive every time a train carries breaks.
         text: 'Releases & migration',
         items: [
+          { text: 'Migrating to 2.0', link: '/migrating-to-2.0' },
           { text: 'Migrating to 1.0', link: '/migrating-to-1.0' },
           { text: 'Migrating to 0.22', link: '/migrating-to-0.22' },
           { text: 'Migrating to 0.17', link: '/migrating-to-0.17' },

@@ -148,5 +148,5 @@ Deferred: none.
 - [0268](../0268-doctor-gives-a-clean-bill-to-a-builder-that-enforces-nothing.md)
   — the same family of false green, on `eess-ts`'s diagnostic rather than a
   sibling's gate.
-- [0174](../0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — why a
+- [0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — why a
   printed rule count is not evidence that anything was examined.

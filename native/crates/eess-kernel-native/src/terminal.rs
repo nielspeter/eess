@@ -3,7 +3,9 @@
 use crate::baseline::Baseline;
 use crate::collect_result::{CollectResult, Evidence, WhyNothing};
 use crate::diff_aware::DiffFilter;
-use crate::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, WaiverSource, apply_filters};
+use crate::filters::{
+    DiskWaivers, Exclusion, Flavor, RuleContext, Sight, Silence, WaiverSource, apply_filters_with,
+};
 use crate::format::{FormatOptions, format_shown};
 use crate::format_github::format_shown_github_of;
 use crate::format_json::{Beside, format_shown_json};
@@ -37,6 +39,11 @@ pub struct TerminalRule {
 }
 
 impl TerminalRule {
+    /// The rule in words, and its id: what its entry in a run's report names it by.
+    pub fn named(&self) -> (&str, Option<&str>) {
+        (&self.description, self.id.as_deref())
+    }
+
     /// `described.id ?? described.rule`: an empty description is still a string, so `??` keeps it.
     pub fn facts(&self) -> RuleFacts<'_> {
         RuleFacts {
@@ -85,6 +92,8 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
             && (rule.expect_empty == Some(true) || (examined == 0 && rule.asserts_cardinality)),
         undecided: evidence.undecided,
         dead_glob: evidence.dead_glob,
+        files: evidence.files,
+        looked: evidence.looked,
         ..Evidence::default()
     };
     let facts = rule.facts();
@@ -192,15 +201,10 @@ pub fn assertion_advice(reached_should: bool, misplaced: &[String], conditions: 
 }
 
 /// The context the filters run in (`ApplyFiltersContext`): the rule's metadata and its
-/// `.excluding(…)` in the order written, each `true` when wrapped in `silent()`, which then gives no
-/// advice when it matches nothing.
-pub fn filter_context(rule: &TerminalRule, exclusions: Vec<(Exclusion, bool)>) -> RuleContext {
-    let silent = exclusions
-        .iter()
-        .enumerate()
-        .filter(|(_, (_, silent))| *silent)
-        .map(|(i, _)| i)
-        .collect();
+/// `.excluding(…)` in the order written, each with what it says of the day it matches nothing.
+pub fn filter_context(rule: &TerminalRule, exclusions: Vec<(Exclusion, Silence)>) -> RuleContext {
+    let silent = Silence::Stated.places(&exclusions);
+    let unstated = Silence::Unstated.places(&exclusions);
     RuleContext {
         reason: rule.reason.clone(),
         describe: Some(rule.description.clone()),
@@ -209,7 +213,9 @@ pub fn filter_context(rule: &TerminalRule, exclusions: Vec<(Exclusion, bool)>) -
         docs: rule.docs.clone(),
         exclusions: exclusions.into_iter().map(|(e, _)| e).collect(),
         silent,
+        unstated,
         expect_all_excluded: rule.expect_all_excluded,
+        expect_empty: rule.expect_empty == Some(true),
         words: rule.words.clone(),
         ..RuleContext::default()
     }
@@ -227,12 +233,13 @@ fn filtered(
     collected: CollectResult,
 ) -> (CollectResult, bool) {
     let e = evidenced(rule, collected);
-    let filtered = apply_filters(
+    let filtered = apply_filters_with(
         session,
         e.violations,
         &context(rule),
         &mut DiskWaivers::default(),
-        Flavor::KERNEL,
+        (Flavor::KERNEL, &Sight::of(e.evidence.as_ref())),
+        None,
     );
     let kept = CollectResult {
         violations: filtered.kept,
@@ -320,12 +327,14 @@ fn narrowed(
     source: &mut dyn WaiverSource,
     options: &CheckOptions,
 ) -> (Option<Evidence>, Vec<Violation>, bool) {
-    let filtered = crate::filters::apply_filters_with(
+    // A rule that `.check()` or `.warn()` ends is seen alone (ADR-028 clause 7).
+    let sight = Sight::alone(receipt.evidence.as_ref());
+    let filtered = apply_filters_with(
         session,
         receipt.violations,
         ctx,
         source,
-        Flavor::KERNEL,
+        (Flavor::KERNEL, &sight),
         options.writer,
     );
     // What the filters threw ends the terminal: no filter of the caller's is called after it.
@@ -380,7 +389,7 @@ fn narrowed(
 }
 
 /// Hands the host the writes made so far, before a filter the caller wrote is called back: stock
-/// makes them first (an unused exclusion's notice, finding 5850).
+/// makes them first (that no comment can apply to a rule with no id, for one; finding 5850).
 fn hand_over_writes(session: &Session, options: &CheckOptions) {
     if let Some(w) = options.writer {
         w.before(&session.writes_in_order());
@@ -427,7 +436,7 @@ pub fn execute_check(
     Err(RuleError {
         violations: thrown,
         reason: ctx.reason.clone(),
-        evidence: evidence.filter(|_| same),
+        evidence: evidence.filter(|_| same).map(Box::new),
     })
 }
 
@@ -612,6 +621,19 @@ mod tests {
         };
         assert!(filter_context(&declared, Vec::new()).expect_all_excluded);
         assert!(!filter_context(&rule(), Vec::new()).expect_all_excluded);
+    }
+
+    #[test]
+    fn a_rule_is_named_by_its_words_and_its_id() {
+        assert_eq!(rule().named(), ("classes should be sealed", None));
+        let with_id = TerminalRule {
+            id: Some("arch/sealed".to_owned()),
+            ..rule()
+        };
+        assert_eq!(
+            with_id.named(),
+            ("classes should be sealed", Some("arch/sealed"))
+        );
     }
 
     fn finding(file: &str) -> Violation {
@@ -1269,7 +1291,7 @@ mod tests {
         }
     }
 
-    /// An exclusion that matches nothing, so the filters write its notice first.
+    /// An exclusion that matches nothing.
     fn excluding_nothing() -> RuleContext {
         RuleContext {
             exclusions: vec![Exclusion::Text("nothing it matches".into())],
@@ -1278,21 +1300,26 @@ mod tests {
     }
 
     /// Finding 5850: a filter the caller wrote is called back after the host was handed what the
-    /// terminal wrote before it (an unused exclusion's notice), as stock writes it first.
+    /// terminal wrote before it (that no comment can apply to a rule with no id), as stock writes it first. It is handed
+    /// the finding that an exclusion matches nothing, which stock wrote as a notice (bug 1124).
     #[test]
     fn a_filter_the_caller_wrote_comes_after_what_was_written_before_it() {
         let host = Recorder(std::cell::RefCell::new(Vec::new()));
         let keeps = |list: &[Violation], _: bool| {
-            host.0.borrow_mut().push("filterNew".into());
+            let last = list.last().map_or("", |v| v.element.as_str());
+            host.0.borrow_mut().push(format!("filterNew {last}"));
             (list.to_vec(), true)
         };
+        let file = std::env::temp_dir().join(format!("eess-before-{}.ts", std::process::id()));
+        std::fs::write(&file, "// eess-exclude a/b: why\nx\n").unwrap();
         let options = CheckOptions {
             baseline: Some(KnownFilter::Caller(&keeps)),
             diff: None,
             format: OutputFormat::Terminal,
             writer: Some(&host),
         };
-        let receipt = CollectResult::new(vec![finding("src/a.ts")], Evidence::examined(1));
+        let found = finding(&file.to_string_lossy());
+        let receipt = CollectResult::new(vec![found], Evidence::examined(1));
         let mut session = session();
         let checked = execute_check(
             &mut session,
@@ -1301,19 +1328,20 @@ mod tests {
             &mut DiskWaivers::default(),
             &options,
         );
+        std::fs::remove_file(&file).unwrap();
         assert!(checked.is_err());
         let asked = host.0.borrow();
         assert_eq!(asked.len(), 2, "{asked:?}");
         assert!(
-            asked[0].starts_with("before [stderr: [eess] Unused exclusion 'nothing it matches'"),
+            asked[0].starts_with("before [stderr: [eess] This rule declares no id"),
             "{asked:?}"
         );
-        assert_eq!(asked[1], "filterNew");
+        assert_eq!(asked[1], "filterNew 'nothing it matches'");
     }
 
     /// Finding 5850: a `file` the host holds whose lookup throws (`isAbsolute` of an object) is
-    /// thrown where the waiver scan reads it, after the exclusion's notice, and the terminal writes
-    /// nothing more and calls no filter of the caller's.
+    /// thrown where the waiver scan reads it, and the terminal writes nothing and calls no filter of the
+    /// caller's. Nor is an exclusion that matches nothing said, for the rule did not judge what its other finding names.
     #[test]
     fn a_held_file_whose_lookup_throws_ends_the_terminal_at_the_waiver_scan() {
         let thrown = crate::violation::Thrown {
@@ -1375,13 +1403,7 @@ mod tests {
             assert!(ended.is_ok(), "{terminal}");
             assert_eq!(session.take_raised(), Some(thrown.clone()), "{terminal}");
             assert!(session.stdout.is_empty(), "{terminal}: {}", session.stdout);
-            assert!(
-                session
-                    .stderr
-                    .starts_with("[eess] Unused exclusion 'nothing it matches'"),
-                "{terminal}: {}",
-                session.stderr
-            );
+            assert!(session.stderr.is_empty(), "{terminal}: {}", session.stderr);
             assert!(!called.get(), "{terminal}");
         }
     }
@@ -1434,12 +1456,12 @@ mod tests {
     }
 
     /// Finding 5864: a `file` the host holds, where no source-text registry exists, is read by the
-    /// host once (as stock's `Set` of files holds one value once), after what was written before
-    /// it, and each format reads it where stock's does: the terminal's `path.relative` after the
+    /// host once (as stock's `Set` of files holds one value once), handed what was written before
+    /// it (nothing: the kernel's exclusions write nothing), and each format reads it where stock's does: the terminal's `path.relative` after the
     /// message, GitHub's first, JSON's as a member that has a location.
     #[test]
     fn a_held_file_with_no_registry_is_read_once_at_the_scan_and_by_each_format() {
-        let scan = "before 1, read 0, before 1";
+        let scan = "before 0, read 0, before 0";
         for (format, report) in [
             (OutputFormat::Terminal, "relative 0, relative 0"),
             (OutputFormat::Github, "relative 0, relative 0"),
@@ -1561,7 +1583,8 @@ mod tests {
             writer: Some(&host),
             ..CheckOptions::format(OutputFormat::Terminal)
         };
-        for (pattern, left) in [("^fix", 1), ("^Foo$", 2)] {
+        // The pattern that matches neither is a finding beside the two (ADR-028).
+        for (pattern, left) in [("^fix", 1), ("^Foo$", 3)] {
             let held = holding(
                 finding("docs/a.md"),
                 &[("element", 0)],
@@ -1624,6 +1647,10 @@ mod tests {
                     None,
                 ),
             ))
+        }
+
+        fn read_files(&mut self) -> crate::filters::ReadFiles {
+            crate::filters::ReadFiles::NamesNone(crate::filters::NamesNone::HandedNoProject)
         }
     }
 
@@ -1815,7 +1842,7 @@ mod tests {
             vec![v],
             &ctx,
             source,
-            Flavor::KERNEL,
+            (Flavor::KERNEL, &Sight::default()),
             Some(host),
         )
         .kept
@@ -1959,39 +1986,46 @@ mod tests {
     /// the notice of a waiver for the rule that waived nothing (a configuration finding).
     #[test]
     fn a_held_file_the_disk_reads_is_parsed_under_the_callers_value() {
-        let host = Answering::new("/t/a.md", Some("<!-- eess-exclude r: why -->\nA\n"));
-        let mut v = holding(
-            finding(""),
-            &[("file", 0)],
-            crate::violation::WrittenMember {
+        let judged = |bypass_filters: bool| {
+            let host = Answering::new("/t/a.md", Some("<!-- eess-exclude r: why -->\nA\n"));
+            let held = crate::violation::WrittenMember {
                 disk: true,
                 ..crate::violation::WrittenMember::default()
-            },
-        );
-        v.bypass_filters = true;
-        let mut session = session();
-        let filtered = crate::filters::apply_filters_with(
-            &mut session,
-            vec![v],
-            &with_id(),
-            &mut DiskWaivers::default(),
-            Flavor::KERNEL,
-            Some(&host),
-        );
-        assert_eq!(filtered.kept.len(), 1);
-        assert_eq!(
-            host.said(),
-            "read 0, text 0, text 0, text 0, text 0",
-            "{}",
-            session.stderr
-        );
+            };
+            // Below what the waiver covers.
+            let v = Violation {
+                line: 9,
+                bypass_filters,
+                ..holding(finding(""), &[("file", 0)], held)
+            };
+            let mut session = session();
+            let filtered = crate::filters::apply_filters_with(
+                &mut session,
+                vec![v],
+                &with_id(),
+                &mut DiskWaivers::default(),
+                (Flavor::KERNEL, &Sight::default()),
+                Some(&host),
+            );
+            assert_eq!(session.stderr, "");
+            (filtered.kept, host.said())
+        };
+        // The waiver in the held file waived nothing: the finding of that, of the caller's file, and no notice (ADR-028).
+        let (kept, said) = judged(false);
+        assert_eq!(kept.len(), 2);
+        let stale = &kept[1];
         assert!(
-            session
-                .stderr
-                .starts_with("[eess] Exclusion comment for 'r' at /t/a.md:1 suppressed nothing."),
+            stale.message.starts_with("This waiver waives nothing: 'r'"),
             "{}",
-            session.stderr
+            stale.message
         );
+        assert_eq!((stale.held("file"), stale.line), (Some(0), 1));
+        assert_eq!(stale.element, "r@/t/a.md:1");
+        assert_eq!(said, "read 0, text 0, text 0, text 0, text 0");
+        // A rule whose finding is one no waiver may suppress did not judge: it says nothing of the waiver, the file read
+        // and written as it was.
+        let (kept, wrote) = judged(true);
+        assert_eq!((kept.len(), wrote), (1, said));
     }
 
     /// Finding 5874: under a source-text registry that cannot be read, a `file` the host holds is
@@ -2019,7 +2053,7 @@ mod tests {
             vec![v],
             &RuleContext::default(),
             &mut DiskWaivers::default(),
-            Flavor::KERNEL,
+            (Flavor::KERNEL, &Sight::default()),
             Some(&host),
         );
         assert_eq!(host.said(), "text 0, text 0, text 0");

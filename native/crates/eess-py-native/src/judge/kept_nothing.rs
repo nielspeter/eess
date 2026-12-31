@@ -4,7 +4,7 @@
 use eess_kernel::collect_result::WhyNothing;
 use eess_kernel::undecided::{Membership, Op, membership};
 
-use super::{Element, Owners, What};
+use super::{Element, Needed, Owners, What};
 use crate::author::Answers;
 use crate::facts::CommentKind;
 use crate::globs::python_files;
@@ -59,9 +59,9 @@ impl PyRule {
                 ),
             });
         }
-        let mut asked = Vec::new();
+        let (needed, mut asked) = (Needed::default(), Vec::new());
         for modules in runs {
-            asked.push(self.predicates(modules, Some(answers))?);
+            asked.push(self.predicates(modules, Some(answers), &needed)?);
         }
         let mut among = format!("in the {} read", python_files(files));
         let mut filters: Vec<(usize, &PyStep)> = self.of_kind(Kind::Filter).enumerate().collect();
@@ -118,10 +118,10 @@ impl PyRule {
                 } else {
                     "correct the names"
                 };
-                let does = if filter.name == "call" {
-                    "calls"
-                } else {
-                    "is decorated with"
+                let does = match filter.name {
+                    "call" => "calls",
+                    "extend" => "extends",
+                    _ => "is decorated with",
                 };
                 (format!("{does} {}", or_listed(&names)), mend.to_owned())
             }

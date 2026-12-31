@@ -90,7 +90,7 @@ In the environment your code runs in: eess-py looks up each import where that in
 - `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
-- The first run within two seconds of a change takes up to about two seconds longer: it reads the project again for each rule. A file's time is not trusted until it is two seconds old, so that a second change within the clock's grain is never missed. Such a run ends within about two seconds of the change plus one read of the project, and the run after it reads once.
+- A run right after a change costs what any run costs. A file's time is not trusted until it is two seconds old, so for those two seconds each rule compares the file with what was read of it: a second change within the clock's grain is never missed.
 
 ## Which folders an import is looked up in
 
@@ -646,7 +646,7 @@ double = lambda n: n * 2  # not seen
 
 ### `typed-fields`
 
-The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`): see below.
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked. Whether a class of another package's is one (Django's `TextChoices`) is read of that package where it is installed; where it is not, the rule names the class: see below.
 
 ```python
 # app/models.py
@@ -665,7 +665,21 @@ class Order:
 LIMIT = 10
 ```
 
-A type checker refuses a hint on a member of an enumeration, so where the base is another package's, do not write the one that the rule asks for. Name the classes in the rule, `.excluding(pattern(r"^(Status|Kind)\."))`, and add each new one; or say it in the file:
+Where the rules run without the package, each member of such an enumeration is found. Do not write the hint, which a type checker refuses there: install the package, or name its enumerations in the rule:
+
+```python
+.should().have_type_hints(enumerations=["django.db.models.TextChoices", "django.db.models.IntegerChoices"])
+```
+
+The members of each class under one of them are then not asked, in the files that are there and in each new one. `StrEnum` of `strenum` and of `backports.strenum`, which stands for `enum.StrEnum` on an older Python, is known without being named.
+
+Nothing says what a package that is not installed holds, so the rule is taken at its word, and the run says so beside the verdict, with a count: `django.db.models.TextChoices` (12). A misspelt name has a count of 0.
+
+- **A name that a call gives is still found** in such a class (`LENT = models.lent()`), for a call may give anything. Only `enum.auto()` and `enum.member()` are known to give a member.
+- **The name itself is checked.** Where the package is installed, a class that does not extend `enum.Enum` fails the rule. So does a class of the project's own, since eess-py reads what that extends: name the package's class. A name of a package that no file imports, or one that an installed package does not have, fails the rule too.
+- **A wrong name hides something only where its package is not installed.** Nothing there says that `django.views.generic.View` is no enumeration. A rule that names it passes over each name in a view that is bound to a plain value (`template_name = "order.html"`), and only the count shows it. Run the rule once where the package is installed when you change the list: a wrong name fails there.
+
+One class alone is waived in its file:
 
 ```python
 # app/choices.py
@@ -673,7 +687,7 @@ from django.db import models
 
 
 class Status(models.TextChoices):
-    OPEN = "open"  # found
+    OPEN = "open"  # found, where Django is not installed
 
 
 # eess-exclude-start typed-fields: a type checker refuses a hint on a member
@@ -683,7 +697,7 @@ class Kind(models.TextChoices):
 # eess-exclude-end
 ```
 
-A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member.
+A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member. Where the rules run with the package too, such a comment waives nothing there, which fails the rule: name the class in the rule instead.
 
 pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
 
@@ -702,6 +716,79 @@ import os  # noqa
 ```
 
 `# noqa` and a comment that turns a checker off for a whole file are not read: only the ignores of mypy, pyright, ty and pyrefly on a line.
+
+## What a module loads
+
+`not_import` asks what a module imports itself. What those modules import in turn it does not follow, so a rule about one module passes over a way through another:
+
+```python
+# app/cli.py
+from app import totals
+
+
+def main() -> None:
+    print(totals.of_today())
+```
+
+```python
+# app/totals.py
+import sqlite3
+
+
+def of_today() -> int:
+    return sqlite3.connect("shop.db").execute("select sum(price) from item").fetchone()[0]
+```
+
+```python
+# app/usage.py
+def main() -> None:
+    from app import totals
+
+    print(totals.__doc__)
+```
+
+```python
+# load_rules.py
+from eess_py import modules, modules_named, project
+
+p = project()
+RULES = [
+    modules(p).that().reside_in("app/cli.py")  # passes: app/cli.py does not import sqlite3 itself
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="cli/no-database", because="the command line answers at once, and opens no database"),
+
+    modules(p).that().reside_in("app/**")  # finds the import in app/totals.py
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="app/no-database", because="the shop keeps its items in files"),
+]
+```
+
+**Select every module that may stand between**, as the second rule does. If no module under `app/` imports `sqlite3`, none of them loads it by way of another. A module that you leave out, because it is the one that may, is a way that the rule does not see.
+
+**Where only one module or a few are meant, ask Python.** A test imports the module in a new interpreter, and looks at what that then holds:
+
+```python
+# test_loads.py
+import subprocess
+import sys
+
+import pytest
+
+
+def loaded_by(module: str) -> set[str]:
+    """Every module that a new Python holds once it has imported `module`."""
+    run = subprocess.run([sys.executable, "-c", f"import sys, {module}; print(*sys.modules)"], check=True, capture_output=True, text=True)
+    return set(run.stdout.split())
+
+
+@pytest.mark.parametrize("module", ["app.cli", "app.usage"])
+def test_it_loads_no_database(module: str) -> None:
+    assert "sqlite3" not in loaded_by(module)
+```
+
+It fails for `app.cli`. It passes for `app.usage`, whose import is made only when `main` runs. It sees what an installed package loads too, and an import by a computed name. It needs a module that can be imported where the tests run, and it does not say by which way the thing was loaded: `python -X importtime -c "import app.cli"` prints that.
+
+**What a function reaches through the functions it calls, no rule of eess-py says.** "A click asks no model" is such a sentence, and a rule over the module's imports is the wrong one for it: the module may import what this function never calls. Hold it with a test that runs the function with the network shut.
 
 ## The other dialects, in Python
 
@@ -1234,7 +1321,9 @@ test_docs_rules.py::test_docs[docs/titles] PASSED                        [100%]
 ============================== 2 passed in 0.11s ===============================
 ```
 
-A test that fails prints the report that `eess check` prints of its rule.
+A test that fails prints the report that `eess check` prints of its rule. One thing `eess check` says and these tests do not:
+a [waiver comment](./violation-reporting.md) that waives nothing, in a file its rule does not examine. A project that uses pytest only is not told of it, so
+run `eess check` in CI too.
 
 A rule judges itself where `.check()` is called on it:
 
@@ -1328,12 +1417,12 @@ What a baseline is, and is not:
 - **Read the `+` before you commit a baseline written again.** The pair after the arrow counts entries, as the numbers around the arrow do: `(+0, −2)` is two findings mended and none taken in, and a `+` that is not 0 is that many findings the file now accepts that it did not before, which the line says in words too. One more finding of a text a file already held is a `+1`. The count is by rule, file and text, as the baseline knows a finding: a finding added where another of the same text in the same file was mended is no `+` and no `−`, so `(+0, −2)` is also what three mended and one added of one text in one file print. That is the same limit as above: a run passes on it too.
 - **What cannot be judged is in no baseline.** A finding that says something is not known, a rule that examined nothing, a rule file that did not load: `eess baseline` leaves each out, lists it, and exits 1, and `eess check --baseline` fails on it as it does without one. Where the file would lose entries in such a run, or no rule was judged at all, it is left as it was: they may be missing for that alone.
 - **A rule whose words change** (a filter added, a step taken out) is another rule to the baseline: the run says which, and that its findings are reported as new.
-- **A comment that waives a finding** still waives it: the baseline is asked about what the waivers left.
+- **A comment that waives a finding** still waives it: the baseline is asked about what the waivers left. A comment that waives nothing is in no baseline: `eess baseline` lists it with its line and exits 1, for it would excuse the next finding written under it. Take the comment out with the fix.
 - **The file is `eess`'s own.** eess-ts writes a baseline too, which knows a finding by its rule and its text alone; each command says so of the other's file and reads none of it.
 - **The count is on the summary line**, which the terminal's report has: `--format json` and GitHub's annotations show the findings left and no count.
 - **`.check()` takes no baseline yet**, so neither does a rule under pytest: keep a rule that is being adopted in a rule file of its own, run by `eess check --baseline`, until it holds. `diffAware()` is not offered.
 
-To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing fails the rule, and so does a list that takes every finding of its rule, unless the rule says `.expect_all_excluded()`. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
 
 ### What a call is given
 
@@ -1477,6 +1566,254 @@ Architecture Violation [1 of 1]
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (50ms)
 ```
 
+### A call that a function of one kind may not make
+
+"No `async` function reads the store": a call that waits stops every other task of the event loop with it. For the calls that Python and its known libraries make so, take ruff and not a rule of your own: its [`ASYNC` rules](https://docs.astral.sh/ruff/rules/#flake8-async-async) know `time.sleep`, `requests`, `subprocess` and `open`, under another name too. What ruff cannot know is a function of your own project that waits, such as `store.fetch` here:
+
+```python
+# app/pages.py
+import asyncio
+
+from app.db import store
+from app.db import store as items
+
+
+async def direct():
+    return store.fetch("clerk", "select 1")  # found
+
+
+async def by_another_name():
+    return items.fetch("clerk", "select 1")  # found
+
+
+async def in_a_list():
+    return [store.fetch("clerk", each) for each in ("select 1", "select 2")]  # found
+
+
+def not_async():
+    return store.fetch("clerk", "select 1")
+
+
+async def in_a_thread():
+    def work():
+        return store.fetch("clerk", "select 1")
+
+    return await asyncio.to_thread(work)
+
+
+async def in_a_thread_by_a_lambda():
+    return await asyncio.to_thread(lambda: store.fetch("clerk", "select 1"))
+
+
+async def by_a_default(rows=store.fetch("clerk", "select 1")):
+    return rows
+
+
+async def called_in_place():
+    def work():
+        return store.fetch("clerk", "select 1")  # not seen
+
+    return work()
+
+
+async def through_another():
+    return not_async()  # not seen
+```
+
+eess-py says which function each call is of, and Python's own `ast` says which function the call stands in:
+
+```python
+# async_rules.py
+import ast
+from functools import cache
+from pathlib import Path
+
+from eess_py import Call, calls, define_condition, each, project
+
+
+@cache
+def functions_of(file: str) -> list[ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda]:
+    tree = ast.parse(Path(file).read_bytes())
+    return [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda)]
+
+
+def is_in_no_async_function(call: Call) -> bool:
+    innermost = None
+    for function in functions_of(call.file):  # an outer one before those in it
+        body = function.body if isinstance(function.body, list) else [function.body]
+        if body[0].lineno <= call.line <= (body[-1].end_lineno or 0):
+            innermost = function
+    return not isinstance(innermost, ast.AsyncFunctionDef)
+
+
+RULES = [
+    calls(project()).that().call("app.db.store.fetch")
+    .should().satisfy(define_condition("be made by no async function", each(is_in_no_async_function, "is made by an async function")))
+    .rule(id="store/not-in-async", because="the store waits for the database, and every task of the loop with it"),
+]
+```
+
+```sh
+eess check async_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: store/not-in-async — calls that call 'app.db.store.fetch' should be made by no async function
+
+  is made by an async function
+  app/pages.py:9 — store.fetch
+…
+  is made by an async function
+  app/pages.py:13 — items.fetch
+…
+  is made by an async function
+  app/pages.py:17 — store.fetch
+…
+```
+
+- **A call belongs to the innermost function whose body it stands in.** So a function that is handed to a thread is right, and one that is called where it stands is not seen, as ruff does not see it either. A parameter's default is made when the module is read, and by no `async` function.
+- **What a function does through another one is not seen**, by this rule or by ruff: `through_another` waits for the store as `direct` does.
+- **It goes by lines.** Two functions on one line are not told apart.
+- **Ask for another kind in the last line:** the function's `name`, its `decorator_list`, or whether `innermost` is `None`, for a call that no function makes.
+- **A call whose name eess-py cannot settle is a finding**, as in every rule. eess-py asks that first, and your function is not asked about such a call.
+
+**Do not write a duty this way.** "Every page calls `authorize`" looks like the same rule turned round: take the findings of a rule over `calls`, and ask of each page whether one of them stands in it. But a call that eess-py cannot settle is among these findings too, so a page whose only call may be another `authorize` counts as one that has it, and the rule passes. eess-py has no word for such a duty yet. A duty to have a decorator can be written: it is the next section.
+
+### Ask that a function has a decorator
+
+"Every route asks for a login." First look at how your project asks. **A login that a parameter or the router asks for is no decorator**: FastAPI's `Depends(…)` and `dependencies=[…]`, a blueprint's `before_request`. A rule on decorators is red there over right code. Test it through the framework's own route table instead: one test that goes over `app.routes` (in Flask over `app.url_map`) and calls each without a login.
+
+Where the login is a decorator, `have_decorator` keeps the functions that have it, and eess-py has no word yet for "must have it". A function of your own asks. In this shop `web/fakes.py` holds another `login_required`, for the tests, which hands the view back as it is:
+
+```python
+# web/orders.py
+from flask import Blueprint
+from flask_login import login_required
+from flask_login import login_required as signed_in
+
+from web import fakes
+
+orders = Blueprint("orders", __name__)
+returns = Blueprint("returns", __name__)
+
+
+@orders.route("/orders")
+@login_required
+def every_order(): ...
+
+
+@orders.route("/orders/<int:order>")  # found
+def one_order(order): ...
+
+
+@returns.route("/returns")  # found
+def every_return(): ...
+
+
+# eess-exclude web/login: here one logs in
+@orders.route("/login")
+def login(): ...
+
+
+@orders.route("/late")  # found, though it asks for a login
+@signed_in
+def late(): ...
+
+
+@orders.route("/drafts")  # not seen
+@fakes.login_required
+def drafts(): ...
+
+
+@login_required  # found: the route below it is made without a login
+@orders.route("/totals")
+def totals(): ...
+
+
+def as_text(order): ...
+```
+
+```python
+# decorator_rules.py
+import ast
+from functools import cache
+from pathlib import Path
+
+from eess_py import Function, define_condition, define_predicate, each, functions, project
+
+
+@cache
+def tree(file: str) -> ast.Module:
+    return ast.parse(Path(file).read_bytes())
+
+
+def decorators(function: Function) -> list[str]:
+    """The last name of each decorator as the file writes it, from the top: `route` of `@orders.route("/orders")`."""
+    for node in ast.walk(tree(function.file)):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == function.name:
+            written = [one.func if isinstance(one, ast.Call) else one for one in node.decorator_list]
+            if written and written[0].lineno == function.line:
+                return [ast.unparse(one).split(".")[-1] for one in written]
+    return []
+
+
+def is_a_route(function: Function) -> bool:
+    return "route" in decorators(function)
+
+
+def asks_for_a_login(function: Function) -> bool:
+    # The route takes what stands under it. So, from the `def` up, the login comes before a route.
+    nearest = next(name for name in reversed(decorators(function)) if name in ("login_required", "route"))
+    return nearest == "login_required"
+
+
+RULES = [
+    functions(project()).that().satisfy(define_predicate("are routes", is_a_route))
+    .should().satisfy(define_condition("ask for a login", each(asks_for_a_login, "has no `@login_required` under its route")))
+    .rule(id="web/login", because="an order is shown to the one who made it"),
+]
+```
+
+```sh
+eess check decorator_rules.py
+```
+
+```
+Architecture Violation [1 of 4]
+
+  Rule: web/login — functions that are routes should ask for a login
+
+  has no `@login_required` under its route
+  web/orders.py:17 — one_order
+…
+  has no `@login_required` under its route
+  web/orders.py:21 — every_return
+…
+  has no `@login_required` under its route
+  web/orders.py:30 — late
+…
+  has no `@login_required` under its route
+  web/orders.py:40 — totals
+…
+```
+
+It goes by the last name of each decorator, as the file writes it:
+
+| the route has                                                             | the rule   |                           |
+| ------------------------------------------------------------------------- | ---------- | ------------------------- |
+| `@login_required` or `@flask_login.login_required`, called or not         | passes     | right                     |
+| no login                                                                  | finds      | right                     |
+| the login above it (`totals`): Flask registers the function without one   | finds      | right                     |
+| the login under another name (`late`), or one with no name (`@guards[0]`) | finds      | wrong, and you see it     |
+| **another module's `login_required`** (`drafts`)                          | **passes** | **wrong, and you do not** |
+
+- **The one that passes is this function's, and yours to close.** Where another decorator of that name exists, forbid it by a second rule: `have_decorator("web.fakes.login_required")` with `should().not_exist()` finds `drafts`. There eess-py reads the name, through imports, `as` and assignments.
+- **Choose the routes in your function too.** `have_decorator("web.orders.orders.route")` keeps the routes of that one blueprint. `returns` is another object, with a name of its own, and its routes would pass in silence until somebody adds the name. `is_a_route` takes any `.route`. What it does not take is a route made without the decorator, by `add_url_rule` or under another name.
+- **Count them once.** The summary says how many the rule looked at ("`web/login` looked at 7 of the 13 functions"). Compare it with the framework's own list, `flask routes`.
+- **A route that is open on purpose** says so on its line, as `login` does, and the run lists it.
+
 ### Classes
 
 `classes(p)` is each `class` statement of your files, one in another class or in a function too. `have_name_matching` takes `pattern("…")`, a regular expression, and asks it of the class's own name, so a kind of class can be held to its folder:
@@ -1540,6 +1877,75 @@ Architecture Violation [1 of 3]
 - **`\w`, `\W`, `\d` and `\b` know ASCII letters and digits alone**, so `pattern(r"^\w+Repository$")` passes over `class ÅrRepository`. `pattern(r"^[\p{L}\w]+Repository$", "u")` finds it: `\p{L}` is any letter, where the flag `u` is given.
 - **A pattern that fits no class passes**, as a misspelt folder does under [`not_exist()`](#no-broad-handler). Where there must be such classes, say so in a rule beside it: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`.
 - **What makes a class without a `class` statement is not seen**, as `collections.namedtuple` does. That is a call: `calls(p).that().call("collections.namedtuple")`.
+
+### What a class extends
+
+`extend("shop.db.Base")` keeps the classes that have `shop.db.Base` as a base, directly or through another class, whatever name a file gives it. The class itself is not among them.
+
+```python
+# shop/db.py
+from sqlalchemy.ext.automap import automap_base
+
+
+class Base: ...
+
+
+Reflected = automap_base()
+```
+
+```python
+# shop/invoices.py
+from shop import db
+
+
+class Order(db.Base): ...
+
+
+class Invoice(Order): ...
+
+
+class SalesReport(db.Reflected): ...
+```
+
+```python
+# model_rules.py
+from eess_py import classes, project
+
+RULES = [
+    classes(project()).that().extend("shop.db.Base").should().not_exist()
+    .rule(id="models/no-old-base", because="the old base goes with the next release"),
+]
+```
+
+```sh
+eess check model_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: models/no-old-base — classes that extend 'shop.db.Base' should not exist
+
+  `Order` should not exist
+  shop/invoices.py:5 — Order
+…
+  `Invoice` should not exist
+  shop/invoices.py:8 — Invoice
+…
+  whether a class extends `shop.db.Base` is not known: `shop.db.Reflected` is a value, and which class that is, its source does not say (1 class waits on it: `shop.invoices.SalesReport`)
+  shop/db.py:8 — Reflected
+…
+  Fix: Name `shop.db.Reflected` too, and each class under it is selected, or leave the classes that wait on it out with `do_not_reside_in(…)`. No waiver applies to this.
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 3 violations (60ms)
+```
+
+- **A base that cannot be followed fails the rule**, where the class it leads to might be the one you name. It is said once, where the base is bound or at the first class that needs it, however many classes wait on it, and it names two of them. A class with another base that does lead there is selected, and nothing is asked of it. What the class you name extends cannot extend it: with `class Dated(Reflected)` in `shop/db.py`, `extend("shop.db.Dated")` asks nothing of `Reflected`.
+- **A base of a package is no question where you name a class of your own.** Its source is not read, so there is one thing to know: a plugin that you have installed may extend your class, and a class of yours under the plugin's is then not found. Name the plugin's class too: `extend("shop.db.Base", "shop_plugin.Plugged")`. Where you name a package's class, `extend("httpx.Client")`, the source of each package that is installed is read for what its classes extend, so a class under another package's subclass of it is found. A package that is not installed fails the rule once, where one of its classes might lead there, and the finding says to install it.
+- **Python's own classes can be named**, `extend("Exception")` and `extend("enum.Enum")`, and `class Status(models.TextChoices)` is found under the second. What the builtins and Python's other compiled classes extend is in no source, so it is asked of the interpreter that runs the rules, and a module that this interpreter cannot import is said, with the reason. `extend("object")` is refused: every class extends it.
+- **A class that Python has twice is one of the two.** `datetime` takes its classes from a compiled module, or from one written in Python where that is not there, and no source says which it took. A class with `datetime.datetime` as a base is therefore not known to extend `datetime.date`. Name both: `extend("datetime.date", "datetime.datetime")`. The same goes for `typing_extensions.Protocol`, which is `typing.Protocol` from Python 3.14 on and a class of its own before: name the two.
+- **A name that names nothing fails the rule**, as a misspelt one does, and so do a module and a function. A class of a package that no environment installs is declared, [`.expect_missing("absent.orm.Model")`](#declaring-a-package-missing).
+- **What only behaves as a subclass is not one.** `Base.register(Order)`, a `Protocol` that a class fits, and what a decorator or a metaclass adds are written as no base, and `type("Order", (Base,), {})` is a call.
 
 ### Predicates of your own, combined
 

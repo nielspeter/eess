@@ -692,7 +692,8 @@ fn run_one(
                     stdout.chars().take(300).collect::<String>()
                 ))
             }
-            Ok(got) => {
+            Ok(mut got) => {
+                without_looked(&mut got);
                 answer.insert("answer".into(), hashed_like(&got, &run["answer"]));
                 let want = &run["answer"];
                 let ordered = compare == "json";
@@ -826,6 +827,21 @@ fn js_sort(list: &mut [String]) {
 /// harness reports it beside). A rule id `cases/removed-api.json` lists under `ts-projects` (its
 /// rule calls eess-ts API the native release removed, finding 6072) is retired: counted, not
 /// compared.
+/// Takes out of `answer` what each receipt in it says of how much its rule looked at (plan 1285), as `looked.mjs` takes it out of a
+/// report: no oracle of a recorded answer said it, and the tests of each dialect hold what it says.
+fn without_looked(answer: &mut Value) {
+    match answer {
+        Value::Object(members) => {
+            if members.contains_key("examined") {
+                members.retain(|member, _| member != "looked");
+            }
+            members.values_mut().for_each(without_looked);
+        }
+        Value::Array(items) => items.iter_mut().for_each(without_looked),
+        _ => {}
+    }
+}
+
 fn rules_verdicts(run: &Value, stdout: &str, exit: Option<i64>, stderr: &str) -> Vec<Part> {
     let got: Value = match serde_json::from_str(stdout) {
         Ok(v) if exit == Some(0) => v,

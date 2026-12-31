@@ -72,8 +72,9 @@ fn fixture(name: &str) -> (PathBuf, PathBuf, PathBuf) {
 }
 
 /// `check` over a receipt: `.excluding()` and an `eess-exclude` comment remove what they match, the
-/// unused pattern is said on stderr, the rule's metadata is stamped where it was absent, the report
-/// is written, and what is left is thrown, each finding named as the receipt's own.
+/// pattern that matches nothing is a finding of the kernel's own (ADR-028), the rule's metadata is stamped
+/// where it was absent, the report is written, and what is left is thrown, each finding named as the
+/// receipt's own.
 #[test]
 fn check_filters_reports_and_throws_the_receipts_own_findings() {
     let (schema, engine) = (schema(), Engine::new());
@@ -92,21 +93,20 @@ fn check_filters_reports_and_throws_the_receipts_own_findings() {
         json!({ "terminal": "check", "receipt": receipt, "rule": rule }),
     );
     let w = writes(&line);
-    assert_eq!(w.len(), 2, "{line}");
-    assert_eq!(
-        w[0],
-        (
-            "stderr".into(),
-            "[eess] Unused exclusion '/^Z/' in rule 'my/rule'. It matched zero violations — it may be stale after a rename.\n".into()
-        )
-    );
-    assert_eq!(w[1].0, "stderr");
+    assert_eq!(w.len(), 1, "{line}");
+    assert_eq!(w[0].0, "stderr");
     assert!(
-        w[1].1.starts_with("Architecture Violation [1 of 1]"),
+        w[0].1.starts_with("Architecture Violation [1 of 2]"),
         "{}",
-        w[1].1
+        w[0].1
     );
     assert_eq!(line["result"], Value::Null);
+    let mut line = line;
+    let made = line["threw"]["violations"][1].take();
+    line["threw"]["violations"].as_array_mut().unwrap().pop();
+    let made = &made["violation"];
+    assert_eq!(made["element"], "/^Z/", "{made}");
+    assert_eq!(made["bypassFilters"], true, "{made}");
     assert_eq!(
         line["threw"],
         json!({ "violations": [{ "at": 2, "set": { "ruleId": "my/rule", "because": "it matters", "docs": "https://d" } }], "reason": "it matters", "evidence": null, "from": "terminal" })
@@ -124,7 +124,7 @@ fn check_filters_reports_and_throws_the_receipts_own_findings() {
             .starts_with("[eess] 1 finding suppressed by inline // eess-exclude comments."),
         "{state}"
     );
-    assert_eq!(state["written"], 1);
+    assert_eq!(state["written"], 2);
     let json_report = ask(
         &engine,
         &schema,
@@ -421,6 +421,49 @@ fn the_run_takes_in_and_forgets_suppressions() {
     assert_eq!(reset["suppressions"], json!([]));
 }
 
+/// eess-mermaid's command reports each rule as it comes, and says after its summary how much each looked at (plan 1285): each run
+/// its own, for a watched one is followed by another on the same handle. A document in JSON would have said it of its rule.
+#[test]
+fn a_run_that_reports_each_rule_says_at_its_end_what_each_looked_at() {
+    let (engine, dir) = (Engine::new(), scratch("reported-run"));
+    let asked = |format: &str, member: &str, value: Value, file: Option<&str>| {
+        let mut body = json!({ "run": "eess-mermaid", "format": format });
+        body[member] = value;
+        if let Some(file) = file {
+            body["file"] = json!(file);
+        }
+        let ran = engine.judge(&request("eess", "run", Some(&dir), body).to_string());
+        let ran: Value = serde_json::from_str(&ran).unwrap();
+        assert_eq!(ran["exit"], 0, "{ran}");
+        writes(&serde_json::from_str(ran["stdout"].as_str().unwrap()).unwrap())
+    };
+    let run = |format: &str| {
+        asked(format, "begin", json!(true), None);
+        for (id, examined) in [("a", 2), ("b", 9)] {
+            let looked = json!([{ "rule": "r", "ruleId": id, "examined": examined, "of": 9, "unit": "diagram classes" }]);
+            let receipt =
+                json!({ "violations": [], "evidence": { "examined": examined, "looked": looked } });
+            assert_eq!(asked(format, "receipt", receipt, Some("m.rules.ts")), []);
+        }
+        let ended = asked(format, "finish", json!({ "files": 1, "started": 0 }), None);
+        let texts = ended
+            .iter()
+            .map(|(stream, text)| format!("{stream}: {text}"));
+        texts.collect::<String>()
+    };
+    let lines = "  what each rule looked at:\n    2 of 9 diagram classes: `a`\n    all 9 diagram classes: `b`\n";
+    for _ in 0..2 {
+        let said = run("terminal");
+        assert!(
+            said.contains("2 rules across 1 file \u{b7} 0 failing")
+                && said.ends_with(&format!("stderr: {lines}")),
+            "{said}"
+        );
+    }
+    assert_eq!(run("github"), format!("stdout: {lines}"));
+    assert_eq!(run("json"), "");
+}
+
 /// The words of a request are its own `host`'s (plan 0686, task 43): a handle that ran another language's rules
 /// between two requests answers the second as the first, and a request with a `host` is said in it.
 #[test]
@@ -506,8 +549,9 @@ fn a_suppression_is_handed_back_with_what_opened_its_comment() {
     );
 }
 
-/// A `silent()` exclusion that matches nothing says nothing, a field the receipt's finding already
-/// has is not stamped over, and `format: "terminal"` is the default's report.
+/// A `silent()` exclusion with a reason that matches nothing says nothing, one with none (`unstated`) is told that a
+/// reason is missing, a field the receipt's finding already has is not stamped over, and `format: "terminal"` is the
+/// default's report.
 #[test]
 fn a_silent_exclusion_and_a_findings_own_fields_are_left_alone() {
     let (schema, engine) = (schema(), Engine::new());
@@ -536,13 +580,23 @@ fn a_silent_exclusion_and_a_findings_own_fields_are_left_alone() {
         "terminal",
         body("my/said", json!([])),
     );
-    assert_eq!(
-        writes(&said),
-        vec![(
-            "stderr".to_string(),
-            "[eess] Unused exclusion 'Z' in rule 'my/said'. It matched zero violations — it may be stale after a rename.\n".to_string()
-        )]
-    );
+    assert_eq!(writes(&said), vec![], "{said}");
+    let nothing = |line: &Value| {
+        let violations = line["result"]["violations"].as_array().unwrap();
+        let [_, made] = violations.as_slice() else {
+            panic!("not the receipt's finding and one of the kernel's: {line}");
+        };
+        let message = made["violation"]["message"].as_str().unwrap();
+        assert!(
+            message.starts_with("This exclusion excludes nothing: 'Z'"),
+            "{line}"
+        );
+        message.contains("states no reason")
+    };
+    assert!(!nothing(&said));
+    let mut unstated = body("my/unstated", json!([]));
+    unstated["rule"]["unstated"] = json!([0]);
+    assert!(nothing(&ask(&engine, &schema, &dir, "terminal", unstated)));
 }
 
 /// `warn` over findings it can soften throws nothing and returns nothing: the report is written.
@@ -867,7 +921,13 @@ fn a_kernel_rule_calls_the_callers_functions_back_and_names_their_findings() {
     );
     assert_eq!(one_way["violations"], json!([]), "{one_way}");
     assert_eq!(one_way["evidence"]["examined"], 0, "{one_way}");
-    assert_eq!(line["evidence"], json!({ "examined": 2 }));
+    assert_eq!(
+        line["evidence"],
+        json!({ "examined": 2, "looked": [{
+            "rule": "correspondence", "ruleId": "c/x", "examined": 2, "unit": "subjects",
+            "sides": [{ "label": "diagram class", "count": 2 }, { "label": "code class", "count": 1 }],
+        }] })
+    );
     let made = &line["violations"][0]["violation"];
     assert_eq!(
         made["message"],
@@ -1038,7 +1098,7 @@ fn a_kernel_rule_asked_with_its_context_answers_the_rule_its_steps_say() {
             step("expectAllExcluded", json!([])),
         ])
     };
-    let silent = json!({ "chain": [{ "name": "silent", "from": "@nielspeter/eess", "args": [{ "regex": "^old", "flags": "i" }] }] });
+    let silent = json!({ "chain": [{ "name": "silent", "from": "@nielspeter/eess", "args": [{ "regex": "^old", "flags": "i" }, "only one of the models has it"] }] });
     let line = context_said(
         &engine,
         &schema,
@@ -1061,7 +1121,10 @@ fn a_kernel_rule_asked_with_its_context_answers_the_rule_its_steps_say() {
     );
     assert_eq!(
         line["receipt"]["evidence"],
-        json!({ "examined": 2 }),
+        json!({ "examined": 2, "looked": [{
+            "rule": "correspondence", "ruleId": "c/x", "examined": 2, "unit": "subjects",
+            "sides": [{ "label": "diagram class", "count": 2 }, { "label": "code class", "count": 1 }],
+        }] }),
         "{line}"
     );
     let found = line["receipt"]["violations"].as_array().unwrap();
@@ -1936,11 +1999,11 @@ fn a_terminal_of_many_findings_is_answered_as_when_read_whole() {
         );
         let said: Value = serde_json::from_str(&answer).unwrap();
         let line: Value = serde_json::from_str(said["stdout"].as_str().unwrap()).unwrap();
-        // `warn` writes the report and throws nothing it can soften.
+        // `warn` writes the report, and throws nothing but the finding of the pattern that matches nothing (ADR-028).
         let (part, at_least) = match terminal {
             "violations" => (&line["result"]["violations"], 1000),
             "check" => (&line["threw"]["violations"], 1000),
-            _ => (&line["writes"], 2),
+            _ => (&line["threw"]["violations"], 1),
         };
         // A run of the receipt's own names each of them (`{"at", "to"}`).
         let named: u64 = part.as_array().map_or(0, |list| {

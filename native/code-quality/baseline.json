@@ -122,7 +122,7 @@
       "cognitive_complexity": 5,
       "cast_possible_truncation": 120,
       "cast_sign_loss": 2,
-      "cast_possible_wrap": 15,
+      "cast_possible_wrap": 13,
       "cast_lossless": 0,
       "needless_pass_by_value": 3,
       "redundant_closure_for_method_calls": 4,
@@ -139,10 +139,10 @@
       "duplicatedLines": 18
     },
     "eess-kernel-native": {
-      "duplicatedLines": 201
+      "duplicatedLines": 181
     },
     "eess-md-native": {
-      "duplicatedLines": 1227
+      "duplicatedLines": 1219
     },
     "eess-mermaid-native": {
       "duplicatedLines": 64
@@ -160,7 +160,7 @@
       "duplicatedLines": 0
     },
     "eess-ts-native": {
-      "duplicatedLines": 1186
+      "duplicatedLines": 1172
     }
   }
 }

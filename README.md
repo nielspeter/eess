@@ -6,11 +6,10 @@ ground the agent loop — drift fails the build._
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Node.js >= 24](https://img.shields.io/badge/node-%3E%3D24-brightgreen)](https://nodejs.org/)
 
-> **New in 1.0: a native engine judges every rule.** The same rules give the same findings, in a
-> fraction of the time: eess's own architecture check runs in 2.3 s instead of 17.9 s, and 245 rules
-> over zod in 10 s instead of 221 s. Upgrading from 0.22? Start with
-> [Migrating to 1.0](./docs/migrating-to-1.0.md); the numbers and platforms are
-> [below](#native-in-10).
+> **New in 2.0: what excuses a finding must excuse one.** A waiver comment left over, and an entry of
+> `.excluding()` left over, are errors of their rule now, so a green check can turn red though you
+> changed nothing. Start with [Migrating to 2.0](./docs/migrating-to-2.0.md). From 0.x, read
+> [Migrating to 1.0](./docs/migrating-to-1.0.md) first.
 
 AI agents ship code that compiles, passes review at a glance, and quietly
 violates the decisions your team spent months establishing — generic errors
@@ -121,14 +120,14 @@ as siblings around it.
 
 | Package                                                      | What it validates                                                        | Status |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------ | ------ |
-| [`@nielspeter/eess`](./packages/core)                        | The kernel — rule engine, no dialect knowledge                           | 1.4.x  |
-| [`@nielspeter/eess-ts`](./packages/ts)                       | TypeScript source (imports, bodies, layers, types)                       | 1.5.x  |
-| [`@nielspeter/eess-mermaid`](./packages/mermaid)             | Mermaid class diagrams                                                   | 1.1.x  |
-| [`@nielspeter/eess-md`](./packages/md)                       | Markdown corpus — links, code pointers, ADR tables                       | 1.1.x  |
-| [`@nielspeter/eess-gherkin`](./packages/gherkin)             | Gherkin features — scenarios as citable elements                         | 1.1.x  |
-| [`@nielspeter/eess-crossvalidate`](./packages/crossvalidate) | Cross-validation — diagram↔code, ADR↔test, story↔scenario, scenario↔test | 1.1.x  |
-| [`@nielspeter/eess-binding`](./packages/binding)             | The native engine's Node library, which every package judges through     | 1.6.x  |
-| [`eess-py`](./packages/py)                                   | Python source, in rules written in Python (Beta; on PyPI)                | 1.2.x  |
+| [`@nielspeter/eess`](./packages/core)                        | The kernel — rule engine, no dialect knowledge                           | 2.0.x  |
+| [`@nielspeter/eess-ts`](./packages/ts)                       | TypeScript source (imports, bodies, layers, types)                       | 2.0.x  |
+| [`@nielspeter/eess-mermaid`](./packages/mermaid)             | Mermaid class diagrams                                                   | 2.0.x  |
+| [`@nielspeter/eess-md`](./packages/md)                       | Markdown corpus — links, code pointers, ADR tables                       | 2.0.x  |
+| [`@nielspeter/eess-gherkin`](./packages/gherkin)             | Gherkin features — scenarios as citable elements                         | 2.0.x  |
+| [`@nielspeter/eess-crossvalidate`](./packages/crossvalidate) | Cross-validation — diagram↔code, ADR↔test, story↔scenario, scenario↔test | 2.0.x  |
+| [`@nielspeter/eess-binding`](./packages/binding)             | The native engine's Node library, which every package judges through     | 1.7.x  |
+| [`eess-py`](./packages/py)                                   | Python source, in rules written in Python (Beta; on PyPI)                | 2.0.x  |
 
 Each dialect builds its rules on the kernel and is judged by its own engine in eess's native library, which parses its files (eess-ts asks TypeScript's own checker for types); the kernel loads the library through `@nielspeter/eess-binding`. The Markdown dialect ([plan 0058](./work/plans/completed/0058-markdown-dialect-eess-md.md)) and cross-validation between dialects ([plan 0059](./work/plans/completed/0059-cross-validation-eess-crossvalidate.md)) are sibling packages on the same kernel — new dialects land without restructuring.
 

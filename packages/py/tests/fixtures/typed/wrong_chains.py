@@ -29,7 +29,9 @@ from eess_py import (
     references,
     rules_of,
     rules_test,
+    silent,
     stdlib,
+    variables,
 )
 
 p = project(".")
@@ -65,10 +67,13 @@ modules(p).should().not_import(stdlib()).expect_missing()  # E: Too few argument
 files()  # E: Too few arguments for "files"  [call-arg]
 modules_named()  # E: Too few arguments for "modules_named"  [call-arg]
 modules(p).should().not_import(stdlib()).rule()  # E: All overload variants of "rule" of "Rule" require at least one argument  [call-overload]
+# The type asks for the reason, and a call without one runs, so that no rule of its file is lost to it (`test_exclusions.py`).
+silent("app.a")  # E: Too few arguments for "silent"  [call-arg]
 
 # One text where a list of them is meant: each of its letters would be one, and `*` leaves files out.
 project(".", ignore="*.gen.py")  # E: Argument "ignore" to "project" has incompatible type "str"; expected "list[str] | tuple[str, ...]"  [arg-type]
 project(".", script_dirs="scripts")  # E: Argument "script_dirs" to "project" has incompatible type "str"; expected "list[str] | tuple[str, ...]"  [arg-type]
+variables(p).should().have_type_hints(enumerations="app.Kind")  # E: Argument "enumerations" to "have_type_hints" of "VariablesConditions" has incompatible type "str"; expected "list[str] | tuple[str, ...]"  [arg-type]
 
 # An option that a rule file computes and gets `None` for.
 project(root=None)  # E: Argument "root" to "project" has incompatible type "None"; expected "str"  [arg-type]
@@ -85,10 +90,11 @@ rules_of([modules(p)])  # E: Value of type variable "Rule" of "rules_of" cannot 
 rules_test([modules(p)])  # E: Value of type variable "Rule" of "rules_test" cannot be "Modules"  [type-var]
 
 
-# A class's name is asked by a pattern, before `should()`; and no step of a class rule asks for a name that may be missing.
+# A class's name is asked by a pattern, and what it extends by at least one dotted name, before `should()`.
 classes(p).that().have_name_matching("Repository$")  # E: Argument 1 to "have_name_matching" of "ClassesFilters" has incompatible type "str"; expected "Pattern"  [arg-type]
 classes(p).should().have_name_matching(pattern("Repository$"))  # E: "ClassesConditions" has no attribute "have_name_matching"  [attr-defined]
-classes(p).should().not_exist().expect_missing("x")  # E: "ClassesRule" has no attribute "expect_missing"  [attr-defined]
+classes(p).that().extend()  # E: Too few arguments for "extend" of "ClassesFilters"  [call-arg]
+classes(p).should().extend("app.orm.Model")  # E: "ClassesConditions" has no attribute "extend"  [attr-defined]
 
 
 # What an author writes by hand, asked of `functions` and of `calls` (spike 0875's wrong uses).

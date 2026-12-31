@@ -35,4 +35,30 @@ describe('a correspondence over a text corpus honours a waiver (ADR-024)', () =>
     expect(r.map((v) => v.message)).toEqual([])
     expect(r.examined).toBeGreaterThan(0)
   })
+
+  // The binding is two rules of one id: each diagram parses, and each that does matches the code. A waiver that the
+  // second uses waives something, whatever the first finds under it (ADR-028 clause 7).
+  const waiver = '<!-- eess-exclude crossval/embedded-diagram: the class lands in a later step -->'
+  const unparsed = '\n```mermaid\nclassDiagram\nclass {\n```\n'
+  const both = (above: string) =>
+    embeddedDiagramsMatchCode(
+      corpusFromText({ 'docs/arch.md': diagram(above) + unparsed }),
+      proj(),
+      { report: 'return' },
+    )
+      .map((v) => /does not parse|^diagram class|^This waiver waives nothing/.exec(v.message)?.[0])
+      .sort()
+
+  it('a waiver that one of its two rules uses is not one that waives nothing', () => {
+    expect(both('Plain text.')).toEqual(['diagram class', 'does not parse'])
+    expect(both(waiver)).toEqual(['does not parse'])
+  })
+
+  it('one that neither uses is one finding, beside those it does not reach', () => {
+    expect(both(`${waiver}\n\nToo far from the diagram.`)).toEqual([
+      'This waiver waives nothing',
+      'diagram class',
+      'does not parse',
+    ])
+  })
 })

@@ -35,9 +35,9 @@ steps: .onlyBeImportedVia("src/**").andShould().onlyBeImportedVia("!src/old/**")
 ```
 
 - **It is told where another glob covers a `!`**, `'src/**', '!src/old/**'`, or `'**', '!src/old/**'`. No star matches a name with a dot before it where the path of a file is asked, so `'src/**', '!src/.gen/**'`, which finds an importer in `src/.gen`, is not told. Nor is an absolute `!` under `'**'` where the project itself is in such a folder.
-- **What to write** has a step for each `!`, for no step forbids an importer. A folder's own path is written with its `/**`: no path of a file matches it alone, and the step would let everything in ([bug 1224](../1224-only-be-imported-via-of-a-folder-with-no-stars-lets-every-importer-in.md)). Where the list has a glob besides the one that covers, the finding says how to keep an exception: `.onlyBeImportedVia("!src/old/**", "<the exception>")`.
+- **What to write** has a step for each `!`, for no step forbids an importer. A folder's own path is written with its `/**`: no path of a file matches it alone, and the step would let everything in ([bug 1224](./1224-only-be-imported-via-of-a-folder-with-no-stars-lets-every-importer-in.md)). Where the list has a glob besides the one that covers, the finding says how to keep an exception: `.onlyBeImportedVia("!src/old/**", "<the exception>")`.
 
-**Known limits** are those of [bug 1260](./1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md), as silent as before: `'!src/old/**', '!src/app/**'` lets everyone in, `'src/app/**', '!src/old/**'` finds an importer in `src/old` and none from anywhere else, `'src/**', '!**/*.test.ts'` finds a test outside `src`. Only a glob that is known is read, as there, by the same function: `'**', '!**/*.test.ts'` finds nothing, and is not told.
+**Known limits** are those of [bug 1260](./1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md), as silent as before: `'!src/old/**', '!src/app/**'` lets everyone in, `'src/app/**', '!src/old/**'` finds an importer in `src/old` and none from anywhere else, `'src/**', '!**/*.test.ts'` finds a test outside `src`. Only a glob that is known is read, as there, by the same function: `'**', '!**/*.{test,spec}.ts'` finds nothing, and is not told. `'!**/*.test.ts'` is, since [bug 1227](./1227-a-negated-glob-with-a-star-beside-letters-is-not-told-of-under-another.md).
 
 **No preset has the condition**, so there is no preset's option to speak of: `layeredArchitecture()`, `strictBoundaries()`, `dataLayerIsolation()`, `agentGuardrails()` and the recommended rules build none.
 
@@ -45,14 +45,14 @@ steps: .onlyBeImportedVia("src/**").andShould().onlyBeImportedVia("!src/old/**")
 
 **Asked of every other word of eess-ts that takes several globs**, by reading and then on 1.4.0:
 
-| the word                                                                 | a `!` beside another glob                                                                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `dependOn()`, and `.that().notImportFrom()`                              | **silent**: [bug 1223](../1223-depend-on-and-a-selection-by-not-import-from-read-a-negated-glob-beside-another-as-everything-else.md) |
-| the condition `notImportFrom()`, `onlyHaveTypeImportsFrom()`             | forbids more than is meant, so it is red                                                                                              |
-| `.that().importFrom()`                                                   | selects more than is meant, so more is judged                                                                                         |
-| the smells' `ignorePaths()`, `ruleFiles` of `agentGuardrails()`          | leaves out every file where the `!` is a part of the other glob, and the rule says that it examined none                              |
-| the smells' `inFolder()`, called twice                                   | looks in more folders than is meant                                                                                                   |
-| `resideInFile()`, `resideInFolder()`, a slice, a layer, `folders`, `src` | takes one glob                                                                                                                        |
+| the word                                                                 | a `!` beside another glob                                                                                                                                 |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dependOn()`, and `.that().notImportFrom()`                              | **silent** in 1.4.0, told since: [bug 1223](./1223-depend-on-and-a-selection-by-not-import-from-read-a-negated-glob-beside-another-as-everything-else.md) |
+| the condition `notImportFrom()`, `onlyHaveTypeImportsFrom()`             | forbids more than is meant, so it is red                                                                                                                  |
+| `.that().importFrom()`                                                   | selects more than is meant, so more is judged                                                                                                             |
+| the smells' `ignorePaths()`, `ruleFiles` of `agentGuardrails()`          | leaves out every file where the `!` is a part of the other glob, and the rule says that it examined none                                                  |
+| the smells' `inFolder()`, called twice                                   | looks in more folders than is meant                                                                                                                       |
+| `resideInFile()`, `resideInFolder()`, a slice, a layer, `folders`, `src` | takes one glob                                                                                                                                            |
 
 The code is `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 

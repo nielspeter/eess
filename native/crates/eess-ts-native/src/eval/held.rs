@@ -51,18 +51,29 @@ impl<'a> Held<'a> {
     /// [`Held::answered`], of a rule with the id `id`, and as `terminal` answers where one is named.
     pub(super) fn answered_as(
         &self,
-        (id, terminal): (&str, Option<&str>),
+        named: (&str, Option<&str>),
         head: &str,
+        steps: Vec<Value>,
+        host: impl FnMut(String) -> Result<String, String>,
+    ) -> Value {
+        self.answered_with(named, (head, None), steps, host)
+    }
+
+    /// The same, of a rule whose head takes `more` after the project.
+    pub(super) fn answered_with(
+        &self,
+        (id, terminal): (&str, Option<&str>),
+        (head, more): (&str, Option<Value>),
         steps: Vec<Value>,
         mut host: impl FnMut(String) -> Result<String, String>,
     ) -> Value {
+        let mut args = vec![json!({ "held": { "id": 1, "version": 1 } })];
+        args.extend(more);
         let files = self.files.iter();
         let files: Vec<Value> = files
             .map(|(path, text)| json!({ "path": path, "text": text }))
             .collect();
-        let mut chain = vec![
-            json!({ "name": head, "from": "@nielspeter/eess-ts", "args": [{ "held": { "id": 1, "version": 1 } }] }),
-        ];
+        let mut chain = vec![json!({ "name": head, "from": "@nielspeter/eess-ts", "args": args })];
         chain.extend(steps);
         let config = format!("{}/tsconfig.json", self.root);
         Link::new(Invocation::at("/")).answer_with(

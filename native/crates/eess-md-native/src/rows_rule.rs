@@ -287,9 +287,14 @@ pub fn violations_with(
                 .collect(),
         }
     };
+    // The head of the rule names tables by a section and a header: one that has lost its heading is out of the count, and is
+    // missed only where the whole is every row there is.
+    let tables = c.models.iter().flat_map(|model| &model.tables);
     let run = Run {
         elements,
         noun: "rows",
+        unit: None,
+        of: Some(tables.map(|table| table.rows.len()).sum()),
         locate: &locate,
         visible: None,
         own_sections: Vec::new(),

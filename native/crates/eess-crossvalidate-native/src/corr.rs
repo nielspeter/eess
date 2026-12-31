@@ -1,5 +1,6 @@
 //! The kernel's `correspondence(...).should().beComplete({ direction })`, by key.
 use eess_kernel::collect_result::{CollectResult, with_source_empty};
+use eess_kernel::notes::Looked;
 use eess_kernel::terminal::{self, TerminalRule};
 use eess_kernel::{Session, Violation};
 
@@ -128,9 +129,11 @@ pub fn collect(
     } else {
         right.items.len()
     });
+    let sides = [left, right].map(|side| (side.label.as_str(), side.items.len()));
+    let looked = Looked::at_part(("correspondence", rule_id), examined, None, "").of_sides(sides);
     with_source_empty(
         left.source_empty || right.source_empty,
-        receipt(out, examined as u64),
+        receipt(out, looked),
     )
 }
 
@@ -179,5 +182,38 @@ mod tests {
         assert!(matches!(of(Some("both")), Direction::Both));
         assert!(matches!(of(Some("Both")), Direction::Both));
         assert!(matches!(of(Some("")), Direction::Both));
+    }
+
+    /// Each side says how many it holds, the one that the direction does not ask about too: that is the one that falls unseen.
+    #[test]
+    fn a_binding_of_two_sides_says_how_many_each_holds() {
+        let side = |label: &str, keys: &[&str]| Side {
+            label: label.to_owned(),
+            items: keys
+                .iter()
+                .map(|key| Item {
+                    key: (*key).to_owned(),
+                    name: (*key).to_owned(),
+                    file: None,
+                    line: None,
+                })
+                .collect(),
+            source_empty: false,
+        };
+        let (left, right) = (side("citation", &["a"]), side("test", &["a", "b", "c"]));
+        let of = |direction| {
+            let receipt = collect(&left, &right, direction, Some("x/y"), None);
+            assert!(receipt.violations.is_empty() || direction != Direction::LeftToRight);
+            let evidence = receipt.evidence.unwrap();
+            let looked = serde_json::json!(evidence.looked);
+            assert_eq!(looked[0]["examined"], evidence.examined);
+            looked
+        };
+        let entry = |examined: u32| {
+            serde_json::json!([{ "rule": "correspondence", "ruleId": "x/y", "examined": examined, "unit": "subjects",
+                "sides": [{ "label": "citation", "count": 1 }, { "label": "test", "count": 3 }] }])
+        };
+        assert_eq!(of(Direction::LeftToRight), entry(1));
+        assert_eq!(of(Direction::Both), entry(4));
     }
 }

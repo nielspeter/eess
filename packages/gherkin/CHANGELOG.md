@@ -1,5 +1,65 @@
 # @nielspeter/eess-gherkin
 
+## 2.0.0
+
+### Major Changes
+
+- 9f47de8: **Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, between two JSX tags `{/* eess-exclude … */}`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment excuses the next violation written under it. In 1.x that was told to nobody, or by a line on stderr.
+
+  **Upgrade the eess packages together, and delete the comment, unless another run needs it.** [Migrating to 2.0](https://github.com/nielspeter/eess/blob/main/docs/migrating-to-2.0.md) says in which order to go and shows what a run says. [The guide](https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#inline-exclusion-comments) has each way it comes about with its way out, when a comment is in use and only this run does not know it, and which files are searched.
+
+  Beside it:
+  - The line `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr is gone; the error is said in its place.
+  - A waiver with no reason that waives nothing is this one error. It was said as "This exclusion states no reason … it is silently suppressing a real finding", which was not true of it. A waiver with no reason over a finding is the error it was.
+  - eess-md's `adrEnforcement` (Python: `adr_enforcement`) now tells the run what its waiver comments removed: those findings are counted in the run's "N findings suppressed" and in the JSON report's `commentSuppressed`, as every other rule's are.
+
+- f84fd3f: **Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. In 1.x that was a line on stderr, `Unused exclusion '…'`, and the run passed.
+
+  **Run 2.0 before you write a single reason.** An entry with a reason is told to nobody again, true or not, so whoever begins with the reasons keeps every dead entry. [Migrating to 2.0](https://github.com/nielspeter/eess/blob/main/docs/migrating-to-2.0.md) says in which order to go, and shows what a run says, how to see that the entry is right and the rule looks at too little, and what to do with one list for several packages. [The guide](https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#an-exclusion-that-excludes-nothing) has each way it comes about, with its way out.
+
+  **`silent(pattern, reason)`.** The reason is required. `silent('x')` no longer type-checks, in TypeScript or in Python; it still runs, declares nothing, and the entry is judged like any other.
+
+  Beside it:
+  - An entry that matches a finding another entry of the list takes first is in use. It was called unused.
+  - An exclusion of a finding that nothing may suppress is no longer called stale.
+  - eess-md reads `silent()`, which it refused. On Node, `silent` is now exported by each package whose rules take `.excluding()`; `@nielspeter/eess-md`, `@nielspeter/eess-gherkin` and the entries of `@nielspeter/eess-crossvalidate` that export `correspondence` did not.
+  - `.expectAllExcluded()` is as it was. With this, a rule that declares it and passes has an exact list: every finding is excused, and every entry excuses one.
+
+### Minor Changes
+
+- 96226fa: **The rules of eess-md, eess-gherkin, eess-mermaid and eess-crossvalidate say how much they looked at too**, in the lines that a run ends with and in `rules` of `--format json`. A rule over documents whose folder had been renamed, so that it found one document of 164, passed in the same words as before:
+
+  ```
+  ✓ eess-ts — 3 rules across 1 file · 0 failing (0.4s)
+    what each rule looked at:
+      1 of 164 documents: `plans/have-a-state`
+      3 of 214 rows: `plans/board-is-linked`
+      ADR index row (28) and ADR file (28): `spec/adr-index`
+  ```
+
+  - **A rule that compares two sides says how many each holds**, by the label that you gave it: `correspondence()`, `crossProject()`, `adrCitationsResolve()` and `diagramMatchesCode()`. Look at it where a rule asks one direction: that the other side has fallen to one is no finding, and here it shows. In the JSON the entry has `sides`, `[{ "label", "count" }, …]`, beside `examined`.
+  - **`rows()` says of how many rows there are in all tables**, for a table that has lost its heading is not in what the rule names.
+  - `adrEnforcement()` and `honestyAtClose()` have an entry for each of their rules, by the id that its findings have.
+  - **`eess-mermaid check` ends with the lines as well.** Its `--format json` writes a document for each rule that fails, and that has the rule's own entry.
+  - `(1 other rule does not say)` is now a rule of a builder class that you wrote.
+
+  No finding and no exit code changes. Update the eess packages together for it.
+
+### Patch Changes
+
+- Updated dependencies [602c9bd]
+- Updated dependencies [64d1556]
+- Updated dependencies [6598711]
+- Updated dependencies [811cb60]
+- Updated dependencies [05f114b]
+- Updated dependencies [614dd17]
+- Updated dependencies [9f47de8]
+- Updated dependencies [f84fd3f]
+- Updated dependencies [628b10b]
+- Updated dependencies [96226fa]
+- Updated dependencies [dc57d9b]
+  - @nielspeter/eess@2.0.0
+
 ## 1.1.2
 
 ### Patch Changes

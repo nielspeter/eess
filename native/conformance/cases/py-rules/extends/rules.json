@@ -1,0 +1,7752 @@
+{
+ "extended": [
+  {
+   "root": "runs",
+   "modules": [
+    "shop.models",
+    "shop.reads",
+    "shop.chosen",
+    "shop.inner"
+   ],
+   "names": [
+    "shop.models.Base",
+    "shop.models.Model",
+    "shop.models.Audited",
+    "shop.models.Again",
+    "shop.models.Repository",
+    "shop.reads.Stored",
+    "shop.reads.Model",
+    "shop.chosen.Chosen",
+    "shop.inner.Base",
+    "shop.inner.Own.Base",
+    "typing.Generic",
+    "abc.ABC"
+   ],
+   "unknown": {
+    "shop.chosen.Chosen": [
+     "shop.models.Again",
+     "shop.models.Made",
+     "shop.models.OfAgain",
+     "shop.models.makes.<locals>.Local",
+     "shop.reads.Basket",
+     "shop.reads.Whole",
+     "shop.chosen.OfChosen"
+    ],
+    "shop.models.Base": [
+     "shop.chosen.OfChosen"
+    ],
+    "shop.models.Model": [
+     "shop.chosen.OfChosen"
+    ],
+    "shop.models.Audited": [
+     "shop.chosen.OfChosen"
+    ],
+    "shop.reads.Stored": [
+     "shop.chosen.OfChosen"
+    ],
+    "shop.inner.Base": [
+     "shop.inner.Holds.Of"
+    ],
+    "typing.Generic": [
+     "shop.models.Port"
+    ],
+    "abc.ABC": [
+     "shop.models.Repository",
+     "shop.models.Orders"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.given"
+   ],
+   "names": [
+    "shop.models.Model",
+    "shop.given.Base"
+   ],
+   "unknown": {
+    "shop.models.Model": [
+     "shop.given.Mid",
+     "shop.given.Below",
+     "shop.given.Beside",
+     "shop.given.Called",
+     "shop.given.OfEither"
+    ],
+    "shop.given.Base": [
+     "shop.given.Called"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.stamped",
+    "shop.rebound"
+   ],
+   "names": [
+    "shop.stamped.Timestamped",
+    "shop.stamped.Order",
+    "shop.stamped.Base",
+    "shop.rebound.First",
+    "shop.rebound.OfMade",
+    "shop.models.Model"
+   ],
+   "unknown": {
+    "shop.stamped.Timestamped": [
+     "shop.rebound.First",
+     "shop.rebound.Under",
+     "shop.rebound.Made",
+     "shop.rebound.OfMade"
+    ],
+    "shop.stamped.Order": [
+     "shop.rebound.First",
+     "shop.rebound.Under",
+     "shop.rebound.Made",
+     "shop.rebound.OfMade"
+    ],
+    "shop.stamped.Base": [
+     "shop.rebound.First",
+     "shop.rebound.Under",
+     "shop.rebound.Made",
+     "shop.rebound.OfMade"
+    ],
+    "shop.rebound.First": [
+     "shop.rebound.Under",
+     "shop.rebound.Made",
+     "shop.rebound.OfMade",
+     "shop.stamped.Timestamped",
+     "shop.stamped.Order",
+     "shop.stamped.Invoice"
+    ],
+    "shop.rebound.OfMade": [
+     "shop.rebound.First",
+     "shop.rebound.Under",
+     "shop.stamped.Timestamped",
+     "shop.stamped.Order",
+     "shop.stamped.Invoice"
+    ],
+    "shop.models.Model": [
+     "shop.rebound.First",
+     "shop.rebound.Under",
+     "shop.rebound.Made",
+     "shop.rebound.OfMade",
+     "shop.stamped.Timestamped",
+     "shop.stamped.Order",
+     "shop.stamped.Invoice"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.starred"
+   ],
+   "names": [
+    "Exception",
+    "builtins.Exception",
+    "BaseException",
+    "KeyError"
+   ],
+   "unknown": {
+    "Exception": [
+     "shop.starred.OfStarred",
+     "shop.starred.Under"
+    ],
+    "builtins.Exception": [
+     "shop.starred.OfStarred",
+     "shop.starred.Under"
+    ],
+    "BaseException": [
+     "shop.starred.OfStarred",
+     "shop.starred.Under"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.perhaps"
+   ],
+   "names": [
+    "LookupError",
+    "OSError",
+    "Exception",
+    "KeyError",
+    "ExceptionGroup"
+   ],
+   "unknown": {
+    "LookupError": [
+     "shop.perhaps.OfOwn",
+     "shop.perhaps.OfImported",
+     "shop.perhaps.OfPythons"
+    ],
+    "OSError": [
+     "shop.perhaps.OfAlias",
+     "shop.perhaps.OfPythons"
+    ],
+    "Exception": [
+     "shop.perhaps.OfOwn",
+     "shop.perhaps.OfImported",
+     "shop.perhaps.OfAlias",
+     "shop.perhaps.OfPythons"
+    ],
+    "KeyError": [
+     "shop.perhaps.OfOwn",
+     "shop.perhaps.OfPythons"
+    ],
+    "ExceptionGroup": [
+     "shop.perhaps.OfPythons"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.raised"
+   ],
+   "names": [
+    "LookupError",
+    "shop.raised.Raised"
+   ]
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.lost"
+   ],
+   "names": [
+    "LookupError",
+    "shop.models.Order",
+    "shop.lost.Lost",
+    "shop.lost.Opened"
+   ],
+   "unknown": {
+    "shop.lost.Lost": [
+     "shop.lost.Gone"
+    ],
+    "shop.lost.Opened": [
+     "shop.lost.OfOpened"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
+    "shop.loops",
+    "shop.made"
+   ],
+   "names": [
+    "shop.models.Model",
+    "shop.loops.Tree"
+   ],
+   "unknown": {
+    "shop.models.Model": [
+     "shop.loops.OfTree",
+     "shop.loops.OfLast",
+     "shop.made.OfCall",
+     "shop.made.OfAnother"
+    ],
+    "shop.loops.Tree": [
+     "shop.loops.OfTree",
+     "shop.loops.OfLast",
+     "shop.loops.Certain",
+     "shop.made.OfCall",
+     "shop.made.OfAnother"
+    ]
+   }
+  },
+  {
+   "root": "deep",
+   "sys_path": [
+    "site",
+    "python"
+   ],
+   "worlds": [
+    "worlds/does",
+    "worlds/does_not"
+   ],
+   "modules": [
+    "app.tools",
+    "app.own",
+    "app.needs",
+    "app.lacks",
+    "app.made",
+    "app.compiled",
+    "app.handed"
+   ],
+   "names": [
+    "handing.Kind",
+    "handing.Broken",
+    "handing.Fault",
+    "handing.Closed",
+    "app.handed.Kind",
+    "vendor.models.Model",
+    "vendor.Thing",
+    "vendor.tools.Kind",
+    "enum.Enum",
+    "abc.ABC",
+    "collections.abc.Mapping",
+    "collections.abc.Sized",
+    "LookupError",
+    "app.faults.Fault",
+    "OSError",
+    "IOError",
+    "socket.timeout",
+    "struct.error",
+    "typing.Generic",
+    "tuple",
+    "dict",
+    "builtins.Exception",
+    "Warning",
+    "datetime.date"
+   ],
+   "unknown": {
+    "vendor.models.Model": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled"
+    ],
+    "vendor.Thing": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks"
+    ],
+    "vendor.tools.Kind": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks"
+    ],
+    "handing.Kind": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "handing.Broken": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "handing.Fault": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "app.handed.Kind": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "enum.Enum": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "abc.ABC": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "collections.abc.Mapping": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "collections.abc.Sized": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "LookupError": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "app.faults.Fault": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "OSError": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "IOError": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "socket.timeout": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "struct.error": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "typing.Generic": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "tuple": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "dict": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "builtins.Exception": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "Warning": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address"
+    ],
+    "datetime.date": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address",
+     "app.compiled.Day"
+    ],
+    "handing.Closed": [
+     "app.made.UnderMade",
+     "app.made.UnderCalled",
+     "app.needs.Needs",
+     "app.needs.NeedsToo",
+     "app.lacks.Lacks",
+     "app.own.Address",
+     "app.own.Closed",
+     "app.tools.OfPort"
+    ]
+   }
+  }
+ ],
+ "rules": [
+  {
+   "name": "the classes of one module of the project's, at any depth",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/{models,reads}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each class under it, by whatever way its base is written; not the class itself, nor one that only takes it as an argument",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 21,
+      "says": [
+       "`Order`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 25,
+      "says": [
+       "`Order.Line`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 29,
+      "says": [
+       "`Invoice`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 44,
+      "says": [
+       "`OfAlias`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 73,
+      "says": [
+       "`makes.<locals>.Local`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 8,
+      "says": [
+       "`Basket`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 12,
+      "says": [
+       "`Item`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 20,
+      "says": [
+       "`Model`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 24,
+      "says": [
+       "`OfModel`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that nothing extends",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Unused"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "it is itself no class under it",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "by the name that another module gives it",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.reads.Stored"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/reads.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what a module imports is one class, whichever of its names the rule writes",
+    "because": [
+     {
+      "file": "runs/shop/reads.py",
+      "line": 8,
+      "says": [
+       "`Basket`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 12,
+      "says": [
+       "`Item`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 20,
+      "says": [
+       "`Model`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 24,
+      "says": [
+       "`OfModel`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "by the name that a module gives it",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Alias"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an alias is the class",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 21,
+      "says": [
+       "`Order`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 25,
+      "says": [
+       "`Order.Line`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 29,
+      "says": [
+       "`Invoice`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 44,
+      "says": [
+       "`OfAlias`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 73,
+      "says": [
+       "`makes.<locals>.Local`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "two names, either of which will do",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Audited",
+       "shop.reads.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/{models,reads}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a class that extends either",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 29,
+      "says": [
+       "`Invoice`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 56,
+      "says": [
+       "`Made`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 60,
+      "says": [
+       "`Again`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 64,
+      "says": [
+       "`Again`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 68,
+      "says": [
+       "`OfAgain`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 16,
+      "says": [
+       "`Whole`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/reads.py",
+      "line": 24,
+      "says": [
+       "`OfModel`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of the name of the one above it",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Again"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the second extends the first, which is not the one that the module has by the name",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 68,
+      "says": [
+       "`OfAgain`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "classes under a value",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/given.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one cause for the value, at the line that binds it, with how many wait on it; one that another base settles waits on nothing",
+    "because": [
+     {
+      "file": "runs/shop/given.py",
+      "line": 31,
+      "says": [
+       "`Certain`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 37,
+      "says": [
+       "`Either`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 50,
+      "says": [
+       "`Both`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 12,
+      "says": [
+       "whether a class extends `shop.models.Model` is not known: `shop.given.Base` is a value, and which class that is, its source does not say",
+       "(3 classes wait on it"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 27,
+      "says": [
+       "its base `make()` is no name",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 46,
+      "says": [
+       "its base `Either` is defined more than once, and not each of them does",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class under a value",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.stamped.Timestamped"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/stamped.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the class does not extend itself, and what it is under does not extend it, nor does another class under that",
+    "because": [
+     {
+      "file": "runs/shop/stamped.py",
+      "line": 15,
+      "says": [
+       "`Order`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "two classes under a value",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.stamped.Timestamped",
+       "shop.stamped.Invoice"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/stamped.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the value extends neither of them",
+    "because": [
+     {
+      "file": "runs/shop/stamped.py",
+      "line": 15,
+      "says": [
+       "`Order`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class under a value, and one that is not",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.stamped.Timestamped",
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/stamped.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the value may extend the other",
+    "because": [
+     {
+      "file": "runs/shop/stamped.py",
+      "line": 15,
+      "says": [
+       "`Order`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/stamped.py",
+      "line": 8,
+      "says": [
+       "`shop.stamped.Base` is a value, and which class that is, its source does not say",
+       "(2 classes wait on it: `shop.stamped.Timestamped` and `shop.stamped.Invoice`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class under a name that two calls give",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.rebound.First"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/rebound.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(First|Under)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the second may give a class under it, and here it does; the class itself waits on nothing",
+    "because": [
+     {
+      "file": "runs/shop/rebound.py",
+      "line": 5,
+      "says": [
+       "`shop.rebound.Base` is a value, and which class that is, its source does not say",
+       "(1 class waits on it: `shop.rebound.Under`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin that a `*` import may take the name of, asked as Exception",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Exception"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it is the builtin where the module does not bind the name, and here it is",
+    "because": [
+     {
+      "file": "runs/shop/starred.py",
+      "line": 6,
+      "says": [
+       "whether a class extends `Exception` is not known: `shop.shadows` binds `Exception` only where a condition holds, and it is the builtin where it does not",
+       "(2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin that a `*` import may take the name of, asked as builtins.Exception",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "builtins.Exception"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it is the builtin where the module does not bind the name, and here it is",
+    "because": [
+     {
+      "file": "runs/shop/starred.py",
+      "line": 6,
+      "says": [
+       "whether a class extends `builtins.Exception` is not known: `shop.shadows` binds `Exception` only where a condition holds, and it is the builtin where it does not",
+       "(2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name the module may bind, asked as LookupError",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the name is the builtin where the condition does not hold, and here it does not",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 20,
+      "says": [
+       "whether a class extends `LookupError` is not known: its base `KeyError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfOwn`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 24,
+      "says": [
+       "whether a class extends `LookupError` is not known: its base `IndexError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfImported`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 32,
+      "says": [
+       "whether a class extends `LookupError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds",
+       "(1 class waits on it: `shop.perhaps.OfPythons`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name the module may bind, asked as OSError",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "OSError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an alias is as a class of its own",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 28,
+      "says": [
+       "whether a class extends `OSError` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfAlias`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 32,
+      "says": [
+       "whether a class extends `OSError` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds",
+       "(1 class waits on it: `shop.perhaps.OfPythons`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name the module may bind, asked as Exception",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Exception"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a condition is not read, of the version as little as another: on each Python the class is under the builtin, and the import may be what it is under",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 20,
+      "says": [
+       "whether a class extends `Exception` is not known: its base `KeyError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfOwn`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 24,
+      "says": [
+       "whether a class extends `Exception` is not known: its base `IndexError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfImported`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 28,
+      "says": [
+       "whether a class extends `Exception` is not known: its base `FileNotFoundError` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.perhaps.OfAlias`)"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 32,
+      "says": [
+       "whether a class extends `Exception` is not known: what `exceptiongroup.ExceptionGroup` extends is not read: `exceptiongroup`, which it comes from, is no module eess-py finds",
+       "(1 class waits on it: `shop.perhaps.OfPythons`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "above a builtin whose name a `*` import may take",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseException"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "as where the module itself may bind it",
+    "because": [
+     {
+      "file": "runs/shop/starred.py",
+      "line": 6,
+      "says": [
+       "whether a class extends `BaseException` is not known: its base `Exception` is defined more than once, and not each of them does",
+       "(2 classes wait on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a builtin's name is given, beside the builtin that it may be",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Audited"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/perhaps.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an import, or a value, is what a name is; that it may be the builtin too takes nothing from that",
+    "because": [
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 24,
+      "says": [
+       "`OfImported`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/perhaps.py",
+      "line": 28,
+      "says": [
+       "`OfAlias`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class under one whose base is no name",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.rebound.OfMade"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/rebound.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Made|OfMade)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what it extends does not extend it, whatever its base is",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "the value named beside",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model",
+       "shop.given.Base"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/given.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Mid|Below|Beside)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what the cause says to do selects each class under it",
+    "because": [
+     {
+      "file": "runs/shop/given.py",
+      "line": 15,
+      "says": [
+       "`Mid`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 19,
+      "says": [
+       "`Below`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 23,
+      "says": [
+       "`Beside`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the count is of what the other filters leave",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/given.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Below$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the value stands where it is bound, for a class two under it",
+    "because": [
+     {
+      "file": "runs/shop/given.py",
+      "line": 12,
+      "says": [
+       "`shop.given.Base` is a value",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is one of two classes",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.chosen.Chosen"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/{models,reads,chosen}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a class under one of the two is not known, for the name may be the other; one under both is under it, whichever it is",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 29,
+      "says": [
+       "`Invoice`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 56,
+      "says": [
+       "whether a class extends `shop.chosen.Chosen` is not known: the rule asks for `shop.chosen.Chosen`, and `shop.chosen` takes `Chosen` from `shop.models.Audited` and `shop.models.Order`",
+       "(7 classes wait on it"
+      ]
+     },
+     {
+      "file": "runs/shop/chosen.py",
+      "line": 11,
+      "says": [
+       "`shop.chosen.Chosen` is not known",
+       "`Chosen` is imported as `shop.models.Audited` and `shop.models.Order`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a base that a loop takes apart",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/loops.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a loop may take of a name without end, so one cause says that the base may be many things, and none of them is told",
+    "because": [
+     {
+      "file": "runs/shop/loops.py",
+      "line": 27,
+      "says": [
+       "`Certain`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/loops.py",
+      "line": 19,
+      "says": [
+       "whether a class extends `shop.models.Model` is not known: its base `at` may be one of more than 16 things",
+       "(1 class waits on it: `shop.loops.OfTree`); leave the classes that wait on it out"
+      ]
+     },
+     {
+      "file": "runs/shop/loops.py",
+      "line": 23,
+      "says": [
+       "its base `last` may be one of more than 16 things",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that may be one of Python's classes",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.lost.Lost"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/lost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`KeyError` extends `LookupError`, and whether that is what the rule names is not known",
+    "because": [
+     {
+      "file": "runs/shop/lost.py",
+      "line": 19,
+      "says": [
+       "`OfLost`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/lost.py",
+      "line": 23,
+      "says": [
+       "`shop.lost.Lost`, which the rule names, may be `LookupError`, which its base `KeyError` extends, and may be another",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a base that may be a function of Python's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Order"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/lost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "no class has a function as its base, so where there is one, it is the class",
+    "because": [
+     {
+      "file": "runs/shop/lost.py",
+      "line": 27,
+      "says": [
+       "`OfOpened`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that may be a function of Python's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.lost.Opened"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/lost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the name is no class's in one of its two ways alone, so it is not refused",
+    "because": [
+     {
+      "file": "runs/shop/lost.py",
+      "line": 27,
+      "says": [
+       "the rule asks for `shop.lost.Opened`, and `shop.lost` takes `Opened` from `open` and `shop.models.Order`",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a base that is a class of Python's or a function of its",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/raised.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "no class has a function as its base, whosever the class that the rule names is",
+    "because": [
+     {
+      "file": "runs/shop/raised.py",
+      "line": 11,
+      "says": [
+       "`OfRaised`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is a class of Python's or a function of its",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.raised.Raised"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/raised.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one of the two is a class, and a class can have no other of them as its base",
+    "because": [
+     {
+      "file": "runs/shop/raised.py",
+      "line": 11,
+      "says": [
+       "`OfRaised`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "two bases that are no name",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/made.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one is as good a reason as the other, and each stands at its own class",
+    "because": [
+     {
+      "file": "runs/shop/made.py",
+      "line": 10,
+      "says": [
+       "its base `made()` is no name",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "runs/shop/made.py",
+      "line": 14,
+      "says": [
+       "its base `made()` is no name",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class's own name beside the module's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.inner.Base"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/inner.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the one in the class's body may be either; one that has its own is none of the module's",
+    "because": [
+     {
+      "file": "runs/shop/inner.py",
+      "line": 16,
+      "says": [
+       "whether a class extends `shop.inner.Base` is not known: `Base` is the class's own where a condition holds, and the module's where it does not",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of a package that is not installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "absent.orm.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "absent.orm.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one whose base is written as that very name does, and one of another package that is not installed is not known",
+    "because": [
+     {
+      "file": "open/app/gone.py",
+      "line": 9,
+      "says": [
+       "`Written`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 13,
+      "says": [
+       "`Under`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 21,
+      "says": [
+       "`OfBoth`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 17,
+      "says": [
+       "whether a class extends `absent.orm.Model` is not known: what `elsewhere.Base` extends is not read: `elsewhere`, which it comes from, is no module eess-py finds",
+       "(2 classes wait on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is one of two packages' classes",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.either.Root"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{gone,either}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "either import may be the one that ran, so neither package's class is the one asked for, or not",
+    "because": [
+     {
+      "file": "open/app/either.py",
+      "line": 9,
+      "says": [
+       "whether a class extends `app.either.Root` is not known: what `absent.orm.Model` extends is not read",
+       "(4 classes wait on it"
+      ]
+     },
+     {
+      "file": "open/app/either.py",
+      "line": 9,
+      "says": [
+       "whether a class extends `app.either.Root` is not known: what `elsewhere.Model` extends is not read",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 17,
+      "says": [
+       "whether a class extends `app.either.Root` is not known: what `elsewhere.Base` extends is not read",
+       "(3 classes wait on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of a package that is not installed, and undeclared",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "absent.orm.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Written$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the name is asked for its module first",
+    "because": [
+     {
+      "file": "open/app/gone.py",
+      "line": 9,
+      "says": [
+       "`Written`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "extend('absent.orm.Model') names nothing",
+       "`absent` is neither a module of the project nor installed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of the project's, and bases of others'",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{gone,installed,python}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "no package and no part of Python extends a class of the project's, installed or not, nor does one that extends its own path",
+    "because": [
+     {
+      "file": "open/app/gone.py",
+      "line": 25,
+      "says": [
+       "`OfOwn`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of an installed package",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "vendor.Thing"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{installed,python}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "another of an installed package's is not under it, as its source says; nor is what Python has",
+    "because": [
+     {
+      "file": "open/app/installed.py",
+      "line": 8,
+      "says": [
+       "`OfVendor`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of the standard library's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "abc.ABC"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/python.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one that writes it does; another of the standard library's may, and no builtin does",
+    "because": [
+     {
+      "file": "open/app/python.py",
+      "line": 12,
+      "says": [
+       "`Closed`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/python.py",
+      "line": 16,
+      "says": [
+       "whether a class extends `abc.ABC` is not known",
+       "what `enum.Enum` extends is not read"
+      ]
+     },
+     {
+      "file": "open/app/python.py",
+      "line": 8,
+      "says": [
+       "whether a class extends `abc.ABC` is not known",
+       "what `typing.NamedTuple` extends is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the named tuples",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "typing.NamedTuple"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/python.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Row|Text)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`typing.NamedTuple` is no class in Python, and a class statement takes it for a base",
+    "because": [
+     {
+      "file": "open/app/python.py",
+      "line": 8,
+      "says": [
+       "`Row`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "bases of the project's that are not found or not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/lost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "each module once, at the first class that needs it",
+    "because": [
+     {
+      "file": "open/app/lost.py",
+      "line": 10,
+      "says": [
+       "whether a class extends `app.core.Model` is not known: what `app.missing.Lost` extends is not read: ",
+       "(2 classes wait on it"
+      ]
+     },
+     {
+      "file": "open/app/lost.py",
+      "line": 18,
+      "says": [
+       "a base is not read: `app.half`, which it comes from, is a module of the project that is not read",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "open/app/lost.py",
+      "line": 22,
+      "says": [
+       "whether a class extends `app.core.Model` is not known",
+       "no statement that is read says what `app.lost.Nowhere` is"
+      ]
+     },
+     {
+      "file": "open/app/lost.py",
+      "line": 26,
+      "says": [
+       "whether a class extends `app.core.Model` is not known",
+       "no statement that is read says what `app.core.Command.make` is"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "bases that a `*` import gives",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/stars/{outside,handed,both}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what a package that is not installed gives extends none of the project's; what two modules may each give does where both do",
+    "because": [
+     {
+      "file": "open/app/stars/both.py",
+      "line": 7,
+      "says": [
+       "`OfBoth`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "bases that a `*` import may give",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{tool.py,app/stars/{missing,either,sets,served}.py}"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module that is not there once; what else may give the name, or what one of two that may give it does not extend, is not known",
+    "because": [
+     {
+      "file": "open/app/stars/missing.py",
+      "line": 6,
+      "says": [
+       "what `app.missing.Base` extends is not read: it may come from `app.missing`",
+       "(2 classes wait on it"
+      ]
+     },
+     {
+      "file": "open/app/stars/either.py",
+      "line": 7,
+      "says": [
+       "whether a class extends `app.core.Model` is not known",
+       "`Other`"
+      ]
+     },
+     {
+      "file": "open/app/stars/served.py",
+      "line": 7,
+      "says": [
+       "whether a class extends `app.core.Model` is not known",
+       "`app.stars.serves.Served`"
+      ]
+     },
+     {
+      "file": "open/app/stars/served.py",
+      "line": 11,
+      "says": [
+       "whether a class extends `app.core.Model` is not known",
+       "`app.stars.sets.Session`",
+       "(2 classes wait on it"
+      ]
+     },
+     {
+      "file": "open/tool.py",
+      "line": 6,
+      "says": [
+       "what `tool.Agent` extends is not read",
+       "`Agent` is imported past the top-level package"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file that is not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{half,core}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may hold a class under the name, whatever the rule selects by",
+    "because": [
+     {
+      "file": "open/app/core.py",
+      "line": 12,
+      "says": [
+       "`Command`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/half.py",
+      "line": 1,
+      "says": [
+       "`open/app/half.py`",
+       "cannot be parsed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that an editable install may serve",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "meta_path_finders": [
+     "_EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a finder of its own may give the project's class by any name that no file has",
+    "because": [
+     {
+      "file": "open/app/gone.py",
+      "line": 25,
+      "says": [
+       "`OfOwn`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 9,
+      "says": [
+       "`absent.orm`, which it comes from, is no module eess-py finds",
+       "(3 classes wait on it"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 17,
+      "says": [
+       "`elsewhere`, which it comes from, is no module eess-py finds",
+       "(2 classes wait on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that an object has",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/tables.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which class it is no source says: one cause where the object is bound, whoever takes it of that",
+    "because": [
+     {
+      "file": "open/app/ext.py",
+      "line": 5,
+      "says": [
+       "whether a class extends `app.core.Model` is not known: `app.ext.db` is a value, and which class `app.ext.db.Model` is, its source does not say",
+       "(3 classes wait on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class under what an object has",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.tables.User"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/tables.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what the class extends cannot extend it, so no other class under that is in doubt",
+    "because": [
+     {
+      "file": "open/app/tables.py",
+      "line": 10,
+      "says": [
+       "`Admin`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that an object has, by its name",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.ext.db.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/tables.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what the cause says to do",
+    "because": [
+     {
+      "file": "open/app/tables.py",
+      "line": 6,
+      "says": [
+       "`User`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/tables.py",
+      "line": 10,
+      "says": [
+       "`Admin`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/tables.py",
+      "line": 17,
+      "says": [
+       "`make.<locals>.Row`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module for a class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no base",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target extend('app.core') names nothing",
+       "`app.core` is a module, which no class extends"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function for a class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.build"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a function is no base",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target extend('app.core.build') names nothing",
+       "`app.core.build` is a function, which no class extends"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that nothing binds",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Modle"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a name that is not there would pass over every class",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target extend('app.core.Modle') names nothing",
+       "`app.core` binds no `Modle`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that holds a value",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Session"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a value may hold a class, so the name is accepted, and no class is under it",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a builtin",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "Python itself says what each builtin extends, whoever names it; one of its own modules may take what a compiled one has not",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 16,
+      "says": [
+       "`Missing`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 20,
+      "says": [
+       "`Handed`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 36,
+      "says": [
+       "`Cut`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin that a module of the project hands on",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.faults.Fault"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what the module hands on is the builtin",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 16,
+      "says": [
+       "`Missing`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 20,
+      "says": [
+       "`Handed`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 36,
+      "says": [
+       "`Cut`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin beside a class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.compiled.Options",
+       "builtins.LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a class under either",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 16,
+      "says": [
+       "`Missing`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 20,
+      "says": [
+       "`Handed`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 36,
+      "says": [
+       "`Cut`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 60,
+      "says": [
+       "`Below`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin by another name of it",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "EnvironmentError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one class is one, whatever it is called: `IOError` is `OSError`, and `socket.timeout` is `TimeoutError`, which extends it",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 24,
+      "says": [
+       "`Failed`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 28,
+      "says": [
+       "`Slow`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "compiled classes, by the names that Python's modules give them",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "socket.timeout",
+       "struct.error",
+       "typing.Generic"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each is defined in a module that has no source, and what is under it is no other's",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 28,
+      "says": [
+       "`Slow`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 32,
+      "says": [
+       "`Broken`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 40,
+      "says": [
+       "`Frail`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 44,
+      "says": [
+       "`Port`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a `*` import of a compiled module, and a builtin that it has not",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Cut|Frail)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`from _struct import *` gives no `LookupError`, as Python says, so the base of that name is the builtin",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 36,
+      "says": [
+       "`Cut`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of a builtin's name that a compiled module has",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Warning"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`_sqlite3` has a `Warning` of its own, which extends `Exception` alone, so what `sqlite3` calls so is no builtin",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 72,
+      "says": [
+       "`Old`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a `*` import of a compiled module, and a class that it has",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "struct.error"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Cut|Frail)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "nothing but the `*` binds `error` there, and it is that module's class for certain",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 40,
+      "says": [
+       "`Frail`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a named tuple and a typed dictionary extend",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "tuple",
+       "dict"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{compiled,own}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`NamedTuple` and `TypedDict` are functions, which a class statement takes for `tuple` and `dict`; each `OrderedDict` that Python has is a `dict`",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 48,
+      "says": [
+       "`Point`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 52,
+      "says": [
+       "`Options`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 56,
+      "says": [
+       "`Choices`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 60,
+      "says": [
+       "`Below`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 35,
+      "says": [
+       "`Plain`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 39,
+      "says": [
+       "`Ordered`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 43,
+      "says": [
+       "`urllib.parse._SplitResultBase` is a value, and which class that is, its source does not say",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that Python has twice, compiled and not",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "datetime.date"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Day|Slow)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two the module took is not read, so whether one's `datetime` is under the other's `date` is not known",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 64,
+      "says": [
+       "whether a class extends `datetime.date` is not known: ",
+       "`datetime.date`, which the rule names, may be ",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin, and bases of others'",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "ValueError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{gone,python}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a package's class may extend a builtin, and one of Python's own whose source is not there",
+    "because": [
+     {
+      "file": "open/app/gone.py",
+      "line": 29,
+      "says": [
+       "`OfPython`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 9,
+      "says": [
+       "what `absent.orm.Model` extends is not read",
+       "(3 classes wait on it"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 17,
+      "says": [
+       "what `elsewhere.Base` extends is not read",
+       "(3 classes wait on it"
+      ]
+     },
+     {
+      "file": "open/app/python.py",
+      "line": 8,
+      "says": [
+       "what `typing.NamedTuple` extends is not read: `typing` is Python's own, and no folder of its path has the source",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "open/app/python.py",
+      "line": 12,
+      "says": [
+       "what `abc.ABC` extends is not read",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "open/app/python.py",
+      "line": 16,
+      "says": [
+       "what `enum.Enum` extends is not read",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a compiled module that this Python cannot import",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Missing|Broken|Point)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ],
+    "compiled_classes": {
+     "builtins": {
+      "LookupError": [
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "KeyError": [
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "tuple": [
+       "tuple",
+       "object"
+      ],
+      "object": [
+       "object"
+      ]
+     },
+     "_struct": "ImportError: libstruct.so.8: cannot open shared object file"
+    }
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what its classes extend is not known, and it is said why; never that they extend nothing",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 16,
+      "says": [
+       "`Missing`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 32,
+      "says": [
+       "what `_struct.error` extends is not read: this Python cannot import `_struct` (ImportError: libstruct.so.8: cannot open shared object file)",
+       "name `_struct.error` too",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a compiled module that this Python does not tell of",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "LookupError"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Missing|Broken|Point)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ],
+    "compiled_classes": {
+     "builtins": {
+      "LookupError": [
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "KeyError": [
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "tuple": [
+       "tuple",
+       "object"
+      ],
+      "object": [
+       "object"
+      ]
+     },
+     "_socket": {}
+    }
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nor where nothing is said of the module",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 16,
+      "says": [
+       "`Missing`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 32,
+      "says": [
+       "what `_struct.error` extends is not read: `_struct` is compiled into Python, and has no source",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what every class extends",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "object"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   }
+  },
+  {
+   "name": "what every class extends, by a name of the project's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.faults.Fault",
+       "app.faults.Anything"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   }
+  },
+  {
+   "name": "a builtin that is no class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "len"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a function of Python's own is no base",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target extend('len') names nothing",
+       "`len` is no class, so none extends it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a compiled module has that is no class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "struct.calcsize"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "nor is one that another of its modules hands on",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target extend('struct.calcsize') names nothing",
+       "`struct.calcsize` is no class, so none extends it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function of Python's own for a class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "enum.unique"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "nor one that a source defines",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target extend('enum.unique') names nothing",
+       "`enum.unique` is a function, which no class extends"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "no name",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what is no dotted name",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "as a condition",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration that has expired",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app.core.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the class is there",
+    "because": [
+     {
+      "file": "open/app/core.py",
+      "line": 12,
+      "says": [
+       "`Command`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('app.core.Model') has expired",
+       "`app.core.Model` is `app.core`'s `Model`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declaration of a package in the middle of a chain",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "elsewhere"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a declaration is of a name that the rule writes",
+    "because": [
+     {
+      "file": "open/app/gone.py",
+      "line": 25,
+      "says": [
+       "`OfOwn`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('elsewhere') is stale",
+       "no step of it asks for it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of a package's, through its own modules",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "vendor.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{tools,own}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each class of the package's that is under it leads there, by whatever name one of its modules hands it on; nothing of Python's own does, and none of it is read",
+    "because": [
+     {
+      "file": "deep/app/tools.py",
+      "line": 8,
+      "says": [
+       "`OfThing`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/tools.py",
+      "line": 12,
+      "says": [
+       "`OfDeep`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/tools.py",
+      "line": 16,
+      "says": [
+       "`Below`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/tools.py",
+      "line": 20,
+      "says": [
+       "`OfShaped`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of Python's, through a package's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "enum.Enum"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{tools,own}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python's own classes lead there too, and of one that is compiled Python itself says that it does not",
+    "because": [
+     {
+      "file": "deep/app/tools.py",
+      "line": 24,
+      "says": [
+       "`OfKind`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 11,
+      "says": [
+       "`Number`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 15,
+      "says": [
+       "`Word`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 43,
+      "says": [
+       "`urllib.parse._SplitResultBase` is a value, and which class that is, its source does not say",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that Python holds frozen",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "collections.abc.Mapping"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{tools,own}.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(?!Ordered|Address)",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the modules that Python has compiled into itself have a source all the same; a `dict` is a builtin, and extends none",
+    "because": [
+     {
+      "file": "deep/app/own.py",
+      "line": 23,
+      "says": [
+       "`Table`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 31,
+      "says": [
+       "`User`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of Python's, by the name that a package gives it",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "handing.Kind"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{own,handed}.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Number|Word|OfHanded|Table)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "whose class it is, is decided where the name ends: each class under Python's own is under it",
+    "because": [
+     {
+      "file": "deep/app/handed.py",
+      "line": 6,
+      "says": [
+       "`OfHanded`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 11,
+      "says": [
+       "`Number`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 15,
+      "says": [
+       "`Word`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of Python's, by the name that the project has from a package",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.handed.Kind"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{own,handed}.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Number|Word|OfHanded|Table)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the same, two modules on",
+    "because": [
+     {
+      "file": "deep/app/handed.py",
+      "line": 6,
+      "says": [
+       "`OfHanded`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 11,
+      "says": [
+       "`Number`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/own.py",
+      "line": 15,
+      "says": [
+       "`Word`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "classes that Python has compiled, by the names that a package gives them",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "handing.Fault",
+       "handing.Broken"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Missing|Broken|Old)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a builtin, and a class of a compiled module",
+    "because": [
+     {
+      "file": "deep/app/compiled.py",
+      "line": 16,
+      "says": [
+       "`Missing`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "deep/app/compiled.py",
+      "line": 32,
+      "says": [
+       "`Broken`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class that a package has, or hands on from Python",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "handing.Closed"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/own.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Closed|Table)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the package's name may be Python's class, and may be another",
+    "because": [
+     {
+      "file": "deep/app/own.py",
+      "line": 19,
+      "says": [
+       "whether a class extends `handing.Closed` is not known: `handing.Closed`, which the rule names, may be its base `ABC`, and may be another",
+       "(1 class waits on it: `app.own.Closed`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a chain that breaks in a package",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "vendor.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{needs,lacks,made}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "said once, at the first class of the project's that needs it: nothing of the package's can be mended here",
+    "because": [
+     {
+      "file": "deep/app/lacks.py",
+      "line": 6,
+      "says": [
+       "what `lacking.orm.Outer` extends is not read: `lacking.orm`, which it comes from, is no module eess-py finds",
+       "(3 classes wait on it, among them `app.lacks.Lacks` and `app.needs.Needs`); install the package that holds it in this environment"
+      ]
+     },
+     {
+      "file": "deep/app/made.py",
+      "line": 6,
+      "says": [
+       "`vendor.made.Made` is a value, and which class that is, its source does not say",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "deep/app/made.py",
+      "line": 10,
+      "says": [
+       "the base `make()` of `vendor.made.Called` is no name",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a value of a package's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "vendor.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/made.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^UnderMade$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no line of the project's binds it, so the class that needs it has the cause; it can be named all the same",
+    "because": [
+     {
+      "file": "deep/app/made.py",
+      "line": 6,
+      "says": [
+       "`vendor.made.Made` is a value, and which class that is, its source does not say",
+       "name `vendor.made.Made` too, and each class under it is selected"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "bases without a source",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "abc.ABC"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/unread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "each says why there is none, for a class of a package's or of Python's own may extend one of the standard library's",
+    "because": [
+     {
+      "file": "deep/app/unread.py",
+      "line": 9,
+      "says": [
+       "what `vendor.spoilt.Spoilt` extends is not read: `vendor.spoilt` is a source that is not read",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "deep/app/unread.py",
+      "line": 13,
+      "says": [
+       "what `vendor.quick.Quick` extends is not read: `vendor.quick` is compiled, and has no source",
+       "(1 class waits on it"
+      ]
+     },
+     {
+      "file": "deep/app/unread.py",
+      "line": 17,
+      "says": [
+       "what `decimal.Decimal` extends is not read: `decimal` is Python's own, and no folder of its path has the source",
+       "(1 class waits on it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "bases without a source, and a class of a package's",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "vendor.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/unread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python's own extend no package's class, whether their source is there or not",
+    "because": [
+     {
+      "file": "deep/app/unread.py",
+      "line": 9,
+      "says": [
+       "whether a class extends `vendor.models.Model` is not known",
+       "`vendor.spoilt` is a source that is not read"
+      ]
+     },
+     {
+      "file": "deep/app/unread.py",
+      "line": 13,
+      "says": [
+       "whether a class extends `vendor.models.Model` is not known",
+       "`vendor.quick` is compiled, and has no source"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of the project's, and a chain that breaks in a package",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.tools.OfThing"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{needs,lacks,made}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "no package extends a class of the project's: nothing of one is read",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "the classes selected",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "select": true
+  },
+  {
+   "name": "the classes selected, where one is not known",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/given.py"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "select": true
+  },
+  {
+   "name": "the classes under two names in two steps",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Audited"
+      ]
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/{models,given}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a class that extends both; the filter that says no leaves nothing to know of the other",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 29,
+      "says": [
+       "`Invoice`",
+       "should not exist"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 12,
+      "says": [
+       "whether a class extends `shop.models.Audited` is not known",
+       "`shop.given.Base` is a value"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 27,
+      "says": [
+       "whether a class extends `shop.models.Audited` is not known",
+       "its base `make()` is no name"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 46,
+      "says": [
+       "whether a class extends `shop.models.Audited` is not known",
+       "its base `Either` is defined more than once"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 12,
+      "says": [
+       "whether a class extends `shop.models.Model` is not known",
+       "`shop.given.Base` is a value"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 27,
+      "says": [
+       "whether a class extends `shop.models.Model` is not known",
+       "its base `make()` is no name"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 46,
+      "says": [
+       "whether a class extends `shop.models.Model` is not known",
+       "its base `Either` is defined more than once"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "remedies": [
+  {
+   "rule": "a class that an object has",
+   "file": "open/app/ext.py",
+   "line": 5,
+   "try": "name it beside, and each class under it is selected",
+   "says": "Name `app.ext.db.Model` too, and each class under it is selected",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "extend",
+     "args": [
+      "app.core.Model",
+      "app.ext.db.Model"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a class that a package has, or hands on from Python",
+   "file": "deep/app/own.py",
+   "line": 19,
+   "try": "name what the class extends beside",
+   "says": "name `abc.ABC` too, and each class under it is selected",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "extend",
+     "args": [
+      "handing.Closed",
+      "abc.ABC"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a class that Python has twice, compiled and not",
+   "file": "deep/app/compiled.py",
+   "line": 64,
+   "try": "name what the class extends beside",
+   "says": "name `datetime.datetime` too, and each class under it is selected",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "extend",
+     "args": [
+      "datetime.date",
+      "datetime.datetime"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a class that an object has",
+   "file": "open/app/ext.py",
+   "line": 5,
+   "try": "leave the classes that wait out",
+   "says": "leave the classes that wait on it out with `doNotResideIn(…)`",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "doNotResideIn",
+     "args": [
+      "app/tables.py"
+     ]
+    },
+    {
+     "name": "resideIn",
+     "args": [
+      "app/{tables,core}.py"
+     ]
+    },
+    {
+     "name": "extend",
+     "args": [
+      "app.core.Model"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a module for a class",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, and the rule finds what it forbids",
+   "says": "Name what the module defines, such as `app.core.Model`.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "extend",
+     "args": [
+      "app.core.Model"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a function for a class",
+   "file": "",
+   "line": 0,
+   "try": "name a class, and the rule finds what it forbids",
+   "says": "Name a class, or what a module binds to one.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "extend",
+     "args": [
+      "app.core.Model"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a name that nothing binds",
+   "file": "",
+   "line": 0,
+   "try": "correct the name, and the rule finds what it forbids",
+   "says": "Correct the name: `app.core` has `Model`",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "extend",
+     "args": [
+      "app.core.Model"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a class of a package that is not installed, and undeclared",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('absent.orm.Model')",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "expectMissing",
+     "args": [
+      "absent.orm.Model"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a declaration that has expired",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 1,
+   "without": "expectMissing",
+   "runs": false
+  },
+  {
+   "rule": "bases of the project's that are not found or not read",
+   "file": "open/app/lost.py",
+   "line": 10,
+   "try": "write the module",
+   "says": "Generate or install the module",
+   "edits": [],
+   "clears": 1,
+   "write": {
+    "open/app/missing.py": "class Lost: ...\n"
+   }
+  },
+  {
+   "rule": "a chain that breaks in a package",
+   "file": "deep/app/lacks.py",
+   "line": 6,
+   "try": "install the package",
+   "says": "install the package that holds it in this environment",
+   "edits": [],
+   "clears": 1,
+   "write": {
+    "site/lacking/__init__.py": "",
+    "site/lacking/orm.py": "class Outer: ...\n"
+   }
+  },
+  {
+   "rule": "a value of a package's",
+   "file": "deep/app/made.py",
+   "line": 6,
+   "try": "name it beside, and each class under it is selected",
+   "says": "name `vendor.made.Made` too, and each class under it is selected",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "extend",
+     "args": [
+      "vendor.models.Model",
+      "vendor.made.Made"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "bases of the project's that are not found or not read",
+   "file": "open/app/lost.py",
+   "line": 18,
+   "try": "correct the file",
+   "says": "Correct the file",
+   "edits": [],
+   "clears": 1,
+   "write": {
+    "open/app/half.py": "class Half: ...\n"
+   }
+  }
+ ]
+}

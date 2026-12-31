@@ -1547,7 +1547,9 @@ pub(crate) fn terminal_answer_with(
     };
     let recorded: Vec<Value> = session.comment_suppressions()[before..]
         .iter()
-        .map(|s| serde_json::json!({ "ruleId": s.rule_id, "file": s.file }))
+        .map(eess_kernel::session::Suppression::relayed_as_stock)
+        // And the entries of `.excluding()` it used, for the run to fold another rule of its id by (ADR-028 clause 7).
+        .chain(session.used_exclusions_relayed())
         .collect();
     let mut answer = serde_json::json!({
         "writes": session.writes_in_order(),
@@ -3058,6 +3060,160 @@ export function f() {}
         ];
         chain.extend_from_slice(more);
         serde_json::json!({ "chain": chain })
+    }
+
+    /// ADR-028 clauses 6 and 7: an entry of `.excluding()` that matches no finding is a finding of the rule, but in `silent()`
+    /// with a reason; and the entries that matched one go to the host's run, beside what comments waived.
+    #[test]
+    fn a_waiver_that_waives_nothing_is_found_in_a_rules_own_list() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-list-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("src/a.ts"), "export const a = 1\n").unwrap();
+        std::fs::write(dir.join("tsconfig.json"), r#"{ "include": ["src"] }"#).unwrap();
+        let real = std::fs::canonicalize(&dir).unwrap();
+        let mut link = Link::new(Invocation::at(real.to_string_lossy()));
+        let silent =
+            |args: Value| serde_json::json!({ "chain": [{ "name": "silent", "args": args }] });
+        let list = serde_json::json!([
+            { "regex": "a\\.ts$", "flags": "" },
+            { "regex": "Old", "flags": "i" },
+            silent(serde_json::json!(["b.ts", "only the api has one"])),
+            silent(serde_json::json!(["c.ts"])),
+        ]);
+        let plan = modules_should_not_exist(&[
+            serde_json::json!({ "name": "excluding", "args": list }),
+            serde_json::json!({ "name": "expectAllExcluded", "args": [] }),
+            serde_json::json!({ "name": "rule", "args": [{ "id": "t/none" }] }),
+        ]);
+        let request = serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": "violations" });
+        let said = link.answer(&request);
+        let found = said["terminal"]["result"]["violations"].as_array();
+        let found = found.unwrap_or_else(|| panic!("{said}")).iter();
+        let found: Vec<(&str, bool)> = found
+            .map(|v| {
+                let message = v["message"].as_str().unwrap_or_default();
+                assert!(
+                    message.starts_with("This exclusion excludes nothing: "),
+                    "{v}"
+                );
+                (
+                    v["element"].as_str().unwrap_or_default(),
+                    message.contains("states no reason"),
+                )
+            })
+            .collect();
+        assert_eq!(found, [("/Old/i", false), ("'c.ts'", true)]);
+        assert_eq!(
+            said["terminal"]["run"]["suppressions"],
+            serde_json::json!([{ "ruleId": "t/none", "excluded": "/a\\.ts$/" }]),
+            "{said}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// ADR-028 clause 2: a rule reads its waivers in every file its tsconfig takes in, wherever that lies and whether or
+    /// not the rule selects it, in no dependency's, and in none that an import alone brought in; each that waives nothing
+    /// is a finding of it, and no suppression. `check`, which ends the rule alone, says those in the files it examined
+    /// (clause 7).
+    #[test]
+    fn a_waiver_that_waives_nothing_is_found_in_every_file_the_tsconfig_takes_in_but_a_dependencys()
+    {
+        let dir =
+            std::env::temp_dir().join(format!("eess-ts-waives-nothing-{}", std::process::id()));
+        // A repository, so that a glob names its files from its root: a file outside every root is known by its absolute path
+        // alone, and `**` crosses no folder with a dot in that, as the temporary folder's may have.
+        for folder in [
+            ".git",
+            "arch",
+            "app/src",
+            "app/node_modules/dep",
+            "tools",
+            "beside",
+        ] {
+            std::fs::create_dir_all(dir.join(folder)).unwrap();
+        }
+        // A package of rules, with a manifest of its own, takes in the files of others. The dependency's folder is named:
+        // TypeScript's `**` goes into no `node_modules`.
+        let config = r#"{ "include": ["../app/src", "../tools", "../app/node_modules/dep/**/*.ts"], "exclude": [] }"#;
+        let package = r#"{ "type": "module" }"#;
+        let left_over = "// eess-exclude t/none: it was here once\n\nexport const a = 1\n";
+        let importing = format!("{left_over}export {{ a as b }} from '../../beside/index'\n");
+        let real = std::fs::canonicalize(&dir).unwrap();
+        for (file, text) in [
+            ("arch/tsconfig.json", config),
+            ("arch/package.json", package),
+            ("app/package.json", package),
+            ("app/src/a.ts", importing.as_str()),
+            ("app/src/b.ts", left_over),
+            ("tools/c.ts", left_over),
+            ("app/node_modules/dep/index.ts", left_over),
+            ("beside/index.ts", left_over),
+        ] {
+            std::fs::write(real.join(file), text).unwrap();
+        }
+        let mut link = Link::new(Invocation::at(real.to_string_lossy()));
+        let mut ended = |glob: &str, condition: Value, terminal: &str| {
+            let plan = serde_json::json!({ "chain": [
+                { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["arch/tsconfig.json"] },
+                ] }] },
+                { "name": "that", "args": [] },
+                { "name": "resideInFile", "args": [glob] },
+                { "name": "should", "args": [] },
+                condition,
+                { "name": "rule", "args": [{ "id": "t/none" }] },
+            ] });
+            link.answer(&serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": terminal }))
+        };
+        let mut found = |glob: &str| {
+            let not_exist = serde_json::json!({ "name": "notExist", "args": [] });
+            let said = ended(glob, not_exist, "violations");
+            let list = said["terminal"]["result"]["violations"].as_array();
+            let stale = list.unwrap_or_else(|| panic!("{said}")).iter().filter(|v| {
+                v["message"]
+                    .as_str()
+                    .is_some_and(|m| m.starts_with("This waiver waives nothing"))
+            });
+            let place = |v: &Value| {
+                let file = std::path::PathBuf::from(v["file"].as_str().unwrap());
+                file.strip_prefix(&real).unwrap().display().to_string()
+            };
+            let places: Vec<String> = stale.map(place).collect();
+            (places, said["terminal"]["run"]["suppressions"].clone())
+        };
+        // First the file the rule has a finding in, then the others in the project's own order, the shallower folder first.
+        let (places, waived) = found("**/src/b.ts");
+        let own = ["app/src/b.ts", "tools/c.ts", "app/src/a.ts"];
+        assert_eq!(places, own, "{waived}");
+        assert_eq!(waived, serde_json::json!([]));
+        let (places, waived) = found("**/src/a.ts");
+        let own = ["app/src/a.ts", "tools/c.ts", "app/src/b.ts"];
+        assert_eq!(places, own, "{waived}");
+        // The dependency's file and the imported one are the project's all the same, or the list above would show nothing of
+        // them.
+        let chain = serde_json::json!([{ "name": "project", "args": ["arch/tsconfig.json"] }]);
+        let run = Invocation::at(real.to_string_lossy());
+        let project = crate::presets::load_project(&serde_json::json!({ "chain": chain }), &run);
+        let files = project.unwrap().files;
+        for other in ["dep/index.ts", "beside/index.ts"] {
+            assert!(files.iter().any(|f| f.path.ends_with(other)), "{other}");
+        }
+        assert_eq!(waived, serde_json::json!([]));
+        // Ended alone, the rule speaks of the one file that holds a module it examined.
+        for (terminal, elsewhere) in [("check", false), ("warn", false), ("violations", true)] {
+            let imports = serde_json::json!({ "name": "notImportFrom", "args": ["**/nowhere/**"] });
+            let said = ended("**/src/b.ts", imports, terminal)["terminal"].to_string();
+            for (file, there) in [
+                ("src/b.ts:1", true),
+                ("src/a.ts:1", elsewhere),
+                ("tools/c.ts:1", elsewhere),
+            ] {
+                let named =
+                    said.contains(file) || said.contains(&file.replace(":1", "\",\"line\":1"));
+                assert_eq!(named, there, "{terminal} {file}: {said}");
+            }
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// `"terminal"` answers the rule's terminal whole (finding 4285): `check` filters, writes the

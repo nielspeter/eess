@@ -26,9 +26,24 @@ pub(crate) fn or_else(said: &str, other: &str) -> String {
 }
 
 /// `said` of a name the rule asks for that may be nobody's: beside what it says to do, that `declared` may declare it so.
-pub(crate) fn or_declared(said: &str, declared: &str) -> String {
-    let correct = parted(said).1.map_or("correct the name, or ", |_| "");
-    or_else(said, &format!("{correct}declare it with .{declared}"))
+pub(crate) fn or_declared(said: &str, declared: Option<&str>) -> String {
+    let is_said = parted(said).1.is_some();
+    match declared {
+        Some(declared) => {
+            let correct = if is_said { "" } else { "correct the name, or " };
+            or_else(said, &format!("{correct}declare it with .{declared}"))
+        }
+        None if is_said => said.to_owned(),
+        None => or_else(said, "correct the name"),
+    }
+}
+
+/// `fix`, and to write `declared` where `that` is so; `None` for a name that no rule can declare missing.
+pub(crate) fn declared_where(fix: String, that: &str, declared: Option<&str>) -> String {
+    match declared {
+        Some(declared) => format!("{fix} Where {that}, declare it with .{declared}."),
+        None => fix,
+    }
 }
 
 /// The option that makes `folder` one that modules are imported from: the one that adds a folder to those the project's own
@@ -121,11 +136,11 @@ mod tests {
         assert_eq!(or_else("why; do", "do that"), "why; do, or do that");
         assert_eq!(or_else("why", "do that"), "why; do that");
         assert_eq!(
-            or_declared("why; do", "x()"),
+            or_declared("why; do", Some("x()")),
             "why; do, or declare it with .x()"
         );
         assert_eq!(
-            or_declared("why", "x()"),
+            or_declared("why", Some("x()")),
             "why; correct the name, or declare it with .x()"
         );
         // A folder of the project's that would hold what is missing is one more thing to do, by the option that gives it.
