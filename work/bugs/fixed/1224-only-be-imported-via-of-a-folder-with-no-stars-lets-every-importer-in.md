@@ -45,7 +45,7 @@ The code is `importers()` in `native/crates/eess-ts-native/src/eval/bare_folder.
 
 - [x] Red first: the answers of eess-ts 1.4.0 above, through its public door.
 - [x] Each finding is taken at its word, and finds the importer that had passed: `packages/ts/tests/a-folder-of-who-may-import-is-told.test.ts`, and `native/crates/eess-ts-native/src/eval/bare_folder/tests.rs`.
-- [x] **Random lists, judged by eess-ts 1.4.0's own answer**, both over the same files: 2,000 lists of 77 forms, 674 told, and **0 of them finds an importer**. With the glob or the step that it gives, 548 find one. In 12 each file of the folder has a name with a dot before it above it, which no star matches. 114 are given no glob: nearly all begin with `*/` or `./` and name more folders than one.
+- [x] **Random lists, judged by eess-ts 1.4.0's own answer**, both over the same files: 2,000 lists of 77 forms, 674 told, and **0 of them finds an importer**. With the glob or the step that it gives, 548 find one. In 12 it finds none: in 10 each file lies under a name that begins with a dot, which no star matches; in one the folder is named `{1..3}`, letter for letter, and 1.4.0 has a finding of its own for that; in one a `?` within braces is asked of a name that begins with a dot, which eess refuses on purpose and picomatch does not. 114 are given no glob: nearly all begin with `*/` or `./` and name more folders than one.
 - [x] Each branch that decides, broken by itself: 17 of 17 red.
 - [x] No recorded answer changed: none of the recorded rules has the form.
 
