@@ -103,6 +103,23 @@ def test_a_call_that_is_not_settled_is_among_the_findings_a_duty_would_count(
     assert [(each.line, "is not known" in each.message) for each in found] == [(5, True)]
 
 
+def test_what_a_module_loads_is_found_over_all_the_modules_and_by_the_pages_own_test(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = files_of(PAGE.split("\n## What a module loads\n")[1].split("\n## ")[0])
+    write(tmp_path, here)
+    monkeypatch.chdir(tmp_path)
+    held: dict[str, typing.Any] = {}
+    exec(here["load_rules.py"], held)
+    found = {rule.id: [(pathlib.Path(each.file).name, each.line) for each in rule.violations()] for rule in rules_of(held["RULES"])}
+    assert found == {"cli/no-database": [], "app/no-database": [("totals.py", 2)]}
+    # The page's own test, run as a reader runs it: red over the module that loads the database, green over the one that does not.
+    run = [sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", "test_loads.py"]
+    said = subprocess.run(run, capture_output=True, text=True, check=False).stdout
+    assert dict(re.findall(r"^\S+\[(\S+)\] (PASSED|FAILED)", said, re.M)) == {"app.cli": "FAILED", "app.usage": "PASSED"}, said
+    assert "AssertionError: assert 'sqlite3' not in" in said, said
+
+
 def test_a_function_that_passes_an_option_on_leaves_it_out_as_the_readme_does() -> None:
     written, = re.findall(r"^```python\n(def typed\(.*?)^```", README.read_text(encoding="utf-8"), re.M | re.S)
     held: dict[str, typing.Any] = {"functions": functions}
