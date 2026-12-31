@@ -369,7 +369,7 @@ cheapest route to green on a red primitive would be to make its run unparseable.
 Prints its denominator on success: how many primitives were in scope, each
 covering-set size, and every primitive skipped by the cap. "0 in scope" must be
 distinguishable from "0 because the walk broke" — and per
-[bug 0174](../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) no
+[bug 0174](../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) no
 existing gate does this, so a new one has no excuse.
 
 **Three break classes**, all needing fixtures:

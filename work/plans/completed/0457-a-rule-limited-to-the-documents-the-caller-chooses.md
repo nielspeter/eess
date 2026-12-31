@@ -252,7 +252,7 @@ export function scopeDiagnosis<T extends HasDoc>(
 
 - **The counts on the zero path** are documents matched, the corpus total, and the elements the
   rest of the rule selected before the scopes. No path computes a count of frozen documents a
-  selection excluded; that count is owed by [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) (below).
+  selection excluded; that count is owed by [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) (below).
 - **`.expectEmpty()` is offered only where it can lapse.** On a positive rule the kernel expires the
   declaration the first time the rule examines an element (`packages/core/src/terminal-builder.ts:294-296`),
   so the remedy is real. On a cardinality rule `examined > 0` is already a violation, so a
@@ -287,10 +287,10 @@ correspondence's own empty-side finding speaks. Documented beside the combinator
 
 **What a green run reports.** Decision 4 says the predicate "reports both counts", and decision 3
 says a rule's summary counts the frozen documents its selection excluded. No CLI prints a rule's
-`examined` on a green run today; that is the open half of [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md). This plan reports documents
+`examined` on a green run today; that is the open half of [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md). This plan reports documents
 matched and elements on the zero path of a positive rule only, and pins that a green run's receipt
 carries `examined` as the elements count. It computes no frozen-excluded count on any path. The
-green-path printing and the frozen-excluded count are deferred to [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) and recorded on that bug
+green-path printing and the frozen-excluded count are deferred to [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) and recorded on that bug
 in this PR. That is a narrowing of the proposal's wording.
 
 **Dogfooded in `check:corpus`.** This plan first said nothing here could use it, which was wrong
@@ -491,7 +491,7 @@ hand-built element, in `packages/md/tests/in-documents.test.ts`:
   reds with the generic zero-examined finding, and `inDocuments(or(dead1, dead2))` reds naming the
   scope.
 - **Green-run receipt:** a green scoped rule's `.violations()` receipt carries `examined` equal to
-  the element count (not the document count), the number [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) will print.
+  the element count (not the document count), the number [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) will print.
 - **Type:** `docs(c).that().satisfy(inDocuments(p))` fails to compile (a `// @ts-expect-error` line).
   Enforced by `npm run typecheck`, which includes `packages/md/tests`, not by vitest.
 
@@ -536,7 +536,7 @@ peer, not a dependency, so it does not move. The four names land in the surface 
   before either name shipped: a twin takes a prefix, so the section predicate is `predicateHaveSection`
   and the root `haveField` predicate is `predicateHaveField`. The names elsewhere in this record are
   the ones it was built with.
-- Green-path counts, the frozen-documents-excluded count included: [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md).
+- Green-path counts, the frozen-documents-excluded count included: [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md).
 - Changing `corpus()`'s frozen default: [proposal 017](../../proposals/017-md-blocks-to-check-a-documents-shape.md), second Review decision 2.
 - `haveField` (block 2), the predicate the proposal's headline example uses: built since by
   [plan 0469](./0469-havefield-a-document-has-a-value.md) and [plan 0486](./0486-a-predicate-that-cannot-judge-says-so.md); this plan's lift carries it.
@@ -588,7 +588,7 @@ PR #235's reviews, each Critical and Important finding on this plan, and what ch
 - **Testing I2 (memo row):** same `relPath`, opposite verdicts.
 - **Method X1/X2, product cross-plan, enforcement cross-plan (order):** "Builds after" names the
   maintainer's order and what each earlier plan supplies.
-- **Open question 2 (all lenses):** accepted as a narrowing; recorded on [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) in this PR.
+- **Open question 2 (all lenses):** accepted as a narrowing; recorded on [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) in this PR.
 - **Minors:** the surface census named correctly (`examples/public-surface.test.ts`,
   `scripts/check-surface.mjs`); the positive-rule hook is md's only override of it and the cardinality hook composes
   with 0456's;
@@ -626,7 +626,7 @@ The round-two reviews (architect, product, enforcement, method, testing), each f
 - **Enforcement m5 / testing M3 (the `test → false` sabotage names the wrong row):** it now names
   "scoped green where unscoped red" and the example's violating test.
 - **Architect m11 / enforcement m6 / method I6 (the frozen-excluded count):** the plan states that
-  no path computes it; it is wholly [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s, whose note agrees.
+  no path computes it; it is wholly [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s, whose note agrees.
 - **Architect m2 (use `matchingElements`):** `scopeDiagnosis` filters through the kernel's
   `matchingElements` (`packages/core/src/internal.ts:122`).
 - **Architect M4, partly resolved in round one (the hook's docstring):** rewritten here, comment
@@ -673,7 +673,7 @@ No Critical; each finding on this plan:
   exists" condition is recorded under Out of scope.
 - **Architect m4-4 (prettier damaged a code span):** reworded so the line carries no `**` inside a
   bold label, which is what prettier escaped.
-- **Decision 8 (stale disagreement lines):** removed or rewritten to the fixed state ([bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s
+- **Decision 8 (stale disagreement lines):** removed or rewritten to the fixed state ([bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s
   note, 017's block-11 row, the boards).
 
 ### Round five — 2026-10-18
@@ -809,14 +809,14 @@ The coordinator's decisions on the five reviews, each built here:
       `codeBlocks()`, see Build notes)
 - [x] Phase 3: example under [plan 0458](./0458-the-examples-gate-a-document-shape-from-public-blocks-only.md)'s gate, docs
 - [x] Sabotage rows run, each red then green (22 rows below)
-- [x] deferred→[bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) green-path counts (documents matched, elements examined) and the
+- [x] deferred→[bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) green-path counts (documents matched, elements examined) and the
       frozen-documents-excluded count on every path, recorded on that bug in PR #235
 - [x] `npm run validate` green, done otherwise: exit 0 in 897 s at 4625486, the branch head before
       the rebase onto main, whose tree is the same as 15a5d21's. PR #245's fixes after it are gated
       by CI on the PR.
 - [x] Close: this plan → `completed/`; ROADMAP row
 
-Deferred: [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)
+Deferred: [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)
 
 **Sabotage matrix.** First run 2026-10-18 at 5b1e2f2, a commit from before the branch was rebased
 onto main; its `packages/`, `examples/` and `scripts/` tree is identical to b1a193c's (`git diff`

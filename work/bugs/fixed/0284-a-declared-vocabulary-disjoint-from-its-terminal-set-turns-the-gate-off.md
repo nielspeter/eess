@@ -283,6 +283,6 @@ Deferred: [0283](../0283-ledger-findings-name-no-remedy-and-one-names-a-false-ca
 - [0151](../0151-honesty-at-close-options-undiscoverable-past-source.md) — none of
   these options is documented where an adopter reads, which is why only one of the
   pair gets passed.
-- [0174](../0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the open
+- [0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the open
   half about a green gate proving declaration rather than examination. Here the
   denominator is printed and still says nothing about the check that went dark.

@@ -186,7 +186,7 @@ green on its first run; Phase 3 measures that. A `check:nonvacuity` row changes 
 live bold `Severity` lines:
 
 - after `cleanValue` and `untilDelimiter(['—'])`, 7 still match no level, because they write prose
-  instead ([bugs 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md), 0175, 0177, 0178, 0180, 0181, 0182);
+  instead ([bugs 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md), 0175, 0177, 0178, 0180, 0181, 0182);
 - 22 live bugs have no `Severity` line at all.
 
 Giving each of those a level is a judgement per bug, and not part of this build.
