@@ -283,6 +283,22 @@
      "examined": 3343,
      "findings": 5
     },
+    "no class of a name in Error": {
+     "examined": 9,
+     "findings": 9
+    },
+    "no class under a builtin": {
+     "examined": 9,
+     "findings": 9
+    },
+    "no class under one of Python's": {
+     "examined": 3,
+     "findings": 3
+    },
+    "no class under one of the project's": {
+     "examined": 2,
+     "findings": 2
+    },
     "no environment read": {
      "examined": 3343,
      "findings": 0
@@ -350,6 +366,25 @@
      "causes": 8,
      "examined": 115507,
      "findings": 80
+    },
+    "no class of a name in Error": {
+     "examined": 46,
+     "findings": 46
+    },
+    "no class under a builtin": {
+     "causes": 13,
+     "examined": 141,
+     "findings": 141
+    },
+    "no class under one of Python's": {
+     "causes": 13,
+     "examined": 24,
+     "findings": 24
+    },
+    "no class under one of the project's": {
+     "causes": 11,
+     "examined": 70,
+     "findings": 70
     },
     "no environment read": {
      "causes": 8,
@@ -457,6 +492,22 @@
      "examined": 15382,
      "findings": 589
     },
+    "no class of a name in Error": {
+     "examined": 6,
+     "findings": 6
+    },
+    "no class under a builtin": {
+     "examined": 10,
+     "findings": 10
+    },
+    "no class under one of Python's": {
+     "examined": 6,
+     "findings": 6
+    },
+    "no class under one of the project's": {
+     "examined": 4,
+     "findings": 4
+    },
     "no environment read": {
      "examined": 15382,
      "findings": 1
@@ -535,6 +586,22 @@
      "causes": 1,
      "examined": 47246,
      "findings": 2166
+    },
+    "no class of a name in Error": {
+     "examined": 17,
+     "findings": 17
+    },
+    "no class under a builtin": {
+     "examined": 27,
+     "findings": 27
+    },
+    "no class under one of Python's": {
+     "examined": 173,
+     "findings": 173
+    },
+    "no class under one of the project's": {
+     "examined": 72,
+     "findings": 72
     },
     "no environment read": {
      "causes": 1,
@@ -636,6 +703,25 @@
      "examined": 38821,
      "findings": 1809
     },
+    "no class of a name in Error": {
+     "examined": 99,
+     "findings": 99
+    },
+    "no class under a builtin": {
+     "causes": 4,
+     "examined": 124,
+     "findings": 124
+    },
+    "no class under one of Python's": {
+     "causes": 4,
+     "examined": 8,
+     "findings": 8
+    },
+    "no class under one of the project's": {
+     "causes": 4,
+     "examined": 2,
+     "findings": 2
+    },
     "no environment read": {
      "examined": 38821,
      "findings": 6
@@ -717,6 +803,22 @@
      "examined": 3343,
      "findings": 5
     },
+    "no class of a name in Error": {
+     "examined": 9,
+     "findings": 9
+    },
+    "no class under a builtin": {
+     "examined": 9,
+     "findings": 9
+    },
+    "no class under one of Python's": {
+     "examined": 3,
+     "findings": 3
+    },
+    "no class under one of the project's": {
+     "examined": 2,
+     "findings": 2
+    },
     "no environment read": {
      "examined": 3343,
      "findings": 0
@@ -783,6 +885,25 @@
      "causes": 8,
      "examined": 115507,
      "findings": 80
+    },
+    "no class of a name in Error": {
+     "examined": 46,
+     "findings": 46
+    },
+    "no class under a builtin": {
+     "causes": 13,
+     "examined": 141,
+     "findings": 141
+    },
+    "no class under one of Python's": {
+     "causes": 13,
+     "examined": 24,
+     "findings": 24
+    },
+    "no class under one of the project's": {
+     "causes": 11,
+     "examined": 70,
+     "findings": 70
     },
     "no environment read": {
      "causes": 8,
@@ -891,6 +1012,25 @@
      "examined": 15382,
      "findings": 589
     },
+    "no class of a name in Error": {
+     "examined": 6,
+     "findings": 6
+    },
+    "no class under a builtin": {
+     "causes": 17,
+     "examined": 8,
+     "findings": 8
+    },
+    "no class under one of Python's": {
+     "causes": 17,
+     "examined": 5,
+     "findings": 5
+    },
+    "no class under one of the project's": {
+     "causes": 1,
+     "examined": 4,
+     "findings": 4
+    },
     "no environment read": {
      "causes": 34,
      "examined": 15382,
@@ -970,6 +1110,25 @@
      "causes": 472,
      "examined": 47246,
      "findings": 2166
+    },
+    "no class of a name in Error": {
+     "examined": 17,
+     "findings": 17
+    },
+    "no class under a builtin": {
+     "causes": 5,
+     "examined": 27,
+     "findings": 27
+    },
+    "no class under one of Python's": {
+     "causes": 5,
+     "examined": 173,
+     "findings": 173
+    },
+    "no class under one of the project's": {
+     "causes": 2,
+     "examined": 72,
+     "findings": 72
     },
     "no environment read": {
      "causes": 472,
@@ -1058,6 +1217,25 @@
     "no Any, argv or warning": {
      "examined": 38821,
      "findings": 1809
+    },
+    "no class of a name in Error": {
+     "examined": 99,
+     "findings": 99
+    },
+    "no class under a builtin": {
+     "causes": 4,
+     "examined": 124,
+     "findings": 124
+    },
+    "no class under one of Python's": {
+     "causes": 4,
+     "examined": 8,
+     "findings": 8
+    },
+    "no class under one of the project's": {
+     "causes": 4,
+     "examined": 2,
+     "findings": 2
     },
     "no environment read": {
      "examined": 38821,
