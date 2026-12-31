@@ -111,7 +111,7 @@ def test_a_rule_that_looks_at_none_says_of_how_many_in_the_report_a_program_read
     code, out, err = eess("check", "--format", "json", "rules.py")
     assert code == 0, out + err
     (rule,) = json.loads(out)["rules"]
-    assert rule == {"rule": "classes that have name matching /Repository$/ should not exist", "ruleId": "app/no-repository", "examined": 0, "of": 4}
+    assert rule == {"rule": "classes that have name matching /Repository$/ should not exist", "ruleId": "app/no-repository", "examined": 0, "of": 4, "unit": "classes"}
 
 
 def test_a_text_where_a_pattern_goes_is_refused_with_the_pattern_to_write() -> None:
