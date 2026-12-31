@@ -255,7 +255,9 @@ modules(p)
   .check()
 ```
 
-`dependOn()` completes the import-condition family: `onlyImportFrom` (all imports must match), `notImportFrom` (no imports may match), `dependOn` (at least one import must match). Like the others, it supports `{ ignoreTypeImports: true }` to exclude type-only imports. All three check static `import` declarations only — for import-graph analysis that includes dynamic `import()`, use `beImported()` or `noDeadModules()`.
+`dependOn()` completes the import-condition family: `onlyImportFrom` (all imports must match), `notImportFrom` (no imports may match), `dependOn` (at least one import must match). Like the others, it supports `{ ignoreTypeImports: true }` to exclude type-only imports. All three read `import`, `export … from`, `await import('…')` and a type written as `import('…').Y`; none of them reads `require()`.
+
+What brings in a type alone counts for `onlyImportFrom` and `notImportFrom`, whichever of these it is written as. For `dependOn` it counts as `import type` only: `export type … from` and `import('…').Y` load nothing, so they do not meet it. With `{ ignoreTypeImports: true }` it counts for none of the three.
 
 ### Type-Only Imports from Domain
 
