@@ -34,6 +34,7 @@ code: you delete a line that was already dead.
    for. A type checker now reports each `silent('x')`. That stops no rule: an entry without a reason is judged as any other.
 3. **Delete what is red in every run,** the comments and the entries. Look at each rule first: if it examined fewer
    subjects than you expect, [the entry is right and the rule is not](#the-entry-is-right-and-the-rule-looks-at-too-little).
+   Where packages share a list and each is checked apart, count: an entry told for every one of them is dead, and one told for some is not.
 4. **Take `silent()` off the entries that are never red.** They are in use in every run, and a plain entry says so.
 5. **Give a reason to what is left:** the entries that are red in some runs and in use in others.
    [Several packages with one list](#one-list-for-several-packages) says when you need not.
@@ -185,6 +186,13 @@ Either the rule does not look at what it was written for any more: it examined 2
 
 **Keep the entry, and mend the selection:** `'src/web/**'`, `"shop/web/**"`. Then the rule looks at three, the entry is in
 use, and the run is green. Without the entry the run would be green too, over a rule that looks past what it was written for.
+
+Two more errors can follow, and both are right:
+
+- **The entry is still told.** What it names may have a new name too: a method is `Client.getAll` in a finding, and the entry says
+  `getAll`. Write the entry as the finding names it now.
+- **"… suppressed every one of them".** The rule finds only what is accepted. If that is what you mean, end it in `.expectAllExcluded()`,
+  in Python `.expect_all_excluded()`.
 
 ## One list for several packages
 
