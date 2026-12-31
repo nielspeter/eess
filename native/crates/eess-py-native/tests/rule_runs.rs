@@ -342,7 +342,7 @@ fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
 
 /// What leaves classes of several runs not known is one finding, which counts the classes of each run that has some, and stands
 /// where the statement that it is does; else at the first of those classes in the project, whichever run has it: the project's own
-/// folder is the first run here, and holds the last file.
+/// folder is the first run here, and holds the last file. What to do is what that class would do, whose base has a name of its own.
 #[test]
 fn one_cause_is_said_once_for_the_classes_of_every_run_that_wait_on_it() {
     let doc = json_file(&RULES.set("imports").join("cases.json"));
@@ -360,15 +360,34 @@ fn one_cause_is_said_once_for_the_classes_of_every_run_that_wait_on_it() {
     ]);
     let plan = json!({ "chain": steps });
     let dir = std::env::temp_dir().join(format!("eess-py-one-cause-{}", std::process::id()));
-    for (module, file, line) in [("shop.db", "shop/db.py", 2), ("shop.gone", "a/one.py", 2)] {
+    let first = "a/one.py";
+    for (module, file, line, mend) in [
+        ("shop.db", "shop/db.py", 4, "Name `shop.db.Base` too"),
+        ("shop.gone", first, 2, "Generate or install the module"),
+        ("shop.either", first, 2, "Name `shop.either.Base` too"),
+    ] {
         let _ = std::fs::remove_dir_all(&dir);
-        let class = |name| format!("from {module} import Base\nclass {name}(Base): ...\n");
+        let import = format!("from {module} import Base\n");
+        let class = |name| format!("{import}class {name}(Base): ...\n");
         for (path, text) in [
             ("shop/__init__.py", String::new()),
-            ("shop/db.py", "class Model: ...\nBase = made()\n".to_owned()),
+            (
+                "shop/db.py",
+                "class Model: ...\nclass Under(Model): ...\nclass Beside: ...\nBase = made()\n"
+                    .to_owned(),
+            ),
+            (
+                "shop/either.py",
+                "try:\n    from shop.db import Under as Base\nexcept ImportError:\n    from shop.db import Beside as Base\n"
+                    .to_owned(),
+            ),
             ("a/one.py", class("One")),
             ("b/two.py", class("Two") + &class("Three")),
-            ("z.py", class("Last")),
+            ("shop/again.py", import.clone()),
+            (
+                "z.py",
+                "from shop.again import Base\nclass Last(Base): ...\n".to_owned(),
+            ),
         ] {
             std::fs::create_dir_all(dir.join(path).parent().unwrap()).unwrap();
             std::fs::write(dir.join(path), text).unwrap();
@@ -395,6 +414,8 @@ fn one_cause_is_said_once_for_the_classes_of_every_run_that_wait_on_it() {
         assert!(message.ends_with(waits), "{message}");
         let at = cause["file"].as_str().unwrap();
         assert!(at.ends_with(file) && cause["line"] == line, "{cause:#}");
+        let said = cause["suggestion"].as_str().unwrap();
+        assert!(said.starts_with(mend), "{said}");
     }
 }
 
