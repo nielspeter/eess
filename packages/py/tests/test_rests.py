@@ -5,9 +5,7 @@ the summary of `eess check`, after the report of a rule that fails, and handed b
 from __future__ import annotations
 
 import json
-import os
 import pathlib
-import site
 import subprocess
 import sys
 import textwrap
@@ -84,13 +82,17 @@ def test_a_missing_package_is_said_with_what_to_do_beside_a_start_up_line(app: p
     knows (ADR-026 clause 3): the file is named, and what helps is said all the same."""
     (app / "arch_rules.py").write_text(
         "from eess_py import modules, project\nRULES = [modules(project(\"app\")).should().be_free_of_cycles()]\n", encoding="utf-8")
-    pth = pathlib.Path(site.getsitepackages()[0]) / f"eessprobe{os.getpid()}.pth"
+    # An environment of its own, with what this one holds: each rule that is judged in this one, by a test that runs beside this one
+    # too, would name the file.
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(app / ".own")], check=True)
+    python = app / ".own/bin/python"
+    asked = "import site; print(site.getsitepackages()[0])"
+    installed = pathlib.Path(subprocess.run([python, "-c", asked], capture_output=True, text=True, check=True).stdout.strip())
+    held = [folder for folder in sys.path if folder and not pathlib.Path(folder).is_relative_to(sys.base_prefix)]
+    (installed / "held.pth").write_text("".join(f"{folder}\n" for folder in held), encoding="utf-8")
+    pth = installed / "eessprobe.pth"
     pth.write_text("import sys; sys.dont_write_bytecode\nimport sys\n", encoding="utf-8")
-    try:
-        ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "arch_rules.py"], cwd=app,
-                             capture_output=True, text=True)
-    finally:
-        pth.unlink()
+    ran = subprocess.run([python, "-m", "eess", "check", "--format", "terminal", "arch_rules.py"], cwd=app, capture_output=True, text=True)
     assert "no folder holds 1 of the 2 modules the files import (`nobodys_package`), and whether " in ran.stderr, ran.stderr
     assert ran.stderr.count(f"`{pth.name}`") == 1, ran.stderr
     assert " serves it is not known: run the rules where their packages are installed" in ran.stderr
