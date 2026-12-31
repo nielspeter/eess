@@ -72,3 +72,8 @@ A glob led by a star never counts, also where it has letters (`*:events`), so th
 ## Verification
 
 - [x] Red test first, through `rule.violations()`: `packages/ts/tests/a-folder-named-as-a-module-of-node.test.ts`. 45 of its first 90 were red, and the other 45 say what [bug 1240](./1240-a-ban-on-fs-passes-node-fs-and-the-other-way.md) is to keep.
+- [x] Against the published 1.4.0, over 4,500 random globs with Node's names in them (4,257 different ones) and two projects: 6,248 answers for globs led by a star or a dot, each that of 1.4.0. The tag differed in 492 of them.
+- [x] The table above: 13 rules by 17 globs over two projects, asked of 1.4.0, of the tag and of the fix.
+- [x] 21 guards broken in turn, each in a build of its own: 19 red, with the tests named and none timed out. Of the other two, one is a check for a leading `.` that no glob needs, for no module's name begins with one. The other is of braces within braces, and a test holds it now.
+
+Deferred: none
