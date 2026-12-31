@@ -350,6 +350,40 @@ fn what_is_taken_of_a_value_is_told_from_the_value() {
     );
 }
 
+/// What is not known of a file's `*` imports is asked once, however many names the file does not bind; and each name is told it of
+/// itself.
+#[test]
+fn the_star_imports_of_a_file_are_asked_once_for_all_its_names() {
+    let files = [
+        (
+            "m.py",
+            "from n import *\nfrom gone import *\none\ntwo\nthree\n",
+        ),
+        ("n.py", "from lost import *\n"),
+    ];
+    let (files_asked, said) = over("stars", &files, |facts, file, modules| {
+        let every = Vec::from_iter(0..facts.references.len());
+        let said = answers(facts, file, modules, &["gone.two"], &every);
+        (modules.names.stars.borrow().len(), said)
+    });
+    assert_eq!(files_asked, 2, "{said:?}");
+    let is_open = said.iter().map(|(_, said)| matches!(said, Names::Open(_)));
+    assert_eq!(Vec::from_iter(is_open), [false, true, false], "{said:?}");
+}
+
+/// A missing package may give by a `*` import what a module of its own holds, by that name and no other.
+#[test]
+fn a_star_import_of_a_missing_package_may_give_what_a_module_of_it_holds() {
+    let files = [("m.py", "from gone import *\none\ntwo\n")];
+    let said = over("star-of-a-package", &files, |facts, file, modules| {
+        answers(facts, file, modules, &["gone.sub.two"], &[0, 1])
+    });
+    assert!(
+        matches!(&said[..], [(_, Names::No), (_, Names::Open(_))]),
+        "{said:?}"
+    );
+}
+
 /// A read that the scopes say nothing of what binds it is not known: a cause, never a pass.
 #[test]
 fn a_binding_in_a_word_not_read_is_a_cause() {

@@ -646,7 +646,7 @@ double = lambda n: n * 2  # not seen
 
 ### `typed-fields`
 
-The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked. Whether a class of another package's is one (Django's `TextChoices`) is read of that package, so the rules have to run where it is installed: see below.
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked. Whether a class of another package's is one (Django's `TextChoices`) is read of that package where it is installed; where it is not, the rule names the class: see below.
 
 ```python
 # app/models.py
@@ -665,7 +665,21 @@ class Order:
 LIMIT = 10
 ```
 
-Without the package, each member of such an enumeration is found. Do not write the hint, which a type checker refuses there: install the package where the rules run. Where that cannot be, name the classes in the rule, `.excluding(pattern(r"^(Status|Kind)\."))`, and add each new one; or say it in the file:
+Where the rules run without the package, each member of such an enumeration is found. Do not write the hint, which a type checker refuses there: install the package, or name its enumerations in the rule:
+
+```python
+.should().have_type_hints(enumerations=["django.db.models.TextChoices", "django.db.models.IntegerChoices"])
+```
+
+The members of each class under one of them are then not asked, in the files that are there and in each new one. `StrEnum` of `strenum` and of `backports.strenum`, which stands for `enum.StrEnum` on an older Python, is known without being named.
+
+Nothing says what a package that is not installed holds, so the rule is taken at its word, and the run says so beside the verdict, with a count: `django.db.models.TextChoices` (12). A misspelt name has a count of 0.
+
+- **A name that a call gives is still found** in such a class (`LENT = models.lent()`), for a call may give anything. Only `enum.auto()` and `enum.member()` are known to give a member.
+- **The name itself is checked.** Where the package is installed, a class that does not extend `enum.Enum` fails the rule. So does a class of the project's own, since eess-py reads what that extends: name the package's class. A name of a package that no file imports, or one that an installed package does not have, fails the rule too.
+- **A wrong name hides something only where its package is not installed.** Nothing there says that `django.views.generic.View` is no enumeration. A rule that names it passes over each name in a view that is bound to a plain value (`template_name = "order.html"`), and only the count shows it. Run the rule once where the package is installed when you change the list: a wrong name fails there.
+
+One class alone is waived in its file:
 
 ```python
 # app/choices.py
@@ -683,7 +697,7 @@ class Kind(models.TextChoices):
 # eess-exclude-end
 ```
 
-A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member.
+A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member. Where the rules run with the package too, such a comment waives nothing there, which fails the rule: name the class in the rule instead.
 
 pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
 

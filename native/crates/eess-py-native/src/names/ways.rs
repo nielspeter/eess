@@ -5,7 +5,8 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
-use super::{OfItsOwn, listed};
+use super::nodes::FileId;
+use super::{OfItsOwn, listed, walk};
 use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
 use crate::compiled::a_star_gives;
 use crate::facts::{Binder, Facts, Import, ImportKind, Resolution};
@@ -282,6 +283,7 @@ impl Binding {
 #[derive(Clone, Copy)]
 pub(super) struct Reading<'f, 'm, 'p> {
     pub facts: &'f Facts,
+    pub at: FileId,
     pub file: &'f Path,
     pub modules: &'m Modules<'p>,
     pub order: Order,
@@ -719,7 +721,8 @@ impl Reading<'_, '_, '_> {
         let resolver = &self.modules.resolver;
         let is_a_builtin = resolver.environment().builtin_names.contains(first);
         let (mut starred, mut always) = (Starred::default(), !is_a_builtin);
-        for star in stars_of(self.facts) {
+        let not_known = self.gaps_of_stars();
+        for (star, gaps) in stars_of(self.facts).zip(&*not_known) {
             let star = self.modules.located(self.file, star);
             let resolution = self.modules.resolve(self.file, &star, self.order);
             let Some(module) = resolution.module else {
@@ -737,7 +740,7 @@ impl Reading<'_, '_, '_> {
             if of_python && OF_BUILTINS_ALONE.contains(&first) {
                 continue;
             }
-            starred.gaps.extend(self.gaps_of(&star, Some(first)));
+            starred.gaps.extend(taken_of(gaps, first));
             let binds = match &resolution.found {
                 Found::File { path, .. } => {
                     let written = Written {
@@ -878,11 +881,9 @@ impl Reading<'_, '_, '_> {
         } else if ways.ways.is_empty() {
             ways.rest = true;
             ways.gaps.extend(self.not_said(module.0, first));
-            for star in stars_of(self.facts) {
-                let located = self.modules.located(self.file, star);
-                let gaps = self.gaps_of(&located, Some(first)).into_iter();
-                ways.gaps.extend(gaps.filter(|gap| gap.lacked.is_some()));
-            }
+            let gaps = self.gaps_of_stars();
+            let gaps = gaps.iter().flat_map(|gaps| taken_of(gaps, first));
+            ways.gaps.extend(gaps.filter(|gap| gap.lacked.is_some()));
             if !is_from_anywhere && unread.iter().all(|(_, followed)| !followed) {
                 let each = unread.iter().map(|(name, _)| name.as_str().into());
                 ways.starred.extend(each);
@@ -925,10 +926,20 @@ impl Reading<'_, '_, '_> {
         })
     }
 
+    /// [`Reading::gaps_of`] each `*` import of the file, whatever name is taken of it: asked once, for each name that the file does not
+    /// bind asks each of them.
+    fn gaps_of_stars(&self) -> Arc<Vec<Vec<Gap>>> {
+        let known = &self.modules.names.stars;
+        walk::once((self.modules, self.order), known, self.at, || {
+            let stars = stars_of(self.facts).map(|star| self.modules.located(self.file, star));
+            stars.map(|star| self.gaps_of(&star, None)).collect()
+        })
+    }
+
     /// What `import` names that nothing holds, or that may be another than the one found: the module it is written from, or
     /// what it takes of it, `part`.
     fn gaps_of(&self, import: &Import, part: Option<&str>) -> Vec<Gap> {
-        let named: Named = self.modules.named(Written {
+        let named: Named = self.modules.names_alone(Written {
             file: self.file,
             import,
             order: self.order,
@@ -982,6 +993,15 @@ impl Reading<'_, '_, '_> {
         });
         gaps.collect()
     }
+}
+
+/// What is not known of a `*` import, of `name`, which may be taken of it.
+fn taken_of<'g>(gaps: &'g [Gap], name: &str) -> impl Iterator<Item = Gap> + use<'g> {
+    let part: Word = name.into();
+    gaps.iter().map(move |gap| Gap {
+        part: Some(part.clone()),
+        ..gap.clone()
+    })
 }
 
 /// Why a name that a `*` import may bind is not known, and what would say it.

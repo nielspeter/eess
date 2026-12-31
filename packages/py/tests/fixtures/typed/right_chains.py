@@ -178,6 +178,7 @@ assert_type(variables(p), Variables)
 assert_type(variables(p).that().are_public().are_class_fields(), VariablesFilters)
 assert_type(variables(p).should(), VariablesConditions)
 assert_type(variables(p).should().have_type_hints(refuse_any=True), VariablesRule)
+assert_type(variables(p).should().have_type_hints(enumerations=["django.db.models.TextChoices"]), VariablesRule)
 assert_type(variables(p).should().not_have_type_hints().and_should(), VariablesConditions)
 
 # Comments.

@@ -31,6 +31,7 @@ from eess_py import (
     rules_test,
     silent,
     stdlib,
+    variables,
 )
 
 p = project(".")
@@ -72,6 +73,7 @@ silent("app.a")  # E: Too few arguments for "silent"  [call-arg]
 # One text where a list of them is meant: each of its letters would be one, and `*` leaves files out.
 project(".", ignore="*.gen.py")  # E: Argument "ignore" to "project" has incompatible type "str"; expected "list[str] | tuple[str, ...]"  [arg-type]
 project(".", script_dirs="scripts")  # E: Argument "script_dirs" to "project" has incompatible type "str"; expected "list[str] | tuple[str, ...]"  [arg-type]
+variables(p).should().have_type_hints(enumerations="app.Kind")  # E: Argument "enumerations" to "have_type_hints" of "VariablesConditions" has incompatible type "str"; expected "list[str] | tuple[str, ...]"  [arg-type]
 
 # An option that a rule file computes and gets `None` for.
 project(root=None)  # E: Argument "root" to "project" has incompatible type "None"; expected "str"  [arg-type]

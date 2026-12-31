@@ -115,6 +115,8 @@ pub enum OptionKind {
     Folders,
     /// A list of globs, each matched against a path from the project's root.
     Globs,
+    /// A list of dotted names, each of what a step's names are.
+    Names(NameKind),
 }
 
 /// `project()`'s options, the one made value a subject takes: read by [`project::project_call`].
@@ -152,7 +154,16 @@ const HINT_OPTIONS: &[OptionDef] = &[
     },
     // An annotation that is exactly `Any` is no hint.
     OptionDef::of("refuseAny", OptionKind::Flag),
+    // The classes whose heirs are enumerations beside those of `enum`, whose members a type checker refuses a hint (bug 1214).
+    OptionDef {
+        name: ENUMERATIONS,
+        takes: OptionKind::Names(NameKind::Class),
+        subjects: Some(&["variables"]),
+    },
 ];
+
+/// The option of `haveTypeHints()` that names classes.
+pub(crate) const ENUMERATIONS: &str = "enumerations";
 
 /// One of eess-py's own steps: its name as the plan writes it (TypeScript's spelling, ADR-027
 /// clause 2), its kind, the subjects that read it and what it takes: eess-py's API, which task 81's
@@ -422,6 +433,11 @@ impl PyStep {
                     .iter()
                     .map(|(name, value)| match value {
                         Value::String(text) => format!("{} '{text}'", words(name)),
+                        Value::Array(names) => {
+                            let names = names.iter().filter_map(Value::as_str);
+                            let names: Vec<String> = names.map(|n| format!("'{n}'")).collect();
+                            format!("{} {}", words(name), names.join(", "))
+                        }
                         _ => words(name),
                     })
                     .collect();
@@ -445,6 +461,17 @@ impl PyStep {
             }
             _ => None,
         }
+    }
+
+    /// The names that the step's option `name` was given.
+    pub(crate) fn names(&self, name: &str) -> Vec<String> {
+        let PyArgs::Options(given) = &self.args else {
+            return Vec::new();
+        };
+        let of = given.iter().filter(|(given, _)| *given == name);
+        let names = of.filter_map(|(_, value)| value.as_array()).flatten();
+        let names = names.filter_map(Value::as_str);
+        names.map(str::to_owned).collect()
     }
 
     /// Whether the step was given the flag `name`.
@@ -491,7 +518,7 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
             })
             .collect::<Result<Vec<_>, _>>()
             .map(PyArgs::Names)
-            .map_err(|not| not_a_name(name, not, words)),
+            .map_err(|not| not_a_name(&format!("{name}()"), not, words)),
         (Args::Names(_) | Args::Missing, []) => Err(format!("{name}() takes at least one name")),
         (Args::Missing, args) => {
             let is_none = |a: &&Value| {
@@ -499,7 +526,7 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
                 text.is_some_and(|text| !is_dotted(text) && !may_be_a_glob(text))
             };
             match args.iter().find(is_none) {
-                Some(not) => Err(not_a_name(name, not, words)),
+                Some(not) => Err(not_a_name(&format!("{name}()"), not, words)),
                 None => Missing::read(args, words).map(PyArgs::Missing),
             }
         }
@@ -534,15 +561,15 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
     }
 }
 
-/// That `not`, which the step `name` was given, is no dotted name.
-fn not_a_name(name: &str, not: &Value, words: &Words) -> String {
+/// That `not`, which `taker`, a step or an option of one, was given, is no dotted name.
+fn not_a_name(taker: &str, not: &Value, words: &Words) -> String {
     let called = not.as_str().and_then(|text| text.strip_suffix("()"));
     match called.filter(|name| is_dotted(name)) {
         Some(text) => format!(
-            "{name}() takes dotted names (`os.environ`), as texts; {not} is a call: write {}, without the `()`",
+            "{taker} takes dotted names (`os.environ`), as texts; {not} is a call: write {}, without the `()`",
             words.text(text)
         ),
-        None => format!("{name}() takes dotted names (`os.environ`), as texts; {not} is none"),
+        None => format!("{taker} takes dotted names (`os.environ`), as texts; {not} is none"),
     }
 }
 
@@ -591,6 +618,20 @@ fn read_options(
             (OptionKind::Folder | OptionKind::Folders | OptionKind::Globs, Some(_)) => {
                 return Err(format!(
                     "{step}()'s option `{}` is project()'s to take",
+                    words.step(def.name)
+                ));
+            }
+            (OptionKind::Names(_), Some(Value::Array(names))) if !names.is_empty() => {
+                let is_none = |name: &&Value| !name.as_str().is_some_and(is_dotted);
+                if let Some(not) = names.iter().find(is_none) {
+                    let option = format!("{step}()'s option `{}`", words.step(def.name));
+                    return Err(not_a_name(&option, not, words));
+                }
+                read.push((def.name, Value::from(names.clone())));
+            }
+            (OptionKind::Names(_), Some(other)) => {
+                return Err(format!(
+                    "{step}()'s option `{}` is {other}, not a list of dotted names",
                     words.step(def.name)
                 ));
             }
@@ -1391,13 +1432,27 @@ pub(crate) mod tests {
         );
         assert_eq!(
             refused(options, json!({ "public": true })),
-            "step() has no option `public`: it reads ignoreStarArgs, ignoreInitReturn, refuseAny"
+            "step() has no option `public`: it reads ignoreStarArgs, ignoreInitReturn, refuseAny, enumerations"
         );
         for not_a_flag in [json!(null), json!("yes"), json!(1)] {
             assert!(
                 refused(options, json!({ "refuseAny": not_a_flag })).contains("not true or false")
             );
         }
+        let names = json!(["app.Kind", "gone.Choices"]);
+        let named = read_args("step", options, &[json!({ "enumerations": names })]).unwrap();
+        assert_eq!(named, PyArgs::Options(vec![(ENUMERATIONS, names)]));
+        for not_names in [json!("app.Kind"), json!([]), json!(true), json!(null)] {
+            assert!(
+                refused(options, json!({ "enumerations": not_names }))
+                    .ends_with("not a list of dotted names")
+            );
+        }
+        let not_a_name = refused(options, json!({ "enumerations": ["app.Kind", "app/kind"] }));
+        assert_eq!(
+            not_a_name,
+            "step()'s option `enumerations` takes dotted names (`os.environ`), as texts; \"app/kind\" is none"
+        );
         const ONE_OF: &[OptionDef] = &[OptionDef::of("ignoring", OptionKind::OneOf(&["a", "b"]))];
         let one_of = Args::Options(ONE_OF);
         assert_eq!(

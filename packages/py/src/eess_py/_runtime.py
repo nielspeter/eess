@@ -30,7 +30,7 @@ from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
 __all__ = ["UNSET", "CannotJudge", "Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Takes",
-           "Terminals", "each", "given", "one_run", "some", "steps_of"]
+           "Terminals", "each", "given", "listed", "one_run", "some", "steps_of"]
 
 __tracebackhide__ = internal.refusing
 
@@ -82,11 +82,17 @@ class Receipt(eess.Receipt):
         self.notes: list[dict[str, Any]] = [dict(note) for note in notes]
 
 
-def _listed(option: str, given: list[str] | tuple[str, ...]) -> list[str] | None:
-    """The texts an option lists, or `None` where it is left out. One text alone is refused, with the form to write: its letters would be the texts."""
+def listed(option: str, given: list[str] | tuple[str, ...]) -> list[str] | tuple[str, ...]:
+    """The texts an option lists, as given. One text alone is refused, with the form to write: its letters would be the texts."""
+    __tracebackhide__ = True
     if isinstance(given, str):
         raise TypeError(f"`{option}` takes a list of texts, and was given one text: write `{option}=[{json.dumps(given, ensure_ascii=False)}]`")
-    return None if not_given(option, given) else list(given)
+    return given
+
+
+def _listed(option: str, given: list[str] | tuple[str, ...]) -> list[str] | None:
+    """The texts an option of `project()` lists, or `None` where it is left out."""
+    return None if not_given(option, listed(option, given)) else list(given)
 
 
 class Project(Dialect, InPlan):

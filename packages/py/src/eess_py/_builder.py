@@ -23,6 +23,7 @@ from eess_py._runtime import Chain, Condition, Made, Pattern, Predicate, Project
 from eess_py._runtime import Takes as _Takes
 from eess_py._runtime import each as each
 from eess_py._runtime import given as _given
+from eess_py._runtime import listed as _listed
 from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
@@ -479,9 +480,9 @@ class Variables(VariablesFilters):
 class VariablesConditions(Chain):
     """The conditions of `variables`."""
 
-    def have_type_hints(self, *, refuse_any: bool = _UNSET) -> VariablesRule:
+    def have_type_hints(self, *, refuse_any: bool = _UNSET, enumerations: list[str] | tuple[str, ...] = _UNSET) -> VariablesRule:
         """Each parameter and the return is annotated (a function), or some statement annotates the name (a variable)."""
-        return self._to(VariablesRule, "haveTypeHints", *_given(refuse_any=("refuseAny", refuse_any)))
+        return self._to(VariablesRule, "haveTypeHints", *_given(refuse_any=("refuseAny", refuse_any), enumerations=("enumerations", _listed("enumerations", enumerations))))
 
     def not_have_type_hints(self) -> VariablesRule:
         """Nothing is annotated."""

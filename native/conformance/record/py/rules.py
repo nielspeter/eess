@@ -1007,13 +1007,14 @@ def target_said(kind: str, texts: list) -> str:
 
 # The options each step reads (plan 0686, task 34), in the order a rule's sentence lists them; each is
 # true or false, false being the same as leaving it out.
-OPTIONS = {"haveTypeHints": ["ignoreStarArgs", "ignoreInitReturn", "refuseAny"], "beFreeOfCycles": ["ignoring"]}
-# An option that takes one of some texts, and no flag.
+OPTIONS = {"haveTypeHints": ["ignoreStarArgs", "ignoreInitReturn", "refuseAny", "enumerations"], "beFreeOfCycles": ["ignoring"]}
+# An option that takes one of some texts, and no flag; and one that takes a list of dotted names.
 TEXTS = {"ignoring": ["deferred-imports"]}
+NAMES_IN = ("enumerations",)
 
 
-# The options that read on functions alone, of a step that reads on variables too.
-OF_FUNCTIONS = ("ignoreStarArgs", "ignoreInitReturn")
+# The options that read on one subject alone, of a step that reads on others too.
+ONLY_ON = {"ignoreStarArgs": "functions", "ignoreInitReturn": "functions", "enumerations": "variables"}
 
 
 def pattern_said(pattern: dict) -> str:
@@ -1038,17 +1039,28 @@ def misread_options(name: str, args: list, subject: str):
             if option in TEXTS:
                 if value not in TEXTS[option]:
                     return {"refusedFor": "not one of", "path": f"`{option}`"}
+            elif option in NAMES_IN:
+                if not isinstance(value, list) or not value:
+                    return {"refusedFor": "not a list of dotted names", "path": f"`{option}`"}
+                if misnamed := [text for text in value if not dotted(text)]:
+                    return {"refusedFor": "takes dotted names", "path": json.dumps(misnamed[0])}
             elif not isinstance(value, bool):
                 return {"refusedFor": "not true or false", "path": f"`{option}`"}
-    for option in OF_FUNCTIONS:
-        if subject != "functions" and option in given(name, args):
-            return {"refusedFor": f"reads on functions(), not on {subject}()", "path": f"`{option}`"}
+    for option in OPTIONS.get(name, []):
+        if ONLY_ON.get(option, subject) != subject and option in given(name, args):
+            return {"refusedFor": f"reads on {ONLY_ON[option]}(), not on {subject}()", "path": f"`{option}`"}
     return None
 
 
 def given(name: str, args: list) -> set:
     """The options a step was given."""
     return {option for options in args if isinstance(options, dict) for option, value in options.items() if value}
+
+
+def names_in_options(steps) -> list:
+    """Each name that an option of a step takes, with the step and the option."""
+    each = [(name, option, value) for name, args in steps for options in args if isinstance(options, dict) for option, value in options.items() if option in NAMES_IN]
+    return [(name, option, text) for name, option, value in each if isinstance(value, list) for text in value if dotted(text)]
 
 
 def words(name: str) -> str:
@@ -1069,7 +1081,9 @@ def sentence(rule) -> str:
             said[asserting].append(f"{words(name)} {pattern_said(args[0])}")
         elif name != "expectMissing":
             values = {option: value for arg in args if isinstance(arg, dict) for option, value in arg.items()}
-            options = [words(o) + (f" '{values[o]}'" if o in TEXTS else "") for o in OPTIONS.get(name, []) if o in given(name, args)]
+            texts_of = lambda o: [values[o]] if o in TEXTS else values[o] if o in NAMES_IN else []  # noqa: E731
+            options = [" ".join([words(o), *([", ".join(f"'{text}'" for text in texts_of(o))] if texts_of(o) else [])])
+                       for o in OPTIONS.get(name, []) if o in given(name, args)]
             texts = [f"'{arg}'" for arg in args if isinstance(arg, str)]
             said[asserting].append(" ".join([words(name), *([", ".join(texts)] if texts else []), *([f"({', '.join(options)})"] if options else [])]))
     out = words(rule["subject"])
@@ -1160,11 +1174,15 @@ def not_have_type_hints(function, facts, _options):
 
 # The enumerations of the standard library, and what else declares a type by a call.
 ENUMERATIONS = [f"enum.{name}" for name in ("Enum", "Flag", "IntEnum", "IntFlag", "ReprEnum", "StrEnum")]
+# The calls of the standard library's that give a member of one.
+MEMBERS = ["enum.auto", "enum.member"]
+# The packages that give `enum.StrEnum` to a Python that has none, which no newer one holds.
+BACKPORTS = ["backports.strenum.StrEnum", "strenum.StrEnum"]
 BY_A_CALL = ("NamedTuple", "NewType", "ParamSpec", "TypeAliasType", "TypeVar", "TypeVarTuple", "TypedDict")
 DECLARES = ["collections.namedtuple", *ENUMERATIONS, *(f"{module}.{name}" for module in ("typing", "typing_extensions") for name in BY_A_CALL)]
 
 
-def variable_hints(variable, facts, options, project, file: str, own):
+def variable_hints(variable, facts, options, named, project, file: str, own):
     """What a variable lacks to be hinted: it is said once for a name of one scope, where that is bound first."""
     name, called = variable["name"], variable["qualname"]
     if name == "_" or re.fullmatch(r"__.+__", name):
@@ -1175,9 +1193,12 @@ def variable_hints(variable, facts, options, project, file: str, own):
         return []
     if variable["made_by"] and project.asks(read_at(facts, variable["made_by"]), file, own, DECLARES, False)[0] is True:
         return []
-    if variable["class"] is not None and project.enumerations()[os.path.realpath(file), variable["class"]] == YES:
+    is_one = lambda named: variable["class"] is not None and project.enumerations(named)[os.path.realpath(file), variable["class"]] == YES  # noqa: E731
+    if is_one([]):
         return []
-    return [f"`{called}` has no type hint"]
+    # At the rule's word, what can be nothing but a member of an enumeration: what a call gives may be anything.
+    may_be_any = variable["made_by"] and project.asks(read_at(facts, variable["made_by"]), file, own, MEMBERS, False)[0] is not True
+    return [] if is_one(named) and not may_be_any else [f"`{called}` has no type hint"]
 
 
 def read_at(facts, name: dict) -> dict:
@@ -3252,14 +3273,33 @@ class Project:
             why_not = why_not or held
         return why_not or False
 
-    def enumerations(self) -> dict:
-        """Whether each class of the project is an enumeration (`YES`, `NO` or `UNKNOWN`), by its file and its place among its definitions."""
-        return self.heritage(tuple(ENUMERATIONS)).said
+    def enumerations(self, named: list) -> dict:
+        """Whether each class of the project is an enumeration (`YES`, `NO` or `UNKNOWN`), by its file and its place among its definitions:
+        one of the standard library's, of a backport of it, or of the classes that the rule names."""
+        return self.heritage((*ENUMERATIONS, *BACKPORTS, *named)).said
 
-    def heritage(self, names: tuple) -> "Heritage":
-        if names not in self.climbed:
-            self.climbed[names] = Heritage(self, names)
-        return self.climbed[names]
+    def heritage(self, names: tuple, besides: tuple = ()) -> "Heritage":
+        """`besides`: names whose classes are climbed from too, whether one of the project's leads to them or none does."""
+        if (names, besides) not in self.climbed:
+            self.climbed[names, besides] = Heritage(self, names, besides)
+        return self.climbed[names, besides]
+
+    def is_at_its_word(self, name: str) -> bool:
+        """Whether nothing here holds a name, whose package the project imports: only an environment with the package says what it names."""
+        return not self.longest(name) and name not in self.imported_modules and any(over in self.imported_modules for over in meant.beginnings(name))
+
+    def no_enumeration(self, name: str) -> tuple:
+        """Of a name that something here holds, what keeps the rule from being taken at its word that it is an enumeration: what it names
+        in its place, why, and what to do; or that whether it names one is not known, and why. Nothing where it is known to be one."""
+        _, answers = self.longest(name) or (None, [])
+        if answers and {place["owner"] for place in self.module(answers[0])["places"]} == {"project"}:
+            return (f"no class of a package: `{name}` is the project's own, and what that extends is read",
+                    "Take it out. Where it extends an enumeration of a package that is not installed, name that one.")
+        known = (*ENUMERATIONS, *BACKPORTS)
+        said, why = (YES, None) if name in known else self.heritage(known, (name,)).of_a_name(name)
+        if said == NO:
+            return f"no enumeration: `{name}` does not extend `enum.Enum`", "Take it out: what is bound in a class under it is asked for its hint, as in any other."
+        return (None, why if parted(why)[1] else or_else(why, "take it out")) if said == UNKNOWN else ()
 
     def module_names_of(self, file: str) -> set:
         return self.place(file, False)["names"]
@@ -3301,7 +3341,7 @@ class Heritage:
     more. What lies outside the project and extends nothing that is asked for, by whose each is, is none of it, read or not; the
     source of what may is read, a package's and Python's own (decision 2)."""
 
-    def __init__(self, project: "Project", names: tuple):
+    def __init__(self, project: "Project", names: tuple, besides: tuple = ()):
         self.names, self.itself, self.compiled, either = names, {}, {}, []
         # Whose each name is, is decided where it ends: a package may hand on a class of Python's, which its source says.
         self.lowest, rank, reading = len(RANKS), RANKS.index("project"), project
@@ -3322,6 +3362,7 @@ class Heritage:
             either += [[self.places({each}) for each in sorted(ours)]] if not others and len(ours) > 1 else []
         self.bases, waiting = {}, [(path, at) for path, facts in project.facts_by_file.items() if project.inside(pathlib.Path(path), project.real) is not None
                                    for at in range(len(facts["defs"]))]
+        waiting += [each for name in besides for each in self.places(self.ends(project, name)[0])]
         while waiting:
             path, at = below = waiting.pop()
             each = project.read_at_path(path)["defs"][at]
@@ -3345,6 +3386,23 @@ class Heritage:
         file = str(project.root / project.kept.get(path, [project.inside(pathlib.Path(path), project.real)])[0]) if self.is_ours(path) else path
         (own, _), facts = module_name(pathlib.Path(file), project.roots), project.read_at_path(path)
         return file, own, [base and self.of_a_base(read_at(facts, base), file, own, below, names) for base in facts["defs"][at].get("base_names") or ()]
+
+    def of_a_name(self, name: str) -> tuple:
+        """Whether the class that a name is, which was climbed from, is one of those asked for or extends one, and where that is not
+        known, why."""
+        (asked, meanings), nowhere = self.project.meanings(self.names, False, tells=True), ("", 0, "")
+        held = [(meaning, meaning.solve(("dotted", name))) for meaning in meanings.values()]
+        each = [meaning.it_or_ours(meant["things"], asked.sure, asked.doubted) for meaning, meant in held]
+        ours, others = self.places({found for _, defined, *_ in each for found in defined}), {told for _, _, others, *_ in each for told in others}
+        base = Base(any(it for it, *_ in each), {(place, self.itself.get(place)) for place in ours}, others, any(only for *_, only in each))
+        does = {place for place, said in self.said.items() if said == YES}
+        may = does | {place for place, said in self.said.items() if said == UNKNOWN}
+        if self.does(base, does) or not self.may(base, may):
+            return YES if self.does(base, does) else NO, None
+        breaks = [broken for start in ours if self.said.get(start) == UNKNOWN for broken in self.breaks(start, nowhere)]
+        breaks += [self.broken(other, held, f"`{name}`", nowhere) for other in others if self.beside(other) == UNKNOWN]
+        whys = [broken.why for broken in sorted(breaks, key=lambda broken: (broken.there, broken.why))]
+        return UNKNOWN, (whys or [f"`{name}` may be more than one thing, and not each of them extends `enum.Enum`"])[0]
 
     @staticmethod
     def ends(project: "Project", name: str) -> tuple:
@@ -3464,9 +3522,9 @@ class Heritage:
 
     # What it waits on.
 
-    def breaks(self, start: tuple) -> list:
+    def breaks(self, start: tuple, needed_by=None) -> list:
         """What leaves it not known whether a class extends one of the names: at it, and at each class above it that is not known."""
-        out, met, todo = set(), set(), [(start, None, None)]
+        out, met, todo = set(), set(), [(start, needed_by, None)]
         while todo:
             each, needed_by, name_it = todo.pop()
             if self.said[each] == UNKNOWN and each not in met:
@@ -4425,6 +4483,12 @@ def perhaps_a_module(project: Project, name: str, declined: str) -> str:
     return f"{why}; {correct}" + (f", or, if it is right, {to_do}" if to_do else "")
 
 
+def of_every_object(target: str, name: str, said: str) -> tuple:
+    """That a rule asks for what the objects of a class have, and what to do."""
+    return (f"this rule's target {target} passes over every object: `{name}` is {said}, and eess-py does not follow which class an object is of",
+            f"Name an object that a module binds, by that module (`app.db.session.commit`), or take `{name}` out: no rule of eess-py asks it of every object.")
+
+
 def names_faults(rule, project: Project):
     """What is wrong with the names the rule asks for of what modules define: what is said of each that names nothing, or
     that no longer does, with what to do; and of each that is not known, with nothing to do beside its own words."""
@@ -4442,12 +4506,25 @@ def names_faults(rule, project: Project):
                 # It is a module, there (bug 0857) or not (bug 0914), and the rule asks who calls it.
                 yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said[2]}.", "Remove the declaration."
             elif is_there is OF_AN_OBJECT:
-                yield (f"this rule's target {step}('{name}') passes over every object: `{name}` is {said}, and eess-py does not follow which "
-                       "class an object is of",
-                       f"Name an object that a module binds, by that module (`app.db.session.commit`), or take `{name}` out: no rule of eess-py "
-                       "asks it of every object.")
+                yield of_every_object(f"{step}('{name}')", name, said)
             elif is_there is UNKNOWN and said and name not in missing:
                 yield f"whether the target {step}('{name}') names anything is not known: {said}", None
+    for step, option, name in names_in_options(rule["steps"]):
+        is_there, said, *_ = project.is_defined(name, True, False, True)
+        if project.is_at_its_word(name):
+            continue
+        # No rule declares such a name missing.
+        undeclared = lambda text: re.sub(r"( Where [^.]*?,|, or|; correct the name, or) declare it with \.expectMissing\('[^']*'\)", lambda m: "; correct the name" if m.group(1).startswith(";") else "", text)  # noqa: E731
+        target = f"{step}({{ {option}: ['{name}'] }})"
+        if is_there is False:
+            yield f"this rule's target {target} names nothing: {said[0]}", undeclared(said[1]).replace("..", ".")
+        elif is_there is OF_AN_OBJECT:
+            yield of_every_object(target, name, said)
+        elif is_there is UNKNOWN and said:
+            yield f"whether the target {target} names anything is not known: {undeclared(said)}", None
+        elif found := project.no_enumeration(name):
+            what, more = found
+            yield (f"this rule's target {target} names {what}", more) if what else (f"whether the target {target} names an enumeration is not known: {more}", None)
 
 
 def missing_of(rule) -> set:
@@ -4903,7 +4980,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     # selection is what it asks for.
     absence = bool(conditions) and all(name == "notExist" for name, _ in conditions)
     faults = []
-    if files and (targets_of(rule) or any(name in DEFINED for name, _ in rule["steps"])):
+    if files and (targets_of(rule) or names_in_options(rule["steps"]) or any(name in DEFINED for name, _ in rule["steps"])):
         faults, open_ = target_faults(rule, imports, fixture, root, files, left_out, seen)
         for text, fix in names_faults(rule, imports):
             (faults if fix else open_).append((text, fix) if fix else text)
@@ -4939,7 +5016,8 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     message = f"`{which}` is used here, which the rule forbids" if held is True and named == which else f"`{named}` {verb} `{which}`, which the rule forbids" if held is True else f"what `{named}` {verb} is not known: {held}"
                     found = [(named.removesuffix("()").removeprefix("@"), element["line"], message, held is not True)] if held else []
                 elif rule["subject"] == "variables":
-                    messages = variable_hints(element, read, given(name, args), imports, str(root / path), own) if name == "haveTypeHints" else (
+                    messages = variable_hints(element, read, given(name, args), [text for *_, text in names_in_options([(name, args)]) if imports.is_at_its_word(text)],
+                                              imports, str(root / path), own) if name == "haveTypeHints" else (
                         [f"`{element['qualname']}` has a type hint"] if element["annotation"] is not None else [])
                     found = [(element["qualname"], element["line"], message, False) for message in messages]
                 elif name == "notBeSilent":
@@ -5152,7 +5230,8 @@ def named_modules(plan) -> list:
 
 def defined_names(plan) -> list:
     """The dotted names a plan's steps ask for of what modules define."""
-    return [text for step in plan["chain"][1:] if step["name"] in DEFINED for text in step["args"] if dotted(text)]
+    steps = [(step["name"], step["args"]) for step in plan["chain"][1:]]
+    return [text for name, args in steps if name in DEFINED for text in args if dotted(text)] + [text for *_, text in names_in_options(steps)]
 
 
 # Runs in the interpreter being recorded, over its own standard library: whether it has each dotted name of a
@@ -6455,8 +6534,8 @@ def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: d
             real = held["classes"].get(each["qualname"])
             if each["kind"] == "class" and real:
                 counted["enumerations"] += real["members"] is not None
-                said = project.enumerations()[os.path.realpath(path), at]
-                of_the_name = {project.enumerations()[os.path.realpath(path), n] for n, other in enumerate(read["defs"])
+                said = project.enumerations([])[os.path.realpath(path), at]
+                of_the_name = {project.enumerations([])[os.path.realpath(path), n] for n, other in enumerate(read["defs"])
                                if other["kind"] == "class" and other["qualname"] == each["qualname"]}
                 if len(of_the_name) > 1:
                     # One of an `if` and its `else`: the run holds one class of the name, and does not say which.

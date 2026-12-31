@@ -171,6 +171,15 @@
           {
             "name": "refuseAny",
             "takes": "flag"
+          },
+          {
+            "name": "enumerations",
+            "takes": {
+              "names": "class"
+            },
+            "subjects": [
+              "variables"
+            ]
           }
         ]
       }
