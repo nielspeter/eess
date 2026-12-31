@@ -49,7 +49,10 @@ interface Ran {
   readonly status: number | null
 }
 
-/** The command that ships, over a rule file whose rules are `rules`. */
+/**
+ * The command that ships, over a rule file whose rules are `rules`; on the terminal where `args` name no format, for the command
+ * itself picks GitHub's on a runner of GitHub.
+ */
 function check(rules: string, ...args: string[]): Ran {
   const index = pathToFileURL(resolve(import.meta.dirname, '../../dist/index.js')).href
   const text = `import * as eess from '${index}'
@@ -64,7 +67,8 @@ ${rules}
 `
   writeFileSync(join(dir, 'arch.rules.mjs'), text)
   const cli = resolve(import.meta.dirname, '../../dist/cli/bin.js')
-  const ran = spawnSync(process.execPath, [cli, 'check', 'arch.rules.mjs', ...args], {
+  const format = args.includes('--format') ? [] : ['--format', 'terminal']
+  const ran = spawnSync(process.execPath, [cli, 'check', 'arch.rules.mjs', ...args, ...format], {
     cwd: dir,
     encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1' },
