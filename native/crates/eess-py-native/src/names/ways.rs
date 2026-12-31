@@ -7,13 +7,14 @@ use std::sync::Arc;
 
 use super::{OfItsOwn, listed};
 use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
+use crate::compiled::a_star_gives;
 use crate::facts::{Binder, Facts, Import, ImportKind, Resolution};
 use crate::imports::{Held, Lacked, held_import, import_of};
 use crate::modules::{Modules, Named, Thing, Written, not_read};
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 
 /// A word of the source, or of a reason.
-pub(super) type Word = Arc<str>;
+pub(crate) type Word = Arc<str>;
 
 /// The builtins that no module of the standard library but `builtins` gives to a `*` import, on any Python that eess-py reads:
 /// each module of each is asked by the wide run (`conformance/record/py/wide_names.py`).
@@ -89,6 +90,14 @@ impl To {
     fn itself(name: &str) -> To {
         To::Itself(vec![name.to_owned()])
     }
+
+    /// Whether it is a name of its own, and leads to no other.
+    pub(super) fn is_its_own(&self) -> bool {
+        match self {
+            To::Itself(_) | To::OfItsBody(_) => true,
+            To::Dotted(_) | To::Read(_) => false,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -133,6 +142,9 @@ pub(super) struct Ways {
     pub gaps: Vec<Gap>,
     /// Whether it may be something that none of them says: a definition, a value, what is imported past the top.
     pub rest: bool,
+    /// What it is where it is that rest and nothing but a `*` import of a module that is not found may give it: its name in each
+    /// such module.
+    pub starred: Vec<Word>,
     /// Why it is not known which of several it is.
     pub parted: Option<Word>,
     /// Whether it may be a value that no one name says.
@@ -184,7 +196,7 @@ pub(super) struct Told {
     /// Whether the scopes declined to resolve it.
     declined: bool,
     /// Whether it is a function's own, or its class's for certain: none of the module's, whatever the module calls by it.
-    is_inner: bool,
+    pub(super) is_inner: bool,
     /// The definitions of that function or class that it may be, by their index in the module's.
     defs: Vec<usize>,
     opaque: bool,
@@ -193,6 +205,11 @@ pub(super) struct Told {
 }
 
 impl Told {
+    /// Whether nothing but a `*` import of the file may bind it.
+    pub(super) fn of_a_star(&self) -> bool {
+        matches!(self.binding, Binding::Star)
+    }
+
     /// How the name itself stands: what an assignment gives it that no name says is nothing against the names that others do.
     fn beside_others(&self) -> Stand {
         // One that is the module each call it is given imports has those beside it, as the names it is assigned are.
@@ -264,6 +281,9 @@ pub(super) struct Reading<'f, 'm, 'p> {
     pub modules: &'m Modules<'p>,
     pub order: Order,
 }
+
+/// What the `*` imports of a module give a name that others take of it ([`Reading::given_by_stars`]).
+type GivenByStars = (BTreeSet<String>, Vec<(String, bool)>, bool);
 
 /// What the `*` imports of a module may give a name.
 #[derive(Default)]
@@ -677,6 +697,18 @@ impl Reading<'_, '_, '_> {
         }
     }
 
+    /// What a `*` import of `module` is told to give, or, where no source says, what the interpreter does.
+    fn or_as_python_says(&self, binds: Binds, module: &str, first: &str) -> Binds {
+        match binds {
+            Binds::Unknown => match a_star_gives(module, first, self.modules) {
+                Some(true) => Binds::Yes,
+                Some(false) => Binds::No,
+                None => Binds::Unknown,
+            },
+            told => told,
+        }
+    }
+
     /// What the module's `*` imports may give `first`.
     fn starred(&self, first: &str) -> Starred {
         let resolver = &self.modules.resolver;
@@ -717,6 +749,9 @@ impl Reading<'_, '_, '_> {
                 Found::Namespace { .. } => Binds::No,
                 _ => Binds::Unknown,
             };
+            let said = self.or_as_python_says(binds, &module, first);
+            always |= said == Binds::Yes && binds == Binds::Unknown;
+            let binds = said;
             let name = format!("{module}.{first}");
             if unread && matches!(binds, Binds::Unknown) {
                 starred.unread.push((module.clone(), name.clone()));
@@ -733,6 +768,40 @@ impl Reading<'_, '_, '_> {
         }
         starred.may_fail = starred.may_fail.filter(|_| !always);
         starred
+    }
+
+    /// The names that the module's `*` imports give `first`, as others take it of the module; those that one which is not read may
+    /// give, each with whether its file is found; and whether one goes past the top-level package.
+    fn given_by_stars(&self, module: (&str, bool), first: &str) -> GivenByStars {
+        let (mut gives, mut unread, mut is_from_anywhere) = (BTreeSet::new(), Vec::new(), false);
+        for star in stars_of(self.facts) {
+            let resolution = self.modules.resolve_in_it(module, star, self.order);
+            let Some(from) = resolution.module else {
+                is_from_anywhere = true;
+                continue;
+            };
+            let binds = match &resolution.found {
+                Found::File { path, .. } => {
+                    let written = Written {
+                        file: self.file,
+                        import: star,
+                        order: self.order,
+                    };
+                    self.modules.star_binds(written, (&from, path, first))
+                }
+                Found::Namespace { .. } => Binds::No,
+                _ => Binds::Unknown,
+            };
+            match self.or_as_python_says(binds, &from, first) {
+                Binds::Yes => drop(gives.insert(format!("{from}.{first}"))),
+                Binds::Unknown => {
+                    let followed = matches!(resolution.found, Found::File { .. });
+                    unread.push((format!("{from}.{first}"), followed));
+                }
+                Binds::No | Binds::Itself | Binds::Served { .. } => {}
+            }
+        }
+        (gives, unread, is_from_anywhere)
     }
 
     /// What gives `first` what it is, as others take it of the module, which is found as `module` (its name, and whether it is
@@ -768,34 +837,12 @@ impl Reading<'_, '_, '_> {
                 None => past.push(import.name.as_deref()),
             }
         }
-        // What a `*` import that is not read may give.
-        let mut unread = Vec::new();
-        for star in stars_of(self.facts) {
-            let resolution = self.modules.resolve_in_it(module, star, self.order);
-            let Some(from) = resolution.module else {
-                continue;
-            };
-            let binds = match &resolution.found {
-                Found::File { path, .. } => {
-                    let written = Written {
-                        file: self.file,
-                        import: star,
-                        order: self.order,
-                    };
-                    self.modules.star_binds(written, (&from, path, first))
-                }
-                Found::Namespace { .. } => Binds::No,
-                _ => Binds::Unknown,
-            };
-            match binds {
-                Binds::Yes => drop(names.insert(format!("{from}.{first}"))),
-                Binds::Unknown => {
-                    let followed = matches!(resolution.found, Found::File { .. });
-                    unread.push((format!("{from}.{first}"), followed));
-                }
-                Binds::No | Binds::Itself | Binds::Served { .. } => {}
-            }
-        }
+        // What the module binds itself is no star's, what a `__getattr__` serves is from anywhere, and nobody knows what is past
+        // the top-level package.
+        let binds = |name| is_symbol(self.facts, name) || is_set_elsewhere(self.facts, name);
+        let (given, unread, is_past) = self.given_by_stars(module, first);
+        let is_from_anywhere = binds(first) || binds("__getattr__") || is_past;
+        names.extend(given);
         for name in &names {
             ways.add(To::Dotted(name.clone()), Stand::SURE, None);
         }
@@ -830,6 +877,10 @@ impl Reading<'_, '_, '_> {
                 let located = self.modules.located(self.file, star);
                 let gaps = self.gaps_of(&located, Some(first)).into_iter();
                 ways.gaps.extend(gaps.filter(|gap| gap.lacked.is_some()));
+            }
+            if !is_from_anywhere && unread.iter().all(|(_, followed)| !followed) {
+                let each = unread.iter().map(|(name, _)| name.as_str().into());
+                ways.starred.extend(each);
             }
         }
         // Where nothing else gives the name, what nothing holds is a gap already.

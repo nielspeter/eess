@@ -997,21 +997,13 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "either name is an enumeration's; what another package defines, or nothing holds, is not read, and its members are asked",
+    "note": "either name is an enumeration's; what an installed package defines is read, and `TextChoices` is one; what nothing holds is not, and its members are asked",
     "because": [
      {
       "file": "open/compat.py",
       "line": 35,
       "says": [
        "`Number.ONE`",
-       "has no type hint"
-      ]
-     },
-     {
-      "file": "open/compat.py",
-      "line": 39,
-      "says": [
-       "`Choice.ONE`",
        "has no type hint"
       ]
      },

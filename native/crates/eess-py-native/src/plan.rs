@@ -76,6 +76,8 @@ pub enum NameKind {
     /// What a module defines, or a builtin (`functools.cache`, `os.environ`, `property`), by any name its
     /// module has. One that names nothing is a finding ([`crate::defined`]).
     Definition,
+    /// A class, or what may be one, whose heirs are asked for ([`crate::heritage`]).
+    Class,
 }
 
 /// One option of a step, as the plan writes it: its key and what it takes.
@@ -163,6 +165,20 @@ pub struct StepDef {
     pub args: Args,
 }
 
+/// Whether the plan of a rule asks what a class extends, for which its environment says what no source does
+/// ([`crate::compiled`]).
+pub(crate) fn asks_what_classes_extend(plan: &Value) -> bool {
+    let asks = |step: &Value| {
+        let name = step.get("name").and_then(Value::as_str);
+        let mut of_a_class = STEPS
+            .iter()
+            .filter(|step| step.args == Args::Names(NameKind::Class));
+        of_a_class.any(|step| name == Some(step.name))
+    };
+    let chain = plan.get("chain").and_then(Value::as_array);
+    chain.is_some_and(|chain| chain.iter().skip(1).any(asks))
+}
+
 /// eess-py's steps (spike 0695, point 5): the one table of which subject reads which step. A test
 /// writes it out as data (`steps.json`), which task 81's description must equal.
 pub const STEPS: &[StepDef] = &[
@@ -225,6 +241,12 @@ pub const STEPS: &[StepDef] = &[
         kind: Kind::Filter,
         subjects: &["comments"],
         args: Args::None,
+    },
+    StepDef {
+        name: "extend",
+        kind: Kind::Filter,
+        subjects: &["classes"],
+        args: Args::Names(NameKind::Class),
     },
     StepDef {
         name: "haveNameMatching",
@@ -310,7 +332,7 @@ pub const STEPS: &[StepDef] = &[
     StepDef {
         name: "expectMissing",
         kind: Kind::Declaration,
-        subjects: &["functions", "modules", "calls", "references"],
+        subjects: &["functions", "modules", "calls", "references", "classes"],
         args: Args::Missing,
     },
 ];
@@ -681,6 +703,13 @@ fn conditions_assert(steps: &RuleSteps<PyStep>, words: &Words) -> Result<(), Str
             RuleStep::Dialect(step) if step.kind == Kind::Condition && !asserting => {
                 return Err(format!(
                     "`{}()` is a condition, written before .should(): a condition asserts, so write .should() before it",
+                    words.step(step.name)
+                ));
+            }
+            // After `.should()` it will be a condition (plan 1235, task 8), and no rule may mean another thing by it until then.
+            RuleStep::Dialect(step) if step.name == "extend" && asserting => {
+                return Err(format!(
+                    "`{}()` is a filter, written after .should(): it is no condition yet, so write it after .that()",
                     words.step(step.name)
                 ));
             }

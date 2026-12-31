@@ -340,6 +340,63 @@ fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
     );
 }
 
+/// What leaves classes of several runs not known is one finding, which counts the classes of each run that has some, and stands
+/// where the statement that it is does; else at the first of those classes in the project, whichever run has it: the project's own
+/// folder is the first run here, and holds the last file.
+#[test]
+fn one_cause_is_said_once_for_the_classes_of_every_run_that_wait_on_it() {
+    let doc = json_file(&RULES.set("imports").join("cases.json"));
+    let mut environment = doc["answers"][PYTHON]["environment"].clone();
+    // No class here ends in one of Python's compiled ones.
+    environment["compiled_classes"] = json!({});
+    let runs = [".", "a", "b"].map(|folder| Run {
+        folder: folder.to_owned(),
+        roots: Vec::new(),
+    });
+    let steps = json!([
+        { "name": "classes", "args": [{ "chain": [{ "name": "project", "args": [{ "root": "." }] }] }] },
+        { "name": "that", "args": [] }, { "name": "extend", "args": ["shop.db.Model"] },
+        { "name": "should", "args": [] }, { "name": "notExist", "args": [] },
+    ]);
+    let plan = json!({ "chain": steps });
+    let dir = std::env::temp_dir().join(format!("eess-py-one-cause-{}", std::process::id()));
+    for (module, file, line) in [("shop.db", "shop/db.py", 2), ("shop.gone", "a/one.py", 2)] {
+        let _ = std::fs::remove_dir_all(&dir);
+        let class = |name| format!("from {module} import Base\nclass {name}(Base): ...\n");
+        for (path, text) in [
+            ("shop/__init__.py", String::new()),
+            ("shop/db.py", "class Model: ...\nBase = made()\n".to_owned()),
+            ("a/one.py", class("One")),
+            ("b/two.py", class("Two") + &class("Three")),
+            ("z.py", class("Last")),
+        ] {
+            std::fs::create_dir_all(dir.join(path).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(path), text).unwrap();
+        }
+        let shared = [".".to_owned()];
+        let (_, said) = said(
+            request(&plan, &environment, &shared, Some(&runs)),
+            false,
+            &dir.canonicalize().unwrap(),
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        let receipt = said.unwrap();
+        let causes: Vec<&Value> = receipt["violations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|found| found["bypassFilters"] == true)
+            .collect();
+        let [cause] = causes[..] else {
+            panic!("{module}: {receipt:#}");
+        };
+        let message = cause["message"].as_str().unwrap();
+        assert!(message.ends_with("(4 classes wait on it)"), "{message}");
+        let at = cause["file"].as_str().unwrap();
+        assert!(at.ends_with(file) && cause["line"] == line, "{cause:#}");
+    }
+}
+
 /// A folder that the project's `ignore` leaves out is a run here, for it holds Python: the law writes no filter of it, which a
 /// selection refuses as one that matches no file. A selection of each kind that a rule may be of, and the rule of it.
 #[test]

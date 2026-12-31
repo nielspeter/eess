@@ -656,6 +656,10 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     return asked, receipts, ran
 
 
+# What the random classes are asked beside the project's own names: a class that a source of the standard library says, and builtins.
+OF_PYTHON = ("enum.Enum", "ValueError", "Exception", "int")
+
+
 def elements(base: pathlib.Path, seed: str, python: str, environment: dict, oracle: str, driver: str) -> tuple:
     """One project of `random_elements.py`, run by Python, which the evaluator must read as it ran; the rules asked of it, and
     the evaluator's receipt of each."""
@@ -666,10 +670,21 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     # `unknown` is of handlers to the one and of enumerations to the other: a recorded set gives each its own.
     ran = rules.ran_as_caught(python, base, runs, environment, facts) + rules.ran_as_hinted(python, base, {**runs, "unknown": runs["enumerations"]}, environment, facts)
     ran["enumerations not known"] = len(runs["enumerations"])
+    # What the project's classes extend: some of them asked for, each by the name of its module, as Python has them.
+    chosen, own = random.Random(f"{seed}-extend"), []
+    for path, read in facts.items():
+        module, _ = rules.module_name(pathlib.Path(path), [base / "runs"])
+        own += sorted({f"{module}.{each['name']}" for each in read["defs"] if module and each["kind"] == "class" and each["qualname"] == each["name"]})
+    named = chosen.sample(sorted(own), min(4, len(own)))
+    of = rules.ran_as_extended(python, base, {**runs, "names": [*named, *OF_PYTHON], "unknown": None}, environment, facts)
+    ran += collections.Counter({"extend": of["yes"], "extend not": of["no"], "extend not known": of["not known"]})
     environment = {**environment, "sys_path": []}
-    resolved = rules.resolutions(python, base, runs["roots"], environment, facts, [])
+    asks_for = (*named, *OF_PYTHON, "nowhere.Kind")
+    resolved = rules.resolutions(python, base, runs["roots"], environment, facts, [*asks_for], asks_for)
     asked, receipts = [], []
-    for subject, *steps in (("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",)), ("exceptHandlers", ("should",), ("notBeSilent",)),
+    extends = [("classes", ("extend", *names), ("should",), ("notExist",)) for names in (*([name] for name in named), named, *([name] for name in OF_PYTHON), ["enum.Enum", "ValueError"]) if names]
+    for subject, *steps in (*extends, ("classes", ("extend", "nowhere.Kind"), ("should",), ("notExist",), ("expectMissing", "nowhere.Kind")),
+                            ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",)), ("exceptHandlers", ("should",), ("notBeSilent",)),
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",), ("expectEmpty",)), ("exceptHandlers", ("catchBroadly",), ("should",)),
                             ("variables", ("should",), ("haveTypeHints",)), ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"refuseAny": True})),
                             # That none is selected (plan 0686, task 94): each that is, and what leaves one undecided.
@@ -734,6 +749,11 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
             said = next(answers)
             wholes[number, index] = said
             counted["rules"] += 1
+            if "refusedFor" in receipt:
+                counted["refused"] += 1
+                if said["judged"] or receipt["refusedFor"] not in str(said):
+                    failures.append(f"{what} {number}: {json.dumps(request['plan']['chain'][3:])}: the evaluator refuses it ({receipt['refusedFor']}), and the engine says {str(said)[:300]}")
+                continue
             mine, theirs = wide_rules.view(wide_rules.not_the_kernels(said.get("findings", []))), wide_rules.view(receipt["findings"])
             if not said["judged"] or mine != theirs or said["examined"] != receipt["examined"]:
                 failures.append(f"{what} {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
@@ -831,7 +851,7 @@ def main() -> int:
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(10**9)
     started = time.time()
     print(f"random rules: seed {seed}", flush=True)
-    environment = rules.environment_for(args.python, random_names.NAMES)
+    environment = rules.environment_for(args.python, random_names.NAMES, classes=True)
     oracle, driver = load("facts").ORACLE, load("wide").DRIVER
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
@@ -924,13 +944,13 @@ def main() -> int:
           f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['unread']} rules of definitions that nobody names; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
     print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables, comments and classes over {args.projects} projects that run; "
           f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
-          f"{held['enumerations']} enumerations, {held['enumerations not known']} of them not known, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
+          f"{held['enumerations']} enumerations, {held['enumerations not known']} of them not known, {held['declared']} types declared by a call, {held['extend']} classes that extend one asked for, {held['extend not']} that do not and {held['extend not known']} not known, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
     failures += names + others
     if args.only_names or args.only_elements:
         print("\n".join((names + others)[:8]))
         return 1 if names or others else 0
     too_little = None
-    if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations", "enumerations not known")):
+    if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations", "enumerations not known", "extend", "extend not", "extend not known")):
         too_little = "Python ran too few handlers of some kind, or has too few names of one: the projects say too little"
     elif any(ran[what] < args.projects for what in ("calls", "references", "unread")):
         too_little = "Python ran too few calls or reads of what is asked for: the projects say too little"

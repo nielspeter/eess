@@ -18,8 +18,10 @@ mod ways;
 
 use std::collections::BTreeSet;
 
-pub(crate) use meant::{Asked, ItOrOurs, Meant};
+pub(crate) use meant::{Asked, ItOrOurs, Meant, Other};
 pub(crate) use nodes::Kept;
+pub(crate) use walk::MOST_TOLD;
+pub(crate) use ways::Word;
 
 use crate::facts::{Call, Reference, Resolution};
 use crate::modules::Modules;

@@ -16,6 +16,7 @@ use super::nodes::{FileId, Id, Kept, Node};
 use super::sought::{Goal, Goals, NONE, Sought};
 use super::ways::{Gap, Reading, Stand, To, Way, Ways, Word, defines};
 use super::{Asks, OfItsOwn, Valued, last_part, plain, prefixes, spelled};
+use crate::bindings::is_set_elsewhere;
 use crate::modules::Modules;
 use crate::resolve::{Found, Order};
 use crate::settle::{Questions, settle};
@@ -28,6 +29,7 @@ pub(super) struct Leads {
     pub ways: Vec<(Id, Way)>,
     pub gaps: Vec<Gap>,
     pub rest: bool,
+    pub starred: Vec<Word>,
     pub parted: Option<Word>,
     pub value: bool,
     pub defined: Vec<Word>,
@@ -75,35 +77,53 @@ const MANY: usize = 64;
 
 /// Some words, or that there are more than are worth keeping: they only spare a question whose answer is no, so where there are
 /// many it is asked.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(super) struct Few {
-    words: BTreeSet<Word>,
-    many: bool,
+type Words = Few<Word, MANY>;
+
+/// Some things, or that there are more than `MOST` of them, and then none is kept.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Few<T: Ord, const MOST: usize> {
+    pub each: BTreeSet<T>,
+    pub many: bool,
 }
 
-impl Few {
+impl<T: Ord, const MOST: usize> Default for Few<T, MOST> {
+    fn default() -> Self {
+        Few {
+            each: BTreeSet::new(),
+            many: false,
+        }
+    }
+}
+
+impl<T: Clone + Ord, const MOST: usize> Few<T, MOST> {
     #[cfg(debug_assertions)]
-    fn grows_into(&self, new: &Few) -> bool {
-        new.many || !self.many && self.words.is_subset(&new.words)
+    fn grows_into(&self, new: &Self) -> bool {
+        new.many || !self.many && self.each.is_subset(&new.each)
     }
 
-    fn add(&mut self, words: impl IntoIterator<Item = Word>) {
+    fn add(&mut self, more: impl IntoIterator<Item = T>) {
         if !self.many {
-            self.words.extend(words);
-            self.many = self.words.len() > MANY;
+            self.each.extend(more);
+            self.many = self.each.len() > MOST;
         }
         if self.many {
-            self.words.clear();
+            self.each.clear();
         }
     }
 
-    fn join(&mut self, other: &Few) {
+    fn join(&mut self, other: &Self) {
         self.many |= other.many;
-        self.add(other.words.iter().cloned());
+        self.add(other.each.iter().cloned());
     }
 
+    pub fn is_empty(&self) -> bool {
+        !self.many && self.each.is_empty()
+    }
+}
+
+impl Words {
     fn may_hold(&self, some: &HashSet<Word>) -> bool {
-        self.many || self.words.iter().any(|word| some.contains(word))
+        self.many || self.each.iter().any(|word| some.contains(word))
     }
 }
 
@@ -123,8 +143,8 @@ pub(super) struct Ground {
     /// The classes and the functions of the project that it may be, each by its file and its qualname.
     pub defined: BTreeSet<(FileId, Word)>,
     /// The last part of each name it may have, and every part of each.
-    pub ends: Few,
-    pub parts: Few,
+    pub ends: Words,
+    pub parts: Words,
     pub tops: Tops,
 }
 
@@ -196,6 +216,49 @@ impl Ground {
     }
 }
 
+/// What a name may be that is none asked for and no definition of the project's own.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Else {
+    /// A name that lies in no module of the project that is read.
+    Named(Word),
+    /// What this module gives, one of the project's that is found and not read.
+    Unread(Word),
+    /// What a file has by the name `of`, and no statement that defines it says, with what is taken of it.
+    Of { file: FileId, of: Word, taken: Word },
+    /// The same of a name of a function's or a class's own.
+    Local { of: Word, taken: Word },
+}
+
+/// How many things that a name may be are told: a loop may take of a name without end (`node = node.next`).
+pub(crate) const MOST_TOLD: usize = 16;
+
+/// The name `of` with `part` taken of it.
+fn with(of: &Word, part: &Word) -> Word {
+    if of.is_empty() {
+        return part.clone();
+    }
+    format!("{of}.{part}").into()
+}
+
+impl Else {
+    /// What is taken of it by `part`.
+    fn taken(&self, part: &Word) -> Else {
+        match self {
+            Else::Named(name) => Else::Named(with(name, part)),
+            Else::Unread(module) => Else::Unread(module.clone()),
+            Else::Of { file, of, taken } => Else::Of {
+                file: *file,
+                of: of.clone(),
+                taken: with(taken, part),
+            },
+            Else::Local { of, taken } => Else::Local {
+                of: of.clone(),
+                taken: with(taken, part),
+            },
+        }
+    }
+}
+
 /// Whether a name is one of those asked for, under one order of the roots.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Said {
@@ -209,6 +272,8 @@ pub(super) struct Said {
     /// The classes and the functions of the project's own that it may be, each by its file and its qualname, where they are
     /// asked for too ([`Asks::ItOrOurs`]): none of them is `other` then.
     pub ours: BTreeSet<(FileId, Word)>,
+    /// What makes it `other`, where that is asked for too.
+    pub others: Few<Else, MOST_TOLD>,
     tops: Tops,
 }
 
@@ -224,6 +289,7 @@ impl Said {
             && (!self.module || new.module)
             && (!self.other || new.other)
             && self.ours.is_subset(&new.ours)
+            && self.others.grows_into(&new.others)
             && self.tops.is_subset(&new.tops)
     }
 
@@ -237,6 +303,7 @@ impl Said {
         self.doubted |= other.doubted;
         if stand.counts {
             self.ours.extend(other.ours.iter().cloned());
+            self.others.join(&other.others);
         }
         self.module |= other.module && stand.counts;
         self.other |= other.other && stand.counts;
@@ -268,7 +335,7 @@ pub(super) struct Everywhere {
     pub value: Valued,
     pub defined: BTreeSet<(PathBuf, Word)>,
     /// The last parts and the parts of its names, where every order was tried.
-    ends: Option<(Few, Few)>,
+    ends: Option<(Words, Words)>,
 }
 
 /// The whole of what is asked for.
@@ -290,7 +357,7 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Ever
     let (all, every) = modules
         .under_orders(file, false, ground)
         .unwrap_or_default();
-    let mut ends = (Few::default(), Few::default());
+    let mut ends = (Words::default(), Words::default());
     let mut defined = BTreeSet::new();
     for ground in &all {
         ends.0.join(&ground.ends);
@@ -348,7 +415,7 @@ impl<'m, 'p> Walk<'m, 'p> {
                 Node::Read { file, first, told } => {
                     self.read(*file, |it| it.of_a_read(first, told))
                 }
-                _ => None,
+                Node::Dotted(_) | Node::Itself(_) | Node::OfItsBody(_) | Node::Part(..) => None,
             };
             read.unwrap_or(Leads {
                 rest: true,
@@ -384,6 +451,7 @@ impl<'m, 'p> Walk<'m, 'p> {
             ways: ways.ways.into_iter().filter_map(to).collect(),
             gaps: ways.gaps,
             rest: ways.rest,
+            starred: ways.starred,
             parted: ways.parted,
             value: ways.value,
             defined: ways.defined,
@@ -420,7 +488,7 @@ impl<'m, 'p> Walk<'m, 'p> {
     }
 
     fn lies(&self, name: &str) -> Lies {
-        let find = |name: &str| self.modules.resolver.find_in(name, self.order);
+        let find = |name: &str| self.modules.found(name, self.order);
         if matches!(find(name), Found::File { .. } | Found::Namespace { .. }) {
             let package = name.rsplit_once('.');
             let bound = package.and_then(|(package, last)| match find(package) {
@@ -750,6 +818,9 @@ impl Seeking<'_, '_, '_> {
             Node::Itself(names) | Node::OfItsBody(names) => {
                 said = self.itself(goal, names, matches!(&*node, Node::OfItsBody(_)));
                 said.other = !said.may_be();
+                let named = names.first().filter(|_| said.other);
+                let named = named.map(|name| Else::Named(name.as_str().into()));
+                self.is_else(&mut said, named);
             }
             Node::Dotted(name) => {
                 let placed = self.walk.placed(id, name);
@@ -760,7 +831,15 @@ impl Seeking<'_, '_, '_> {
                     return said;
                 }
                 match &placed.lies {
-                    Lies::Elsewhere | Lies::Unread(_) => said.other = !said.doubted,
+                    Lies::Elsewhere | Lies::Unread(_) => {
+                        said.other = !said.doubted;
+                        let what = match &placed.lies {
+                            Lies::Unread(module) => Else::Unread(module.clone()),
+                            _ => Else::Named(name.clone()),
+                        };
+                        let what = said.other.then_some(what);
+                        self.is_else(&mut said, what);
+                    }
                     Lies::In(of) => said.take(&known(&(*of, goal)), Stand::SURE),
                     Lies::Module(Some(Bound {
                         name: of,
@@ -786,9 +865,26 @@ impl Seeking<'_, '_, '_> {
                     Some(left) => {
                         let before = known(&(*of, left));
                         let ours = self.within(&before.ours, part);
+                        // What a class of the project's own does not define itself is what it has by the name.
+                        let not_there = before.ours.iter().map(|(file, name)| {
+                            let within = format!("{name}.{part}").into();
+                            (*file, within)
+                        });
+                        let not_there = not_there.filter(|within| !ours.contains(within));
+                        let taken = before.others.each.iter().map(|other| other.taken(part));
+                        let mut others = Few {
+                            each: taken.collect(),
+                            many: before.others.many,
+                        };
+                        others.add(not_there.map(|(file, of)| Else::Of {
+                            file,
+                            of,
+                            taken: Word::default(),
+                        }));
                         let before = Said {
                             other: before.other || ours.len() < before.ours.len(),
                             ours,
+                            others,
                             // What a module holds is asked of above.
                             module: false,
                             ..before
@@ -798,32 +894,101 @@ impl Seeking<'_, '_, '_> {
                     None => said.other |= held.other,
                 }
             }
-            Node::Read { file, .. } | Node::OfAModule { file, .. } => {
-                let leads = self.walk.leads(id, &node);
-                if let Some(own) = self.by_its_own_name(goal, &leads) {
-                    return own;
-                }
-                // A definition counts where the name itself does: not beside an alias of the name (`Enum = _Enum` for a type
-                // checker, and a class of the name for the run).
-                let is_ours = self.asks == Asks::ItOrOurs && !leads.defined.is_empty();
-                let (own, others): (Vec<_>, Vec<_>) = leads.ways.iter().partition(|(_, way)| {
-                    let is_its_own = matches!(way.to, To::Itself(_) | To::OfItsBody(_));
-                    is_ours && is_its_own && way.stand == Stand::SURE
-                });
-                for (to, way) in others {
-                    said.take(&known(&(*to, goal)), way.stand);
-                }
-                // One that nothing but its definition gives has no way: a module's own, as others take it.
-                let alone = is_ours && leads.ways.is_empty() && leads.parted.is_none();
-                if alone || !own.is_empty() {
-                    let ours = leads.defined.iter().map(|name| (*file, name.clone()));
-                    said.ours.extend(ours);
-                    said.other |= leads.value;
-                }
-                said.other |= leads.rest && !alone;
+            Node::Read { file, first, .. } | Node::OfAModule { file, first, .. } => {
+                said = self.of_a_name((id, &node), (*file, first), goal, known);
             }
         }
         said
+    }
+
+    /// What a name that a file has says by all that binds it there.
+    fn of_a_name(
+        &self,
+        (id, node): (Id, &Node),
+        (file, first): (FileId, &Word),
+        goal: GoalId,
+        known: &mut dyn FnMut(&(Id, GoalId)) -> Said,
+    ) -> Said {
+        let mut said = Said::default();
+        let leads = self.walk.leads(id, node);
+        if let Some(own) = self.by_its_own_name(goal, &leads) {
+            return own;
+        }
+        // A definition counts where the name itself does: not beside an alias of the name (`Enum = _Enum` for a type
+        // checker, and a class of the name for the run).
+        let is_ours = self.asks == Asks::ItOrOurs && !leads.defined.is_empty();
+        let (own, others): (Vec<_>, Vec<_>) = leads
+            .ways
+            .iter()
+            .partition(|(_, way)| is_ours && way.to.is_its_own() && way.stand == Stand::SURE);
+        let here = || match node {
+            Node::Read { told, .. } if told.is_inner => Else::Local {
+                of: first.clone(),
+                taken: Word::default(),
+            },
+            _ => Else::Of {
+                file,
+                of: first.clone(),
+                taken: Word::default(),
+            },
+        };
+        let builtins = &self.walk.modules.resolver.environment().builtin_names;
+        // A name that only a `*` import binds is what the module that is taken all of has, and nothing of this file's; one
+        // that is a builtin's too is that where the module has not.
+        let read_in = self.walk.kept().file(file);
+        let facts = read_in.as_ref().and_then(|read| read.facts.as_ref());
+        let of_a_star = self.asks == Asks::ItOrOurs
+            && !builtins.contains(&**first)
+            && matches!(node, Node::Read { told, .. } if told.of_a_star())
+            && facts.is_some_and(|facts| !is_set_elsewhere(facts, first))
+            && others
+                .iter()
+                .any(|(_, way)| way.stand.counts && !way.to.is_its_own());
+        for (to, way) in others {
+            if of_a_star && way.to.is_its_own() {
+                continue;
+            }
+            let mut each = known(&(*to, goal));
+            // A name given a value has its own, and is that value; and one that is no builtin and that nothing binds is
+            // this file's to say.
+            let is_named_here =
+                way.to.is_its_own() && (leads.value || !builtins.contains(&**first));
+            if is_named_here && !each.others.is_empty() {
+                each.others = Few::default();
+                each.others.add([here()]);
+            }
+            said.take(&each, way.stand);
+        }
+        // One that nothing but its definition gives has no way that counts: a module's own, as others take it.
+        let alone = is_ours
+            && leads.parted.is_none()
+            && leads.ways.iter().all(|(_, way)| !way.stand.counts);
+        if alone || !own.is_empty() {
+            let ours = leads.defined.iter().map(|name| (file, name.clone()));
+            said.ours.extend(ours);
+            said.other |= leads.value;
+        }
+        said.other |= leads.rest && !alone;
+        if leads.value && (alone || !own.is_empty()) {
+            self.is_else(&mut said, Some(here()));
+        }
+        if leads.rest && !alone {
+            // What nothing gives but a `*` import of what is not found is a name of that; else nobody says.
+            let starred = leads.starred.iter();
+            let starred = starred.map(|name| Else::Named(name.clone()));
+            self.is_else(&mut said, starred);
+            if leads.starred.is_empty() {
+                self.is_else(&mut said, Some(here()));
+            }
+        }
+        said
+    }
+
+    /// Takes in what else a name may be, where that is asked for.
+    fn is_else(&self, said: &mut Said, what: impl IntoIterator<Item = Else>) {
+        if self.asks == Asks::ItOrOurs {
+            said.others.add(what);
+        }
     }
 
     /// The definitions `part` that each of `ours` holds, where it does.

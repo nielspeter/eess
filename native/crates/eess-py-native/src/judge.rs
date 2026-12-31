@@ -17,8 +17,9 @@ use eess_kernel::vacuity::{configuration_finding, dead_exclusion_violation};
 use eess_kernel::violation::{Violation, written_keys};
 use eess_kernel::words::Words;
 use serde_json::{Value, json};
-use std::cell::OnceCell;
+use std::cell::{OnceCell, RefCell};
 use std::collections::BTreeSet;
+use std::collections::btree_map::{BTreeMap, Entry};
 
 use crate::PyVersion;
 use crate::author::{About, Answers, Asked as Of, Said, Written};
@@ -29,6 +30,7 @@ use crate::disk::Reading;
 use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Reference, Variable};
 use crate::globs::{self, DeadGlob};
 use crate::handlers::{self, Broad};
+use crate::heritage::{Break, Extends, Heritage};
 use crate::hints;
 use crate::imports::{self, Condition, Declared, Fault};
 use crate::missing;
@@ -39,7 +41,7 @@ use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::request::Run;
 use crate::resolve::{Environment, Resolver, Root};
 use crate::variables::{self, Hinted};
-use crate::words::{cause, on_one_line, or_else};
+use crate::words::{cause, on_one_line, or_else, or_listed};
 use eess_kernel::bounded::BoundedMap;
 
 mod kept_nothing;
@@ -70,8 +72,8 @@ enum What<'p> {
     /// The file itself, as a module.
     Module(&'p Facts),
     Function(&'p Def, &'p Facts),
-    /// A `class` statement, wherever it stands.
-    Class(&'p Def),
+    /// A `class` statement, wherever it stands, with its place among the file's definitions.
+    Class(&'p Def, usize),
     Variable(&'p Variable, &'p Facts),
     Call(&'p Call),
     Reference(&'p Reference),
@@ -132,7 +134,7 @@ impl<'p> Predicate<Element<'p>> for NameMatches {
     fn test(&self, element: &Element<'p>) -> bool {
         match element.what {
             What::Unread => true,
-            What::Class(def) => self.0.is_match(&def.name),
+            What::Class(def, _) => self.0.is_match(&def.name),
             _ => false,
         }
     }
@@ -299,6 +301,88 @@ impl<'p> Predicate<Element<'p>> for ByName<'_, '_> {
     }
 }
 
+/// `extend(...names)`: the class extends one of `names`, by the bases that the `class` statements write, at any depth.
+struct Extending<'r, 'p> {
+    names: &'r [String],
+    heritage: Heritage<'p>,
+    words: &'r Words,
+    needed: &'r Needed,
+}
+
+impl Extending<'_, '_> {
+    fn judge(&self, at: usize, file: &PyFile) -> Extends {
+        match self.heritage.of(&file.absolute, at) {
+            // What was not asked all of what is asked for is not known (ADR-016).
+            Extends::No if self.heritage.ran_out().is_some() => Extends::NotKnown,
+            known => known,
+        }
+    }
+
+    /// The cause that `broken` is: one, whichever class asks.
+    fn said(&self, broken: Break) -> Undecided {
+        let Break {
+            at,
+            is_there,
+            why,
+            name_it,
+        } = broken;
+        let (path, line, element) = at;
+        let asked = or_listed(&self.names.iter().map(String::as_str).collect::<Vec<_>>());
+        let said = format!("whether a class extends {asked} is not known: {why}");
+        let said = name_it.map_or(said.clone(), |name| {
+            let name_it = format!("name `{name}` too, and each class under it is selected");
+            or_else(&said, &name_it)
+        });
+        let leave_out = self.words.step("doNotResideIn");
+        let said = or_else(
+            &said,
+            &format!("leave the classes that wait on it out with `{leave_out}(…)`"),
+        );
+        let said = cause((project::named(&path), line_of(line)), element, &said);
+        if !is_there {
+            self.needed.borrow_mut().insert(said.message.clone());
+        }
+        said
+    }
+}
+
+impl<'p> Predicate<Element<'p>> for Extending<'_, '_> {
+    fn test(&self, element: &Element<'p>) -> bool {
+        match element.what {
+            What::Unread => true,
+            What::Class(_, at) => self.judge(at, element.file) == Extends::Yes,
+            _ => false,
+        }
+    }
+
+    fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
+        let What::Class(def, at) = element.what else {
+            return Vec::new();
+        };
+        if self.judge(at, element.file) != Extends::NotKnown {
+            return Vec::new();
+        }
+        let breaks = self.heritage.breaks(&element.file.absolute, at);
+        let breaks = breaks.into_iter().map(|broken| self.said(broken));
+        let mut causes: Vec<Undecided> = breaks.collect();
+        if causes.is_empty() {
+            let why = self.heritage.ran_out();
+            let why = why.unwrap_or_else(|| "its bases may be more than one thing".to_owned());
+            causes.push(self.said(Break {
+                at: (
+                    element.file.absolute.clone(),
+                    def.line,
+                    def.qualname.clone(),
+                ),
+                is_there: false,
+                why,
+                name_it: None,
+            }));
+        }
+        causes
+    }
+}
+
 /// Whether `read`, in `file`, names one of `asked`, by the name it has in the module it is of.
 fn named_among(read: NameRead<'_>, file: &PyFile, asked: &Asked, modules: &Modules<'_>) -> Names {
     Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)
@@ -416,7 +500,7 @@ fn called(call: &Call) -> String {
 /// What a finding names an element by, and its line.
 fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     match element.what {
-        What::Function(def, _) | What::Class(def) => (def.qualname.clone(), def.first_line),
+        What::Function(def, _) | What::Class(def, _) => (def.qualname.clone(), def.first_line),
         What::Variable(variable, _) => (variable.qualname.clone(), variable.line),
         What::Call(call) => (called(call), call.line),
         What::Reference(read) => (on_one_line(&read.name, &read.parts), read.line),
@@ -444,6 +528,63 @@ fn shown(element: &Element<'_>, modules: &Modules<'_>) -> String {
 struct Picked<'p> {
     selected: Vec<Element<'p>>,
     undecided: Vec<Undecided>,
+    waiting: Waiting,
+}
+
+/// The message of each cause that no statement of the project's is, so that it is said at the first class that needs it: which that
+/// is, the rule's other filters say too.
+type Needed = RefCell<BTreeSet<String>>;
+
+/// The classes that wait on each cause: a cause by its file, its line and its message, or by its message alone where it is said at
+/// the first class that needs it.
+type Waiting = BTreeMap<(String, u32, String), Waits>;
+
+/// The first class that waits, by its place among the subject's, with where the cause is said for it; and each that does.
+struct Waits {
+    first: (usize, (String, u32, String)),
+    each: BTreeSet<usize>,
+}
+
+/// What `cause` is told by among those that wait, and what by where it is said at whichever class needs it first.
+fn told_as(cause: &Undecided) -> [(String, u32, String); 2] {
+    let message = &cause.message;
+    [
+        (cause.file.clone(), cause.line, message.clone()),
+        (String::new(), 0, message.clone()),
+    ]
+}
+
+/// Takes the classes that wait in another run into those of the runs before it.
+fn wait_too(waiting: &mut Waiting, on: Waiting) {
+    for (cause, waits) in on {
+        match waiting.entry(cause) {
+            Entry::Vacant(entry) => {
+                entry.insert(waits);
+            }
+            Entry::Occupied(mut entry) => {
+                let known = entry.get_mut();
+                known.each.extend(waits.each);
+                known.first = waits.first.min(known.first.clone());
+            }
+        }
+    }
+}
+
+/// One break is one finding, which says how many wait on it (plan 1235, decision 6).
+fn say_who_waits(undecided: &mut [Undecided], waiting: &Waiting) {
+    for cause in undecided {
+        let waits = told_as(cause)
+            .into_iter()
+            .find_map(|told| waiting.get(&told));
+        if let Some(waits) = waits {
+            (cause.file, cause.line, cause.element) = waits.first.1.clone();
+            let wait = match waits.each.len() {
+                1 => "1 class waits".to_owned(),
+                many => format!("{many} classes wait"),
+            };
+            cause.message = format!("{} ({wait} on it)", cause.message);
+        }
+    }
 }
 
 /// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
@@ -488,6 +629,7 @@ impl PyRule {
         &'s self,
         modules: &'s Modules<'_>,
         answers: Option<&'s Answers>,
+        needed: &'s Needed,
     ) -> Result<Vec<Box<dyn Predicate<Element<'p>> + 's>>, String> {
         let mut predicates: Vec<Box<dyn Predicate<Element<'p>> + 's>> =
             vec![Box::new(Readable(&self.words))];
@@ -518,6 +660,21 @@ impl PyRule {
                     modules,
                     only_if_silent: self.asks_only_of_the_silent(),
                 }),
+                ("extend", PyArgs::Names(names)) => {
+                    let heritage = Heritage::new(names, self.missing(), modules);
+                    if heritage.asks_for_every_class() {
+                        return Err(format!(
+                            "{} asks for `object`, which every class extends, so it leaves none out: name the class that is meant, or take the step out",
+                            self.words.called("extend", &names.iter().map(String::as_str).collect::<Vec<_>>())
+                        ));
+                    }
+                    Box::new(Extending {
+                        names,
+                        heritage,
+                        words: &self.words,
+                        needed,
+                    })
+                }
                 ("haveDecorator" | "call", PyArgs::Names(names)) => Box::new(ByName {
                     names,
                     asked: Asked::of(names, self.missing(), Asks::It, modules).of_the_lacked_too(),
@@ -553,8 +710,9 @@ impl PyRule {
                 (Read::Facts(facts), "classes") => facts
                     .defs
                     .iter()
-                    .filter(|def| matches!(def.kind, DefKind::Class { .. }))
-                    .for_each(|def| add(What::Class(def))),
+                    .enumerate()
+                    .filter(|(_, def)| matches!(def.kind, DefKind::Class { .. }))
+                    .for_each(|(at, def)| add(What::Class(def, at))),
                 (Read::Facts(facts), "variables") => {
                     let variables = facts.variables.iter();
                     variables.for_each(|variable| add(What::Variable(variable, facts)));
@@ -756,7 +914,9 @@ impl PyRule {
         let mut open = vec![false; elements.len()];
         for (at, modules) in runs.iter().enumerate() {
             let run = owners.run(at);
-            let filters = self.predicates(modules, None).map_err(Stopped::Refused)?;
+            let needed = Needed::default();
+            let filters = self.predicates(modules, None, &needed);
+            let filters = filters.map_err(Stopped::Refused)?;
             let filters: Vec<&dyn Predicate<Element<'_>>> =
                 filters.iter().map(|p| &**p as _).collect();
             for (element, open) in elements.iter().zip(&mut open) {
@@ -906,7 +1066,7 @@ impl PyRule {
         Ok(found.map(|message| {
             let mut found = self.found(&name, file, line, message, fix);
             // What is decorated is found at its first decorator, and read, and waived, at its `def` or `class` as well.
-            if let What::Function(def, _) | What::Class(def) = element.what
+            if let What::Function(def, _) | What::Class(def, _) = element.what
                 && def.line > line
             {
                 found.to_line = line_of(def.line);
@@ -971,6 +1131,7 @@ impl PyRule {
                 step: step.name,
                 name,
                 called: step.name != "notRead",
+                extended: step.name == "extend",
                 as_written: step.name == "haveDecorator",
                 missing: self.missing().any(|missing| missing == name),
             })
@@ -1094,7 +1255,8 @@ impl PyRule {
         run: Ran<'_>,
         answers: &Answers,
     ) -> Result<Picked<'p>, String> {
-        let predicates = self.predicates(modules, Some(answers))?;
+        let needed = Needed::default();
+        let predicates = self.predicates(modules, Some(answers), &needed)?;
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
         let every = self.elements(project)?;
@@ -1104,6 +1266,28 @@ impl PyRule {
             .collect();
         // A subject two runs leave undecided for one cause is said, and counted, once (`told`).
         let (selected, mut undecided) = partition(&judged, &predicates);
+        let mut waiting = Waiting::new();
+        if self.of_kind(Kind::Filter).any(|step| step.name == "extend") {
+            for element in &judged {
+                if let (What::Class(..), Membership::Undecided(causes)) =
+                    (element.what, membership(&predicates, Op::All, element))
+                {
+                    for cause in causes {
+                        let [here, anywhere] = told_as(&cause);
+                        let is_needed = needed.borrow().contains(&cause.message);
+                        let told = if is_needed { anywhere } else { here };
+                        let waits = waiting.entry(told).or_insert_with(|| {
+                            let place = (cause.file.clone(), cause.line, cause.element.clone());
+                            Waits {
+                                first: (element.nth, place),
+                                each: BTreeSet::new(),
+                            }
+                        });
+                        waits.each.insert(element.nth);
+                    }
+                }
+            }
+        }
         // A folder that cannot be read is every run's: what it may hold is said once, whichever run says it.
         for folder in &project.unreadable {
             let filters = self.of_kind(Kind::Filter);
@@ -1123,6 +1307,7 @@ impl PyRule {
         Ok(Picked {
             selected,
             undecided,
+            waiting,
         })
     }
 
@@ -1247,15 +1432,13 @@ impl PyRule {
             causes.extend(faults.causes);
             not_checked = faults.not_checked;
         }
-        let mut undecided = Vec::new();
+        let (mut undecided, mut waiting) = (Vec::new(), Waiting::new());
         let (mut examined, mut files) = (Vec::new(), BTreeSet::new());
         let (mut none_asked, mut used) = (BTreeSet::new(), BTreeSet::new());
         let mut declared = Declared::default();
         for (modules, picked) in runs.iter().zip(picked) {
-            let Picked {
-                selected,
-                undecided: left,
-            } = picked;
+            let selected = picked.selected;
+            wait_too(&mut waiting, picked.waiting);
             let said_before = violations.len();
             let mut said = Judged::default();
             if !selected.is_empty() {
@@ -1274,7 +1457,7 @@ impl PyRule {
             }
             // A cause is said once however many runs give it (`told`).
             causes.extend(said.causes);
-            undecided.extend(left);
+            undecided.extend(picked.undecided);
         }
         violations.extend(self.declared_globs_findings(project)?);
         // A declaration that declares nothing is said whatever the project holds, as the refusal it was.
@@ -1286,6 +1469,7 @@ impl PyRule {
         if examined > 0 && violations.is_empty() && causes.is_empty() && undecided.is_empty() {
             violations.extend(self.asks_of_none_kept(runs));
         }
+        say_who_waits(&mut undecided, &waiting);
         let subjects = self.told(&undecided, &violations, project);
         // What the kernel says of a rule that examined nothing, where nothing else is why (`terminal::evidenced`).
         let unexplained = examined == 0
@@ -1804,6 +1988,9 @@ pub(crate) struct KeptRuns {
     runs: Vec<Judging>,
     owners: Owners,
     memos: Vec<Memo>,
+    /// What the interpreter said of the classes of its compiled modules when a rule last asked what a class extends: what the
+    /// memos keep beside by it is let go where another says otherwise.
+    compiled_classes: std::collections::BTreeMap<String, crate::compiled::Compiled>,
     /// What the environment holds nothing for, said beside every rule's verdict and found once.
     environment: OnceCell<Option<Note>>,
 }
@@ -1827,15 +2014,12 @@ impl KeptRuns {
             .collect()
     }
 
-    /// The modules of each run, as a request asks them: `named_stdlib_modules` is the request's own.
+    /// The modules of each run, as a request asks them: what its `environment` says for the names of its rule is the request's own.
     pub(crate) fn modules<'k>(
         &'k self,
         project: &'k Project,
         (version, words): (PyVersion, &'k Words),
-        named_stdlib_modules: &'k std::collections::BTreeMap<
-            String,
-            Option<std::collections::BTreeSet<String>>,
-        >,
+        environment: &'k Environment,
     ) -> Vec<Modules<'k>> {
         let mut modules: Vec<Modules<'k>> = self
             .runs
@@ -1844,7 +2028,8 @@ impl KeptRuns {
             .map(|(run, memo)| Modules::new(project, &run.resolver, (version, words), memo))
             .collect();
         for (at, of_the_run) in modules.iter_mut().enumerate() {
-            of_the_run.named_stdlib_modules = named_stdlib_modules;
+            of_the_run.named_stdlib_modules = &environment.named_stdlib_modules;
+            of_the_run.compiled_classes = &environment.compiled_classes;
             of_the_run.run.clone_from(&self.runs[at].shown);
             // A name only another run's folder holds is said to be that run's (plan 0686, task 97).
             of_the_run.elsewhere = self
@@ -2087,12 +2272,19 @@ pub(crate) fn loaded(
     }
     // What one rule's names need of the standard library is the rule's ([`KeptRuns::modules`]): no run
     // keeps it, so the runs of rules of other names are one.
+    // So is what the interpreter says of its classes, by which the runs keep what they keep beside (`Reads::Python`).
+    let compiled_classes = &environment.compiled_classes;
     let environment = Environment {
         named_stdlib_modules: std::collections::BTreeMap::new(),
+        compiled_classes: std::collections::BTreeMap::new(),
         ..environment.clone()
     };
     let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?} {install:?}");
-    if let Some(kept) = held.take_runs(&at, &key) {
+    if let Some(mut kept) = held.take_runs(&at, &key) {
+        if !compiled_classes.is_empty() && kept.compiled_classes != *compiled_classes {
+            kept.memos.iter_mut().for_each(Memo::forget_the_compiled);
+            kept.compiled_classes.clone_from(compiled_classes);
+        }
         return Ok((rule, project, kept, at));
     }
     let real = |path: &String| {
@@ -2139,6 +2331,7 @@ pub(crate) fn loaded(
         runs: judging,
         owners,
         memos,
+        compiled_classes: compiled_classes.clone(),
         environment: OnceCell::new(),
     };
     Ok((rule, project, kept, at))
@@ -2200,11 +2393,12 @@ pub fn rule_request_with(
     held: &mut Held,
     host: &mut Option<&mut Host<'_>>,
 ) -> Result<RuleAnswer, String> {
-    let environment = crate::request::environment_of_a_rule(request.get("environment"), cwd)?;
+    let plan = request.get("plan").unwrap_or(&Value::Null);
+    let sent = request.get("environment");
+    let environment = crate::request::environment_of_a_rule(sent, plan, cwd)?;
     let roots = crate::request::roots(request.get("roots"), std::path::Path::new(cwd))?;
     let runs = crate::request::runs(request.get("runs"), std::path::Path::new(cwd))?;
     let declared = crate::request::declared(request.get("declared"))?;
-    let plan = request.get("plan").unwrap_or(&Value::Null);
     let words = crate::plan::words_of(request.get("host"))?;
     let given = Given {
         words: &words,
@@ -2293,11 +2487,7 @@ fn judged_on(
     (version, install): (PyVersion, Option<&str>),
     environment: &Environment,
 ) -> Result<(Value, Option<Collected>), Stopped> {
-    let modules = kept.modules(
-        project,
-        (version, &rule.words),
-        &environment.named_stdlib_modules,
-    );
+    let modules = kept.modules(project, (version, &rule.words), environment);
     if select {
         let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;
         let selected = rule.selection(project, &modules, &kept.owners, &answers);
@@ -2414,7 +2604,9 @@ pub fn terminal_answer(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::compiled::Compiled;
     use crate::plan::tests::{chain, step};
+    use crate::request::tests::bare_environment;
     use eess_kernel::words::TYPESCRIPT;
 
     /// Plan 0795 (the architecture review of #396, its F1): a held read grows after it is kept, as
@@ -2564,8 +2756,7 @@ mod tests {
         let holds = json!([step("should", json!([])), step("beFreeOfCycles", json!([]))]);
         let (of_modules, ..) = load(chain("modules", holds));
         let _ = std::fs::remove_dir_all(&dir);
-        let names = std::collections::BTreeMap::new();
-        let modules = kept.modules(&project, (PyVersion::Py312, &TYPESCRIPT), &names);
+        let modules = kept.modules(&project, (PyVersion::Py312, &TYPESCRIPT), &environment);
         let answers = Answers::default();
         let by_hand = ByHand {
             written: rule.by_hand(Kind::Filter).next().unwrap(),
@@ -3077,6 +3268,13 @@ mod tests {
                 "beFreeOfCycles",
                 json!([]),
             ),
+            (
+                "classes",
+                "enumerated.py",
+                json!([step("extend", json!(["enum.Enum"]))]),
+                "notExist",
+                json!([]),
+            ),
             // With no condition after it: the filter says it itself.
             (
                 "calls",
@@ -3348,6 +3546,90 @@ mod tests {
             "the builtins' names change nothing here"
         );
         assert_eq!(made, 4, "each environment made its own runs");
+    }
+
+    /// What the interpreter says of its classes is no part of what the runs are kept by, for only a rule with `extend` has it: such
+    /// a rule is judged by what its own request says, and one without it as if none had been before.
+    #[test]
+    fn what_the_interpreter_says_of_its_classes_is_the_rules_own_on_kept_runs() {
+        let dir = std::env::temp_dir().join(format!("eess-py-kept-classes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let source = "from _struct import *\nclass Base: ...\nclass Refused(ValueError): ...\nclass Torn(error): ...\n";
+        std::fs::write(dir.join("use.py"), source).unwrap();
+        let roots = root_at(&dir);
+        let plain = Environment {
+            builtin_module_names: ["_struct".to_owned()].into(),
+            stdlib_module_names: ["_struct".to_owned()].into(),
+            builtin_names: ["ValueError".to_owned(), "LookupError".to_owned()].into(),
+            ..Environment::default()
+        };
+        let says = |of_value_error: &[&str], of_struct: &[&str]| {
+            let class = |names: &[&str]| -> Vec<String> {
+                names.iter().map(|name| (*name).to_owned()).collect()
+            };
+            let builtins = [
+                ("ValueError".to_owned(), class(of_value_error)),
+                ("LookupError".to_owned(), class(&["LookupError", "object"])),
+            ];
+            let of_struct = of_struct.iter().map(|name| {
+                let names = class(&["_struct.error", "LookupError", "object"]);
+                ((*name).to_owned(), names)
+            });
+            let modules = [
+                ("builtins", builtins.into()),
+                ("_struct", of_struct.collect()),
+            ];
+            let modules =
+                modules.map(|(module, classes)| (module.to_owned(), Compiled::Classes(classes)));
+            Environment {
+                compiled_classes: modules.into(),
+                ..plain.clone()
+            }
+        };
+        let rule = |subject: &str, steps: &[Value], environment: &Environment| {
+            (
+                json!({ "chain": chain(subject, json!(steps)) }),
+                false,
+                environment.clone(),
+            )
+        };
+        let extend = |name: &str, environment: &Environment| {
+            let steps = [
+                step("extend", json!([name])),
+                step("should", json!([])),
+                step("notExist", json!([])),
+            ];
+            rule("classes", &steps, environment)
+        };
+        let not_read = [
+            step("should", json!([])),
+            step("notRead", json!(["_struct.error"])),
+        ];
+        let is_none = says(&["ValueError", "object"], &["error"]);
+        let is_one = says(&["ValueError", "LookupError", "object"], &["error"]);
+        // One whose `*` gives a class of a builtin's name.
+        let gives_it = says(&["ValueError", "object"], &["ValueError"]);
+        let asks = [
+            extend("LookupError", &is_none),
+            extend("LookupError", &is_one),
+            extend("LookupError", &is_none),
+            extend("ValueError", &is_none),
+            extend("ValueError", &gives_it),
+            extend("use.Base", &is_one),
+            rule("references", &not_read, &plain),
+        ];
+        let (answers, made) = kept_and_fresh(&dir, &roots, &asks);
+        let _ = std::fs::remove_dir_all(&dir);
+        let (kept, fresh): (Vec<_>, Vec<_>) = answers.into_iter().unzip();
+        assert_eq!(kept, fresh, "on the kept handle and on a fresh one");
+        for (one, next) in [(0, 1), (3, 4)] {
+            assert_ne!(
+                fresh[one], fresh[next],
+                "what the interpreter says changes nothing here"
+            );
+        }
+        assert_eq!(made, 1, "every rule judged on one set of runs");
     }
 
     /// A request that stops on the way, after the runs were taken out, hands them back: the next rule is judged on them and
@@ -3643,7 +3925,7 @@ mod tests {
             ),
             (
                 "enumerated.py",
-                format!("import enum\n{}class C(r):\n    A = 1\n", walk.replace("{module}", "enum")),
+                format!("import enum\n{}class C(r):\n    A = 1\n\n\nclass Plain: ...\n", walk.replace("{module}", "enum")),
             ),
             (
                 "imported.py",
@@ -4212,16 +4494,6 @@ mod tests {
             }
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
-    }
-
-    /// An interpreter's environment that holds nothing, as a rule request carries it.
-    fn bare_environment() -> Value {
-        json!({
-            "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": [],
-            "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": [],
-            "extension_suffixes": [], "meta_path_finders": [], "pth_import_lines": [],
-            "builtin_names": [], "named_stdlib_modules": {},
-        })
     }
 
     /// What the engine answers a rule request judged in `dir`.

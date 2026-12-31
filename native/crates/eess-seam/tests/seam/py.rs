@@ -164,7 +164,13 @@ fn a_request_missing_what_it_needs_is_refused_naming_it() {
         environment["named_stdlib_modules"] = modules;
         environment
     };
+    let compiled_classes = |modules: Value| {
+        let mut environment = environment(12);
+        environment["compiled_classes"] = modules;
+        environment
+    };
     let rule = |environment: Value| json!({ "plan": { "chain": [] }, "environment": environment, "roots": [] });
+    let extend = json!({ "chain": [{ "name": "classes" }, { "name": "extend", "args": ["a.B"] }] });
     let cases = [
         (json!({ "files": [] }), "facts", "`environment`"),
         (
@@ -208,6 +214,32 @@ fn a_request_missing_what_it_needs_is_refused_naming_it() {
             rule(named_stdlib_modules(json!({ "os": 0 }))),
             "rule",
             "`named_stdlib_modules.os` that is not a list of texts",
+        ),
+        // What says what a class of Python's extends: left out, a class would be under none.
+        (
+            json!({ "plan": extend, "environment": environment(12), "roots": [] }),
+            "rule",
+            "no `compiled_classes`",
+        ),
+        (
+            rule(compiled_classes(json!(["builtins"]))),
+            "rule",
+            "`compiled_classes` that is not an object of modules",
+        ),
+        (
+            rule(compiled_classes(json!({ "_io": null }))),
+            "rule",
+            "`compiled_classes._io` that is neither an object of classes nor why the module cannot be imported",
+        ),
+        (
+            rule(compiled_classes(json!({ "_io": { "FileIO": 0 } }))),
+            "rule",
+            "`compiled_classes._io.FileIO` that is not a list of texts",
+        ),
+        (
+            rule(compiled_classes(json!({ "_io": { "FileIO": [] } }))),
+            "rule",
+            "`compiled_classes._io.FileIO` that names no class",
         ),
         (
             json!({ "plan": { "chain": [] }, "environment": environment(12), "roots": [1] }),

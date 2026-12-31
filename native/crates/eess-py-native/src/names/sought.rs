@@ -115,7 +115,11 @@ impl Goal {
                 .iter()
                 .filter_map(|sought| match &*modules.names.node(sought.node)? {
                     Node::Part(_, part) => Some(part.clone()),
-                    _ => None,
+                    Node::Read { .. }
+                    | Node::OfAModule { .. }
+                    | Node::Dotted(_)
+                    | Node::Itself(_)
+                    | Node::OfItsBody(_) => None,
                 });
         names.chain(taken).collect()
     }
@@ -293,7 +297,14 @@ impl Walk<'_, '_> {
                 let before: BTreeSet<String> = names.map(before).collect();
                 before.iter().map(|name| kept.dotted(name)).collect()
             }
-            _ => Vec::new(),
+            Some(
+                Node::Part(..)
+                | Node::Read { .. }
+                | Node::OfAModule { .. }
+                | Node::Itself(_)
+                | Node::OfItsBody(_),
+            )
+            | None => Vec::new(),
         }
     }
 }

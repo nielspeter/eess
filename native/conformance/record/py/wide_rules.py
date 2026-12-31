@@ -96,8 +96,9 @@ def names(glob: str) -> dict:
                 "calls", ("that",), ("resideIn", glob), ("call", "os.getenv", "os.environ.get", "print"), ("should",), ("notCall", "print"))}
 
 
-def elements(glob: str) -> dict:
-    """What the handlers, the variables, the comments and the classes under `glob` are asked (tasks 40 and 41; plan 1235, task 4)."""
+def elements(glob: str, own: str = "abc.ABC") -> dict:
+    """What the handlers, the variables, the comments and the classes under `glob` are asked (tasks 40 and 41; plan 1235, tasks 4 to 7);
+    `own`: a class of the project's that others extend."""
     def over(subject, *filters, should):
         return chain(subject, ("that",), ("resideIn", glob), *filters, ("should",), should)
     return {"no silent broad handler": over("exceptHandlers", ("catchBroadly",), should=("notBeSilent",)),
@@ -105,7 +106,10 @@ def elements(glob: str) -> dict:
             "public fields hinted": over("variables", ("areClassFields",), ("arePublic",), should=("haveTypeHints",)),
             "every variable hinted, Any refused": over("variables", should=("haveTypeHints", {"refuseAny": True})),
             "a type ignore says why": over("comments", ("areTypeIgnores",), should=("haveAReason",)),
-            "no class of a name in Error": over("classes", ("haveNameMatching", {"regex": "Error$", "flags": ""}), should=("notExist",))}
+            "no class of a name in Error": over("classes", ("haveNameMatching", {"regex": "Error$", "flags": ""}), should=("notExist",)),
+            "no class under one of the project's": over("classes", ("extend", own), should=("notExist",)),
+            "no class under one of Python's": over("classes", ("extend", "abc.ABC", "enum.Enum"), should=("notExist",)),
+            "no class under a builtin": over("classes", ("extend", "Exception"), should=("notExist",))}
 
 
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
@@ -127,7 +131,7 @@ RULES = {
         "only the package and what it installs": imports(
             "pydantic/**", "onlyImport", made("stdlib"), made("files", "pydantic/**"),
             made("modulesNamed", "pydantic_core", "typing_extensions", "annotated_types", "typing_inspection")),
-        **cycles("pydantic/**"), **names("pydantic/**"), **elements("pydantic/**"),
+        **cycles("pydantic/**"), **names("pydantic/**"), **elements("pydantic/**", "pydantic.main.BaseModel"),
         "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
     },
     # Task 35's filters, on projects that use what they ask for.
@@ -140,19 +144,19 @@ RULES = {
             "django/**", "notImport", made("modulesNamed", "psycopg", "psycopg2", "MySQLdb", "oracledb", "sqlite3"),
             but=("django/db/backends/**", "django/contrib/gis/db/backends/**")),
         "the package imports no test": imports("django/**", "notImport", made("files", "tests/**")),
-        **cycles("django/**"), **names("django/**"), **elements("django/**"),
+        **cycles("django/**"), **names("django/**"), **elements("django/**", "django.db.models.fields.Field"),
         "no user read by name": chain("references", ("that",), ("resideIn", "django/**"), ("should",), ("notRead", "django.contrib.auth.models.User.objects")),
         "no raw query": chain("calls", ("that",), ("resideIn", "django/**"), ("should",), ("notCall", "django.db.models.query.QuerySet.raw")),
     },
-    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**"), **names("src/**"), **elements("src/**")},
+    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**"), **names("src/**"), **elements("src/**", "attr.exceptions.FrozenError")},
     "fastapi": {
         "the package imports no example": imports("fastapi/**", "notImport", made("files", "docs_src/**", "tests/**")),
         "nothing third-party but its own": imports("fastapi/openapi/**", "notImport", made("thirdParty")),
-        **cycles("fastapi/**"), **names("fastapi/**"), **elements("fastapi/**"),
+        **cycles("fastapi/**"), **names("fastapi/**"), **elements("fastapi/**", "fastapi.params.Param"),
     },
     "langchain/core": {
         "no partner imported": imports("langchain_core/**", "notImport", made("modulesNamed", "langchain", "langsmith")),
-        **cycles("langchain_core/**"), **names("langchain_core/**"), **elements("langchain_core/**"),
+        **cycles("langchain_core/**"), **names("langchain_core/**"), **elements("langchain_core/**", "langchain_core.runnables.base.Runnable"),
         "abstract methods hinted": hinted_where("langchain_core/**", ("haveDecorator", "abc.abstractmethod")),
         "deprecated functions hinted": hinted_where(
             "langchain_core/**", ("haveDecorator", "langchain_core._api.deprecation.deprecated", "langchain_core._api.deprecated")),
@@ -200,9 +204,10 @@ def project_at(cache: pathlib.Path, python: str, minor: str, project: str, spec:
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
     with tempfile.TemporaryDirectory(prefix="eess-py-wide-rules-") as tmp:
         facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
-    # With the builtins' names, and the standard library's modules that the names its rules ask for lie in (task 39).
-    held = {key: value for key, value in rules.environment_for(venv, wanted_by(list(RULES[project].values()))).items()
-            if key in ("builtin_names", "named_stdlib_modules")}
+    # With the builtins' names, the standard library's modules that the names its rules ask for lie in (task 39), and what the
+    # interpreter says of the classes that no source does (plan 1235, task 7).
+    held = {key: value for key, value in rules.environment_for(venv, wanted_by(list(RULES[project].values())), classes=True).items()
+            if key in ("builtin_names", "named_stdlib_modules", "compiled_classes")}
     return {"python": venv, "where": where, "roots": roots, "environment": {**wide_resolve.environment_of(venv), **held},
             "reads": reads, "facts": facts}
 

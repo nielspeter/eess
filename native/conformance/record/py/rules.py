@@ -30,6 +30,7 @@ step, and the engine must refuse it by name.
 import ast
 import collections
 import concurrent.futures
+import copy
 import functools
 import hashlib
 import importlib.util
@@ -71,15 +72,15 @@ JUDGED = {
     "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields", "haveTypeHints", "notHaveTypeHints", "notExist"},
     "exceptHandlers": {"resideIn", "doNotResideIn", "catchBroadly", "notBeSilent", "notExist"},
     "comments": {"resideIn", "doNotResideIn", "areTypeIgnores", "haveAReason", "notExist"},
-    "classes": {"resideIn", "doNotResideIn", "haveNameMatching", "notExist"},
+    "classes": {"resideIn", "doNotResideIn", "haveNameMatching", "extend", "expectMissing", "notExist"},
 }
 # The steps that ask for what a module defines, by its name.
-DEFINED = ("call", "haveDecorator", "notCall", "notRead")
+DEFINED = ("call", "haveDecorator", "extend", "notCall", "notRead")
 SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments", "classes")
 SHARED = {"that", "and", "should", "andShould", "because", "rule", "excluding", "expectEmpty",
           "expectNonEmpty", "expectAllExcluded"}
 FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator", "call",
-           "areClassFields", "catchBroadly", "areTypeIgnores", "haveNameMatching"}
+           "areClassFields", "catchBroadly", "areTypeIgnores", "haveNameMatching", "extend"}
 
 # Runs in the interpreter being recorded: for each file of a list (read from standard input), whether
 # it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`compile` of the
@@ -165,10 +166,41 @@ print(json.dumps(out))
 """
 
 
-def environment_for(python: str, names) -> dict:
-    """The environment a host sends with a rule that asks for these names of what modules define."""
+# What a host sends for a rule that asks what a class extends (ADR-026 clause 1): of `builtins`, and of each module of the
+# standard library that is built in or an extension file in Python's own folder, each class with what it is and extends, by the
+# names that these modules have for them; or why the module cannot be imported.
+COMPILED_CLASSES = r"""
+import builtins, importlib.machinery, json, pathlib, sys, sysconfig
+own = [pathlib.Path(sysconfig.get_path(key)) for key in ("stdlib", "platstdlib")]
+own = {*own, *(folder / "lib-dynload" for folder in own)}
+def is_compiled(name):
+    if name in sys.builtin_module_names:
+        return True
+    return any((folder / (name + suffix)).is_file() for folder in own for suffix in importlib.machinery.EXTENSION_SUFFIXES)
+held, out = {"builtins": builtins}, {}
+for name in sorted(sys.stdlib_module_names):
+    if is_compiled(name):
+        try:
+            held[name] = importlib.import_module(name)
+        except Exception as error:
+            out[name] = f"{type(error).__name__}: {error}"
+classes = {module: {name: each for name, each in vars(of).items() if isinstance(each, type) and name[:2] != "__"} for module, of in held.items()}
+def its_name(each):
+    names = [(name != each.__name__, list(held).index(module), name, module) for module, of in classes.items() for name, other in of.items() if other is each]
+    _, _, name, module = min(names, default=(None, None, each.__qualname__, each.__module__))
+    return name if module == "builtins" else module + "." + name
+for module, of in classes.items():
+    out[module] = {name: [its_name(above) for above in each.__mro__] for name, each in of.items()}
+print(json.dumps(out, sort_keys=True))
+"""
+
+
+def environment_for(python: str, names, classes: bool = False) -> dict:
+    """The environment a host sends with a rule that asks for these names of what modules define, and, with `classes`, one that asks
+    what a class extends."""
     environment = json.loads(interpreter(python, ENVIRONMENT))
-    return {**environment, "named_stdlib_modules": json.loads(interpreter(python, NAMED_STDLIB_MODULES, json.dumps(sorted(names))))}
+    environment["named_stdlib_modules"] = json.loads(interpreter(python, NAMED_STDLIB_MODULES, json.dumps(sorted(names))))
+    return {**environment, "compiled_classes": json.loads(interpreter(python, COMPILED_CLASSES))} if classes else environment
 
 
 def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
@@ -700,6 +732,9 @@ def read_rule(plan):
                 return None, {"refusedFor": "takes dotted names", "path": f'"{misnamed[0]}"'}
             if name == "haveNameMatching" and [type(arg) for arg in step["args"]] != [dict]:
                 return None, {"refusedFor": "takes one pattern", "path": f"{name}()"}
+            # No condition yet (plan 1235, task 8).
+            if name == "extend" and asserting:
+                return None, {"refusedFor": "is no condition yet", "path": "`extend()`"}
             # A condition asserts, so it is written after `.should()`: before it, it is refused.
             if name not in FILTERS and name != "expectMissing" and not asserting:
                 return None, {"refusedFor": "written before .should()", "path": f"`{name}()`"}
@@ -1406,12 +1441,38 @@ class Reading:
             self.finds |= {each: self.unzipped_row(answer, asked) for each, answer in asked.items()}
         return self.finds.get(name, {"module": name, "found": "not-found"})
 
+    def known(self, name: str) -> dict:
+        """What a module that the project's files name is found as."""
+        return self.finds.get(name, {})
+
     def places_with(self, folder: str, name: str) -> list:
         """Where Python finds a module with one folder more, put after the roots, as a host puts one its caller names."""
         if (folder, name) not in self.held_with:
             answer = self.ask_with(folder, {name}).get(name, {"found": "not-found"})
             self.held_with[folder, name] = {"file": [answer.get("path")], "namespace": answer.get("portions")}.get(answer["found"], [])
         return self.held_with[folder, name]
+
+
+class WiderReading(Reading):
+    """The same, asked of modules that no file of the project names, which a package's own source does: each as it is met. Where
+    Python's own sources are read, a module it holds frozen is its file there."""
+
+    def __init__(self, reading: Reading, sources: frozenset):
+        self.__dict__ |= vars(reading)
+        self.finds, self.held_with, self.sources = dict(reading.finds), {}, sources
+
+    def find(self, name: str) -> dict:
+        found = super().find(name)
+        file = next((path for path in (os.path.join(entry, *name.split(".")) + ".py" for entry in self.path) if os.path.isfile(path)), None)
+        is_held = found["found"] == "frozen" and "stdlib" in self.sources and file
+        return {**found, "found": "file", "path": file, "package": False} if is_held else found
+
+    def known(self, name: str) -> dict:
+        return self.find(name)
+
+    def answer(self, row: dict, file: str) -> dict:
+        # What a package's file imports was asked of nobody: by its name.
+        return super().answer(row if file in self.rows else {**row, "located": True}, file)
 
 
 class Project:
@@ -1453,12 +1514,37 @@ class Project:
             at = root / left["path"]
             if at.is_symlink() and at.is_dir():
                 self.links.append((self.real / left["path"], at.resolve()))
-        self.placed, self.named, self.bearers, self.spellings, self.enums = {}, {}, None, {}, None
+        self.placed, self.named, self.bearers, self.spellings, self.climbed = {}, {}, None, {}, {}
         # Whether each first name of an import is the project's, and the names the rule declares missing.
         self.tops, self.declared, self.met, self.settled, self.holding = {}, set(), set(), set(), set()
+        # Whose sources are read: the project's, and for a class that others may extend, a package's and Python's own.
+        self.sources, self.wider, self.read_too = frozenset({"project"}), {}, {}
         # Each name the project's code sets on what a reference gives, and on which modules.
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
+
+    def with_sources_of(self, *owners: str) -> "Project":
+        """The project with the sources of others read for what a name of theirs is, and nothing that was answered without them."""
+        if not owners:
+            return self
+        if owners not in self.wider:
+            wider = self.wider[owners] = copy.copy(self)
+            wider.sources = self.sources | set(owners)
+            wider.readings = [WiderReading(reading, wider.sources) for reading in self.readings]
+            for reading in wider.readings:
+                reading.path = self.environment["sys_path"]
+            wider.placed, wider.named, wider.bearers, wider.spellings, wider.climbed = {}, {}, None, {}, {}
+            wider.tops, wider.met, wider.settled, wider.holding = {}, set(), set(), set()
+            wider.walks = threading.local()
+        return self.wider[owners]
+
+    def read_more(self, path: str):
+        """The facts of a source that is not the project's, by the Python that runs the rules; none for one it cannot read."""
+        if path not in self.read_too:
+            python = self.stdlib["python"]
+            read = path.endswith(".py") and os.path.isfile(path) and json.loads(interpreter(python, READER, json.dumps([path])))[path] == "facts"
+            self.read_too[path] = facts_of(python, load("facts").ORACLE, load("wide").DRIVER, [path])[path] if read else None
+        return self.read_too[path]
 
     def is_not_ours(self, path: str) -> bool:
         """Whether a folder at a path from the project's root is somebody else's, or lies beside the way through one that the
@@ -1722,7 +1808,8 @@ class Project:
         place = self.place(package["path"], False)
         ours = place["owner"] == "project" or place["paths"]
         source = beside(pathlib.Path(place["file"]), self.environment["extension_suffixes"])
-        return self.facts_by_file.get(str(source) if source else place["file"]) if ours else None
+        path = str(source) if source else place["file"]
+        return self.facts_by_file.get(path) if ours else self.read_more(path) if place["owner"] in self.sources else None
 
     def source_is_unread(self, module: dict) -> bool:
         """Whether a module that is found is a source of the project's own that nobody could read (it does not parse, or is not
@@ -2783,9 +2870,13 @@ class Project:
         """Whether a name is a builtin's that a module binds, and every statement that binds it may not run."""
         if first not in self.environment["builtin_names"]:
             return False
+        return self.binds_by_a_statement(facts, first) and not always_binds(path, first, "")
+
+    @staticmethod
+    def binds_by_a_statement(facts: dict, first: str) -> bool:
+        """Whether some statement of a module but a `*` import binds a name of it."""
         symbols = [symbol for symbol in facts["scopes"]["symbols"] if symbol["name"] == first]
-        bound = any({"assigned", "imported"} & set(symbol["flags"]) for symbol in symbols) or binds_elsewhere(facts["scopes"], first)
-        return bound and not always_binds(path, first, "")
+        return any({"assigned", "imported"} & set(symbol["flags"]) for symbol in symbols) or binds_elsewhere(facts["scopes"], first)
 
     def star_gives(self, answer: dict, first: str, reading: Reading, at: tuple):
         """Whether a `*` import of a module gives a name; nothing where its source does not say. `at`: the file that runs it and
@@ -2812,9 +2903,10 @@ class Project:
             return bool(over) and self.owner(over) == "project"
         return ours
 
-    def meanings(self, texts: tuple, whole: bool) -> tuple:
-        """What a rule asks for, and what the project's names mean where it is asked for, under each order of the roots."""
-        if (texts, whole) not in self.spellings:
+    def meanings(self, texts: tuple, whole: bool, tells: bool = False) -> tuple:
+        """What a rule asks for, and what the project's names mean where it is asked for, under each order of the roots; with `tells`,
+        what else each may be too."""
+        if (texts, whole, tells) not in self.spellings:
             sure, doubted = {}, {}
             for text in texts:
                 for reading in self.readings:
@@ -2824,12 +2916,12 @@ class Project:
                         sure.setdefault(plain(name), text)
                     may_be(doubted, {plain(name): why for name, why in perhaps.items()})
             asked = meant.Asked(whole, sure, doubted)
-            self.spellings[texts, whole] = asked, {id(reading): meant.Meaning(self, reading, asked) for reading in self.readings}
-        return self.spellings[texts, whole]
+            self.spellings[texts, whole, tells] = asked, {id(reading): meant.Meaning(self, reading, asked, tells) for reading in self.readings}
+        return self.spellings[texts, whole, tells]
 
-    def means(self, read, file: str, own, texts: tuple, whole: bool, as_written: bool) -> list:
+    def means(self, read, file: str, own, texts: tuple, whole: bool, as_written: bool, tells: bool = False) -> list:
         """What a read means under each order of the roots that loads its file."""
-        meanings = self.meanings(texts, whole)[1]
+        meanings = self.meanings(texts, whole, tells)[1]
         each = [meanings[id(reading)] for reading in self.orders(file, own) or self.readings]
         return [(meaning, meaning.of_read(read, file, own, as_written)) for meaning in each]
 
@@ -2848,19 +2940,25 @@ class Project:
         names = [row["module"].split(".") for row in rows if not row["level"] and row["module"]]
         return {".".join(parts[:n]) for parts in names for n in range(1, len(parts) + 1)}
 
-    def is_defined(self, name: str, called: bool, as_written: bool) -> tuple:
+    def is_defined(self, name: str, called: bool, as_written: bool, extended: bool) -> tuple:
         """Whether a name that a rule asks for names anything, as the interpreter itself has it (`DEFINED_HERE`), or where
         its source does not say (`UNKNOWN`); and what it is, with how far of a name past it is there; or why not."""
+        never = "no class extends" if extended else "nothing calls"
         builtins, parts = set(self.environment["builtin_names"]), plain(name).split(".")
         finds = self.readings[0].finds
         prefixes = [".".join(name.split(".")[:n]) for n in range(len(name.split(".")), 0, -1)]
+        no_class = self.is_no_class(name) if extended else None
+        so = ", so none extends it" if no_class == "no class" else ", which no class extends"
+        of_no_class = (f"`{name}` is {no_class}{so}", "Name a class, or what a module binds to one.", no_class)
         # A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
         if parts[0] in builtins and not (len(parts) > 1 and self.known(parts[0])):
+            if no_class:
+                return False, of_no_class
             return True, "a builtin", parts[0] if len(parts) > 1 else None
         declined = None
         # A module is never called, and that one is missing would never expire (bug 0914).
         imported = called and name in self.imported_modules and (
-            False, (f"`{name}` is a module, which nothing calls", f"Name what the module defines (`{name}.…`).", "a module that the project imports"))
+            False, (f"`{name}` is a module, which {never}", f"Name what the module defines (`{name}.…`).", "a module that the project imports"))
         for module in prefixes:
             answers = [answer for answer in self.found(module) if not self.only_folders(answer)]
             if not answers and not self.known_to_python(module):
@@ -2877,8 +2975,8 @@ class Project:
             if not inside:
                 if not called:
                     return True, f"the module `{module}`", None
-                own = self.defined_in(answers)
-                return False, (f"`{module}` is a module, which nothing calls",
+                own = self.defined_in(answers, extended)
+                return False, (f"`{module}` is a module, which {never}",
                                f"Name what the module defines{f', such as `{module}.{own}`' if own else f' (`{module}.…`)'}.", f"the module `{module}`")
             if of_python and not self.environment["named_stdlib_modules"].get(module):
                 return UNKNOWN, (f"the environment does not say what `{module}` holds (`named_stdlib_modules`); send what the interpreter the rules run "
@@ -2902,6 +3000,8 @@ class Project:
             over_it, _, last = name.rpartition(".")
             if there["of_an_object"] == "nothing":
                 return False, (f"the source of `{over_it}` gives it no `{last}`", "Correct the name.")
+            if no_class and not there["of_an_object"]:
+                return False, of_no_class
             if there["of_an_object"]:
                 return OF_AN_OBJECT, f"{there['of_an_object']} of `{over_it}`'s objects", None
             if there["holds"] or written:
@@ -2971,10 +3071,44 @@ class Project:
         read = self.source_of(found) if found["found"] == "file" and not of_modules else None
         return names | {symbol["name"] for symbol in read["scopes"]["symbols"] if {"assigned", "imported"} & set(symbol["flags"])} if read else names
 
-    def defined_in(self, answers: list):
-        """The first function or class that a module of the project's defines."""
+    def defined_in(self, answers: list, extended: bool):
+        """The first function or class that a module of the project's defines, or the first class."""
         read = self.source_of(answers[0]) if self.lies_in_it(answers) and answers[0]["found"] == "file" else None
-        return next((each["name"] for each in read["defs"] if "." not in each["qualname"] and not each["name"].startswith("_")), None) if read else None
+        return next((each["name"] for each in read["defs"] if (each["kind"] == "class" or not extended) and "." not in each["qualname"] and not each["name"].startswith("_")), None) if read else None
+
+    def is_no_class(self, name: str):
+        """What a name is that no class extends: a function, whatever else defines it, where nothing gives it a value; or something of a
+        compiled module of Python's that is no class. Whoever's it is, as far as a source says."""
+        read = self.with_sources_of("stdlib", "third-party")
+        held = [meaning.solve(("dotted", name)) for meaning in read.meanings((), False)[1].values()]
+        kinds = {each["kind"] for one in held for path, at in one["defined"] for each in read.read_at_path(path)["defs"] if each["qualname"] == at}
+        if kinds == {"function"} and not any(one["value"] for one in held):
+            return "a function"
+        ours, others = Heritage.ends(read, name)
+        return "no class" if others and not ours and all(read.compiled(other) == ANOTHER for other in others) else None
+
+    def compiled(self, other: tuple):
+        """What something that no statement defines is, where it is one of a compiled module of Python's, as the interpreter says: a class,
+        by its own name with what it extends after it; `ANOTHER`; or the module that cannot be imported, and why. `None` of any other."""
+        if other[0] != "named" or "stdlib" not in self.sources:
+            return None
+        module, _, name = other[1].rpartition(".")
+        said = self.environment.get("compiled_classes", {}).get(module or "builtins")
+        if said is None or not module and name not in self.environment["builtin_names"] or module not in ("", "builtins") and Heritage.rank(self, other) != RANKS.index("stdlib"):
+            return None
+        COMPILED.add(module or "builtins")
+        if isinstance(said, str):
+            return module, said
+        # What each module has beside what it defines is not said.
+        return said.get(name) or (None if name.startswith("__") else ANOTHER)
+
+    def compiled_gives(self, module: str, first: str):
+        """Whether a `*` import of a compiled module of Python's gives a name: each class of it does, and none by the name of a builtin
+        class, which is that class in all of them; nothing where it is no class's, or the interpreter says nothing of the module."""
+        said = self.compiled(("named", f"{module}.{first}"))
+        if isinstance(said, list):
+            return not first.startswith("_")
+        return False if said == ANOTHER and isinstance(self.compiled(("named", first)), list) else None
 
     def says_what_it_holds(self, module: str, answers: list, met: frozenset = frozenset()) -> bool:
         """Whether the names a module has are read: by the interpreter's word for one of the standard library's, by its source where
@@ -3031,18 +3165,23 @@ class Project:
         asked = [meant.plain(text) for text in texts]
         of_a_module = any(module == text for text, module in zip(asked, self.modules_of_names(asked)))
         whys = {gap.why for gap in gaps if gap.unread and (gap.last or of_a_module)}
-        for module, (why, where_borne) in {(gap.module, gap.lacked) for gap in gaps if gap.lacked}:
-            path, folder = self.bears(module) or (None, None)
-            if folder and not where_borne:
-                # A finder or a `.pth` line may serve it, and so may the folder.
-                reason, to_do = parted(why)
-                whys.add(or_else(f"{reason}, though the project's `{self.from_cwd(path)}` bears the name" + (f"; {to_do}" if to_do else ""), on_its_path(folder)))
-            elif not folder and where_borne == INSTALL_OR_CORRECT and self.has_the_package_of(module):
-                # The package that would hold it is the project's, so no other provides it.
-                whys.add(f"{parted(why)[0]}; generate or install the module, or correct the name")
-            elif folder or self.has_the_package_of(module):
-                whys.add(self.why({"why": why, "where_borne": where_borne}, (path, folder) if folder else None))
-        return min(whys, default=None)
+        whys |= {self.why_its_own_is_lacked(gap) for gap in gaps if gap.lacked}
+        return min((why for why in whys if why is not None), default=None)
+
+    def why_its_own_is_lacked(self, gap):
+        """`lacked`, of the module of one gap; none of one that is not the project's own."""
+        module, (why, where_borne) = gap.module, gap.lacked
+        path, folder = self.bears(module) or (None, None)
+        if folder and not where_borne:
+            # A finder or a `.pth` line may serve it, and so may the folder.
+            reason, to_do = parted(why)
+            return or_else(f"{reason}, though the project's `{self.from_cwd(path)}` bears the name" + (f"; {to_do}" if to_do else ""), on_its_path(folder))
+        if not folder and where_borne == INSTALL_OR_CORRECT and self.has_the_package_of(module):
+            # The package that would hold it is the project's, so no other provides it.
+            return f"{parted(why)[0]}; generate or install the module, or correct the name"
+        if folder or self.has_the_package_of(module):
+            return self.why({"why": why, "where_borne": where_borne}, (path, folder) if folder else None)
+        return None
 
     def has_the_package_of(self, module: str) -> bool:
         """Whether what would hold a module, which nothing does, is the project's: the nearest name over it that is found as more than
@@ -3115,48 +3254,287 @@ class Project:
 
     def enumerations(self) -> dict:
         """Whether each class of the project is an enumeration (`YES`, `NO` or `UNKNOWN`), by its file and its place among its definitions."""
-        if self.enums is None:
-            self.enums = self.extends(ENUMERATIONS)
-        return self.enums
+        return self.heritage(tuple(ENUMERATIONS)).said
 
-    def extends(self, names: list) -> dict:
-        """Whether each class of the project extends one of some names (ADR-017 rule 8, plan 1235's decision 5). It does where some base
-        does, whichever of the things it may be it is; it may where some thing that some base may be does or may. Both are asked of
-        the bases alone first, then by the classes found so far, until there are no more."""
-        bases = {}
-        for path, facts in self.facts_by_file.items():
-            at = self.inside(pathlib.Path(path), self.real)
-            if at is None:
-                continue
-            file = str(self.root / self.kept.get(path, [at])[0])
-            own, _ = module_name(pathlib.Path(file), self.roots)
-            for at, each in enumerate(facts["defs"]):
-                if each["kind"] == "class":
-                    bases[path, at] = [(False, True, []) if base is None else self.of_a_base(read_at(facts, base), file, own, names, (path, at))
-                                       for base in each["base_names"]]
-        does, may = set(), set()
-        while more := {each for each, above in bases.items() if any((it or ours) and not other and does.issuperset(ours) for it, other, ours in above)} - does:
-            does |= more
-        while more := {each for each, above in bases.items() if any(it or other or not may.isdisjoint(ours) for it, other, ours in above)} - may:
-            may |= more
-        return {each: YES if each in does else UNKNOWN if each in may else NO for each in bases}
-
-    def of_a_base(self, read, file: str, own, names: list, below: tuple) -> tuple:
-        """What a base of the class `below` may be: whether one of `names`; whether anything that the project defines nowhere; and the
-        definitions of the project, each by its file and its place there. The class itself is none of its own bases, so that of
-        `class Order(Order)` those above it are meant."""
-        asked, one, another, found = self.meanings(tuple(names), False)[0], False, False, []
-        for meaning, held in self.means(read, file, own, tuple(names), False, False):
-            it, ours, other = meaning.it_or_ours(held["things"], asked.sure, asked.doubted)
-            one, another = one or it, another or other
-            for path, name in ours:
-                real = os.path.realpath(path)
-                at_name = [(real, at) for at, each in enumerate(self.read_at_path(path)["defs"]) if each["qualname"] == name]
-                found += [each for each in at_name if below not in at_name or each < below]
-        return one, another, found
+    def heritage(self, names: tuple) -> "Heritage":
+        if names not in self.climbed:
+            self.climbed[names] = Heritage(self, names)
+        return self.climbed[names]
 
     def module_names_of(self, file: str) -> set:
         return self.place(file, False)["names"]
+
+
+# Whose a name is, the lowest first: what is of one extends nothing that is of a higher.
+RANKS = ("builtin", "stdlib", "third-party", "project")
+# What a name of a compiled module of Python's is that is no class.
+ANOTHER = "another"
+# The compiled modules that something was asked of: those that a recorded environment holds.
+COMPILED = {"builtins"}
+# The functions of `typing` that a class may have as a base, each with what the class extends by it.
+STANDS_FOR = {f"{module}.{name}": base for module in ("typing", "typing_extensions") for name, base in (("NamedTuple", "tuple"), ("TypedDict", "dict"))}
+# What a base may be: whether one of the names asked for; the classes and functions of the project's, each by its file and its place
+# there, with whether it is itself asked for (`YES`, or the name that may be it); and what else.
+# `open`: that it may be one of the names, and no more.
+Base = collections.namedtuple("Base", "it above others open")
+# Where a chain of bases breaks: the file, the line and the name there, whether of the statement that it is (`there`) or of a class
+# that needs it, why, and what to name in the rule beside.
+Break = collections.namedtuple("Break", "at there why name_it")
+
+
+def is_a_value(name: str, full: str) -> str:
+    return f"`{name}` is a value, and which class {'that' if name == full else f'`{full}`'} is, its source does not say"
+
+
+class Heritage:
+    """Whether each class of a project extends one of some names (ADR-017 rule 8, plan 1235's decisions 5 and 6), and where it is not
+    known, what it waits on. A class does where some base does, whichever of the things that base may be it is; it may where some thing
+    that some base may be does or may. Both are asked of the bases alone first, then by the classes found so far, until there are no
+    more. What lies outside the project and extends nothing that is asked for, by whose each is, is none of it, read or not; the
+    source of what may is read, a package's and Python's own (decision 2)."""
+
+    def __init__(self, project: "Project", names: tuple):
+        self.names, self.itself, self.compiled, either = names, {}, {}, []
+        # Whose each name is, is decided where it ends, before anything outside the project is read.
+        self.lowest = min(min((self.rank(project, other) for other in self.ends(project, name)[1]), default=RANKS.index("project")) for name in names)
+        read = {"project": (), "third-party": ("third-party",)}.get(RANKS[self.lowest], ("stdlib", "third-party"))
+        self.project = project = project.with_sources_of(*read)
+        for name in names:
+            ours, others = self.ends(project, name)
+            for said in map(project.compiled, others):
+                if isinstance(said, list):
+                    self.compiled[said[0]] = YES if not ours and len(others) == 1 else self.compiled.get(said[0], name)
+            for each in self.places(ours):
+                self.itself[each] = YES if not others and len(ours) == 1 else self.itself.get(each, name)
+            either += [[self.places({each}) for each in sorted(ours)]] if not others and len(ours) > 1 else []
+        self.bases, waiting = {}, [(path, at) for path, facts in project.facts_by_file.items() if project.inside(pathlib.Path(path), project.real) is not None
+                                   for at in range(len(facts["defs"]))]
+        while waiting:
+            path, at = below = waiting.pop()
+            each = project.read_at_path(path)["defs"][at]
+            if below in self.bases or each["kind"] != "class":
+                continue
+            file = str(project.root / project.kept.get(path, [project.inside(pathlib.Path(path), project.real)])[0]) if self.is_ours(path) else path
+            own, _ = module_name(pathlib.Path(file), project.roots)
+            bases = [base and self.of_a_base(read_at(project.read_at_path(path), base), file, own, below) for base in each["base_names"]]
+            self.bases[below] = file, own, bases
+            # And each class of a package's that one of them may be.
+            waiting += [above for base in bases if base for above, _ in base.above if not self.is_ours(above[0])]
+        # A name that is one of several classes: whoever is under each of them is under it, whichever it is.
+        does, may = {each for ends in either for each in set.intersection(*map(self.under, ends))}, set()
+        while more := {each for each, (_, _, bases) in self.bases.items() if any(base and self.does(base, does) for base in bases)} - does:
+            does |= more
+        while more := {each for each, (_, _, bases) in self.bases.items() if any(not base or self.may(base, may) for base in bases)} - may:
+            may |= more
+        self.said = {each: YES if each in does else UNKNOWN if each in may else NO for each in self.bases}
+
+    @staticmethod
+    def ends(project: "Project", name: str) -> tuple:
+        """Where a name that the rule writes ends: the definitions that it may be, and what else."""
+        ours, others = set(), set()
+        for meaning in project.meanings((), False, tells=True)[1].values():
+            _, found, told, untold, _ = meaning.it_or_ours(meaning.solve(("dotted", name))["things"], {}, {})
+            ours, others = ours | found, others | told | ({("local", name, "")} if untold and not told else set())
+        return ours, others
+
+    def is_ours(self, path: str) -> bool:
+        """Whether a file is the project's own, so that a finding may stand there."""
+        place = self.project.place(path, False)
+        return place["owner"] == "project" or bool(place["paths"])
+
+    def under(self, end: set) -> set:
+        """The classes that are under one of the project's for certain, by what their bases are whatever a rule asks for."""
+        out = set()
+        bases = {(path, at): [self.held(read_at(self.project.read_at_path(path), base), file, own, ()) for base in self.project.read_at_path(path)["defs"][at]["base_names"] if base]
+                 for (path, at), (file, own, _) in self.bases.items()}
+        while more := {each for each, above in bases.items() if any(ours and not others and ours <= end | out for _, ours, others, _ in above)} - out:
+            out |= more
+        return out
+
+    def does(self, base: Base, does: set) -> bool:
+        above = [said == YES for said in map(self.beside, base.others) if said] + [each in does or itself == YES for each, itself in base.above]
+        return bool(base.it or above) and not base.open and all(above)
+
+    def may(self, base: Base, may: set) -> bool:
+        return base.it or any(self.beside(other) in (YES, UNKNOWN) for other in base.others) or any(each in may or bool(itself) for each, itself in base.above)
+
+    def beside(self, other: tuple):
+        """Whether a class extends one that is asked for by something that no statement defines; `None` where that is no class."""
+        said = self.project.compiled(other)
+        if said == ANOTHER:
+            return None
+        if isinstance(said, list):
+            asked = {self.compiled[each] for each in said if each in self.compiled}
+            return YES if YES in asked else UNKNOWN if asked else NO
+        return UNKNOWN if self.leads(other) else NO
+
+    def leads(self, other: tuple) -> bool:
+        """Whether something that no source says more of may extend one that is asked for."""
+        return self.rank(self.project, other) >= self.lowest
+
+    @staticmethod
+    def rank(project: "Project", other: tuple) -> int:
+        if other[0] != "named":
+            return RANKS.index("project")
+        name = other[1]
+        if name != plain(name) or name in project.environment["builtin_names"]:
+            return RANKS.index("builtin")
+        # A class is no module, so what may be one is the name over it.
+        for module in meant.beginnings(name.rpartition(".")[0] or name):
+            found = next((answer for answer in project.found(module) if not project.only_folders(answer)), None)
+            if found:
+                owners = {place["owner"] for place in project.module(found)["places"]} or {"stdlib"}
+                return RANKS.index(owners.pop() if len(owners) == 1 and None not in owners else "project")
+            if project.known_to_python(module):
+                return RANKS.index("stdlib")
+            if project.why_declined(module, project.readings[0].finds):
+                return RANKS.index("project")
+        # Of a package that is not installed, but where something of the project's bears its name.
+        return RANKS.index("project" if project.bears(name) else "third-party")
+
+    def name_at(self, path: str, place: int) -> str:
+        return self.project.read_at_path(path)["defs"][place]["qualname"]
+
+    def places(self, ours) -> set:
+        """Each definition that some names of files may be: its file, and its place there."""
+        return {(os.path.realpath(path), at) for path, name in ours for at, each in enumerate(self.project.read_at_path(path)["defs"])
+                if each["qualname"] == name}
+
+    def of_a_base(self, read, file: str, own, below: tuple) -> Base:
+        """What a base of the class `below` may be. The class itself is none of its own bases, so that of `class Order(Order)` those
+        above it are meant; and where the rule asks for `Order`, that is no name of theirs."""
+        name = self.name_at(*below)
+        its_own = lambda each: each[0] == below[0] and self.name_at(*each) == name  # noqa: E731
+        one, ours, others, is_open = self.held(read, file, own, self.names)
+        if below in self.itself:
+            of_no_name = self.held(read, file, own, ())
+            if below in of_no_name[1]:
+                one, ours, others, is_open = of_no_name
+        above = {(each, None if its_own(each) else self.itself.get(each)) for each in ours if not its_own(each) or each < below}
+        # `class Point(NamedTuple)` extends `tuple`, and what the function is called no class does.
+        for each, itself in [*above]:
+            stands_for = STANDS_FOR.get(f"{self.project.by_the_path(each[0])[0]}.{self.name_at(*each)}")
+            if stands_for and itself is None:
+                above, others = above - {(each, itself)}, others | {("named", stands_for)}
+        return Base(one, above, others, is_open)
+
+    def held(self, read, file: str, own, names: tuple) -> tuple:
+        """Whether a read may be one of some names, the definitions that it may be, what else, and whether nothing says more of it."""
+        asked, one, ours, others, unsaid, is_open = self.project.meanings(names, False, tells=True)[0], False, set(), set(), False, False
+        for meaning, held in self.project.means(read, file, own, names, False, False, tells=True):
+            it, found, told, untold, only = meaning.it_or_ours(held["things"], asked.sure, asked.doubted)
+            one, ours, others, unsaid, is_open = one or it, ours | self.places(found), others | told, unsaid or untold, is_open or only
+        return one, ours, others or ({("local", read["name"], "")} if unsaid else set()), is_open
+
+    # What it waits on.
+
+    def breaks(self, start: tuple) -> list:
+        """What leaves it not known whether a class extends one of the names: at it, and at each class above it that is not known."""
+        out, met, todo = set(), set(), [(start, None)]
+        while todo:
+            each, needed_by = todo.pop()
+            if self.said[each] == UNKNOWN and each not in met:
+                met.add(each)
+                todo += self.breaks_at(each, needed_by, out)
+        return sorted(out, key=lambda broken: (pathlib.Path(broken.at[0]).parts, broken.at[1:], broken.there, broken.why))
+
+    def breaks_at(self, below: tuple, needed_by, out: set) -> list:
+        """What breaks at a class, and the classes above it where the chain does; `needed_by`: the last class of the project's on the
+        way, where what breaks at one of a package's is said."""
+        path, at = below
+        (file, own, bases), facts = self.bases[below], self.project.read_at_path(path)
+        element, waits = facts["defs"][at], []
+        is_ours, module = self.is_ours(path), None if self.is_ours(path) else self.project.by_the_path(path)[0]
+        here = (path, element["line"], element["qualname"]) if is_ours else needed_by
+        # Its base, as a reason calls it.
+        base_of = lambda written: f"the base `{written}` of `{module}.{element['qualname']}`" if module else f"its base `{written}`"  # noqa: E731
+        does = {each for each, said in self.said.items() if said == YES}
+        may = does | {each for each, said in self.said.items() if said == UNKNOWN}
+        for base, written, name in zip(bases, element["bases"], element["base_names"]):
+            if not base:
+                out.add(Break(here, is_ours, f"{base_of(written)} is no name", None))
+                continue
+            if self.does(base, does) or not self.may(base, may):
+                continue
+            read = read_at(facts, name)
+            held = self.project.means(read, file, own, self.names, False, False)
+            unsaid = [other for other in base.others if not isinstance(self.project.compiled(other), list) and self.beside(other) == UNKNOWN]
+            leading = [self.broken(other, held, base_of(read["name"]), here) for other in unsaid]
+            unknown = [each for each, _ in base.above if self.said.get(each) == UNKNOWN]
+            if not leading and not unknown:
+                it = base_of(read["name"])
+                perhaps = [(itself, it) for each, itself in sorted(base.above, key=lambda above: above[0]) if itself not in (None, YES)]
+                of_python = [said for said in map(self.project.compiled, sorted(base.others)) if isinstance(said, list)]
+                # Of a class of Python's, what it extends too: no statement above it says that.
+                perhaps += [(self.compiled[name], f"`{name}`, which {it} extends" if at else it) for each in of_python for at, name in enumerate(each)
+                            if self.compiled.get(name, YES) != YES]
+                whys = [why for meaning, _ in held for why in [meaning.why(read, file, own, False, True)] if why]
+                why = min(whys, default=f"`{perhaps[0][0]}`, which the rule names, may be {perhaps[0][1]}, and may be another" if perhaps else
+                          f"{it} is defined more than once, and not each of them does")
+                out.add(Break(here, False, why, None))
+            out.update(leading)
+            waits += [(each, here) for each in sorted(unknown, key=lambda each: (pathlib.Path(each[0]).parts, self.name_at(*each), each[1]))]
+        return waits
+
+    def why_no_source(self, name: str):
+        """Why the module that a name lies in, which is found, says nothing of it."""
+        said = self.project.compiled(("named", name))
+        if isinstance(said, tuple):
+            return f"this Python cannot import `{said[0]}` ({said[1]})"
+        for module in meant.beginnings(name)[1:]:
+            found = self.project.readings[0].known(module)
+            if found.get("found") in ("builtin", "frozen"):
+                return f"`{module}` is compiled into Python, and has no source"
+            if found.get("found") == "file":
+                return f"`{module}` is a source that is not read" if found["path"].endswith(".py") else f"`{module}` is compiled, and has no source"
+            if found.get("found") == "stdlib" or self.project.known_to_python(module):
+                return f"`{module}` is Python's own, and no folder of its path has the source"
+        return None
+
+    def broken(self, other: tuple, held: list, base: str, here: tuple) -> Break:
+        """The break that something else that a base may be is; `base`: the base, as a reason calls it."""
+        if other == meant.TOO_MANY:
+            return Break(here, False, f"{base} may be one of more than {meant.TOLD} things", None)
+        kind, name = other[0], other[1]
+        # What an import of the module says, where that is not found, or is past the top-level package.
+        def why_not_found(name: str):
+            gaps = [gap for _, each in held for gap in each["gaps"] if gap.module in ("", *meant.beginnings(name))]
+            return min(((self.project.why_its_own_is_lacked(gap) if gap.lacked else None) or gap.why for gap in gaps), default=None)
+        if kind in ("named", "unread"):
+            why = why_not_found(name)
+            if why and kind == "named" and not parted(why)[1] and RANKS[self.rank(self.project, other)] == "third-party":
+                why = or_else(why, "install the package that holds it in this environment")
+            why = why or (self.why_no_source(name) if kind == "named" else None)
+            if kind == "unread":
+                return Break(here, False, f"a base is not read: {why}" if why else f"a base of `{name}` is not read", None)
+            return Break(here, False, f"what `{name}` extends is not read" + (f": {why}" if why else ""), name)
+        taken = other[-1]
+        if kind == "local":
+            return Break(here, False, is_a_value(name, ".".join(filter(None, [name, taken]))), None)
+        path, name, module = os.path.realpath(name), other[2], self.project.name_of(name) or self.project.by_the_path(name)[0]
+        shown = f"{module}.{name}" if module else name
+        full = ".".join(filter(None, [shown, taken]))
+        for given in self.project.read_at_path(path)["variables"]:
+            if given["first"] and given["qualname"] == name:
+                there = self.is_ours(path)
+                return Break((path, given["line"], name) if there else here, there, is_a_value(shown, full), full if module else None)
+        why = why_not_found(full)
+        return Break(here, False, f"what `{full}` extends is not read: {why}" if why else f"no statement that is read says what `{full}` is", None)
+
+    def causes(self, start: tuple, first: dict) -> list:
+        """A cause for each, told where it is, and where no statement is it, at the class that first needs it."""
+        asked = [f"`{name}`" for name in self.names]
+        listed = " or ".join(filter(None, [", ".join(asked[:-1]), asked[-1]]))
+        out = []
+        for broken in self.breaks(start):
+            path, line, name = broken.at if broken.there else first.setdefault(broken.why, broken.at)
+            said = f"whether a class extends {listed} is not known: {broken.why}"
+            if broken.name_it:
+                said = or_else(said, f"name `{broken.name_it}` too, and each class under it is selected")
+            said = or_else(said, "leave the classes that wait on it out with `doNotResideIn(…)`")
+            shown = self.project.kept.get(path, [self.project.inside(pathlib.Path(path), self.project.real)])[0]
+            out.append({"file": self.project.from_cwd(shown), "element": name, "line": line, "message": said})
+        return out
 
 
 # The scopes that run where they stand: a comprehension's and a generator expression's.
@@ -4006,7 +4384,7 @@ def names_faults(rule, project: Project):
     missing = missing_of(rule)
     for step, args in rule["steps"]:
         for name in args if step in DEFINED else ():
-            is_there, said, *as_far = project.is_defined(name, step != "notRead", step == "haveDecorator")
+            is_there, said, *as_far = project.is_defined(name, step != "notRead", step == "haveDecorator", step == "extend")
             if is_there in (True, OF_AN_OBJECT) and name in missing:
                 far = as_far[0]
                 what = f"`{far}` is there, and whether it has a `{name.partition(far + '.')[2]}` is not checked" if far else f"`{name}` is {said}"
@@ -4101,6 +4479,12 @@ def admitted(rule, element, facts, project, file, own):
         elif name == "haveNameMatching":
             # The class's own name, whatever holds the class: `Meta` of `Order.Meta`.
             holds = name_matches(element["qualname"].rpartition(".")[2], args[0])
+        elif name == "extend":
+            place = os.path.realpath(file), next(at for at, each in enumerate(facts["defs"]) if each is element)
+            said = project.heritage(tuple(args)).said[place]
+            # Each `extend()` that is not known has causes of its own.
+            holds = said == YES or said == UNKNOWN and [*(unknown or []), (tuple(args), place)]
+            unknown = holds if said == UNKNOWN else unknown
         elif name == "catchBroadly":
             holds = project.catches_broadly(element, facts, file, own)
             # Where the rule asks that none be silent and no more, one that is not is passed whether it is broad or not.
@@ -4414,7 +4798,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             misplaced.append(name)
     # What the conditions run over: each element its file's path from the working directory, its facts
     # and the fact it is (a module is its file).
-    selected, undecided, causes = [], [], []
+    selected, undecided, causes, first, waiting = [], [], [], {}, collections.defaultdict(set)
     root = pathlib.Path(os.path.normpath(root))
     at_roots = [pathlib.Path(os.path.normpath(fixture / r)) for r in roots]
     seen["roots"] = under(root, at_roots)
@@ -4442,6 +4826,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                 undecided.append({
                     "file": from_cwd(project, path), "element": element["within"] or own or from_cwd(project, path), "line": element["line"],
                     "message": f"whether `{written_handler(element)}` catches broadly is not known{holds}"})
+            elif holds is not False and rule["subject"] == "classes":
+                for names, place in holds:
+                    for cause in imports.heritage(names).causes(place, first):
+                        waiting[cause["file"], cause["line"], cause["message"]].add(place)
+                        undecided.append(cause)
             elif holds is not False and rule["subject"] == "calls":
                 asked = next(args for name, args in rule["steps"] if name == "call")
                 undecided.append({
@@ -4452,6 +4841,12 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                 undecided.append({
                     "file": from_cwd(project, path), "element": element["qualname"], "line": element["first_line"],
                     "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
+    for cause in undecided if rule["subject"] == "classes" and not rule["select"] else []:
+        # One break is one finding, which says how many wait on it; a file that is not read is none.
+        wait = len(waiting.get((cause["file"], cause["line"], cause["message"]), ()))
+        if wait:
+            why, advice = parted(cause["message"])
+            cause["message"] = f"{why} ({'1 class waits' if wait == 1 else f'{wait} classes wait'} on it); {advice}"
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
     selecting, excluding, broken, halves = dead_globs(rule, root, files, left_out, seen)
@@ -4518,6 +4913,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": element_name, "line": line,
                                      "message": message, **meant,
                                      "suggestion": rule["suggestion"] or (fix or [fix_of(name, rule, False)])[0]})
+    if imports:
+        for args in [args for name, args in rule["steps"] if name == "extend"]:
+            if "object" in imports.heritage(tuple(args)).compiled:
+                texts = ", ".join(f"'{name}'" for name in args)
+                return {"refusedFor": "asks for `object`, which every class extends", "path": f"extend({texts})"}
     if rule["select"]:
         return select(rule, selected, undecided, selecting + halves, excluding, project, root, at_roots, files, left_out, at_fault)
     # A stale declaration is said whatever the project holds, as the refusal it was: of a project with no Python too.
@@ -4615,7 +5015,7 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
         given_ = ', '.join(pattern_said(arg) if isinstance(arg, dict) else f"'{arg}'" for arg in args)
         written = f"`{name}({given_})`"
         if not left:
-            does = {"haveDecorator": "is decorated with", "call": "calls"}.get(name)
+            does = {"haveDecorator": "is decorated with", "call": "calls", "extend": "extends"}.get(name)
             passes = f"{does} " + " or ".join(filter(None, [", ".join(f"`{arg}`" for arg in args[:-1]), f"`{args[-1]}`"])) if does else f"passes {written}"
             none = f"the only {subjects(1)} {among} is not one that" if before == 1 else f"none of the {before} {subjects(before)} {among}"
             return f"{none} {passes}; correct the {('name' if len(args) == 1 else 'names') if does else 'filter'}"
@@ -5881,6 +6281,14 @@ def ran_as_caught(python: str, fixture: pathlib.Path, runs: dict, environment: d
 # Runs in the interpreter being recorded, with the root before its own path: what some modules and the classes in them have
 # once they are imported: the names each has a hint for, as `typing` reads them, whether a class is an enumeration and what
 # its members are, and which names of a module hold a type that the module itself declares.
+CLASSES_OF = r"""
+def classes(held, over):
+    for each in vars(held).values():
+        # One that a function defines is met where the module holds it.
+        if inspect.isclass(each) and each.__qualname__ in (over + each.__name__, f"makes.<locals>.{each.__name__}") and each.__module__ == module.__name__:
+            yield each
+            yield from classes(each, each.__qualname__ + ".")
+"""
 HELD = r"""
 import ast, enum, importlib, inspect, sys, typing
 asked = ast.literal_eval(sys.stdin.read())
@@ -5894,15 +6302,7 @@ def hinted(held):
     typing.get_type_hints(held)
     return sorted(inspect.get_annotations(held))
 
-
-def classes(held, over):
-    for each in vars(held).values():
-        # One that a function defines is met where the module holds it.
-        if inspect.isclass(each) and each.__qualname__ in (over + each.__name__, f"makes.<locals>.{each.__name__}") and each.__module__ == module.__name__:
-            yield each
-            yield from classes(each, each.__qualname__ + ".")
-
-
+""" + CLASSES_OF + r"""
 for name in asked["modules"]:
     module = importlib.import_module(name)
     declares = [each for each, value in vars(module).items() if isinstance(value, KINDS) or inspect.isclass(value) and value.__module__ == name]
@@ -5911,6 +6311,81 @@ for name in asked["modules"]:
                              for each in classes(module, "")}}
 print("\n" + repr(out))
 """
+
+
+# Runs in the interpreter being recorded, with the root before its own path: which of some names each class of some modules extends,
+# by the order in which Python itself looks a method up in it, where the class is the first.
+# `typing` is loaded before the fixture's stand-in for it: what a compiled class of its asks of it is its own.
+EXTENDED = r"""
+import ast, builtins, importlib, inspect, sys, typing
+asked = ast.literal_eval(sys.stdin.read())
+sys.dont_write_bytecode = True
+sys.path[:] = asked["search"] + [path for path in sys.path if "site-packages" not in path]
+
+""" + CLASSES_OF + r"""
+def meant(name):
+    over, _, last = name.rpartition(".")
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError:
+        return getattr(meant(over) if over else builtins, last)
+
+
+named = {name: meant(name) for name in asked["names"]}
+out = {}
+for name in asked["modules"]:
+    module = importlib.import_module(name)
+    out[name] = {each.__qualname__: [name for name, held in named.items() if held in each.__mro__[1:]] for each in classes(module, "")}
+print("\n" + repr(out))
+"""
+
+
+def ran_as_extended(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
+    """Imports some modules of the fixture, and stops the recording where a class extends one of some names and this evaluator says it
+    does not, or the other way, or that it is not known where `unknown` does not list it (`None`: that is counted alone). `worlds`:
+    folders that each hold what no folder here does, another in each. Python is asked once with each: a class that extends the name with
+    one and not with another is not known, and needs no list; what is said of any other is so with each."""
+    root, at_roots, project = run_from(fixture, runs)
+    environment = {**environment, "sys_path": [os.path.normpath(fixture / entry) for entry in runs.get("sys_path", environment["sys_path"])]}
+    kept = {path: read for path, read in facts.items() if any(pathlib.Path(path).is_relative_to(each) for each in at_roots)}
+    resolved = resolutions(python, fixture, runs.get("roots", [runs["root"]]), environment, kept, [])
+    answers = []
+    for world in runs.get("worlds", [None]):
+        search = [*map(str, at_roots), *environment["sys_path"], *([str(fixture / world)] if world else [])]
+        asked = {"search": search, "modules": runs["modules"], "names": runs["names"]}
+        answers.append(ast.literal_eval(interpreter(python, EXTENDED, repr(asked)).strip().splitlines()[-1]))
+    answer = answers[0]
+    project = Project(fixture, root, project, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, at_roots, resolved)
+    wrong, unknown, counted = [], {name: set() for name in runs["names"]}, collections.Counter()
+    for path, read in kept.items():
+        own, _ = module_name(pathlib.Path(path), at_roots)
+        for name in runs["names"] if own in answer else ():
+            by_name = collections.defaultdict(set)
+            for at, each in enumerate(read["defs"]):
+                if each["kind"] == "class" and each["qualname"] in answer[own]:
+                    by_name[each["qualname"]].add(project.heritage((name,)).said[os.path.realpath(path), at])
+            for qualname, said in by_name.items():
+                each_world = {name in answer[own][qualname] for answer in answers}
+                extends, which = True in each_world, f"{own}.{qualname}"
+                counted["yes" if extends else "no"] += 1
+                if len(said) > 1:
+                    # Two of one name: the run holds one, and does not say which.
+                    counted["one of several"] += 1
+                elif len(each_world) > 1:
+                    counted["of two worlds"] += 1
+                    wrong += [f"{which} extends `{name}` or not by what is installed, and is said to be known"] if said != {UNKNOWN} else []
+                elif said == {UNKNOWN}:
+                    unknown[name].add(which)
+                elif (said == {YES}) != extends:
+                    wrong.append(f"{which} {'extends' if extends else 'does not extend'} `{name}`, and is read otherwise")
+    listed = runs.get("unknown", {})
+    for name, held in unknown.items() if listed is not None else ():
+        wrong += [f"{each}: said not to be known to extend `{name}`, which the set does not list" for each in held - set(listed.get(name, ()))]
+        wrong += [f"{each}: whether it extends `{name}` is listed as not known, and is known" for each in set(listed.get(name, ())) - held]
+    counted["not known"] = sum(map(len, unknown.values()))
+    if wrong:
+        raise SystemExit(f"{len(wrong)} classes extend otherwise than the evaluator reads them:\n" + "\n".join(sorted(wrong)))
+    return counted
 
 
 def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
@@ -5996,8 +6471,10 @@ def tried(python: str, fixture: pathlib.Path, rules: list, remedies: list, types
                 changed.append(folder / path)
             if not changed:
                 continue
-            modules = sorted({module_name(path, [root])[0] for path in changed})
-            loads = [f"import sys; sys.path.insert(0, {str(root)!r})", *(f"import {module}" for module in modules), remedy.get("check", "")]
+            # What the project has installed lies on the path that the rule gives, after Python's own.
+            installed = [folder / path for path in rule.get("environment", {}).get("sys_path", [])]
+            modules = sorted({module_name(path, [root, *installed])[0] for path in changed})
+            loads = [f"import sys; sys.path.insert(0, {str(root)!r}); sys.path += {[str(path) for path in installed]!r}", *(f"import {module}" for module in modules), remedy.get("check", "")]
             ran = subprocess.run([python, "-I", "-B", "-c", "\n".join(loads)], capture_output=True, text=True)
             counted["loaded"] += 1
             wrong += [f"{remedy['rule']}, {remedy['try']}: {ran.stderr.strip().splitlines()[-1]}"] if ran.returncode else []
@@ -6039,7 +6516,7 @@ def main() -> None:
     fixture = folder / "fixture"
     held = json.loads((folder / "rules.json").read_text(encoding="utf-8"))
     rules, runs, catches = held["rules"], held.get("runs"), held.get("catches")
-    hinted = held.get("hinted")
+    hinted, extended = held.get("hinted"), held.get("extended")
     twice = sorted({case["name"] for case in rules if sum(other["name"] == case["name"] for other in rules) > 1})
     if twice:
         sys.exit(f"{', '.join(twice)}: two rules of one name, and an answer is kept by its name")
@@ -6059,7 +6536,7 @@ def main() -> None:
     defined = tuple(sorted({text for case in rules for text in defined_names(case["plan"])}))
     oracle, driver = load("facts").ORACLE, load("wide").DRIVER
     for python in pythons:
-        environment = environment_for(python, defined)
+        environment = environment_for(python, defined, any(step["name"] == "extend" for case in rules for step in case["plan"]["chain"]))
         minor = ".".join(map(str, environment["version_info"][:2]))
         full[minor] = ".".join(map(str, environment["version_info"]))
         reads = json.loads(interpreter(python, READER, json.dumps(every)))
@@ -6106,6 +6583,12 @@ def main() -> None:
                   f"{has['enumerations']} enumerations, {has['declared']} types declared by a call")
             if not all(has[what] for what in ("hinted", "bare", "enumerations", "declared")):
                 sys.exit(f"{folder.name} · {minor}: Python has no name of some kind, and so said nothing of it")
+        for run in extended or []:
+            of = ran_as_extended(python, fixture, run, environment, facts)
+            print(f"{folder.name} · {minor}: run by Python as the evaluator reads them, {of['yes']} classes extend a name and {of['no']} do not, "
+                  f"{of['not known']} said not to be known, {of['one of several']} of a name that two have, {of['of two worlds']} by what is installed")
+            if not of["yes"] or not of["no"]:
+                sys.exit(f"{folder.name} · {minor}: no class extends a name, or each does, and so Python said nothing")
         print(f"{folder.name} · {minor}: run by Python as the evaluator reads them, {ran['bound']} imports bound a module, "
               f"{ran['raised']} raised, {ran['skipped']} skipped; {ran['excused']} that Python ran otherwise are excused: a file that changes itself as it runs is on their way; "
               f"{ran['calls']} calls by name asked what they load beside what their rows name")
@@ -6128,6 +6611,11 @@ def main() -> None:
         said = "; ".join(path + (f" (only beside {', '.join(others)})" if others else "") for path, others in beside.items())
         sys.exit(f"{folder.name}: {said}: named in `rewritten_at_run_time`, and no import that any Python ran otherwise than it is read has it "
                  "alone on its way, so nothing needs it; take the entry out, or of two that stand together the one that changes nothing")
+    for answer in answers.values():
+        environment = answer["environment"]
+        if "compiled_classes" in environment:
+            asked_of = {module: held for module, held in environment["compiled_classes"].items() if module in COMPILED}
+            answer["environment"] = {**environment, "compiled_classes": asked_of}
     doc = {
         "schema": "eess-py-rules/1",
         "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
