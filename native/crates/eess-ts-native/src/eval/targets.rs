@@ -7,8 +7,8 @@
 use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashSet};
 
-use eess_kernel::glob::{expand, negation};
-use eess_kernel::glob_syntax::{dead_halves, halves_of_the_first_name};
+use eess_kernel::glob::negation;
+use eess_kernel::glob_syntax::{dead_halves, globs_of_braces, halves_of_the_first_name};
 use eess_kernel::missing::{folder_met, near};
 use eess_kernel::words::TYPESCRIPT;
 use serde_json::{Value, json};
@@ -142,7 +142,7 @@ impl<'c, 'p> Targets<'c, 'p> {
     /// What is said of `of`, one of what its rule `forbids`.
     ///
     /// # Errors
-    /// The glob is none.
+    /// The glob is none, or its braces make more than are read of one.
     pub fn ask(&self, of: &Forbidden, forbids: &[Forbidden]) -> Result<Said, String> {
         let entry = |ground: &str, at: Option<&str>| match at {
             Some(at) => json!({ "glob": of.glob, "ground": ground, "at": at }),
@@ -157,7 +157,8 @@ impl<'c, 'p> Targets<'c, 'p> {
         // What the rule finds of all that this glob would.
         let as_strict = |one: &&Forbidden| of.passes_types || !one.passes_types;
         let beside = forbids.iter().filter(as_strict);
-        let beside: Vec<String> = beside.flat_map(|one| expand(&one.glob)).collect();
+        let beside = beside.map(|one| globs_of_braces(&one.glob));
+        let beside: Vec<String> = beside.collect::<Result<Vec<_>, _>>()?.concat();
         let met = match self.meets(&of.glob) {
             Met::Nothing if self.is_written_beside(&of.glob, &beside) => {
                 Met::NotAsked("the rule forbids the same module in another ending, which is there")
@@ -199,11 +200,12 @@ impl<'c, 'p> Targets<'c, 'p> {
     /// `src/db.js` and for `src/db`. A module that is written in each of its endings is told no more than braces are that have them
     /// all ([`dead_halves`]). A folder of the name is another thing, which the module does not stand for.
     fn is_written_beside(&self, glob: &str, beside: &[String]) -> bool {
-        expand(glob).iter().any(|one| {
+        let is_beside = |one: &String| {
             let mut beside = beside.iter();
             beside.any(|other| module_of(other) == module_of(one) && self.is_met(other))
                 && !self.is_met(&format!("{one}/**"))
-        })
+        };
+        globs_of_braces(glob).is_ok_and(|globs| globs.iter().any(is_beside))
     }
 
     /// What meets `glob`.
