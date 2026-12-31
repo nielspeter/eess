@@ -166,6 +166,9 @@ function said(rules: string): string[] {
   return after
 }
 
+/** A rule's own words, which its other tests hold. */
+const inWords: unknown = expect.any(String)
+
 describe('each rule over documents, scenarios and a diagram says what it counts, and of how many', () => {
   it.each([
     [
@@ -218,15 +221,13 @@ describe('each rule over documents, scenarios and a diagram says what it counts,
     ],
   ])('%s', (unit, examined, of, rule) => {
     const whole = `...(() => { const whole = (description) => ({ description, evaluate: () => [] }); return [${rule}.rule({ id: 'a/rule' })] })()`
-    expect(entries(whole)).toEqual([
-      { rule: expect.any(String), ruleId: 'a/rule', examined, of, unit },
-    ])
+    expect(entries(whole)).toEqual([{ rule: inWords, ruleId: 'a/rule', examined, of, unit }])
   })
 })
 
 describe('a preset has an entry for each of its rules', () => {
   it('adrEnforcement(), one it was asked to warn of among them', () => {
-    const documents = { rule: expect.any(String), examined: 2, of: 3, unit: 'documents' }
+    const documents = { rule: inWords, examined: 2, of: 3, unit: 'documents' }
     const all = [
       { ...documents, ruleId: 'adr/enforcement-declared' },
       { ...documents, ruleId: 'adr/valid-tiers' },
@@ -349,7 +350,7 @@ describe('each binding over documents or scenarios says what it counts', () => {
       { ruleId: 'crossval/scenario-exemption-stale', examined: 1, of: 2, unit: 'scenarios' },
     ],
   ])('%s', (rule, entry) => {
-    expect(entries(rule)).toEqual([{ rule: expect.any(String), ...entry }])
+    expect(entries(rule)).toEqual([{ rule: inWords, ...entry }])
   })
 })
 
