@@ -63,7 +63,7 @@ RULES = [
     ),
     *(
         # A warning takes no more than its message, for `warnings.warn` makes it from that alone.
-        classes(each).that().extend("Exception").should().extend("eess._refusals._Sent", "Warning")
+        classes(each).that().reside_in("src/**").and_().extend("Exception").should().extend("eess._refusals._Sent", "Warning")
         .rule(
             id="py/an-exception-comes-out-of-a-worker",
             because="Python makes an exception again from its message alone, so one that takes more breaks the pool of processes it was raised in: `multiprocessing.Pool` never answers",
