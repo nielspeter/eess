@@ -1818,12 +1818,12 @@ It goes by the last name of each decorator, as the file writes it:
 
 Several rules speak of a class, each of another thing that is done with it:
 
-| What must hold                                               | Rule                                                                     | What it passes over                                       |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Nobody else makes an `Engine`                                | `calls(p)`, `.should().not_call("app.db.Engine")`                        | `Fast()`, a class under it: name it too                   |
-| Nobody else uses it: no call, no base, no hint               | `references(p)`, `.should().not_read("app.db.Engine")`                   | an import alone, and a hint written as a text             |
-| Nobody else writes [a class under it](#what-a-class-extends) | `classes(p)`, `.that().extend("app.db.Engine")`, `.should().not_exist()` | the class itself                                          |
-| [Each class here is one](#what-each-class-must-be)           | `classes(p)`, `.should().extend("app.db.Engine")`                        | nothing: the class itself is found, so leave its file out |
+| What must hold                                               | Rule                                                                     | What it passes over                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------- |
+| Nobody else makes an `Engine`                                | `calls(p)`, `.should().not_call("app.db.Engine")`                        | `Fast()`, a class under it: name it too             |
+| Nobody else uses it: no call, no base, no hint               | `references(p)`, `.should().not_read("app.db.Engine")`                   | an import alone, and a hint written as a text       |
+| Nobody else writes [a class under it](#what-a-class-extends) | `classes(p)`, `.that().extend("app.db.Engine")`, `.should().not_exist()` | the class itself                                    |
+| [Each class here is one](#what-each-class-must-be)           | `classes(p)`, `.should().extend("app.db.Engine")`                        | nothing: the class itself is found, so leave it out |
 
 Each takes `.do_not_reside_in("app/db.py")` for the place that may.
 
@@ -1963,13 +1963,8 @@ Architecture Violation [1 of 3]
 After `should()` the same two words ask instead of selecting: that each class extends a base, and that its name fits.
 
 ```python
-# shop/stores/base.py
+# shop/stores.py
 class Store: ...
-```
-
-```python
-# shop/stores/disk.py
-from shop.stores.base import Store
 
 
 class DiskStore(Store): ...
@@ -1986,8 +1981,9 @@ class MemoryStore: ...
 from eess_py import classes, pattern, project
 
 RULES = [
-    classes(project()).that().reside_in("shop/stores/**").and_().do_not_reside_in("shop/stores/base.py")
-    .should().extend("shop.stores.base.Store").and_should().have_name_matching(pattern("Store$"))
+    classes(project()).that().reside_in("shop/stores.py")
+    .should().extend("shop.stores.Store").and_should().have_name_matching(pattern("Store$"))
+    .excluding(pattern("^Store$")).expect_all_excluded()
     .rule(id="stores/one-base", because="whoever holds a store calls what `Store` has"),
 ]
 ```
@@ -1999,21 +1995,21 @@ eess check store_rules.py
 ```
 Architecture Violation [1 of 2]
 
-  Rule: stores/one-base — classes that reside in 'shop/stores/**' and do not reside in 'shop/stores/base.py' should extend 'shop.stores.base.Store' and have name matching /Store$/
+  Rule: stores/one-base — classes that reside in 'shop/stores.py' should extend 'shop.stores.Store' and have name matching /Store$/
 
-  `MemoryStore` does not extend `shop.stores.base.Store`
-  shop/stores/disk.py:10 — MemoryStore
+  `MemoryStore` does not extend `shop.stores.Store`
+  shop/stores.py:11 — MemoryStore
 …
-  Fix: Write `shop.stores.base.Store` as a base of the class, or of one that it extends.
+  Fix: Write `shop.stores.Store` as a base of the class, or of one that it extends.
 …
-  `Cache` does not have a name matching `/Store$/`
-  shop/stores/disk.py:7 — Cache
+  `Cache` does not have a name matching `pattern("Store$")`
+  shop/stores.py:8 — Cache
 …
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 2 violations (60ms)
 ```
 
-- **The base itself does not extend itself**, so it is left out here by its file.
-- **Of several names one is enough**: `should().extend("shop.db.Base", "shop.db.Reflected")` passes a class under either, whatever class the value `Reflected` is.
+- **The base itself does not extend itself**, so it is left out here by its name. `.expect_all_excluded()` says that it may be all that the rule finds: without that, a rule whose every finding is excluded fails. A base with a file of its own can be left out by that file: `.do_not_reside_in("shop/stores/base.py")`.
+- **Of several names one is enough**: `should().extend("shop.db.Base", "shop.db.Reflected")` passes a class under either.
 - **A base that cannot be followed fails the rule here too**, once, with how many classes wait on it. Install the package that it comes from, or leave those classes out by their folder.
 
 ### Predicates of your own, combined

@@ -117,6 +117,25 @@ _The code that it named is gone:_ `extend: the highest rank of what one name is`
 
 _Lives on under a new text_, for the lines were moved or have a new shape: of `hints`, a finding on the `def`; of `ways`, what a module's `*` import gives; of `walk`, what no module has, what no way says, and many parts; of `reasons`, what another way says, where the ways part, ways that do not part, and what is taken of a name; of `review`, an enumeration's bases above the first; of `variables`, a member of one of the project's; the four of `heritage` on what a base may be; the four of `ours` that are left; of `nothing kept`, a filter by what is called, and an author's predicate; of `classes`, a function, a file that is not read, and a decorated class; of `correct`, a private class, and a method. The six of this branch's own that have another text since the review are `extend: the highest rank of what the names are`, `extend: a break above not climbed to`, `extend: the classes that wait not counted`, and the three of `sources`.
 
+**What the last three tasks are for**, counted 2026-12-31, before anything more was built on them: over the 185 open-source applications of the wide comparison, of which only the `.py` files are at hand, and in what the first adopter asked.
+
+| what                                                                | the rules it is for                                                                                                                                                                            | so        |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `extend` as a condition, and the page's section and table row on it | nine rules that two applications check by hand, in tests that import each class and ask `issubclass`                                                                                           | built     |
+| the table's row on a class under it                                 | the adopter's "one kind of object is made in one place", where a subclass is another way to make one; by hand in none of the applications                                                      | built     |
+| the table's two rows on a call and on any use                       | the same sentence; and one application holds its architecture by 29 test files of its own, 10 of which have a test that one place alone may call, read or open something                       | built     |
+| `have_name_matching` as a condition                                 | by hand in none. But 511 bases in 66 applications have five direct subclasses or more, of which four in five or more end in the base's last word                                               | built     |
+| task 9's rule on an exception                                       | [bug 0887](../../bugs/fixed/0887-a-child-forked-while-another-thread-judges-can-hang.md): an exception that did not come out of a worker left its parent waiting for ever. Eight classes today | built     |
+| task 9's rule on a dialect's hook                                   | none: each of the five hooks is in its `_runtime.py` since its first commit, no record asks for it, and nothing finds that file by its name                                                    | taken out |
+| task 10's note that `eess_mermaid` has a `classes` too              | none: no rule file is known that reads both, and nobody had picked that binding when [proposal 016](../../proposals/promoted/016-eess-py-a-python-dialect.md) was reviewed (ask D)             | taken out |
+
+**The nine rules, as rules of eess-py**, were run over the two applications, and each finds what a separate reading by Python's `ast` finds.
+
+- **One is said whole:** 168 models in one file, of what an event may hold, extend the application's own base, which forbids fields that nobody declared, and the base is left out.
+- **The other eight** are of forms, filter sets, tables, serializers and GraphQL types, 116 to 195 classes each. That each extends one of the bases of its kind can be said. Which of them it must be follows from the model that it belongs to, and that cannot.
+  So 8 to 89 classes that belong to no such model are found too, and have to be left out by name.
+- **They changed the page.** It said to leave the base out by its file. In the event models' file the base stands among its subclasses, and so do 285 of the 511 bases with one of theirs. It says now how to leave it out by its name.
+
 ## Tasks
 
 Each carries its recorded cases, Rust tests and a sabotage row for each branch that decides, and each is safe to merge alone, but for task 5: until task 6 a base outside the project that could lead to the class named is a cause.
@@ -150,13 +169,12 @@ Each carries its recorded cases, Rust tests and a sabotage row for each branch t
       What a cause advises needs a text of its own here: to the filter it says to name the unread base too, which selects each class under it; a condition that took that advice would pass a class that does not extend what was asked.
       As built: the steps' table has each of the two words twice, and the reader gives it the kind of the phase it stands in, also after a second `that`. A word that only filters is still a filter after `should`, which asserts nothing and is a finding.
       The causes of a condition are counted as a filter's are, one for each break with how many classes wait on it.
-- [x] **9. Two rules of this repository's own** in `arch_rules.py`, each with a planted class that fails it: an exception of `eess`'s extends `_Sent`
-      (`packages/core/python/src/eess/_refusals.py:24` has the reason: without it a pool of processes never answers), and a dialect's hook is in its `_runtime.py`.
-      As built, a rule for each of the packages that raise and for each that gives the kernel a hook. The first takes `Warning` beside `_Sent`, since `warnings.warn` makes a warning from its message alone: so neither rule needed a waiver on the
-      day it was written.
-- [x] **10. The page, the README and the changesets.** A choice table (to forbid making one, any mention, a subclass; to require a base), the base itself excluded in the first example, what is not seen, and the clash of
-      `eess_mermaid.classes` with `eess_py.classes`. The recipe with `not_read` can go in before all else.
-      The README names the subject, and the rest is the page's.
+- [x] **9. A rule of this repository's own** in `arch_rules.py`, with a planted class that fails it: an exception of `eess`'s extends `_Sent`
+      (`packages/core/python/src/eess/_refusals.py:24` has the reason: without it a pool of processes never answers).
+      As built, a rule for each of the two packages that raise. It takes `Warning` beside `_Sent`, since `warnings.warn` makes a warning from its message alone: so it needed no waiver on the day it was written.
+      A second rule, that a dialect's hook is in its `_runtime.py`, was dropped on purpose: it has no use (above).
+- [x] **10. The page, the README and the changesets.** A choice table (to forbid making one, any mention, a subclass; to require a base), the base itself excluded in the first example, what is not seen. The recipe with `not_read` can go in before all else.
+      The README names the subject, and the rest is the page's. The clash of `eess_mermaid.classes` with `eess_py.classes` was to be told too, and was dropped on purpose: nobody is known to meet it (above).
 
 ## Test inventory
 
