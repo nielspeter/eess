@@ -207,6 +207,16 @@ fn counted_in(rule: &Rule, counted: &Cell<Counted>, examined: super::Units) -> u
     count
 }
 
+/// What is said of a detector that examined nothing: no `units`, by what narrowed them.
+fn examined_none(rule: &Rule, context: &Context, units: &str, narrowing: &str) -> String {
+    let loaded = context.project.files.len();
+    format!(
+        "This rule examined 0 {units} (the project loaded {loaded} file{}), so it enforces nothing as written today. {narrowing} Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with {} — a declaration is an assertion, not a silencer: it fails the day something does match. {UNSUPPRESSABLE} If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+        if loaded == 1 { "" } else { "s" },
+        rule.declaration.as_deref().unwrap_or(".expectEmpty()")
+    )
+}
+
 /// `smells.duplicateBodies()` over a project that loaded files.
 fn judge_duplicates(
     rule: &Rule,
@@ -223,13 +233,8 @@ fn judge_duplicates(
         crate::smells::detect_duplicates(context, rule, duplicates).unwrap_or_default();
     let examined = counted_in(rule, counted, examined);
     if found.is_empty() && examined == 0 && !rule.expect_empty {
-        let loaded = context.project.files.len();
-        let message = format!(
-            "This rule examined 0 function bodies (the project loaded {loaded} file{}), so it enforces nothing as written today. {} Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with {} — a declaration is an assertion, not a silencer: it fails the day something does match. {UNSUPPRESSABLE} If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
-            if loaded == 1 { "" } else { "s" },
-            crate::smells::duplicates_narrowing(duplicates),
-            rule.declaration.as_deref().unwrap_or(".expectEmpty()")
-        );
+        let narrowing = crate::smells::duplicates_narrowing(duplicates);
+        let message = examined_none(rule, context, "function bodies", &narrowing);
         let name = rule_name(rule);
         return vec![Finding::about_rule(
             rule,
@@ -286,13 +291,8 @@ fn judge_siblings(
     let (mut found, examined) = crate::smells::detect(context, rule, siblings).unwrap_or_default();
     let examined = counted_in(rule, counted, examined);
     if found.is_empty() && examined == 0 && !rule.expect_empty {
-        let loaded = context.project.files.len();
-        let message = format!(
-            "This rule examined 0 sibling files (the project loaded {loaded} file{}), so it enforces nothing as written today. {} Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with {} — a declaration is an assertion, not a silencer: it fails the day something does match. {UNSUPPRESSABLE} If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
-            if loaded == 1 { "" } else { "s" },
-            crate::smells::narrowing(siblings),
-            rule.declaration.as_deref().unwrap_or(".expectEmpty()")
-        );
+        let narrowing = crate::smells::narrowing(siblings);
+        let message = examined_none(rule, context, "sibling files", &narrowing);
         return Some(vec![about_the_rule(message, None)]);
     }
     // `detect()`'s inert finding, where `inertEmitEnabled()` says to emit it: none today but

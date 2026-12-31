@@ -3135,24 +3135,24 @@ export function f() {}
         // A package of rules, with a manifest of its own, takes in the files of others. The dependency's folder is named:
         // TypeScript's `**` goes into no `node_modules`.
         let config = r#"{ "include": ["../app/src", "../tools", "../app/node_modules/dep/**/*.ts"], "exclude": [] }"#;
-        std::fs::write(dir.join("arch/tsconfig.json"), config).unwrap();
-        for package in ["arch/package.json", "app/package.json"] {
-            std::fs::write(dir.join(package), r#"{ "type": "module" }"#).unwrap();
-        }
+        let package = r#"{ "type": "module" }"#;
         let left_over = "// eess-exclude t/none: it was here once\n\nexport const a = 1\n";
         let importing = format!("{left_over}export {{ a as b }} from '../../beside/index'\n");
+        let real = std::fs::canonicalize(&dir).unwrap();
         for (file, text) in [
+            ("arch/tsconfig.json", config),
+            ("arch/package.json", package),
+            ("app/package.json", package),
             ("app/src/a.ts", importing.as_str()),
             ("app/src/b.ts", left_over),
             ("tools/c.ts", left_over),
             ("app/node_modules/dep/index.ts", left_over),
             ("beside/index.ts", left_over),
         ] {
-            std::fs::write(dir.join(file), text).unwrap();
+            std::fs::write(real.join(file), text).unwrap();
         }
-        let real = std::fs::canonicalize(&dir).unwrap();
         let mut link = Link::new(Invocation::at(real.to_string_lossy()));
-        let mut found = |glob: &str| {
+        let mut ended = |glob: &str, condition: Value, terminal: &str| {
             let plan = serde_json::json!({ "chain": [
                 { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
                     { "name": "project", "from": "@nielspeter/eess-ts", "args": ["arch/tsconfig.json"] },
@@ -3160,11 +3160,14 @@ export function f() {}
                 { "name": "that", "args": [] },
                 { "name": "resideInFile", "args": [glob] },
                 { "name": "should", "args": [] },
-                { "name": "notExist", "args": [] },
+                condition,
                 { "name": "rule", "args": [{ "id": "t/none" }] },
             ] });
-            let request = serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": "violations" });
-            let said = link.answer(&request);
+            link.answer(&serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": terminal }))
+        };
+        let mut found = |glob: &str| {
+            let not_exist = serde_json::json!({ "name": "notExist", "args": [] });
+            let said = ended(glob, not_exist, "violations");
             let list = said["terminal"]["result"]["violations"].as_array();
             let stale = list.unwrap_or_else(|| panic!("{said}")).iter().filter(|v| {
                 v["message"]
@@ -3198,18 +3201,8 @@ export function f() {}
         assert_eq!(waived, serde_json::json!([]));
         // Ended alone, the rule speaks of the one file that holds a module it examined.
         for (terminal, elsewhere) in [("check", false), ("warn", false), ("violations", true)] {
-            let plan = serde_json::json!({ "chain": [
-                { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
-                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["arch/tsconfig.json"] },
-                ] }] },
-                { "name": "that", "args": [] },
-                { "name": "resideInFile", "args": ["**/src/b.ts"] },
-                { "name": "should", "args": [] },
-                { "name": "notImportFrom", "args": ["**/nowhere/**"] },
-                { "name": "rule", "args": [{ "id": "t/none" }] },
-            ] });
-            let request = serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": terminal });
-            let said = link.answer(&request)["terminal"].to_string();
+            let imports = serde_json::json!({ "name": "notImportFrom", "args": ["**/nowhere/**"] });
+            let said = ended("**/src/b.ts", imports, terminal)["terminal"].to_string();
             for (file, there) in [
                 ("src/b.ts:1", true),
                 ("src/a.ts:1", elsewhere),
