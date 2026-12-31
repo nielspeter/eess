@@ -10,8 +10,10 @@
 import { createRequire } from 'node:module'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  collectResult,
   RuleBuilder,
   type ArchViolation,
+  type CollectResult,
   type Condition,
   type ConditionContext,
 } from '../src/index.js'
@@ -257,6 +259,47 @@ describe('a rule’s findings read once where its condition returns them (findin
     expect(again.reads).toBe(4)
     expect(again.violations).toEqual(['renamed', 'renamed'])
     expect(again.check).toEqual(['— E0', '— E1'])
+  })
+})
+
+/** What `check()` reports of a rule whose own receipt renames its finding when `key` of its evidence is read. */
+function reportedOf(key: string): string[] {
+  class Own extends Widgets {
+    protected override collectViolations(): CollectResult {
+      const one = { rule: 'r', element: 'E0', file: plainFile, line: 1, message: 'is found' }
+      const renames = { get: () => void (one.element = 'renamed') }
+      return Object.defineProperty(collectResult([one], { examined: 1 }), key, renames)
+    }
+  }
+  const writes: string[] = []
+  const spy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+    writes.push(String(chunk))
+    return true
+  })
+  try {
+    expect(() => {
+      new Own({})
+        .should()
+        .satisfy(condition(() => []))
+        .check()
+    }).toThrow()
+  } finally {
+    spy.mockRestore()
+  }
+  return writes.join('').match(/— \S+$/gmu) ?? []
+}
+
+describe('a receipt whose evidence runs code of the caller’s where it is read', () => {
+  it.each([
+    'sourceEmpty',
+    'declaredEmpty',
+    'notRun',
+    'deadGlob',
+    'undecided',
+    'declaredMissing',
+    'looked',
+  ])('is reported as that left its findings: %s', (key) => {
+    expect(reportedOf(key)).toEqual(['— renamed'])
   })
 })
 
