@@ -266,7 +266,11 @@
   modules(p).that().resideInFolder('src/domain/**').should().notImportFrom('fs')
   ```
 
-  A name is still a glob, and says nothing of what is below it: write `'fs/**'` to have `fs/promises` too. `node:test`, `node:sqlite` and `node:sea` have one name: `'test'` is a package. So has a name that an alias leads to a file of your project, and one of a package that the nearest `package.json` asks for: npm's `buffer`, for a browser, is no module of Node's.
+  A name is still a glob, and says nothing of what is below it: write `'fs/**'` to have `fs/promises` too. `node:test`, `node:sqlite` and `node:sea` have one name: `'test'` is a package. So has a name that an alias leads to a file of your project. Where the nearest `package.json` asks for npm's `buffer`, for a browser, `from 'buffer'` is that package, and `'node:*'` and `'node:buffer'` do not find it. A ban on `'buffer'` still finds `from 'node:buffer'` there.
+
+  **A folder with the name of such a module is not meant** (bug 1279). The name that the file did not write is asked only of a glob that begins with a module's name, in letters or as a pattern: `fs`, `node:fs`, `fs/**`, `node:*`, `{fs,path}`, each also after a `!`. `'**/events/**'`, `'**/events'` and `'./events/**'` are paths, and a ban on your folder `src/events` does not find `from 'node:events'`. With a slash after it, `'events/**'` is a path too where your project has one that begins so: a folder `events` at its root or in `baseUrl`, or a key of `paths`. In braces each half counts by itself. What the file does write is matched as before, so `'**/events/**'` finds `from 'events'`.
+
+  **If `notImportFrom('fs')` was there to have `node:fs` written**, it is red now for the files that write it. No glob says that any more: write a condition over the import's text, as the guide on modules shows under "To have the prefix written".
 
   A finding names the import as the file writes it, so a baseline keeps its entries. If a rule lists both names, it can stay as it is.
 

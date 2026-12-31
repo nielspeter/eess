@@ -15,7 +15,8 @@ laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`
 or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `glob_syntax`, `undecided`, `dedupe`, `jsre` and `bounded` tests must go red under it, or, for a
 row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
 that breaks how eess-md's engine names a corpus (task 82), that crate's tests of its commands and the seam's `named_corpora`: a row that
-stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
+stays green names a rule no recorded case holds, and one whose run ends in no test that failed (it does not build, or runs past its
+time) is no answer, which is no better (bug 1217). It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
     python3 -I native/crates/eess-py-native/tests/sabotage.py [--target <dir>] [row substring ...]
@@ -2349,8 +2350,15 @@ def copy_tree(into: pathlib.Path) -> None:
     shutil.copy(NATIVE / "conformance/cases/kernel/dispatchRule.json", into / "conformance/cases/kernel/dispatchRule.json")
 
 
-# The seconds one run may take: a row that never ends is red, and stops.
-LONGEST = 600
+# The seconds one command of a row may take, so that a row that never ends stops: so many times what the whole baseline of the same
+# run took, which holds its first build, and never under the least. A number of its own meant another thing on each machine: a
+# busy one ran past it with no test that failed, and the row was called red (bug 1217).
+TIMES, LEAST = 4, 600
+
+
+def longest_of(baseline: float) -> float:
+    """The seconds a command of a row may take, by what the baseline took."""
+    return max(LEAST, TIMES * baseline)
 
 
 def of_seam(path: str) -> bool:
@@ -2363,14 +2371,15 @@ def of_corpora(path: str) -> bool:
     return path.startswith(MD) or path == f"{SEAM}/src/md.rs"
 
 
-def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
+def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = None) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
     either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
     alone, for one that breaks what eess-gherkin, eess-mermaid or eess-crossvalidate answers the kernel's end of a rule, the seam's
     of that, and for one that
     breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it. For one
     that breaks which finding the seam names as listed, its test of that alone, which no other test asks, and for one that
-    breaks what eess-ts blanks before its waivers are read, that crate's tests of its reader."""
+    breaks what eess-ts blanks before its waivers are read, that crate's tests of its reader. Each command of it takes `longest` seconds
+    at most, where that is given (`subprocess.TimeoutExpired`)."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
         return subprocess.run(
@@ -2431,6 +2440,34 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
         return kernel
     # What only a thread that is not the library's own tells: a part asked for where no pool is named.
     return subprocess.run(threads, cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
+
+
+RED, SURVIVED, NO_ANSWER = "red", "SURVIVED", "NO ANSWER"
+
+
+def answer_of(ask) -> tuple[str, str, list[str]]:
+    """What a row's run says of it: what it is, by what, and every test that failed. It is red only by a test that failed or a comparison
+    that differs, and by its name: a run that ends in another way (past its time, in a build that fails, killed) says nothing of whether
+    any test holds the rule, and is no answer (bug 1217)."""
+    try:
+        result = ask()
+    except subprocess.TimeoutExpired as past:
+        return NO_ANSWER, f"ran past {past.timeout:.0f} s", []
+    if result.returncode == 0:
+        return SURVIVED, "", []
+    out = result.stdout + result.stderr
+    if "could not compile" in out:
+        return NO_ANSWER, "did not build", []
+    # Every test the row reds (`--no-fail-fast`), so which suite holds it can be read here: one that panics, one that runs out of
+    # its stack, and one that ends in an error, which only the harness's own list names.
+    listed = [name for held in re.findall(r"^failures:\n((?:    \S+\n)+)", out, re.M) for name in held.split()]
+    held = sorted({*re.findall(r"thread '([^']+)'[^\n]*(?:panicked|has overflowed its stack)", out), *listed})
+    differ = re.search(r"\b[1-9]\d* of \d+ differ", out)
+    # Which test, and its first line of complaint, when no comparison counted.
+    panicked = re.search(r"thread '([^']+)'[^\n]*panicked at [^\n]*\n([^\n]*)", out)
+    by = differ.group(0) if differ else f"{panicked.group(1)}: {panicked.group(2)[:60]}" if panicked else held[0] if held else ""
+    last = next((line for line in reversed(out.splitlines()) if line.strip()), "")
+    return (RED, by, held) if by else (NO_ANSWER, f"no test named, exit {result.returncode}: {last.strip()[:80]}", [])
 
 
 def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
@@ -2741,7 +2778,8 @@ def self_check() -> list[str]:
     retirement with no reason, a reason too many share, a rename to no row, to a row that was always there and to
     one that two claim; `unbroken`, a source file no row breaks; `read_of`, a base that holds nothing and is not
     declared to, one read as too little, one declared to hold none that is not the pull request's target and one
-    declared so that holds some (the reviews of #441, B2 and S2); `rules_in`, the names of two sets."""
+    declared so that holds some (the reviews of #441, B2 and S2); `answer_of`, a run of a row that ends each way it can, and
+    `longest_of`, a quick baseline and a slow one (bug 1217); `rules_in`, the names of two sets."""
     texts = {"a.rs": "once twice twice"}
     made = [("absent", "a.rs", "nowhere", "x"), ("twice", "a.rs", "twice", "x"), ("once", "a.rs", "once", "x")]
     found = [row.split(" (")[0] for row in dead_rows(made, texts.__getitem__)]
@@ -2785,6 +2823,24 @@ def self_check() -> list[str]:
             wrong.append("read_of takes a base declared to hold none that holds some")
     except NoBase as error:
         wrong.append(f"read_of refuses a base it is to take: {error}")
+    # What a run says of its row, asked of runs that end each way; the first is one that a second's limit stops.
+    ended = lambda code, out: lambda: subprocess.CompletedProcess([], code, out, "")  # noqa: E731
+    sleeps = lambda: subprocess.run([sys.executable, "-c", "import time; time.sleep(60)"], timeout=0.2)  # noqa: E731
+    for ask, expected in (
+        (sleeps, (NO_ANSWER, "ran past 0 s", [])),
+        (ended(0, "0 of 60 differ"), (SURVIVED, "", [])),
+        (ended(101, "error: could not compile `eess-py-native` (lib) due to 1 previous error"), (NO_ANSWER, "did not build", [])),
+        (ended(101, "0 of 60 differ\nerror: test failed (signal: 9, SIGKILL: kill)\n"),
+         (NO_ANSWER, "no test named, exit 101: error: test failed (signal: 9, SIGKILL: kill)", [])),
+        (ended(101, "thread 'a::b' (7) panicked at src/a.rs:1:1:\nnot that\n\nfailures:\n    a::b\n    c\n"), (RED, "a::b: not that", ["a::b", "c"])),
+        (ended(101, "\nthread 'a::b' (7) has overflowed its stack\nfatal runtime error: stack overflow\n"), (RED, "a::b", ["a::b"])),
+        (ended(101, "failures:\n    c\n"), (RED, "c", ["c"])),
+        (ended(101, "3 of 60 differ"), (RED, "3 of 60 differ", [])),
+    ):
+        if answer_of(ask) != expected:
+            wrong.append(f"answer_of says {answer_of(ask)} of a run that is {expected}")
+    if (longest_of(10), longest_of(1687)) != (600, 6748):
+        wrong.append("longest_of does not give a row four times its baseline, and the least at least")
     sets = {f"{RULES}/b/rules.json": '{"rules": [{"name": "y"}]}', f"{RULES}/a/rules.json": '{"rules": [{"name": "x"}, {"name": "z"}]}'}
     if rules_in(sets.__getitem__, [*sets, f"{RULES}/a/cases.json", f"{RULES}/a/fixture/rules.json"]) != ["a: x", "a: z", "b: y"] or rules_in(sets.__getitem__, ["x"]) is not None:
         wrong.append("rules_in does not name each rule of each set, or names one where there is no set")
@@ -2869,42 +2925,29 @@ def main() -> int:
         if dead:
             return 2
         started = time.time()
-        # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: the first
-        # build of the seam, with every dialect, takes more than ten minutes on a busy machine.
+        # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: how long it takes
+        # is what each row's time is measured by.
         for broken in sorted({SEAM if of_seam(path) else "" for _, path, _, _ in rows}):
             baseline = run(tree, args.target, broken, None)
             if baseline.returncode != 0:
                 print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
                 return 2
-        print(f"baseline green ({time.time() - started:.0f} s)")
-        survived = []
+        took = time.time() - started
+        longest = longest_of(took)
+        print(f"baseline green ({took:.0f} s): a row's command has {longest:.0f} s", flush=True)
+        said: dict[str, list[str]] = {RED: [], SURVIVED: [], NO_ANSWER: []}
         for what, path, old, new in rows:
             (tree / path).write_text(originals[path].replace(old, new))
             started = time.time()
             try:
-                result = run(tree, args.target, path)
-            except subprocess.TimeoutExpired:
-                print(f"red: ran past {LONGEST} s{'':14} {time.time() - started:4.1f} s  {what}", flush=True)
-                continue
+                answer, by, held = answer_of(lambda path=path: run(tree, args.target, path, longest))
             finally:
                 (tree / path).write_text(originals[path])
-            out = result.stdout + result.stderr
-            differ = re.search(r"(\d+) of (\d+) differ", out)
-            # Which test, and its first line of complaint, when no comparison counted.
-            panicked = re.search(r"thread '([^']+)'[^\n]*panicked at [^\n]*\n([^\n]*)", out)
-            if result.returncode == 0:
-                verdict = "SURVIVED"
-                survived.append(what)
-            elif "could not compile" in out:
-                verdict = "did not build"
-                survived.append(what)
-            else:
-                verdict = "red: " + (differ.group(0) if differ else (f"{panicked.group(1)}: {panicked.group(2)[:60]}" if panicked else "red"))
-            # Every test the row reds (`--no-fail-fast`), so which suite holds it can be read here.
-            held = sorted(set(re.findall(r"thread '([^']+)'[^\n]*panicked", out)))
+            said[answer].append(what)
+            verdict = f"{answer}: {by}" if by else answer
             print(f"{verdict:32} {time.time() - started:4.1f} s  {what}" + (f"  [held by: {', '.join(held)}]" if held else ""), flush=True)
-    print(f"{len(rows) - len(survived)} of {len(rows)} rows red")
-    return 1 if survived else 0
+    print("; ".join([f"{len(said[RED])} of {len(rows)} rows red", *(f"{len(said[each])} {each}: {', '.join(said[each])}" for each in (SURVIVED, NO_ANSWER) if said[each])]))
+    return 0 if len(said[RED]) == len(rows) else 1
 
 
 if __name__ == "__main__":
