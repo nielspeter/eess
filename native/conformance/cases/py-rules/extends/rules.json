@@ -140,6 +140,27 @@
   {
    "root": "runs",
    "modules": [
+    "shop.starred"
+   ],
+   "names": [
+    "Exception",
+    "builtins.Exception",
+    "KeyError"
+   ],
+   "unknown": {
+    "Exception": [
+     "shop.starred.OfStarred",
+     "shop.starred.Under"
+    ],
+    "builtins.Exception": [
+     "shop.starred.OfStarred",
+     "shop.starred.Under"
+    ]
+   }
+  },
+  {
+   "root": "runs",
+   "modules": [
     "shop.raised"
    ],
    "names": [
@@ -1377,6 +1398,138 @@
       "says": [
        "`shop.rebound.Base` is a value, and which class that is, its source does not say",
        "(1 class waits on it: `shop.rebound.Under`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin that a `*` import may take the name of, asked as Exception",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Exception"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it is the builtin where the module does not bind the name, and here it is",
+    "because": [
+     {
+      "file": "runs/shop/starred.py",
+      "line": 6,
+      "says": [
+       "whether a class extends `Exception` is not known: `shop.shadows` binds `Exception` only where a condition holds, and it is the builtin where it does not",
+       "(2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin that a `*` import may take the name of, asked as builtins.Exception",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "builtins.Exception"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it is the builtin where the module does not bind the name, and here it is",
+    "because": [
+     {
+      "file": "runs/shop/starred.py",
+      "line": 6,
+      "says": [
+       "whether a class extends `builtins.Exception` is not known: `shop.shadows` binds `Exception` only where a condition holds, and it is the builtin where it does not",
+       "(2 classes wait on it: `shop.starred.OfStarred` and `shop.starred.Under`)"
       ]
      }
     ]

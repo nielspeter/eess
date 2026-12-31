@@ -1191,8 +1191,6 @@ mod tests {
         );
     }
 
-    /// A loop may take of a name without end, or two ways each time: what the base may be is told where it is few things, and
-    /// else that it is many.
     #[test]
     fn what_a_class_asked_for_is_under_does_not_extend_it() {
         use Extends::{No, NotKnown, Yes};
@@ -1297,6 +1295,8 @@ mod tests {
         );
     }
 
+    /// A loop may take of a name without end, or two ways each time: what the base may be is told where it is few things, and
+    /// else that it is many.
     #[test]
     fn a_base_that_may_be_many_things_is_one_break() {
         let of = |source: &str| broken(&[("m.py", source)], &["m.Root"]);

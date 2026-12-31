@@ -1537,6 +1537,7 @@ ROWS = [
     ("compiled: a class that a `*` gives may be another", WAYS, "            always |= said == Binds::Yes && binds == Binds::Unknown;\n", ""),
     ("compiled: a `*` of one is not asked what it gives", WAYS, "let said = self.or_as_python_says(binds, &module, first);", "let said = binds;"),
     ("compiled: a `*` of one, by a module that takes all of it, is not asked", WAYS, "match self.or_as_python_says(binds, &from, first) {", "match binds {"),
+    ("compiled: a builtin's name beside a `*` is the module's alone", WALK_OF_NAMES, "            && !builtins.contains(&**first)\n", ""),
     ("compiled: a base that is `typing.NamedTuple` is no class", COMPILED, "        (\"typing\" | \"typing_extensions\", \"NamedTuple\") => Some(\"tuple\"),\n", ""),
     ("compiled: a base that is `typing.TypedDict` is no class", COMPILED, "        (\"typing\" | \"typing_extensions\", \"TypedDict\") => Some(\"dict\"),\n", ""),
     ("compiled: a function of another's of that name is a base", COMPILED, "        (\"typing\" | \"typing_extensions\", \"NamedTuple\") => Some(\"tuple\"),", "        (_, \"NamedTuple\") => Some(\"tuple\"),"),

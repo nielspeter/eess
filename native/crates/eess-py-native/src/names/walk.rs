@@ -933,10 +933,12 @@ impl Seeking<'_, '_, '_> {
             },
         };
         let builtins = &self.walk.modules.resolver.environment().builtin_names;
-        // A name that only a `*` import binds is what the module that is taken all of has, and nothing of this file's.
+        // A name that only a `*` import binds is what the module that is taken all of has, and nothing of this file's; one
+        // that is a builtin's too is that where the module has not.
         let read_in = self.walk.kept().file(file);
         let facts = read_in.as_ref().and_then(|read| read.facts.as_ref());
         let of_a_star = self.asks == Asks::ItOrOurs
+            && !builtins.contains(&**first)
             && matches!(node, Node::Read { told, .. } if told.of_a_star())
             && facts.is_some_and(|facts| !is_set_elsewhere(facts, first))
             && others
