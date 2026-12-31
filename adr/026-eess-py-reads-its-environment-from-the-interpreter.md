@@ -20,7 +20,7 @@
 - **Amended:** 2026-12-30, accepted by the owner on 2026-12-31, on the review of [bug 0775](../work/bugs/fixed/0775-eess-py-reads-no-import-in-a-conftests-pytest-plugins.md):
   a module that a text in `pytest_plugins` names is an import (clause 3). pytest imports it, so a rule that forbids the import has to see it.
 - **Amended:** 2026-12-31, accepted by the owner the same day: clause 1 carries one thing more, for a rule that asks what a class extends: what the interpreter says of its builtin and compiled classes, from
-  task 7 of [plan 1235](../work/plans/1235-eess-py-a-class-is-a-subject-of-its-own.md).
+  task 7 of [plan 1235](../work/plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md).
 - **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   (clause 6, what a host may answer, and clause 10's target, what a host may hold) to eess-py.
 - **Applies:** [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) and

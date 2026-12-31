@@ -1816,6 +1816,17 @@ It goes by the last name of each decorator, as the file writes it:
 
 ### Classes
 
+Several rules speak of a class, each of another thing that is done with it:
+
+| What must hold                                               | Rule                                                                     | What it passes over                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------- |
+| Nobody else makes an `Engine`                                | `calls(p)`, `.should().not_call("app.db.Engine")`                        | `Fast()`, a class under it: name it too                   |
+| Nobody else uses it: no call, no base, no hint               | `references(p)`, `.should().not_read("app.db.Engine")`                   | an import alone, and a hint written as a text             |
+| Nobody else writes [a class under it](#what-a-class-extends) | `classes(p)`, `.that().extend("app.db.Engine")`, `.should().not_exist()` | the class itself                                          |
+| [Each class here is one](#what-each-class-must-be)           | `classes(p)`, `.should().extend("app.db.Engine")`                        | nothing: the class itself is found, so leave its file out |
+
+Each takes `.do_not_reside_in("app/db.py")` for the place that may.
+
 `classes(p)` is each `class` statement of your files, one in another class or in a function too. `have_name_matching` takes `pattern("…")`, a regular expression, and asks it of the class's own name, so a kind of class can be held to its folder:
 
 ```python
@@ -1946,6 +1957,64 @@ Architecture Violation [1 of 3]
 - **A class that Python has twice is one of the two.** `datetime` takes its classes from a compiled module, or from one written in Python where that is not there, and no source says which it took. A class with `datetime.datetime` as a base is therefore not known to extend `datetime.date`. Name both: `extend("datetime.date", "datetime.datetime")`. The same goes for `typing_extensions.Protocol`, which is `typing.Protocol` from Python 3.14 on and a class of its own before: name the two.
 - **A name that names nothing fails the rule**, as a misspelt one does, and so do a module and a function. A class of a package that no environment installs is declared, [`.expect_missing("absent.orm.Model")`](#declaring-a-package-missing).
 - **What only behaves as a subclass is not one.** `Base.register(Order)`, a `Protocol` that a class fits, and what a decorator or a metaclass adds are written as no base, and `type("Order", (Base,), {})` is a call.
+
+### What each class must be
+
+After `should()` the same two words ask instead of selecting: that each class extends a base, and that its name fits.
+
+```python
+# shop/stores/base.py
+class Store: ...
+```
+
+```python
+# shop/stores/disk.py
+from shop.stores.base import Store
+
+
+class DiskStore(Store): ...
+
+
+class Cache(DiskStore): ...
+
+
+class MemoryStore: ...
+```
+
+```python
+# store_rules.py
+from eess_py import classes, pattern, project
+
+RULES = [
+    classes(project()).that().reside_in("shop/stores/**").and_().do_not_reside_in("shop/stores/base.py")
+    .should().extend("shop.stores.base.Store").and_should().have_name_matching(pattern("Store$"))
+    .rule(id="stores/one-base", because="whoever holds a store calls what `Store` has"),
+]
+```
+
+```sh
+eess check store_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: stores/one-base — classes that reside in 'shop/stores/**' and do not reside in 'shop/stores/base.py' should extend 'shop.stores.base.Store' and have name matching /Store$/
+
+  `MemoryStore` does not extend `shop.stores.base.Store`
+  shop/stores/disk.py:10 — MemoryStore
+…
+  Fix: Write `shop.stores.base.Store` as a base of the class, or of one that it extends.
+…
+  `Cache` does not have a name matching `/Store$/`
+  shop/stores/disk.py:7 — Cache
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 2 violations (60ms)
+```
+
+- **The base itself does not extend itself**, so it is left out here by its file.
+- **Of several names one is enough**: `should().extend("shop.db.Base", "shop.db.Reflected")` passes a class under either, whatever class the value `Reflected` is.
+- **A base that cannot be followed fails the rule here too**, once, with how many classes wait on it. Install the package that it comes from, or leave those classes out by their folder.
 
 ### Predicates of your own, combined
 

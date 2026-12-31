@@ -920,6 +920,291 @@
       "args": []
      },
      {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "each class of a folder has a name that matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "broken/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/repositories/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Repository$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "each class of a folder has a name that matches, but in small letters",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "broken/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/repositories/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^orderrepository",
+        "flags": "i"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the name asked of a class is its own, and not of what holds it",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "broken/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Order",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name asked again after a second that selects",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "broken/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Repository$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name asked beside a filter written after should",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "broken/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Repository$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/repositories/**"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name asked of no class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "broken/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bare/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
       "name": "haveNameMatching",
       "args": [
        {

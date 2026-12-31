@@ -38,7 +38,7 @@ a class's body or a function gives a name, so `names/` looked among the module's
 
 ## Fix
 
-Task 2 of [plan 1235](../../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md).
+Task 2 of [plan 1235](../../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md).
 
 - **Two facts of each read of a name**, compared with CPython's on four versions: `in_its_class`, a statement directly in the class's body has bound the name by then, so that nothing around the class is read; and `own_defs`, the definitions
   of that body, or of the function, which the name may be.

@@ -38,6 +38,7 @@ fn the_request(dir: &Path, subject: &str, options: Value, steps: Value) -> Value
             "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "enum"], "compiled_classes": {},
             "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": [],
             "builtin_names": ["print"], "named_stdlib_modules": { "os": ["environ"], "enum": ["Enum"] },
+            "compiled_classes": {},
         },
         "roots": [{ "path": ".", "reason": "the test's" }],
         "cwd": dir.to_string_lossy(),
@@ -278,7 +279,7 @@ fn a_rule_says_how_much_of_the_project_it_looked_at() {
 fn a_name_the_code_spells_is_not_said_to_be_unchecked() {
     let files = [(
         "app/a.py",
-        "import os\nimport absent\n\n\n@os.environ.setdefault\ndef f(): ...\n\n\nos.environ.get('A')\n",
+        "import os\nimport absent\n\n\n@os.environ.setdefault\ndef f(): ...\n\n\nos.environ.get('A')\n\n\nclass A(os.environ.Held): ...\n",
     )];
     let unchecked = |name: &str, rule: (&str, Value)| {
         let (.., notes) = told(name, &files, rule);
@@ -322,6 +323,19 @@ fn a_name_the_code_spells_is_not_said_to_be_unchecked() {
             hints(json!(["os.environ.setdefault", "os.environ.b"]))
         ),
         "not checked, so that a misspelling would pass: whether `os.environ` has a `setdefault`; whether `os.environ` has a `b`"
+    );
+    // A class that extends the name has it above it, and of two names either may be the one.
+    let extends = |names: Value| ("classes", should("extend", names));
+    assert_eq!(
+        unchecked("extended", extends(json!(["os.environ.Held"]))),
+        ""
+    );
+    assert_eq!(
+        unchecked(
+            "extended-by-one",
+            extends(json!(["os.environ.Held", "os.environ.Hold"]))
+        ),
+        "not checked, so that a misspelling would pass: whether `os.environ` has a `Held`; whether `os.environ` has a `Hold`"
     );
     let mut imports = should(
         "notImport",

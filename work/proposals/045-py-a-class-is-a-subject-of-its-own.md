@@ -1,6 +1,6 @@
 # Proposal 045 — py: a class is a subject of its own
 
-**State:** Draft — filed 2026-12-30; reviewed the same day, Ship with changes (see "Review — 2026-12-30"): [plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md) builds it. Taken out of [proposal 042](./042-py-five-things-a-rule-cannot-yet-say.md), whose ask C it was. Surveyed in eess-py's builders and engine, eess-ts's description and the records; no design spiked.
+**State:** Draft — filed 2026-12-30; reviewed the same day, Ship with changes (see "Review — 2026-12-30"): [plan 1235](../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md) builds it. Taken out of [proposal 042](./042-py-five-things-a-rule-cannot-yet-say.md), whose ask C it was. Surveyed in eess-py's builders and engine, eess-ts's description and the records; no design spiked.
 **Priority:** Medium — a missing capability and no false green. It is the largest thing eess-ts can say of a project that eess-py cannot.
 **Origin:** inbound · the first Python adopter's trial of eess-py 1.0.0, 2026-12-28 (ask C of [proposal 042](./042-py-five-things-a-rule-cannot-yet-say.md)); taken up again by the comparison of eess-ts and eess-py, 2026-12-30.
 **Affects:** `eess-py` (a new subject, `classes`, with its filters, conditions and record) and its engine. Nothing in the kernel.
@@ -83,7 +83,7 @@ class's methods ([proposal 046](./046-py-a-call-inside-the-functions-a-rule-sele
 **Ruling: Ship with changes**
 
 By the session that leads the eess-py work, on three reviews (architecture, product, enforcement) that agree; the owner has not ruled on it and may overrule it. The design as changed is
-[plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md), a Draft. The submission above stands as it was filed; where a review falsified it, that is said here.
+[plan 1235](../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md), a Draft. The submission above stands as it was filed; where a review falsified it, that is said here.
 
 **What was there already.** `classes()` is new to eess-py and is eess-py's own: three dialects walk a heritage, they share a meaning
 ([ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md)) and no code, and nothing goes into the kernel. The survey missed that the engine climbs bases for `variables` too

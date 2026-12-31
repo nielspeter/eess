@@ -608,6 +608,14 @@ class Classes(ClassesFilters):
 class ClassesConditions(Chain):
     """The conditions of `classes`."""
 
+    def extend(self, name: str, /, *names: str) -> ClassesRule:
+        """Extends one of these dotted names, at any depth and by whatever name a file imports the base: `reside_in("app/models/**").should().extend("app.orm.Model")`. A class does not extend itself: leave the base out of what the filters select. Where nothing says what a base is (`Base = make_base()`, a class of a package that is not installed), whether the classes under it extend one is not known: that is a finding, one for each such base with how many classes wait on it, and nothing lowers it. Install the package, or leave the classes out by their folder. A name that nothing has, a module or a function is a finding of the rule itself, and `object`, which every class extends, is refused."""
+        return self._to(ClassesRule, "extend", name, *names)
+
+    def have_name_matching(self, pattern: Pattern, /) -> ClassesRule:
+        """Has a name of its own that the pattern is found in: `pattern("Repository$")`. A class in another is asked by its own name, `Meta` of `Order.Meta`."""
+        return self._to(ClassesRule, "haveNameMatching", _Takes(value=Pattern)("pattern", pattern))
+
     def not_exist(self) -> ClassesRule:
         """No class is one of these, "no repository outside its folder": each that the filters select is a finding, at its first line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen."""
         return self._to(ClassesRule, "notExist")

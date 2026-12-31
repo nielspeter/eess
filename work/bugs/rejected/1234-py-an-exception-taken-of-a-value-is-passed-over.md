@@ -42,7 +42,7 @@ waives, and that says to name the exception in the handler, which is what the ha
 
 ## What was built instead
 
-`names/` now tells the two apart (`Valued`, `native/crates/eess-py-native/src/names.rs`): a value, and what is taken of one. `extend` needs the second, for `class Model(db.Model)` ([plan 1235](../../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md), task 5). `except_handlers` asks for the first alone.
+`names/` now tells the two apart (`Valued`, `native/crates/eess-py-native/src/names.rs`): a value, and what is taken of one. `extend` needs the second, for `class Model(db.Model)` ([plan 1235](../../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md), task 5). `except_handlers` asks for the first alone.
 
 ## Verification
 

@@ -353,19 +353,59 @@ fn one_cause_is_said_once_for_the_classes_of_every_run_that_wait_on_it() {
         folder: folder.to_owned(),
         roots: Vec::new(),
     });
-    let steps = json!([
-        { "name": "classes", "args": [{ "chain": [{ "name": "project", "args": [{ "root": "." }] }] }] },
-        { "name": "that", "args": [] }, { "name": "extend", "args": ["shop.db.Model"] },
-        { "name": "should", "args": [] }, { "name": "notExist", "args": [] },
-    ]);
-    let plan = json!({ "chain": steps });
+    let step = |name: &str, args: Value| json!({ "name": name, "args": args });
+    let extend = || step("extend", json!(["shop.db.Model"]));
+    let any_name = json!([{ "regex": ".", "flags": "" }]);
+    let selected = vec![
+        step("that", json!([])),
+        extend(),
+        step("should", json!([])),
+        step("notExist", json!([])),
+    ];
+    let asked = vec![
+        step("should", json!([])),
+        extend(),
+        step("andShould", json!([])),
+        step("haveNameMatching", any_name),
+    ];
     let dir = std::env::temp_dir().join(format!("eess-py-one-cause-{}", std::process::id()));
     let first = "a/one.py";
-    for (module, file, line, mend) in [
-        ("shop.db", "shop/db.py", 4, "Name `shop.db.Base` too"),
-        ("shop.gone", first, 2, "Generate or install the module"),
-        ("shop.either", first, 2, "Name `shop.either.Base` too"),
+    // A condition offers no name of the base's: it would pass whatever is under that.
+    for (steps, module, file, line, mend) in [
+        (
+            &selected,
+            "shop.db",
+            "shop/db.py",
+            4,
+            "Name `shop.db.Base` too",
+        ),
+        (
+            &selected,
+            "shop.gone",
+            first,
+            2,
+            "Generate or install the module",
+        ),
+        (
+            &selected,
+            "shop.either",
+            first,
+            2,
+            "Name `shop.either.Base` too",
+        ),
+        (&asked, "shop.db", "shop/db.py", 4, "Leave the classes"),
+        (
+            &asked,
+            "shop.gone",
+            first,
+            2,
+            "Generate or install the module",
+        ),
+        (&asked, "shop.either", first, 2, "Leave the classes"),
     ] {
+        let project = json!([{ "chain": [step("project", json!([{ "root": "." }]))] }]);
+        let chain = [vec![step("classes", project)], steps.clone()].concat();
+        let plan = json!({ "chain": chain });
         let _ = std::fs::remove_dir_all(&dir);
         let import = format!("from {module} import Base\n");
         let class = |name| format!("{import}class {name}(Base): ...\n");

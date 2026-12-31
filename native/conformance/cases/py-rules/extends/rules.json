@@ -6036,7 +6036,765 @@
    }
   },
   {
-   "name": "as a condition",
+   "name": "asked of each class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Order|Invoice|Repository|Again)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each that is under it passes, and each other is a finding at its statement, which says what to write",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 33,
+      "says": [
+       "`Repository`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 60,
+      "says": [
+       "`Again`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 64,
+      "says": [
+       "`Again`",
+       "does not extend `shop.models.Model`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "asked of each class, and each does",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Order"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Base"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a class under one that extends the name does too",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "asked for either of two names",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Order|Made|Repository)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Audited",
+       "shop.models.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one of them will do, and the finding names both",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 33,
+      "says": [
+       "`Repository`",
+       "does not extend `shop.models.Audited` or `shop.models.Model`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "asked of classes under a value",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/given.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one cause for the value, with how many wait on it; a name beside would let each class under it pass, whatever the value is, so that is no advice here",
+    "because": [
+     {
+      "file": "runs/shop/given.py",
+      "line": 12,
+      "says": [
+       "whether a class extends `shop.models.Model` is not known: `shop.given.Base` is a value",
+       "(3 classes wait on it, among them `shop.given.Mid` and `shop.given.Below`)"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 27,
+      "says": [
+       "its base `make()` is no name",
+       "(1 class waits on it: `shop.given.Called`)"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 46,
+      "says": [
+       "its base `Either` is defined more than once, and not each of them does",
+       "(1 class waits on it: `shop.given.OfEither`)"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 42,
+      "says": [
+       "`Either`",
+       "does not extend `shop.models.Model`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a value named beside, where it is asked",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/given.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Mid|Below|Beside)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model",
+       "shop.given.Base"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "whoever writes the value among the names says that its classes are right",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "selected by one name and asked for another",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Audited"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/{models,given}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what the filter does not know and what the condition does not are causes of their own",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 56,
+      "says": [
+       "`Made`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 60,
+      "says": [
+       "`Again`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 68,
+      "says": [
+       "`OfAgain`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 64,
+      "says": [
+       "`Again`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 42,
+      "says": [
+       "`Either`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 12,
+      "says": [
+       "whether a class extends `shop.models.Audited` is not known",
+       "`shop.given.Base` is a value"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 27,
+      "says": [
+       "whether a class extends `shop.models.Audited` is not known",
+       "its base `make()` is no name"
+      ]
+     },
+     {
+      "file": "runs/shop/given.py",
+      "line": 46,
+      "says": [
+       "whether a class extends `shop.models.Audited` is not known",
+       "its base `Either` is defined more than once"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name of the classes under another",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Of|Order|Invoice)",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each class's own name, whatever holds the class",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 25,
+      "says": [
+       "`Order.Line`",
+       "does not have a name matching"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 73,
+      "says": [
+       "`makes.<locals>.Local`",
+       "does not have a name matching"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "both asked of each class",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Made|OfAlias)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^of",
+        "flags": "i"
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each condition finds what it finds",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 56,
+      "says": [
+       "`Made`",
+       "does not have a name matching"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 56,
+      "says": [
+       "`Made`",
+       "does not extend `shop.models.Model`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a filter again, after a second that",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "shop/models.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Model"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "shop.models.Audited"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the word selects again where `that` is written again",
+    "because": [
+     {
+      "file": "runs/shop/models.py",
+      "line": 56,
+      "says": [
+       "`Made`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 60,
+      "says": [
+       "`Again`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 68,
+      "says": [
+       "`OfAgain`",
+       "does not extend `shop.models.Model`"
+      ]
+     },
+     {
+      "file": "runs/shop/models.py",
+      "line": 64,
+      "says": [
+       "`Again`",
+       "does not extend `shop.models.Model`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "asked for a class of a package that is not installed",
    "plan": {
     "chain": [
      {
@@ -6073,8 +6831,291 @@
      {
       "name": "extend",
       "args": [
+       "absent.orm.Model"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "absent.orm.Model"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one of the project's own that ends nowhere does not extend it",
+    "because": [
+     {
+      "file": "open/app/gone.py",
+      "line": 17,
+      "says": [
+       "what `elsewhere.Base` extends is not read",
+       "(2 classes wait on it: `app.gone.OfOther` and `app.gone.OfOwn`)"
+      ]
+     },
+     {
+      "file": "open/app/gone.py",
+      "line": 29,
+      "says": [
+       "`OfPython`",
+       "does not extend `absent.orm.Model`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "asked for a class that an object has",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/tables.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
        "app.core.Model"
       ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one cause where the object is bound",
+    "because": [
+     {
+      "file": "open/app/ext.py",
+      "line": 5,
+      "says": [
+       "`app.ext.db` is a value, and which class `app.ext.db.Model` is, its source does not say",
+       "(3 classes wait on it, among them `app.tables.User` and `app.tables.Admin`); leave the classes that wait on it out with"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "asked for a name that nothing binds",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/core.py"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Command$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "app.core.Modle"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a name that is not there is a mistake of the rule, beside what it finds",
+    "because": [
+     {
+      "file": "open/app/core.py",
+      "line": 12,
+      "says": [
+       "`Command`",
+       "does not extend `app.core.Modle`"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target extend('app.core.Modle') names nothing",
+       "`app.core` binds no `Modle`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "asked for what every class extends",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "deep"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/compiled.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "object"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "deep"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "python"
+    ]
+   }
+  },
+  {
+   "name": "asked for no name",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": []
      }
     ]
    },
@@ -7730,6 +8771,37 @@
      "args": [
       "vendor.models.Model",
       "vendor.made.Made"
+     ]
+    }
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "asked for a class that an object has",
+   "file": "open/app/ext.py",
+   "line": 5,
+   "try": "leave the classes that wait out",
+   "says": "leave the classes that wait on it out with `doNotResideIn(…)`",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "doNotResideIn",
+     "args": [
+      "app/tables.py"
+     ]
+    },
+    {
+     "name": "resideIn",
+     "args": [
+      "app/{tables,core}.py"
+     ]
+    },
+    {
+     "name": "extend",
+     "args": [
+      "app.core.Model"
      ]
     }
    ],

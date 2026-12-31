@@ -4,7 +4,7 @@
 
 - **State:** Draft. Met in Django's own source; confirmed by a run on Python 3.13.
 - **Severity:** Low: a finding that says the truth and that its reader cannot mend, never a pass. In the 185 applications of the corpus, 2 files have a class under one of `sqlite3`'s, both of them tests.
-- **Origin:** met · 2026-12-31, the wide comparison of [plan 1235](../plans/1235-eess-py-a-class-is-a-subject-of-its-own.md), tasks 5 to 7
+- **Origin:** met · 2026-12-31, the wide comparison of [plan 1235](../plans/completed/1235-eess-py-a-class-is-a-subject-of-its-own.md), tasks 5 to 7
 - **Reported:** 2026-12-31
 
 ## Symptom
