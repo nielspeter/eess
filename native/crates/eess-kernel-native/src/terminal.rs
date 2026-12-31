@@ -430,7 +430,7 @@ pub fn execute_check(
     Err(RuleError {
         violations: thrown,
         reason: ctx.reason.clone(),
-        evidence: evidence.filter(|_| same),
+        evidence: evidence.filter(|_| same).map(Box::new),
     })
 }
 

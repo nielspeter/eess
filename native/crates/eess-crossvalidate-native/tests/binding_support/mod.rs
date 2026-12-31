@@ -228,7 +228,7 @@ pub(crate) fn preset_call(
                 _ => RuleError {
                     violations: gated.violations,
                     reason,
-                    evidence: gated.evidence,
+                    evidence: gated.evidence.map(Box::new),
                 },
             };
             if error.message() != message {

@@ -45,17 +45,13 @@ pub(super) fn judge(
 ) -> Vec<Finding> {
     // Every finding returned before the subjects are counted is about the rule itself, and
     // eess-ts's receipt for those says zero examined.
-    counted.set(Counted {
-        examined: Some(0),
-        ..Counted::default()
-    });
+    counted.set(Counted::of(0, false));
     // A schema rule reads no project: `GraphqlRuleBuilder`'s gates and conditions, on its schema.
     if let Some((found, examined)) = crate::graphql::judge_schema(rule) {
-        counted.set(Counted {
-            examined: Some(examined),
-            declared_empty: rule.expect_empty && examined == 0 && !rule.words.1.is_empty(),
-            files: None,
-        });
+        counted.set(Counted::of(
+            examined,
+            rule.expect_empty && examined == 0 && !rule.words.1.is_empty(),
+        ));
         return found;
     }
     let context = context_of(project, world);
@@ -92,12 +88,13 @@ pub(super) fn judge(
         return found;
     }
     let mut found = if rule.whole.is_some() {
-        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
-        let nothing = examined.count == 0;
+        let judged = crate::eval_rest::judge_whole(&context, rule);
+        let mut found = judged.found;
+        let nothing = judged.examined.count == 0;
+        let declared_empty = nothing && super::missing::compares_nothing(rule);
         counted.set(Counted {
-            examined: Some(examined.count),
-            declared_empty: nothing && super::missing::compares_nothing(rule),
-            files: examined.files,
+            words: judged.words,
+            ..Counted::of(judged.examined, declared_empty)
         });
         if nothing {
             found.extend(super::unpaired::of(rule, &context, &found));
@@ -195,22 +192,18 @@ fn judge_cross(
         .sides
         .iter()
         .all(|(side, _)| cross.expect_empty.contains(side));
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0 && declares_empty,
+    let units = super::Units {
+        count: examined,
         files: Some(files),
-    });
+    };
+    counted.set(Counted::of(units, examined == 0 && declares_empty));
     found
 }
 
 /// What a detector examined, set on `counted`; how many units that is.
 fn counted_in(rule: &Rule, counted: &Cell<Counted>, examined: super::Units) -> usize {
     let count = examined.count;
-    counted.set(Counted {
-        examined: Some(count),
-        declared_empty: count == 0 && rule.expect_empty,
-        files: examined.files,
-    });
+    counted.set(Counted::of(examined, count == 0 && rule.expect_empty));
     count
 }
 
@@ -491,10 +484,7 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
     if found.is_empty() {
         return None;
     }
-    counted.set(Counted {
-        examined: Some(0),
-        ..Counted::default()
-    });
+    counted.set(Counted::of(0, false));
     let name = rule_name(rule);
     Some(
         found
@@ -783,6 +773,11 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if rule.queried {
         return Vec::new();
     }
+    // One of the globs that a selector's braces make can never match, whatever the others select (eess bug 1225).
+    let found = crate::vacuity::at_fault_in_braces(&rule.trees);
+    if !found.is_empty() {
+        return dead(rule, found);
+    }
     let ground = context.world.ground();
     // A selector glob that can never match: the rule has no subjects, and the finding names the
     // glob and why.
@@ -810,7 +805,7 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if !found.is_empty() {
         return found;
     }
-    // A `!…` in a step that allows, which takes nothing out: the step can find no import (bug 1260).
+    // A `!…` that takes nothing out of what another glob of its step holds: every import passes the step (bugs 1260 and 1223).
     let found = by_text(rule, super::allows_all::of(rule, context));
     if !found.is_empty() {
         return found;
@@ -869,12 +864,10 @@ fn judge_selected(
     // stand-in condition that hands `subjects()` and `select()` the selection is judged.
     if rule.queried && !stands_in(rule) {
         let examined = selection.examined();
-        counted.set(Counted {
-            examined: Some(examined),
-            declared_empty: examined == 0
-                && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
-            files: None,
-        });
+        counted.set(Counted::of(
+            examined,
+            examined == 0 && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+        ));
         return Vec::new();
     }
     if let Some(marks) = host_candidates(rule, &selection) {
@@ -888,12 +881,10 @@ fn judge_selected(
     }
     // A rule with nothing to judge cannot fail, and says so instead of passing.
     let examined = selection.examined();
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0
-            && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
-        files: super::Units::of(examined, selection.files()).files,
-    });
+    counted.set(Counted::of(
+        super::Units::of(examined, selection.files()),
+        examined == 0 && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+    ));
     if examined == 0 {
         return nothing_examined(rule, context, cardinal);
     }

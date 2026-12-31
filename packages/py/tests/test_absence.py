@@ -307,8 +307,7 @@ def test_an_absence_asked_beside_another_condition_is_none(at: Write) -> None:
 
 
 def test_a_green_absence_says_what_it_looked_through(at: Write) -> None:
-    """In the report a program reads: none of how many. A person is told of the rule that looked at least of those that looked at
-    something, which this one declares it does not."""
+    """None of how many, in the report a program reads and to a person."""
     at({**CLEAN, MODEL: NARROW})
     pathlib.Path("arch_rules.py").write_text(textwrap.dedent('''
         from eess_py import except_handlers, project
@@ -318,5 +317,6 @@ def test_a_green_absence_says_what_it_looked_through(at: Write) -> None:
     assert ran.returncode == 0, ran.stdout + ran.stderr
     document = json.loads(ran.stdout)
     assert document["rules"] == [{"rule": "except handlers that reside in 'domain/**' and catch broadly should not exist",
-                                  "ruleId": "domain/no-broad-handler", "examined": 0, "of": 2}]
+                                  "ruleId": "domain/no-broad-handler", "examined": 0, "of": 2, "unit": "except handlers"}]
+    assert any(note["text"].startswith("`domain/no-broad-handler` looked at none of 2 except handlers in the ") for note in document["notes"]), document["notes"]
     assert document["summary"]["total"] == 0 and document["violations"] == []

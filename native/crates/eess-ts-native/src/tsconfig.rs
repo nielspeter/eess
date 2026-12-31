@@ -5,6 +5,7 @@ use std::collections::hash_map::Entry;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use eess_kernel::stamp::Kind;
 use regress::Regex;
 use serde_json::Value;
 
@@ -536,11 +537,11 @@ fn walk(
         // A file or a folder, links followed, as the compiler lists them
         // (`getAccessibleFileSystemEntries`): a pipe, a socket or a link that leads nowhere is
         // neither, and is passed over.
-        match door.metadata(&path) {
-            Ok(meta) if meta.is_dir() => {
+        match door.kind(&path) {
+            Ok(Kind::Folder) => {
                 dirs.insert(text);
             }
-            Ok(meta) if meta.is_file() => {
+            Ok(Kind::File) => {
                 files.insert(text);
             }
             // An entry of a folder that may be listed and not entered: the compiler knows it by the
@@ -548,7 +549,7 @@ fn walk(
             // whose target may not be asked about is one the compiler passes over.
             Err(e)
                 if e.kind() == std::io::ErrorKind::PermissionDenied
-                    && door.symlink_metadata(&path).is_err() =>
+                    && door.own_kind(&path).is_err() =>
             {
                 files.insert(text);
             }

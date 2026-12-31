@@ -161,10 +161,10 @@ fn add_modules(glob: &str, written: &str, found: &mut Vec<Module>) -> Result<(),
     Ok(())
 }
 
-/// Whether the first name of a glob says which module is meant. A path begins with `**`, `*`, `.` or `/`, and `!(fs)` and `[^f]*`
+/// Whether the first name of a glob says which module is meant. A path begins with `**`, `*` or `/`, and `!(fs)` and `[^f]*`
 /// say what the name is not: that one of the two names is not it says nothing.
 fn names_a_module(first: &str) -> bool {
-    let another = ["*", ".", "!", "[^"].iter();
+    let another = ["*", "!", "[^"].iter();
     first.contains(char::is_alphanumeric) && !another.into_iter().any(|by| first.starts_with(by))
 }
 

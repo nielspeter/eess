@@ -9,6 +9,7 @@
 //! rule's answer is the same both ways: another glob of it answers for the import, the module is not
 //! one it is about, or it reports the import already.
 use eess_kernel::glob::{Glob, negation};
+use eess_kernel::glob_syntax::globs_beside_the_braces;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::judge::host_order::may_select;
@@ -33,8 +34,9 @@ fn from_here(text: &str) -> Option<(usize, &str)> {
     }
 }
 
-/// A glob that starts with a dot, to be asked of an import's text.
+/// A glob that starts with a dot, to be asked of an import's text; `half`: the braces of another make it (bug 1225).
 struct Dotted {
+    half: Option<String>,
     /// The `!`s before it, as written, and whether they negate it.
     negation: String,
     negated: bool,
@@ -44,16 +46,39 @@ struct Dotted {
 }
 
 impl Dotted {
-    fn of(glob: &str) -> Option<Dotted> {
-        let (pattern, negated) = negation(glob);
+    /// `glob` where it starts with a dot, or each that its braces make and that does.
+    fn of(glob: &str) -> Vec<Dotted> {
+        let (pattern, _) = negation(glob);
+        if let Some(whole) = Dotted::read(glob, pattern, None) {
+            return vec![whole];
+        }
+        let halves = globs_beside_the_braces(pattern)
+            .unwrap_or_default()
+            .into_iter();
+        halves
+            .filter_map(|half| Dotted::read(glob, &half, Some(half.clone())))
+            .collect()
+    }
+    /// `pattern`, which is `glob` without its `!`, or a half of that.
+    fn read(glob: &str, pattern: &str, half: Option<String>) -> Option<Dotted> {
+        let (bare, negated) = negation(glob);
         let (up, rest) = from_here(pattern)?;
         Some(Dotted {
-            negation: glob[..glob.len() - pattern.len()].to_string(),
+            half,
+            negation: glob[..glob.len() - bare.len()].to_string(),
             negated,
             up,
             rest: rest.to_string(),
             glob: Glob::new(rest, true).ok()?,
         })
+    }
+
+    /// It as a finding names it, of `glob`.
+    fn shown(&self, glob: &str) -> String {
+        match &self.half {
+            Some(half) => of_the_braces(half, glob),
+            None => quoted(glob),
+        }
     }
 
     /// Whether the pattern, without its `!`, matches the text of `edge`.
@@ -103,8 +128,14 @@ impl Dotted {
         let here = first(&here)
             .or_else(|| Some(whole()).filter(names_it))
             .filter(|here| anywhere.as_ref() != Some(here));
+        // The `!` of a half stands before the braces.
+        let before = if self.half.is_none() {
+            self.negation.as_str()
+        } else {
+            ""
+        };
         let ways = anywhere.into_iter().chain(here);
-        ways.map(|way| format!("{}{way}", self.negation)).collect()
+        ways.map(|way| format!("{before}{way}")).collect()
     }
 }
 
@@ -217,21 +248,22 @@ impl Step<'_> {
     }
 }
 
-/// Each glob of a step that starts with a dot.
+/// Each glob of a step that starts with a dot, and each that its braces make and that does.
 fn dotted<'r>(
     written: &'r [String],
     globs: &'r [Target],
     ignore_type: bool,
 ) -> impl Iterator<Item = (&'r str, Step<'r>)> {
-    written.iter().enumerate().filter_map(move |(at, glob)| {
-        let dotted = Dotted::of(glob)?;
-        let step = Step {
-            globs,
-            at,
-            dotted,
-            ignore_type,
-        };
-        Some((glob.as_str(), step))
+    written.iter().enumerate().flat_map(move |(at, glob)| {
+        Dotted::of(glob).into_iter().map(move |dotted| {
+            let step = Step {
+                globs,
+                at,
+                dotted,
+                ignore_type,
+            };
+            (glob.as_str(), step)
+        })
     })
 }
 
@@ -288,29 +320,40 @@ fn told(
             edge.line,
             quoted(&edge.specifier),
             quoted(shown(edge.path()?)),
-            quoted(glob),
+            step.dotted.shown(glob),
         ),
         remedy: Some(remedy),
     })
+}
+
+/// A glob that the braces of `whole` make, as a finding names it.
+pub(super) fn of_the_braces(half: &str, whole: &str) -> String {
+    format!("{} (in the braces of {})", quoted(half), quoted(whole))
 }
 
 /// What to write in place of a glob, as a sentence.
 fn remedy(context: &Context, dotted: &Dotted, file: &File, edge: &ModuleEdge) -> Option<String> {
     let named = quoted(named_from(context, file, edge.path()?).1);
     let ways = dotted.ways(context, file, edge);
+    let place = dotted.half.as_deref().map_or(String::new(), in_its_place);
     let sentence = match ways.as_slice() {
         [anywhere, here] => format!(
-            "To name {named}, write {}, or {} for that folder alone (each as it is written in a rule file's string).",
+            "To name {named}, write {}, or {} for that folder alone{place} (each as it is written in a rule file's string).",
             quoted(anywhere),
             quoted(here),
         ),
         [one] => format!(
-            "To name {named}, write {} (as it is written in a rule file's string), and one such glob for each folder it is meant for.",
+            "To name {named}, write {}{place} (as it is written in a rule file's string), and one such glob for each folder it is meant for.",
             quoted(one),
         ),
         _ => return None,
     };
     Some(sentence)
+}
+
+/// Where to write what is offered for `half`.
+pub(super) fn in_its_place(half: &str) -> String {
+    format!(", in the place of {} in the braces", quoted(half))
 }
 
 /// One reading of a rule's predicates over a module: with one glob of one of its import predicates,
@@ -377,12 +420,34 @@ fn readings<'r>(preds: &'r [Pred], out: &mut Vec<Reading<'r>>) {
     }
 }
 
+/// What is told of the globs of a rule: each once, though another step has it too.
+#[derive(Default)]
+struct Found {
+    told: Vec<Told>,
+    /// Those told of, each with the half of its braces that it is told of.
+    of: Vec<(String, Option<String>)>,
+}
+
+impl Found {
+    fn has(&self, glob: &str, step: &Step) -> bool {
+        let mut of = self.of.iter();
+        of.any(|(told, half)| told == glob && *half == step.dotted.half)
+    }
+    fn add(&mut self, of: (&str, &Step), told: Option<Told>) {
+        if let Some(told) = told {
+            self.of.push((of.0.to_string(), of.1.dotted.half.clone()));
+            self.told.push(told);
+        }
+    }
+}
+
 /// What the globs of the rule's import predicates pass over: the modules that the rule leaves out, and would
 /// not by the text. Asked once the predicates written by hand are answered.
 pub(super) fn of_predicates(rule: &Rule, context: &Context) -> Vec<Told> {
-    let mut found: Vec<Told> = Vec::new();
+    let mut found = Found::default();
     for reading in Reading::all(rule) {
-        if found.iter().any(|told| told.glob == reading.glob) {
+        let of = (reading.glob, &reading.step);
+        if found.has(of.0, of.1) {
             continue;
         }
         let files = context.project.files.iter();
@@ -396,14 +461,9 @@ pub(super) fn of_predicates(rule: &Rule, context: &Context) -> Vec<Told> {
             })
             .flat_map(|file| reading.named(file).map(move |edge| (file, edge)))
             .collect();
-        found.extend(told(
-            context,
-            (reading.glob, &reading.step),
-            "predicate",
-            &over,
-        ));
+        found.add(of, told(context, of, "predicate", &over));
     }
-    found
+    found.told
 }
 
 /// What the globs of the rule's conditions pass over among the imports of the modules it judges.
@@ -412,13 +472,14 @@ pub(super) fn of_conditions(
     context: &Context,
     judged: &[(&File, Vec<usize>)],
 ) -> Vec<Told> {
-    let mut found: Vec<Told> = Vec::new();
+    let mut found = Found::default();
     for cond in &rule.conds {
         let Some((written, globs, ignore_type)) = of_condition(cond) else {
             continue;
         };
         for (glob, step) in dotted(written, globs, ignore_type) {
-            if found.iter().any(|told| told.glob == glob) {
+            let of = (glob, &step);
+            if found.has(glob, &step) {
                 continue;
             }
             let over: Vec<(&File, &ModuleEdge)> = judged
@@ -428,10 +489,10 @@ pub(super) fn of_conditions(
                     over.into_iter().map(move |edge| (*file, edge))
                 })
                 .collect();
-            found.extend(told(context, (glob, &step), "condition", &over));
+            found.add(of, told(context, of, "condition", &over));
         }
     }
-    found
+    found.told
 }
 
 /// The remedy of a finding that a condition over `globs` has of `edges` already, where one of the
@@ -443,9 +504,16 @@ pub(super) fn remedy_of(
     edges: &[ModuleEdge],
 ) -> Option<String> {
     globs.iter().find_map(|glob| {
-        let dotted = Dotted::of(glob).filter(|dotted| !dotted.negated)?;
-        let edge = edges.iter().find(|edge| dotted.names(edge))?;
-        remedy(context, &dotted, file, edge)
+        let mut dotted = Dotted::of(glob).into_iter();
+        dotted.find_map(|dotted| {
+            let mut edges = edges.iter().filter(|_| !dotted.negated);
+            remedy(
+                context,
+                &dotted,
+                file,
+                edges.find(|edge| dotted.names(edge))?,
+            )
+        })
     })
 }
 

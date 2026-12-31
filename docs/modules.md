@@ -72,6 +72,31 @@ So a rule that a folder reads no files is `notImportFrom('fs/**')`. Node has som
 
 A folder of your project may have the name of such a module. The name that a file does not write is asked only of a glob that begins with a module's name, in letters or as a pattern: `fs`, `node:fs`, `fs/**`, `node:*`, `{fs,path}`, each also after a `!`. `'**/events/**'`, `'**/events'` and `'./events/**'` are paths, and a ban on your folder `src/events` does not find `from 'node:events'`. With a slash after it, `'events/**'` is a path too where your project has one that begins so: a folder `events` at its root or in `baseUrl`, or a key of `paths`. In braces, each half counts by itself. To forbid the module there, write `'node:events'`.
 
+#### A package by its folder
+
+Write a package by its name, as above: `'zod'` for the package itself, `'zod/**'` for that and for all that is in it. The name finds each import, whether the package is installed or not, and whether it has types or none. A package has a folder too, and a glob that names `node_modules` finds an import by it:
+
+| the glob                      | finds                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| `'**/node_modules/zod/**'`    | an import of `zod`, where it is installed                                                        |
+| `'node_modules/zod/**'`       | the same                                                                                         |
+| `'**/node_modules/@acme/**'`  | each installed package of the scope                                                              |
+| `'**/node_modules/**'`        | every installed package; in `onlyImportFrom()` it lets them all in, and no module of Node's own  |
+| `'**/node_modules/zod/v4/**'` | an import whose file lies there: the file with the types, or the name where the package has none |
+| `'**/node_modules/@types/**'` | an import whose types are in a package of their own                                              |
+
+It is the package that the file imports, and not where a package manager puts the files: in your project's folder, at the root of the repository or in pnpm's store. The types of `express` are in `@types/express`, and `'**/node_modules/express/**'` finds `from 'express'`. No other glob is asked of this name: `'*/zod/**'` is a folder of yours.
+
+It does not find
+
+- an import of a package that is not installed. `'zod/**'` does;
+- a package of your own workspace. `node_modules` has a link to it, and an import leads to its source. Write `'@acme/core/**'`, or the folder, `'packages/core/**'`;
+- a name that `paths` in your tsconfig leads elsewhere: to a JavaScript file of a package, or to types that you wrote yourself. Write the name.
+
+[`doctor`](/cli#doctor-—-diagnose-rules) tells you of the first two, and what to write.
+
+#### npm's `buffer`, and Node's
+
 Code for a browser may use npm's `buffer` or `events`, and a bundler takes the package. So where the nearest `package.json` asks for a package of that name, `from 'buffer'` is the package, and `'node:*'` and `'node:buffer'` pass it. `from 'node:buffer'` is always Node's, and so is `from 'buffer'` where the package is only installed because another one needs it. A ban on `'buffer'` finds both.
 
 #### To have the prefix written
@@ -126,7 +151,7 @@ modules(p)
   .that()
   .resideInFolder('**/domain/**')
   .should()
-  .notImportFrom('**/node_modules/express/**')
+  .notImportFrom('express/**')
   .because('domain entities must be framework-independent')
   .check()
 ```
@@ -255,7 +280,9 @@ modules(p)
   .check()
 ```
 
-`dependOn()` completes the import-condition family: `onlyImportFrom` (all imports must match), `notImportFrom` (no imports may match), `dependOn` (at least one import must match). Like the others, it supports `{ ignoreTypeImports: true }` to exclude type-only imports. All three check static `import` declarations only — for import-graph analysis that includes dynamic `import()`, use `beImported()` or `noDeadModules()`.
+`dependOn()` completes the import-condition family: `onlyImportFrom` (all imports must match), `notImportFrom` (no imports may match), `dependOn` (at least one import must match). Like the others, it supports `{ ignoreTypeImports: true }` to exclude type-only imports. All three read `import`, `export … from`, `await import('…')` and a type written as `import('…').Y`; none of them reads `require()`.
+
+What brings in a type alone counts for `onlyImportFrom` and `notImportFrom`, whichever of these it is written as. For `dependOn` it counts as `import type` only: `export type … from` and `import('…').Y` load nothing, so they do not meet it. With `{ ignoreTypeImports: true }` it counts for none of the three.
 
 ### Type-Only Imports from Domain
 

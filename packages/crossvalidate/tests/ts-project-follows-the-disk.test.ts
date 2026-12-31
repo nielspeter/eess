@@ -9,7 +9,7 @@ import { project } from '@nielspeter/eess-ts'
 import { diagram } from '@nielspeter/eess-mermaid'
 import { diagramMatchesCode } from '../src/mermaid-ts.js'
 
-// A read of a path changed less than two seconds before it began is never kept.
+// A read of a path changed two seconds before it began, or earlier, is kept by its stamps alone.
 const GRAIN = 2100
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 

@@ -3304,6 +3304,7 @@ fn judge_slices(
             .join(", "),
         wording.join(" and ")
     );
+    WHOLE_WORDS.with(|words| words.replace(Some(sentence.clone())));
     let mut owner: HashMap<&str, &str> = HashMap::new();
     for slice in &slices {
         for file in &slice.files {
@@ -3892,18 +3893,34 @@ pub fn empty_slice_sentence(rule: &Rule) -> Option<String> {
 thread_local! {
     /// The units the whole rule just judged on this thread examined.
     static WHOLE_EXAMINED: RefCell<Units> = const { RefCell::new(Units { count: 0, files: None }) };
+    /// And its words, where they name what was found: a slice rule's, for finding its slices again takes as long as the first time.
+    static WHOLE_WORDS: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
-/// A whole rule's findings, and the units it examined: slices that hold a file, or the compiler
-/// options a tsconfig rule requires, which are in none of the project's.
-pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> (Vec<Finding>, Units) {
+/// What judging a whole rule found.
+pub(crate) struct JudgedWhole {
+    pub found: Vec<Finding>,
+    /// The units it examined: slices that hold a file, or the compiler options a tsconfig rule requires, which are in none of the
+    /// project's files.
+    pub examined: Units,
+    /// The rule in words, of one whose words name what was found.
+    pub words: Option<String>,
+}
+
+/// A whole rule, judged.
+pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> JudgedWhole {
     let count = match &rule.whole {
         Some(Whole::Tsconfig { requirements }) => requirements.len(),
         _ => 0,
     };
-    WHOLE_EXAMINED.set(Units { count, files: None });
+    WHOLE_EXAMINED.set(Units::from(count));
+    WHOLE_WORDS.take();
     let found = judge_whole_findings(context, rule);
-    (found, WHOLE_EXAMINED.take())
+    JudgedWhole {
+        found,
+        examined: WHOLE_EXAMINED.take(),
+        words: WHOLE_WORDS.take(),
+    }
 }
 
 /// The files of each layer of a `crossLayer()` rule, in the layers' order.

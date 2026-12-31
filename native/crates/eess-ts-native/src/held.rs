@@ -666,6 +666,7 @@ fn through_the_program(
         read,
         &|path| texts(path).is_none_or(|text| project::is_module_text(path, &text)),
         texts,
+        &|folder, name| project::is_installed(resolver, folder, name),
     );
 }
 

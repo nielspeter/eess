@@ -50,7 +50,7 @@ fn a_text_is_parsed_once_however_many_names_are_asked_of_it() {
         std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
         std::fs::write(dir.join(file), text).unwrap();
     }
-    // Settled, so the read is kept for the second rule: one changed less than two seconds before it began never is.
+    // Settled, so the read is kept for the second rule by its stamps alone (of files just written, `one_read_held.rs`).
     std::thread::sleep(std::time::Duration::from_millis(2200));
     let cwd = dir.canonicalize().unwrap().to_string_lossy().into_owned();
     let before = eess_py_native::parses();

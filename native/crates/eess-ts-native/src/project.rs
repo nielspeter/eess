@@ -16,8 +16,10 @@ use crate::tsconfig::{Config, Resolution};
 mod cache;
 mod classic;
 pub(crate) use classic::names_by_options;
+pub(crate) use installed::is_installed;
 mod esm;
 mod exports;
+mod installed;
 mod type_directives;
 mod typescript_first;
 mod unread;
@@ -97,6 +99,9 @@ pub struct ModuleEdge {
     /// The other name of the module of Node's own that it names (bug 1240): `node:fs` where `fs` is written.
     #[serde(skip)]
     pub other_name: Option<&'static str>,
+    /// Its name leads to no file, and is of a package that is installed ([`ModuleEdge::by_folder`]).
+    #[serde(skip)]
+    installed: bool,
     /// The mode stock's program resolved it in ([`Mode`]).
     #[serde(skip)]
     pub mode: Mode,
@@ -109,6 +114,22 @@ impl ModuleEdge {
     /// The path its name leads to: the file TypeScript gives the import, else [`ModuleEdge::leads`]'s.
     pub fn path(&self) -> Option<&str> {
         self.resolved_path.as_deref().or(self.leads_to.as_deref())
+    }
+    /// Its name by the folder of the package that it leads to, `node_modules/express/index.d.ts`, whichever folder that has
+    /// (bug 1281). What an import of a package with no types leads to is told by its name alone: `node_modules/<its name>`, and
+    /// the folder itself for the package as a whole.
+    pub(crate) fn by_folder(&self) -> Option<String> {
+        use crate::package_names::{MODULES, by_folder};
+        if let Some(path) = self.path() {
+            return by_folder(path);
+        }
+        if !self.installed {
+            return None;
+        }
+        let name = without_mark(&self.specifier);
+        let whole = typescript_first::package_name(name) == name;
+        let end = if whole { "/" } else { "" };
+        by_folder(&format!("/{MODULES}/{name}{end}"))
     }
     /// TypeScript gives this import no file, though its name leads to one: that one is where it leads.
     fn withhold(&mut self) {
@@ -452,12 +473,14 @@ pub fn is_module_text(path: &str, text: &str) -> bool {
 /// same, so the files it reads are what they were. A file of the project is told by its facts, one
 /// outside it by `outside`. This is the last a load does to its imports, so where each leads is
 /// settled here too ([`ModuleEdge::leads`]), and which are of a module of Node's own, by what the nearest
-/// `package.json` asks for.
+/// `package.json` asks for, and which of those that lead to no file are of a package that is `installed`, for a file in a folder.
 pub(crate) fn unresolve_scripts<'f>(
     files: impl IntoIterator<Item = &'f mut File>,
     outside: &dyn Fn(&str) -> bool,
     texts: Texts,
+    installed: &dyn Fn(&str, &str) -> bool,
 ) {
+    let mut found: HashMap<(String, String), bool> = HashMap::new();
     let mut asked: HashMap<String, Vec<String>> = HashMap::new();
     let mut asks_for = |file: &str, package: &str| {
         let folder = parent(file);
@@ -490,6 +513,15 @@ pub(crate) fn unresolve_scripts<'f>(
                     crate::node_names::other_name_beside(&edge.specifier, |package| {
                         asks_for(&file.path, package)
                     });
+            }
+            if edge.path().is_none() && edge.other_name.is_none() {
+                let named = (parent(&file.path), edge.specifier.clone());
+                // The name of the file's own package is that package's, as Node reads it, whatever is installed.
+                let is_one = |(folder, name): &(String, String)| {
+                    installed(folder, name)
+                        && !cache::names_own_package(folder, without_mark(name), texts)
+                };
+                edge.installed = *found.entry(named).or_insert_with_key(is_one);
             }
         }
     }
@@ -1347,9 +1379,12 @@ pub fn load_through(
     }
     let takes_js = TakesJs::of(primary);
     unresolve_unheld_jsx(&takes_js, &mut files);
-    unresolve_scripts(files.values_mut(), &|path| door.is_module(path), &|path| {
-        door.text(path)
-    });
+    unresolve_scripts(
+        files.values_mut(),
+        &|path| door.is_module(path),
+        &|path| door.text(path),
+        &|folder, name| is_installed(&resolver, folder, name),
+    );
     let ordered = in_project_order(&added_order(
         configs,
         &automatic_files,
@@ -1773,6 +1808,7 @@ pub(crate) fn module_edges(
                 resolved_path,
                 leads_to: None,
                 other_name: None,
+                installed: false,
                 line: edge.line,
                 type_only: edge.type_only,
                 erases_module_request: edge.type_only

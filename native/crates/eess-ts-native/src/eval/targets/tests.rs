@@ -103,6 +103,11 @@ fn grounds(dir: &std::path::Path, globs: &[&str]) -> Vec<(String, String)> {
         .collect()
 }
 
+const LEFT_OUT: &str = "a folder that eess does not look into";
+const IN_LEFT_OUT: &str = "in a folder that eess does not look into";
+const NOT_INSTALLED: &str =
+    "the folder of a package that is not installed: an import of it is found by its name alone";
+
 #[test]
 fn each_ground_keeps_a_target_alive_by_itself() {
     let dir = repository("grounds");
@@ -114,9 +119,22 @@ fn each_ground_keeps_a_target_alive_by_itself() {
         ("#db", "import", "\"#db\", which src/app.ts:1 imports"),
         ("lodash/fp/**", "package", "lodash"),
         ("@acme/**", "package", "@acme/kit"),
+        // A package of a scope is named by both of its names.
+        ("@acme/kit/internal/**", "package", "@acme/kit"),
         ("typed/**", "package", "typed"),
         ("asked-for/**", "package", "asked-for"),
+        // By its folder, a package that is installed, from any folder and from the project's own (bug 1281).
         ("**/node_modules/lodash/**", "package", "lodash"),
+        ("node_modules/lodash/**", "package", "lodash"),
+        ("**/node_modules/@acme/**", "package", "@acme/kit"),
+        ("**/node_modules/typed/**", "package", "typed"),
+        ("**/node_modules/lodash/fp/**", "not-asked", LEFT_OUT),
+        ("**/a/node_modules/lodash/**", "not-asked", IN_LEFT_OUT),
+        ("a/node_modules/lodash/**", "none", ""),
+        // One that is not is found by its name alone, one that is asked for and one of Node's own too.
+        ("**/node_modules/moment/**", "not-asked", NOT_INSTALLED),
+        ("**/node_modules/asked-for/**", "not-asked", NOT_INSTALLED),
+        ("**/node_modules/events/**", "not-asked", NOT_INSTALLED),
         ("**/events", "package", "events"),
         ("generated/**", "disk", "generated/api.ts"),
         ("**/b/**", "disk", "b/src/other.ts"),
@@ -126,21 +144,9 @@ fn each_ground_keeps_a_target_alive_by_itself() {
             "not-asked",
             "a path that goes up, which an import's text alone can meet",
         ),
-        (
-            "**/out/**",
-            "not-asked",
-            "a folder that eess does not look into",
-        ),
-        (
-            "dist/**",
-            "not-asked",
-            "a folder that eess does not look into",
-        ),
-        (
-            "generated/dist/**",
-            "not-asked",
-            "in a folder that eess does not look into",
-        ),
+        ("**/out/**", "not-asked", LEFT_OUT),
+        ("dist/**", "not-asked", LEFT_OUT),
+        ("generated/dist/**", "not-asked", IN_LEFT_OUT),
         ("tools/gne/dist/**", "none", ""),
         ("src/infar/**", "none", ""),
         // A path in a package that is not installed, and a slip in the first folder is read so too.
@@ -244,6 +250,20 @@ fn a_dead_target_says_what_to_write_and_how_to_declare_it() {
                 "nothing meets \"src/infar/**\", {NOTHING} \"src/infra\" is there (src/infra): if it is meant, write \"src/infra/**\". {DECLARE} .expectMissing('src/infar/**', {{ not: 'src/infra' }})."
             ),
         ),
+        // A folder one slip away, in which nothing is of the rest: it is no glob to write, and a declaration has to answer it.
+        (
+            "src/infar/v9/**",
+            format!(
+                "nothing meets \"src/infar/v9/**\", {NOTHING} {DECLARE} .expectMissing('src/infar/v9/**', {{ not: 'src/infra' }})."
+            ),
+        ),
+        // Two letters off is near and no slip: it may be meant, and a declaration stands beside it.
+        (
+            "src/infos/**",
+            format!(
+                "nothing meets \"src/infos/**\", {NOTHING} \"src/infra\" is there (src/infra): if it is meant, write \"src/infra/**\". {DECLARE} .expectMissing('src/infos/**')."
+            ),
+        ),
         (
             "src/persistence/**",
             format!(
@@ -303,7 +323,7 @@ fn a_dead_target_says_what_to_write_and_how_to_declare_it() {
     assert_eq!(
         half.1,
         format!(
-            "nothing meets \"src/infar/**\", {whole}, {NOTHING} \"src/infra\" is there (src/infra): if it is meant, write \"src/infra/**\". {} .expectMissing('src/infar/**', {{ not: 'src/infra' }}).",
+            "nothing meets \"src/infar/**\", {whole}, {NOTHING} \"src/infra\" is there (src/infra), and the rule forbids \"src/infra/**\" too: if it is meant, this half can go. {} .expectMissing('src/infar/**', {{ not: 'src/infra' }}).",
             DECLARE.replace("declare it:", apart)
         )
     );
@@ -315,7 +335,8 @@ fn a_first_name_with_braces_is_as_many_as_it_has_halves() {
     let dir = repository("first");
     let glob = "{redis,src/infar}/**";
     let (half, said) = advice(&dir, glob);
-    let within = said_within(&dir, forbids(json!(["{redis/lib,src/infar}/**"])), Some(1));
+    // One half is a package's name, and the disk has to say of the other.
+    let within = said_within(&dir, forbids(json!(["{knex,src/infar/x}"])), Some(1));
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(half, "src/infar/**");
     assert!(
@@ -365,6 +386,8 @@ fn a_disk_that_was_not_read_to_the_end_is_no_answer() {
     let globs = json!([
         "src/infra/**",
         "generated/**",
+        // No package is of the name, so the disk alone is asked.
+        "**/generated/**",
         "generated/dist/**",
         "**/dist/**"
     ]);
@@ -374,9 +397,15 @@ fn a_disk_that_was_not_read_to_the_end_is_no_answer() {
     let grounds: Vec<&Value> = said.targets.iter().map(|of| &of["ground"]).collect();
     assert_eq!(
         grounds,
-        ["project", "not-determined", "not-determined", "not-asked"]
+        [
+            "project",
+            "not-determined",
+            "not-determined",
+            "not-determined",
+            "not-asked"
+        ]
     );
-    let [first, _] = &said.findings[..] else {
+    let [first, _, _] = &said.findings[..] else {
         panic!("{} findings", said.findings.len());
     };
     assert_eq!(first.to_json()["onDisk"], "not-determined");
@@ -397,12 +426,13 @@ fn a_dead_target_hides_no_rule_that_examined_nothing() {
     let dir = repository("nothing");
     let selects = json!([{ "name": "that", "args": [] }, { "name": "exportSymbolNamed", "args": ["no_such"] }]);
     let selects = selects.as_array().unwrap().clone();
-    let said = of_a_rule(&dir, selects, forbids(json!(["src/old/**"])), None);
+    // The folder by itself makes the rule red, which says why it examined nothing. Beside what is in it, it does not (bug 1278).
+    let rows = [json!(["src/old/**"]), json!(["src/infra", "src/infra/**"])];
+    let told = rows.map(|globs| of_a_rule(&dir, selects.clone(), forbids(globs), None).findings);
     std::fs::remove_dir_all(&dir).unwrap();
-    let kinds = said
-        .findings
-        .iter()
-        .map(|found| found.to_json()["kind"].clone());
-    let kinds: Vec<Value> = kinds.collect();
-    assert_eq!(kinds, ["dead-glob", "zero-subjects"]);
+    for findings in told {
+        let kinds = findings.iter().map(|found| found.to_json()["kind"].clone());
+        let kinds: Vec<Value> = kinds.collect();
+        assert_eq!(kinds, ["dead-glob", "zero-subjects"]);
+    }
 }

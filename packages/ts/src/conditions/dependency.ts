@@ -52,7 +52,7 @@ export function notImportFrom(
  *
  * **Sees every kind of module edge**, not just static imports: `import`,
  * `export … from`, `import()` and `type X = import('…').Y`. (CJS `require` is
- * classified and deliberately not enforced — see `DEPENDENCY_KINDS`.)
+ * deliberately not one of them.)
  *
  * **What counts as a dependency differs per kind, and the asymmetry is
  * deliberate.** This is the only condition in the library where it does:

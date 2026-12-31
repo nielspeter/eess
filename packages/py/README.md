@@ -377,9 +377,11 @@ A rule can pass because the code is right, or because the rule saw little of it.
 - the folders the project's own modules are imported from, its roots: the first of them each with why it is one, the
   rest counted. A folder you did not name may be among them, by how the project is installed or by what a bare `pytest`
   would collect;
-- the rule that looked at least, with how much it looked at. It is said on every run and is no warning: a rule about one
+- how much each rule looked at, the smallest part first. It is said on every run and is no warning: a rule about one
   module looks at 1 of the files read, and that is right. Read it against what the rule's globs should match: nothing, or
-  fewer files than that, is a filter that is too narrow;
+  fewer files than that, is a filter that is too narrow. A run of more than eight rules names eight at most, those that
+  looked at the smallest part, and not one that looked at everything or at nothing. With hundreds of rules that cannot tell
+  you which rule shrank: compare the JSON of two runs, as below;
 - which of the names the rules ask for no source confirms. A misspelling of one would pass, so read them once;
 - of how many variables a rule asks no hint.
 
@@ -388,13 +390,22 @@ A rule can pass because the code is right, or because the rule saw little of it.
   read 489 Python files under `/work/shop`; left out `.nox` (a hidden folder, 12 Python files)
   imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (214)
   the project's modules are imported from 2 folders (its roots): `src` (`pyproject.toml`'s build backend, hatchling, finds `shop` under `src`), `tests` (pytest's prepend rule, run from `.`, for `tests/conftest.py`)
-  the rule that looked at least: `one-config`, 10 of the 489 Python files read
+  what each rule looked at:
+    10 of the 489 Python files read: `one-config`
+    all 4120 calls, in 301 of the 489 Python files read: `no-utcnow`
   not checked, so that a misspelling would pass: whether `datetime.datetime` has a `utcnow`
 ```
 
 `--format json` has them as the document's `notes`, each `{"text", "warns"}`, and beside them `rules`, how much each rule
-looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, each text the rule declares missing with how often
-a condition let an import by on it, where the rule declares any). In `--format github` they are lines of the log, and one that
+looked at (`{"rule", "ruleId", "examined", "of", "unit"}`; and `declaredMissing`, each text the rule declares missing with how
+often a condition let an import by on it, where the rule declares any), after the `violations`. Write the counts of each run to
+a file, and `diff` the two after an upgrade or a change of folders:
+
+```bash
+eess check --format json arch_rules.py | jq -r '.rules[] | "\(.examined)\t\(.ruleId // .rule)"' | sort -k2 > now.txt
+```
+
+In `--format github` they are lines of the log, and one that
 `warns` is an annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule,
 as in the JSON.
 

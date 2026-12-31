@@ -515,6 +515,7 @@ fn waive_rows(
 pub struct RowsThrown {
     pub violations: Vec<Row>,
     pub reason: Option<String>,
+    /// Behind a pointer: it is the largest part of what is thrown.
     pub evidence: Option<Box<Evidence>>,
     /// Thrown by `reportViolations` itself, for an emitter's own finding, rather than the terminal.
     pub by_report: bool,

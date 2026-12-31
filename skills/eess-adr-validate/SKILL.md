@@ -128,7 +128,7 @@ Rule: `modules(p).that().resideInFolder('**/packages/*/src/**').excluding(/\/par
 
 **Partial (escape hatch):**
 Clause: "All AST work goes through ts-morph, never the raw `typescript` compiler API."
-Rule: `modules(p).that().resideInFolder('**/packages/*/src/**').should().notImportFrom('**/node_modules/typescript/**')`
+Rule: `modules(p).that().resideInFolder('**/packages/*/src/**').should().notImportFrom('typescript/**')`
 → VERDICT: PARTIAL — bans the direct `typescript` import, but the same compiler API is reachable via ts-morph's re-exported `ts` namespace, which the rule doesn't catch.
 
 **Drifted (real vacuity — empty selection):**

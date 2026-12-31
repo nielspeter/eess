@@ -663,7 +663,7 @@ fn finished(
         .into_iter()
         .flatten()
     {
-        session.note(Note::of_host(note)?);
+        session.note_of_host(Note::of_host(note)?);
     }
     let done = finish_run(session, collected, format, &filters, ending, Some(&callers));
     answered(session, callers.ended(), || match ending {

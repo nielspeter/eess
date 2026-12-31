@@ -2,7 +2,8 @@
 
 ## Status
 
-- **State:** Draft — reproduced and measured; fix not built.
+- **State:** Draft — reproduced and measured; the first half is fixed, and the second is built by
+  [plan 1285](../plans/1285-a-run-says-how-much-each-rule-looked-at.md). This record closes with that plan.
 - **Found:** 2026-08-20, enforcement review of the `fold-audit-0154-0160` branch
   (finding M4). The reviewer's stated cause was wrong — it concluded no emitter
   existed anywhere — which is why this record leads with the measurement.
@@ -151,8 +152,9 @@ which rule looked at least, and its JSON has `examined` and `of` for each rule. 
 
 ## Fix
 
-Not built. `CLAUDE.md` has been corrected in the meantime to describe what the
-gates actually print, so nothing false ships while this is open.
+[Plan 1285](../plans/1285-a-run-says-how-much-each-rule-looked-at.md) has the design, the measurements and the phases.
+`CLAUDE.md` has been corrected in the meantime to describe what the gates actually print, so nothing false ships while this is
+open.
 
 ## Verification
 

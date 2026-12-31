@@ -613,7 +613,9 @@ jobs:
         if: matrix.part == 'rule-files'
         env:
           CASE_TIMEOUT_MS: '300000'
-        run: node native/conformance/replay/ts-rule-files.mjs "$PWD" "$EESS_ROOT"
+        run: |
+          node --test native/conformance/replay/looked.test.mjs
+          node native/conformance/replay/ts-rule-files.mjs "$PWD" "$EESS_ROOT"
       - name: The host replays (ts, md, the kernel's predicate text) and eess-mermaid's command-line tests
         if: matrix.part == 'host'
         run: |

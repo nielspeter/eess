@@ -599,7 +599,7 @@ classes(p).that().satisfy(hasTooManyMethods).should().notExist().check()
 // Custom condition — assert anything with full AST access
 const haveJsDoc = defineCondition<ClassDeclaration>('have JSDoc', (elements, context) =>
   elements
-    .filter((cls) => !cls.getLeadingCommentRanges().some((c) => c.getText().startsWith('/**')))
+    .filter((cls) => cls.getJsDocs().length === 0)
     .map((cls) => createViolation(cls, `${cls.getName() ?? 'a class'} has no JSDoc`, context)),
 )
 

@@ -96,6 +96,7 @@ import {
   isRecord,
   registerCacheReset,
   declaredMissingOf,
+  lookedOf,
 } from '@nielspeter/eess/internal'
 import { Baseline } from './helpers/baseline.js'
 import { archCallAt, archCallOf, callPlacesOf } from './models/arch-call.js'
@@ -1532,6 +1533,7 @@ export function replay(
     ...(result?.['sourceEmpty'] === true ? { sourceEmpty: true } : {}),
     ...(result?.['declaredEmpty'] === true ? { declaredEmpty: true } : {}),
     declaredMissing: declaredMissingOf(result?.['declaredMissing']),
+    looked: lookedOf(result?.['looked']),
   })
   receipts.set(held, held)
   return held
@@ -3269,7 +3271,7 @@ function planFact(builder: object, name: string): unknown {
 }
 
 /**
- * The globs that `rule` forbids an import by, `{ glob, origin, declared }`, for `diagnose()` to ask what meets each (plan 1248).
+ * The globs that `rule` forbids an import by, `{ glob, origin, declared, passesTypes }`, for `diagnose()` to ask what meets each (plan 1248).
  * `null` for a rule that is no builder of eess-ts's, or that has no plan: what it forbids is its own to say.
  */
 export function nativeForbiddenTargets(rule: object): unknown {

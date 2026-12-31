@@ -158,7 +158,7 @@ fn a_check_on_a_reused_handle_reads_a_changed_project_again() {
         json!({ "plans": [{ "file": "a.rules.ts", "plan": [{ "id": "t/none", "plan": none }] }] }),
     )
     .to_string();
-    // A read of files changed less than two seconds before is never kept.
+    // Settled, so that the read is kept by its stamps alone.
     std::thread::sleep(std::time::Duration::from_millis(2100));
     let engine = Engine::new();
     let one = blank(&engine.judge(&check));

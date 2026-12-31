@@ -1,7 +1,7 @@
 # [Spike 1074](./1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md): why a run right after a change reads the project for every rule
 
 Run 2026-12-28, time-boxed to one hour (it used about that), on `fix-eess-py-read-once-a-run`, for
-[bug 1085](../bugs/1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md): a rule file
+[bug 1085](../bugs/fixed/1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md): a rule file
 of two rules, run right after a file of the project changed, costs about twice in time and in peak memory. The question:
 which work is done twice, why a second rule makes the first read not be kept, and whether that must be so.
 
@@ -34,7 +34,7 @@ is made. Nothing is fixed here: the first is a decision about trust, which is br
 
 - **The records' reproductions as written**, against eess-py 1.0.0 from PyPI on Python 3.13: the generated project of
   3,001 files of [bug 1083](../bugs/fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), and the
-  three runs of [bug 1085](../bugs/1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
+  three runs of [bug 1085](../bugs/fixed/1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 - **A small project** made the same way (200 modules, 14 import rules in one file, one `project(".")`), for the adopter's
   shape: many rules, each of them fast. Timed with `/usr/bin/time`, at a load of 6 to 8 on 12 cores.
 - **The engine's counters**, in a scratch test that is not kept: five import rules on one handle over 31 files, right

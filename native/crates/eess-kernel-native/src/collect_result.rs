@@ -7,6 +7,7 @@ use crate::emitter::{
     said_in, source_empty_violation,
 };
 use crate::missing::Declared;
+use crate::notes::Looked;
 use crate::violation::{Severity, Violation};
 
 /// `Evidence`. A flag JavaScript leaves `undefined` is `false`; `undecided` absent is `0`.
@@ -27,6 +28,9 @@ pub struct Evidence {
     /// What each rule of the receipt declares missing, a line for each that declares anything.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub declared_missing: Option<Box<Declared>>,
+    /// How much each rule of the receipt looked at, where its dialect says so (plan 1285).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub looked: Option<Box<Each<Looked>>>,
     /// Why the rule examined nothing, where its dialect knows: said in the kernel's finding of that.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why_nothing: Option<Box<WhyNothing>>,
@@ -34,6 +38,23 @@ pub struct Evidence {
     /// does not say. For the terminal alone ([`crate::filters::Looked`]): a receipt is written without it.
     #[serde(skip)]
     pub files: Option<std::sync::Arc<std::collections::BTreeSet<String>>>,
+}
+
+/// What a receipt says of each of its rules, an entry for each of which there is any: behind a pointer in the evidence, which
+/// every receipt and every thrown error holds and few have any of.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Each<T>(Vec<T>);
+
+impl<T> Each<T> {
+    /// `rules`, or none where there are none.
+    pub fn of(rules: Vec<T>) -> Option<Box<Each<T>>> {
+        (!rules.is_empty()).then(|| Box::new(Each(rules)))
+    }
+
+    pub fn rules(&self) -> impl Iterator<Item = &T> {
+        self.0.iter()
+    }
 }
 
 /// Why a rule examined nothing, as its dialect says it (plan 0686, task 42).
@@ -159,12 +180,13 @@ pub fn merge_collect_results_in(
     words: &crate::words::Words,
 ) -> CollectResult {
     let mut merged = merged(parts, words);
-    // What a rule declares is said of it whatever the others are.
-    let each = parts.iter().filter_map(|part| part.evidence.as_ref());
-    let declared = each.filter_map(|evidence| evidence.declared_missing.as_deref());
-    let declared = declared.flat_map(Declared::rules).cloned().collect();
+    // What a rule declares, and how much it looked at, is said of it whatever the others are.
+    let each = || parts.iter().filter_map(|part| part.evidence.as_ref());
+    let declared = each().filter_map(|evidence| evidence.declared_missing.as_deref());
+    let looked = each().filter_map(|evidence| evidence.looked.as_deref());
     if let Some(evidence) = &mut merged.evidence {
-        evidence.declared_missing = Declared::of(declared);
+        evidence.declared_missing = Each::of(declared.flat_map(Each::rules).cloned().collect());
+        evidence.looked = Each::of(looked.flat_map(Each::rules).cloned().collect());
     }
     merged
 }
@@ -249,6 +271,7 @@ pub fn with_source_empty(loaded_nothing: bool, receipt: CollectResult) -> Collec
                 dead_glob: None,
                 undecided: evidence.undecided,
                 declared_missing: evidence.declared_missing,
+                looked: evidence.looked,
                 why_nothing: None,
                 files: evidence.files,
             },
