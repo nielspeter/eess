@@ -663,7 +663,7 @@ fn finished(
         .into_iter()
         .flatten()
     {
-        session.note(Note::of_host(note)?);
+        session.note_of_host(Note::of_host(note)?);
     }
     let done = finish_run(session, collected, format, &filters, ending, Some(&callers));
     answered(session, callers.ended(), || match ending {
@@ -707,7 +707,7 @@ fn reported(
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
     if request.get("begin").and_then(Value::as_bool) == Some(true) {
-        *reporting = Some(eess_kernel::cli::Reporting::default());
+        *reporting = Some(eess_kernel::cli::Reporting::of_command());
         return Ok(json!({ "writes": [] }));
     }
     let tally = reporting.as_mut().ok_or("a run that was not begun")?;
@@ -717,10 +717,12 @@ fn reported(
             .and_then(|n| usize::try_from(n).ok())
             .ok_or("a finished run that names no count of rule files")?;
         let elapsed_ms = elapsed_since(finish);
-        if format_of(request)? == OutputFormat::Terminal {
+        let format = format_of(request)?;
+        if format == OutputFormat::Terminal {
             let line = tally.line("eess-mermaid", files, elapsed_ms);
             session.write_stderr(&line);
         }
+        tally.say_notes(session, format);
         let count = tally.count();
         *reporting = None;
         return Ok(json!({ "count": count, "writes": session.writes_in_order() }));

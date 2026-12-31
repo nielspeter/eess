@@ -4,6 +4,7 @@ import {
   called as nativeCalled,
   declaredMissingOf,
   kernelCall,
+  lookedOf,
   violationOf,
   passed as nativePassed,
 } from './native-seam.js'
@@ -69,6 +70,34 @@ export interface CollectResult extends Array<ArchViolation> {
   readonly undecided?: number
   /** What the rules of this receipt declare missing with `.expectMissing()`, an entry for each rule that declares anything. */
   readonly declaredMissing?: readonly DeclaredMissing[]
+  /**
+   * How much each rule of this receipt looked at, an entry for each. A run's report has them, and a merged receipt keeps
+   * them apart: `examined` summed over rules says nothing of any one of them.
+   */
+  readonly looked?: readonly LookedAt[]
+}
+
+/** How much of what it could have looked at a rule did. */
+export interface LookedAt {
+  /** The rule in words. */
+  readonly rule: string
+  /** Its id, where it has one. */
+  readonly ruleId?: string
+  /** How many it examined. */
+  readonly examined: number
+  /** Of how many there are; absent where they are no part of a whole, as the pairs of a comparison are not. */
+  readonly of?: number
+  /** What it counts, in the plural: `modules`. */
+  readonly unit: string
+  /**
+   * How many each side holds, of a rule that compares two: a `correspondence()`, `crossProject()`. Its sum does not say that one of
+   * them has come to one. The label is the side's own, as the findings name it.
+   */
+  readonly sides?: readonly { readonly label: string; readonly count: number }[]
+  /** The project it is about, as its author names it, where the rule's builder says so. */
+  readonly project?: string
+  /** What the rule declares missing with `.expectMissing()`, and how often it let something by on each. */
+  readonly declaredMissing?: Readonly<Record<string, number>>
 }
 
 /** What one rule declares missing with `.expectMissing()`: a pass that rests on it is told from a plain one by this. */
@@ -92,6 +121,7 @@ export interface Evidence {
   readonly deadGlob?: string
   readonly undecided?: number
   readonly declaredMissing?: readonly DeclaredMissing[]
+  readonly looked?: readonly LookedAt[]
 }
 
 /**
@@ -127,6 +157,9 @@ export function collectResult(
         ...(evidence.declaredMissing === undefined || evidence.declaredMissing.length === 0
           ? {}
           : { declaredMissing: evidence.declaredMissing }),
+        ...(evidence.looked === undefined || evidence.looked.length === 0
+          ? {}
+          : { looked: evidence.looked }),
       })
     },
   )
@@ -158,7 +191,7 @@ export function hasEvidence(value: readonly ArchViolation[]): value is CollectRe
  *   as zero. A dead member must not be able to hide inside a healthy sum, so
  *   the result carries no evidence either and the emitter says so.
  * - **`declaredMissing` is every member's**, one after another: what a rule declares is said of it
- *   whatever the others are.
+ *   whatever the others are. So is **`looked`**.
  */
 export function mergeCollectResults(parts: readonly (readonly ArchViolation[])[]): CollectResult {
   return nativeCalled('mergeCollectResults', '@nielspeter/eess', nativePassed([parts]), () => {
@@ -181,6 +214,7 @@ function evidenceOf(r: CollectResult): Evidence {
     ...(r.deadGlob === undefined ? {} : { deadGlob: r.deadGlob }),
     ...(r.undecided === undefined ? {} : { undecided: r.undecided }),
     ...(r.declaredMissing === undefined ? {} : { declaredMissing: r.declaredMissing }),
+    ...(r.looked === undefined ? {} : { looked: r.looked }),
   }
 }
 
@@ -199,5 +233,6 @@ function gatedReceipt(given: readonly ArchViolation[], gated: unknown): CollectR
     ...(typeof e['deadGlob'] === 'string' ? { deadGlob: e['deadGlob'] } : {}),
     ...(typeof e['undecided'] === 'number' ? { undecided: e['undecided'] } : {}),
     declaredMissing: declaredMissingOf(e['declaredMissing']),
+    looked: lookedOf(e['looked']),
   })
 }

@@ -53,24 +53,30 @@ def test_a_green_run_says_once_what_it_rests_on(app: pathlib.Path) -> None:
     # The environment is this one: its folder as a path from here, or whole.
     assert notes[1].startswith(f"imports resolved as Python {sys.version_info.major}.{sys.version_info.minor} does, with the packages in `")
     assert notes[1].endswith(": nothing holds 1 of the 2 modules the files import (`nobodys_package`): run the rules where their packages are installed")
+    looked = ["what each rule looked at:", "  no calls in the 1 Python file read: `calls should not call 'os.environ.get', 'os.environ.pop'`, `calls should not call 'os.environ.pop'`",
+              "  the only Python file read: `app/no-cycles`"]
     assert notes[2:] == [
         # Where the project's own modules are looked up, and why there (bug 1080).
         "the project's modules are imported from 1 folder (its roots): `app` (the project folder)",
-        "`app/no-cycles` looked at the only Python file read",
+        # One text in the document, and the lines of it for a person.
+        " ".join([looked[0], "; ".join(line.strip() for line in looked[1:])]),
         "not checked, so that a misspelling would pass: whether `os.environ` has a `get`; whether `os.environ` has a `pop`",
     ]
     # Each rule's, the one that looked at nothing too: it declares that it may.
     assert document["rules"] == [
-        {"rule": "modules should be free of cycles", "ruleId": "app/no-cycles", "examined": 1, "of": 1},
-        {"rule": "calls should not call 'os.environ.get', 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0},
-        {"rule": "calls should not call 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0},
+        {"rule": "modules should be free of cycles", "ruleId": "app/no-cycles", "examined": 1, "of": 1, "unit": "modules"},
+        {"rule": "calls should not call 'os.environ.get', 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0, "unit": "calls"},
+        {"rule": "calls should not call 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0, "unit": "calls"},
     ]
+    # After the findings, which a reader that cuts a long text then keeps.
+    assert list(document)[-2:] == ["violations", "rules"]
     # After the summary, each once, however many rules rest on it.
-    [summary, *after] = said["terminal"].stderr.splitlines()[-6:]
+    lines = [f"  {line}" for line in (*notes[:3], *looked, *notes[4:])]
+    [summary, *after] = said["terminal"].stderr.splitlines()[-1 - len(lines):]
     assert "3 rules across 1 file" in summary, said["terminal"].stderr
-    assert after == [f"  {note}" for note in notes]
+    assert after == lines
     # An annotation is for what somebody must look at: a step shows no more than ten.
-    assert said["github"].stdout.splitlines() == [f"  {note}" for note in notes]
+    assert said["github"].stdout.splitlines() == lines
 
 
 def test_a_missing_package_is_said_with_what_to_do_beside_a_start_up_line(app: pathlib.Path) -> None:

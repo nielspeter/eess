@@ -57,7 +57,7 @@ notDependOn() names no slice, so it asks nothing and can never fail. Name the sl
 
 The code is `native/crates/eess-ts-native/src/eval/asks_nothing.rs`.
 
-**Left as it is:** `haveFields()` and `acceptArgs()` of a GraphQL schema with no names, [bug 1272](../1272-a-schema-condition-that-names-no-field-can-never-fail.md). [Bug 0938](../0938-a-list-of-columns-that-came-out-empty-asks-for-any-table.md) is the same slip in eess-md, and [bug 0867](../0867-a-kind-filter-with-no-kind-selects-nothing-and-passes.md) that of a filter.
+**Left as it is:** `haveFields()` and `acceptArgs()` of a GraphQL schema with no names, [bug 1272](./1272-a-schema-condition-that-names-no-field-can-never-fail.md). [Bug 0938](../0938-a-list-of-columns-that-came-out-empty-asks-for-any-table.md) is the same slip in eess-md, and [bug 0867](../0867-a-kind-filter-with-no-kind-selects-nothing-and-passes.md) that of a filter.
 
 ## Verification
 

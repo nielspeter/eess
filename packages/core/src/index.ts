@@ -19,7 +19,7 @@ export { RuleBuilder } from './rule-builder.js'
 export { TerminalBuilder } from './terminal-builder.js'
 // ADR-014's receipt. The type keeps the name `CollectResult`; "receipt" is
 // plan 0235's prose word for it, never a second exported name.
-export type { CollectResult, DeclaredMissing, Evidence } from './collect-result.js'
+export type { CollectResult, DeclaredMissing, Evidence, LookedAt } from './collect-result.js'
 export { collectResult, mergeCollectResults, hasEvidence } from './collect-result.js'
 export {
   EMITTER_NO_RECEIPT,

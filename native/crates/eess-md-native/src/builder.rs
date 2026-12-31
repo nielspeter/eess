@@ -12,8 +12,10 @@ use crate::num::{i64_of, u32_of};
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use eess_kernel::collect_result::Each;
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::notes::Looked;
 use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
 use eess_kernel::words::Words;
@@ -115,6 +117,12 @@ pub struct Terminal {
 }
 
 impl Terminal {
+    /// The rule whose words are `sentence`, and its id: what its entry in a run's report names it by.
+    pub fn named<'a>(&'a self, sentence: &'a str) -> (&'a str, Option<&'a str>) {
+        let id = self.metadata.as_ref().and_then(|meta| meta.id.as_deref());
+        (sentence, id)
+    }
+
     /// The rule as the kernel's filters read it, its sentence among it: what they are run with here,
     /// and what the kernel's `terminal` is asked with (`RuleContext::said`). Every member a rule can
     /// say; what this reader refuses (`silent()`, `imperative`) never gets here.
@@ -349,6 +357,8 @@ pub struct Receipt {
     pub dead_glob: Option<String>,
     /// `undecided`, zero where the receipt has none.
     pub undecided: usize,
+    /// How much each of its rules looked at (plan 1285).
+    pub looked: Vec<Looked>,
     /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
     /// written by the reader that judged it ([`Terminal::filtered_by`]), or why it has no such form,
     /// where the receipt is handed over before its filters. `None` where they ran here, and for a
@@ -380,6 +390,7 @@ pub fn evidenced(
         source_empty,
         dead_glob,
         undecided,
+        looked,
         ..
     } = collected;
     let fault = if examined != 0 || source_empty || !asserts_cardinality {
@@ -426,6 +437,7 @@ pub fn evidenced(
         declared_empty,
         dead_glob,
         undecided,
+        looked,
         rule: None,
     }
 }
@@ -522,6 +534,7 @@ pub fn terminal_json(r: &Receipt) -> Value {
         not_run: false,
         dead_glob: r.dead_glob.clone(),
         undecided: i64_of(r.undecided),
+        looked: Each::of(r.looked.clone()),
         ..Default::default()
     };
     json!({ "violations": violations, "evidence": evidence })

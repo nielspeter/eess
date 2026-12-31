@@ -3,6 +3,7 @@ use std::collections::HashSet;
 
 use eess_kernel::collect_result::{CollectResult, with_source_empty};
 use eess_kernel::glob::Glob;
+use eess_kernel::notes::Looked;
 use eess_kernel::path_suffix::{Resolved, resolve_suffix};
 use eess_kernel::{Session, Violation};
 
@@ -108,6 +109,8 @@ pub fn citations_by<'a>(
     Ok(out)
 }
 
+const RULE: &str = "markdown scenario citations should resolve against the feature set";
+
 /// `scenarioCitationsResolve`
 pub fn scenario_citations_resolve(
     corpus: &Corpus,
@@ -139,8 +142,7 @@ pub fn scenario_citations_resolve_by(
     let v = |c: &Citation, message: String, because: &str| {
         shaped(
             Violation {
-                rule: "markdown scenario citations should resolve against the feature set"
-                    .to_string(),
+                rule: RULE.to_string(),
                 rule_id: Some("crossval/scenario-citations-resolve".to_string()),
                 element: format!("{}:{}", c.doc.rel, c.line),
                 file: c.doc.file.clone(),
@@ -179,10 +181,12 @@ pub fn scenario_citations_resolve_by(
             }
         }
     }
+    let rule = (RULE, Some("crossval/scenario-citations-resolve"));
+    let looked = Looked::at_part(rule, examined, None, "scenario citations");
     finish_preset(
         with_source_empty(
             corpus.docs.is_empty() || set.features.is_empty(),
-            receipt(violations, examined),
+            receipt(violations, looked),
         ),
         options,
         io,

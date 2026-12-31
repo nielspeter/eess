@@ -997,7 +997,6 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         .iter()
         .map(|n| json!({ "text": n["text"], "warns": n["warns"] }))
         .collect();
-    // Of two rules alike the one that looked at least is either; each is among the document's `rules`.
     assert_eq!(document["notes"].as_array().unwrap()[..3], texts[..3]);
     assert_eq!(
         texts.len(),
@@ -1005,7 +1004,16 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         "the declaration, the walk, the environment, the roots, the rule: {texts:?}"
     );
     assert_eq!(document["notes"].as_array().unwrap().len(), 5, "{json_run}");
-    let looked = json!({ "rule": judged["notes"][4]["looked"]["rule"], "ruleId": null, "examined": 2, "of": 2 });
+    // How much the rules looked at is said once, and each is among the document's `rules`, which come last. Of the three
+    // receipts two have a note of it, and the third is counted.
+    let every =
+        "every rule looked at everything (1 other rule does not say): all 2 Python files read";
+    assert_eq!(document["notes"][4]["text"], every, "{json_run}");
+    assert_eq!(
+        document.as_object().unwrap().keys().next_back().unwrap(),
+        "rules"
+    );
+    let looked = json!({ "rule": judged["notes"][4]["looked"]["rule"], "ruleId": null, "examined": 2, "of": 2, "unit": "modules" });
     assert_eq!(document["rules"], json!([looked, looked]), "{json_run}");
     assert!(document["summary"].is_object(), "{json_run}");
     let annotation = format!("::warning title=eess::{note}\n");
@@ -1018,6 +1026,15 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         "{github}"
     );
     assert_eq!(github.to_string().matches("::").count(), 2, "{github}");
+    // Both write the lines whole: the terminal beside the summary, and GitHub in the log.
+    let line = format!("  {every}\n");
+    for (run, stream) in [(&terminal, "stderr"), (&github, "stdout")] {
+        let writes = run["writes"].as_array().unwrap();
+        assert!(
+            writes.contains(&json!([stream, line])),
+            "{stream}: {writes:?}"
+        );
+    }
 }
 
 /// What a preset or a rule's `.check()` found as a rule file was loaded is in the run's report as the kernel wrote it,

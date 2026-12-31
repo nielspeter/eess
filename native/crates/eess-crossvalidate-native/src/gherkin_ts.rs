@@ -2,6 +2,7 @@
 use std::collections::HashSet;
 
 use eess_kernel::collect_result::{CollectResult, with_source_empty};
+use eess_kernel::notes::Looked;
 use eess_kernel::path_suffix::{Resolved, resolve_suffix};
 use eess_kernel::paths;
 use eess_kernel::{Session, Violation};
@@ -66,6 +67,13 @@ fn loaded_nothing(project: &Project, set: &FeatureSet) -> bool {
 }
 
 const RULE: &str = "tests that cite a scenario should cite one that exists";
+const COVERED: &str = "every scenario should be proven by a citing test";
+const EXEMPT: &str = "an exempt scenario should have its exemption removed once a test cites it";
+
+/// How many scenarios `rule` asks about, of all in the feature set.
+fn of_scenarios(rule: (&str, Option<&str>), asked: &[&Scenario], set: &FeatureSet) -> Looked {
+    Looked::at_part(rule, asked.len(), Some(set.scenarios().len()), "scenarios")
+}
 
 /// What reads a citation from a test's title: `defaultExtract`, or the caller's own `extract`
 /// (answered by the host that wrote it, ADR-025 clause 6).
@@ -112,7 +120,10 @@ pub fn scenario_tests_resolve_by(
             &VIOLATIONS_FOR,
         )
     };
-    for site in it_titles(project) {
+    let sites = it_titles(project);
+    // A title that cites no scenario is no fault, and a convention that has slipped is seen in how few do.
+    let titles = sites.len();
+    for site in sites {
         let Some((path, title)) = extract(&site.title) else {
             continue;
         };
@@ -139,8 +150,10 @@ pub fn scenario_tests_resolve_by(
             }
         }
     }
+    let rule = (RULE, Some("crossval/scenario-tests-resolve"));
+    let looked = Looked::at_part(rule, examined, Some(titles), "test titles");
     finish_preset(
-        with_source_empty(loaded_nothing(project, set), receipt(violations, examined)),
+        with_source_empty(loaded_nothing(project, set), receipt(violations, looked)),
         options,
         io,
     )
@@ -203,7 +216,7 @@ pub fn scenarios_covered_by(
         .map(|s| {
             shaped(
                 Violation {
-                    rule: "every scenario should be proven by a citing test".to_string(),
+                    rule: COVERED.to_string(),
                     rule_id: Some("crossval/scenarios-covered".to_string()),
                     element: format!("{} › {}", s.rel_path, s.title),
                     file: s.file.clone(),
@@ -218,11 +231,10 @@ pub fn scenarios_covered_by(
             )
         })
         .collect();
+    let rule = (COVERED, Some("crossval/scenarios-covered"));
+    let looked = of_scenarios(rule, &considered, set);
     finish_preset(
-        with_source_empty(
-            loaded_nothing(project, set),
-            receipt(violations, considered.len() as u64),
-        ),
+        with_source_empty(loaded_nothing(project, set), receipt(violations, looked)),
         options,
         io,
     )
@@ -262,7 +274,7 @@ pub fn scenario_exemptions_current_by(
             let key = format!("{} {}", s.rel_path, s.title);
             let (_, site) = sites.iter().find(|(k, _)| *k == key)?;
             Some(shaped(Violation {
-                rule: "an exempt scenario should have its exemption removed once a test cites it".to_string(),
+                rule: EXEMPT.to_string(),
                 rule_id: Some("crossval/scenario-exemption-stale".to_string()),
                 element: format!("{} › {}", s.rel_path, s.title),
                 file: s.file.clone(),
@@ -274,11 +286,10 @@ pub fn scenario_exemptions_current_by(
             }, &WITH_SUGGESTION))
         })
         .collect();
+    let rule = (EXEMPT, Some("crossval/scenario-exemption-stale"));
+    let looked = of_scenarios(rule, &exempt, set);
     finish_preset(
-        with_source_empty(
-            loaded_nothing(project, set),
-            receipt(violations, exempt.len() as u64),
-        ),
+        with_source_empty(loaded_nothing(project, set), receipt(violations, looked)),
         options,
         io,
     )
@@ -298,4 +309,26 @@ pub fn stats_by(project: &Project, set: &FeatureSet, extract: Extract<'_>) -> (u
             .count(),
         set.scenarios().len(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use eess_gherkin_native::load::parse_feature;
+
+    use super::*;
+
+    #[test]
+    fn a_rule_over_scenarios_says_of_how_many_it_asks() {
+        let text = "Feature: A\n  Scenario: one\n  Scenario: two\n";
+        let set = FeatureSet {
+            root: "f".to_string(),
+            features: vec![parse_feature(text, "f/a.feature", "a.feature")],
+        };
+        let first = &set.scenarios()[..1];
+        let looked = of_scenarios((COVERED, Some("x/y")), first, &set);
+        assert_eq!(
+            serde_json::json!(looked),
+            serde_json::json!({ "rule": COVERED, "ruleId": "x/y", "examined": 1, "of": 2, "unit": "scenarios" })
+        );
+    }
 }

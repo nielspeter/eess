@@ -485,9 +485,17 @@ pub(super) fn not_checked(names: &[Unchecked], used: &BTreeSet<String>) -> Optio
     })
 }
 
-/// How much of what it is about the rule `looked` at: `subjects` in as many of the Python files as `files`.
-pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: usize) -> Note {
-    let count = match (looked.examined, looked.of) {
+/// How much of what it is about the rule `looked` at: of the `of` `subjects` there are, in as many of the Python files as `files`.
+pub(super) fn looked(
+    project: &Project,
+    looked: Looked,
+    of: u64,
+    subjects: &str,
+    files: usize,
+) -> Note {
+    let count = match (looked.examined, of) {
+        (0, 0) => "no".to_owned(),
+        (0, of) => format!("none of {of}"),
         (1, 1) => "the only".to_owned(),
         (examined, of) if examined == of => format!("all {of}"),
         (examined, of) => format!("{examined} of the {of}"),
@@ -496,6 +504,8 @@ pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: u
     let file = if read == 1 { "file" } else { "files" };
     let text = if matches!(subjects, "module" | "modules") {
         format!("{count} Python {file} read")
+    } else if looked.examined == 0 {
+        format!("{count} {subjects} in the {} read", python_files(read))
     } else if read == 1 {
         format!("{count} {subjects}, in the Python file read")
     } else {

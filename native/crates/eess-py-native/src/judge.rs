@@ -1655,18 +1655,23 @@ impl PyRule {
         let is_module = self.subject == "modules";
         let every = self.elements(project)?;
         let of = every.iter().filter(|e| is_module || is_subject(e)).count();
+        let subjects = self.subjects(of);
+        let of = u64::try_from(of).unwrap_or(u64::MAX);
         let looked = Looked {
             rule: self.description(),
             id,
             examined: u64::try_from(examined).unwrap_or(u64::MAX),
-            of: u64::try_from(of).unwrap_or(u64::MAX),
+            of: Some(of),
+            unit: self.subjects(0),
+            sides: Vec::new(),
+            project: None,
             declared_missing: let_by
                 .iter()
                 .map(|(name, count)| (name.clone(), u64::try_from(*count).unwrap_or(u64::MAX)))
                 .collect(),
         };
         Ok((
-            rests::looked(project, looked, &self.subjects(of), files),
+            rests::looked(project, looked, of, &subjects, files),
             rests::asked_no_hint(&named, none_asked, examined),
         ))
     }

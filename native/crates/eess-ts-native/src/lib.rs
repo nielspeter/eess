@@ -37,6 +37,7 @@ pub mod matchers;
 pub mod misread;
 mod node_names;
 pub mod outside;
+mod package_names;
 /// Where the parallel parts run: the kernel's, shared with the other engines (finding 6036).
 pub use eess_kernel::pool;
 pub mod presets;

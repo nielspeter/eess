@@ -3,9 +3,9 @@ disk between two checks of one `Project` is read again, so `.check()` on the hel
 `Project` does. Each case judges a rule, settles, changes the disk, and judges again on the held handle and on a
 fresh one: the two agree, and the change alters the answer, so the case could have gone red.
 
-A read is kept only where every path it touched changed at least two seconds before it began (the kernel's
-racily-clean rule), so each case settles before its first check: the held read is kept, and the change is told
-by the stamps, not by the read being too new to keep."""
+A path that changed less than two seconds before the read began is not told by its stamp (the kernel's racily-clean
+rule): it is read again and compared, and what the host derived of one is derived again. So each case settles before its
+first check: the held read is kept, and the change is told by the stamps alone."""
 
 from __future__ import annotations
 
@@ -116,6 +116,18 @@ def test_a_link_retargeted_between_two_checks_is_followed_anew(app: pathlib.Path
 
     before, held, fresh = held_after(app, retarget)
     assert held == fresh and fresh != before
+
+
+def test_a_project_written_just_now_is_read_once_for_all_its_checks(app: pathlib.Path) -> None:
+    # Plan 1102: what a file held is compared where its stamp is too young to be trusted. Each check read the project again
+    # until two seconds had passed (bug 1085).
+    held = project()
+    before = projects_read()
+    first = verdict(held)
+    assert verdict(held) == verdict(held) == first
+    assert projects_read() - before == 1, "the project read once for its three checks"
+    write(app, {"app/a.py": "import lib.x\n"})
+    assert verdict(held) == verdict(project()) != first
 
 
 def test_an_edit_within_two_seconds_of_the_read_is_never_answered_from_it(app: pathlib.Path) -> None:

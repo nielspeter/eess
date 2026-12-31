@@ -600,6 +600,7 @@ pub(crate) fn judge_schema(rule: &Rule) -> Option<(Vec<Finding>, usize)> {
         ));
     }
     let mut found = schema_findings(rule, schema);
+    found.extend(asks_nothing(rule, schema));
     if rule.expect_empty {
         let message = format!(
             "{declaration} asserted this rule examines nothing, and it examined {examined} {}.",
@@ -621,6 +622,46 @@ pub(crate) fn judge_schema(rule: &Rule) -> Option<(Vec<Finding>, usize)> {
         );
     }
     Some((found, examined))
+}
+
+/// The finding of each condition that is given no name (bug 1272): it asks nothing of any schema. None of a rule that declares
+/// `.expectEmpty()`, as for the conditions over modules and slices.
+fn asks_nothing(rule: &Rule, schema: &Schema) -> Vec<Finding> {
+    if rule.expect_empty {
+        return Vec::new();
+    }
+    let empty = |cond: &SchemaCond| match cond {
+        SchemaCond::HaveFields(names) if names.is_empty() => Some(("haveFields()", "field")),
+        SchemaCond::AcceptArgs(names) if names.is_empty() => Some(("acceptArgs()", "argument")),
+        _ => None,
+    };
+    let found: Vec<_> = schema.conds.iter().filter_map(empty).collect();
+    // A rule with no other condition asserts nothing, which is what a finding with these docs says of it.
+    let docs = (found.len() == schema.conds.len()).then_some(ASSERTION_DOCS);
+    let told = found.into_iter().map(|(condition, list)| {
+        let (message, fix) = crate::eval::asks_nothing::said(condition, list);
+        Finding {
+            keys: Some(crate::shapes::SLICE_META),
+            ..about_the_rule(rule, named(rule), message, fix, rule.because.clone(), docs)
+        }
+    });
+    told.collect()
+}
+
+/// What a schema rule asserts nothing by, for one that has conditions: each is given no name.
+pub(crate) fn asserts_nothing(rule: &Rule) -> Option<String> {
+    let Some(Family::Schema(schema)) = &rule.graphql else {
+        return None;
+    };
+    let first = asks_nothing(rule, schema).into_iter().next()?;
+    first.docs.is_some().then(|| {
+        let suffix = format!(" {}", eess_kernel::violation::UNSUPPRESSABLE);
+        first
+            .message
+            .strip_suffix(&suffix)
+            .unwrap_or(&first.message)
+            .to_string()
+    })
 }
 
 /// Each condition over each selected type or field, in order: a field a type is missing, a field
@@ -745,6 +786,48 @@ mod tests {
         }
         let type_only = json!([{ "name": "typesNamed", "args": ["Q"] }, { "name": "should", "args": [] }, { "name": "acceptArgs", "args": [] }]);
         assert!(read(type_only).is_ok());
+    }
+
+    /// What a schema rule of these steps finds: each finding's message, and whether it says that the rule asserts nothing.
+    fn told(steps: Value) -> Vec<(String, bool)> {
+        let rule = read(steps).expect("a schema rule");
+        let (found, _) = judge_schema(&rule).expect("a schema rule");
+        let told = found.into_iter().map(|f| (f.message, f.docs.is_some()));
+        told.collect()
+    }
+
+    #[test]
+    fn a_condition_that_is_given_no_name_says_so() {
+        let step = |name: &str, args: Value| json!({ "name": name, "args": args });
+        let of = |names: &[Value]| {
+            let head = [step("typesNamed", json!(["Q"])), step("should", json!([]))];
+            Value::Array(head.iter().chain(names).cloned().collect())
+        };
+        for (condition, list) in [("haveFields", "field"), ("acceptArgs", "argument")] {
+            let empty = step(condition, json!([]));
+            let said = format!(
+                "{condition}() names no {list}, so it asks nothing and can never fail. Name the {list}s that it is about."
+            );
+            let alone = told(of(std::slice::from_ref(&empty)));
+            assert_eq!(alone.len(), 1, "{alone:?}");
+            assert!(alone[0].0.starts_with(&said), "{alone:?}");
+            assert!(alone[0].1, "it is all the rule has");
+
+            let beside = told(of(&[empty.clone(), step("haveFields", json!(["gone"]))]));
+            assert_eq!(beside.len(), 2, "{beside:?}");
+            assert_eq!(beside[0].0, "Type \"Q\" is missing field \"gone\"");
+            assert!(beside[1].0.starts_with(&said) && !beside[1].1, "{beside:?}");
+
+            // One that says it examines nothing is told that it does, and of its list once it no longer says so.
+            let declared = told(of(&[empty, step("expectEmpty", json!([]))]));
+            assert_eq!(declared.len(), 1, "{declared:?}");
+            assert!(
+                declared[0]
+                    .0
+                    .contains("asserted this rule examines nothing")
+            );
+        }
+        assert_eq!(told(of(&[step("haveFields", json!(["q"]))])), []);
     }
 
     #[test]

@@ -759,6 +759,7 @@ pub(crate) fn judge_ledger(
         source_empty: r.source_empty,
         declared_empty: r.declared_empty,
         dead_glob: r.dead_glob,
+        looked: r.looked,
         ..builder::Receipt::default()
     };
     let texts = |file: &str| docs.iter().find(|d| d.file == file).map(|d| d.text.clone());
@@ -838,6 +839,9 @@ fn judge_adr(
                     declared_empty: e.declared_empty,
                     dead_glob: e.dead_glob,
                     undecided: usize_of(e.undecided),
+                    looked: (e.looked.iter())
+                        .flat_map(|each| each.rules().cloned())
+                        .collect(),
                     rule: None,
                 },
                 threw: None,
@@ -941,6 +945,9 @@ pub fn answer_json(j: &Judgement) -> Value {
                 receipt.dead_glob.as_ref().map_or(Value::Null, |d| json!(d)),
             );
             m.insert("undecided".into(), json!(receipt.undecided));
+            if !receipt.looked.is_empty() {
+                m.insert("looked".into(), json!(receipt.looked));
+            }
             m.insert(
                 "threw".into(),
                 threw.as_ref().map_or(Value::Null, |t| json!(t)),

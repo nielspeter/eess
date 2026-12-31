@@ -83,6 +83,7 @@ export function dispatchRule(
       return collectResult(kernelKept(violations, kernelWarned(violations)), {
         examined: violations.examined,
         declaredMissing: violations.declaredMissing,
+        looked: violations.looked,
       })
     },
   )

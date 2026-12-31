@@ -1028,25 +1028,36 @@ pub(crate) fn detect_duplicates(
 
 /// The finding of each `inFolder()` glob that misreads the name of a folder of the project, whatever
 /// the others match: the detector left that folder's files out, and beside a live glob nothing said
-/// so (eess bug 1131).
+/// so (eess bug 1131). And of each glob that its braces make and that can match no path (eess bug 1225).
 pub(crate) fn misread_folders(context: &Context, rule: &Rule, folders: &[String]) -> Vec<Finding> {
     let ground = context.world.ground();
-    folders
-        .iter()
-        .filter_map(|glob| {
-            let misread = ground.misread_in_project(glob, crate::vacuity::Kind::FilePath)?;
-            let (message, remedy) =
-                misread.finding("A glob of inFolder()", crate::misread::ONE_GLOB_EACH);
-            Some(Finding::about_rule(
-                rule,
-                named(rule),
-                glob.clone(),
-                message,
-                remedy,
-                crate::shapes::VACUITY,
-            ))
-        })
-        .collect()
+    let kind = crate::vacuity::Kind::FilePath;
+    let told = folders.iter().flat_map(|glob| {
+        let misread = ground.misread_in_project(glob, kind);
+        let misread = misread
+            .map(|misread| misread.finding("A glob of inFolder()", crate::misread::ONE_GLOB_EACH));
+        let halves = crate::vacuity::halves_at_fault(glob, kind).into_iter();
+        let halves = halves.map(move |(half, advice)| {
+            let of_what = format!("discovery glob inFolder(\"{glob}\")");
+            let message = crate::vacuity::half_at_fault(&of_what, &half, advice);
+            (message.clone(), message)
+        });
+        misread
+            .into_iter()
+            .chain(halves)
+            .map(move |said| (glob, said))
+    });
+    let told = told.map(|(glob, (message, remedy))| {
+        Finding::about_rule(
+            rule,
+            named(rule),
+            glob.clone(),
+            message,
+            remedy,
+            crate::shapes::VACUITY,
+        )
+    });
+    told.collect()
 }
 
 /// `describeRule()`: the rule's id where it has one.

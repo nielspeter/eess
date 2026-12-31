@@ -148,7 +148,7 @@ pub(super) fn names_own_package(dir: &str, name: &str, texts: super::Texts) -> b
 
 /// A name the walk through `node_modules` may resolve: not relative, not rooted, not `#…`, not a
 /// URL.
-fn is_bare(name: &str) -> bool {
+pub(super) fn is_bare(name: &str) -> bool {
     !(name.starts_with('.') || name.starts_with('/') || name.starts_with('#') || name.contains(':'))
 }
 

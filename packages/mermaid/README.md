@@ -25,8 +25,12 @@ import { diagram, classes } from '@nielspeter/eess-mermaid'
 
 const d = diagram('docs/architecture.mmd')
 
-classes(d).that().haveStereotype('repository').should().haveNameEndingWith('Repository').check()
+// every class named ...Repository is marked <<repository>>
+classes(d).that().haveNameEndingWith('Repository').should().haveStereotype('repository').check()
 ```
+
+The words about a name select, after `.that()`. What a rule asserts, after `.should()`, is a stereotype
+(`haveStereotype`), an ancestor (`extend`), a dependency (`dependOn`), one of their `not…` forms, or `notExist`.
 
 The diagram is validated for internal consistency (valid class references, stereotypes, relationships) by eess-mermaid's own grammar, which eess's native engine parses. Cross-validation against TypeScript code — binding a diagram to its implementation so either side drifting fails the build — ships as `diagramMatchesCode()` in [`@nielspeter/eess-crossvalidate`](https://www.npmjs.com/package/@nielspeter/eess-crossvalidate) (design history: [plan 0059](https://github.com/nielspeter/eess/blob/main/work/plans/completed/0059-cross-validation-eess-crossvalidate.md)).
 

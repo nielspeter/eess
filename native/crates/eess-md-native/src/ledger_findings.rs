@@ -6,10 +6,11 @@ use crate::num::{i64_of, u32_of, u64_of};
 use std::sync::Arc;
 
 use eess_kernel::collect_result::{
-    CollectResult, Evidence, merge_collect_results, merge_collect_results_in,
+    CollectResult, Each, Evidence, merge_collect_results, merge_collect_results_in,
 };
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers};
+use eess_kernel::notes::Looked;
 use eess_kernel::report::with_evidence_gate;
 use eess_kernel::terminal::TerminalRule;
 use eess_kernel::{Session, Violation};
@@ -106,9 +107,27 @@ pub struct Receipt {
     pub not_run: bool,
     pub dead_glob: Option<String>,
     pub undecided: Option<u64>,
+    /// How much each of its rules looked at (plan 1285).
+    pub looked: Vec<Looked>,
 }
 
 impl Receipt {
+    /// What a rule of the preset found, by its words and the id that its findings are known by, in `examined` of `of`, each a
+    /// `unit`.
+    pub fn of_rule(
+        v: Vec<V>,
+        (rule, id): (&str, &str),
+        (examined, of): (usize, usize),
+        unit: &str,
+    ) -> Self {
+        Self {
+            v,
+            examined: u64_of(examined),
+            looked: vec![Looked::at_part((rule, Some(id)), examined, Some(of), unit)],
+            ..Self::default()
+        }
+    }
+
     pub fn of(v: Vec<V>, examined: u64) -> Self {
         Self {
             v,
@@ -126,6 +145,7 @@ impl Receipt {
                 not_run: self.not_run,
                 dead_glob: self.dead_glob.clone(),
                 undecided: i64_of(self.undecided.unwrap_or(0)),
+                looked: Each::of(self.looked.clone()),
                 ..Evidence::default()
             },
         )
@@ -140,6 +160,9 @@ impl Receipt {
             not_run: evidence.not_run,
             dead_glob: evidence.dead_glob,
             undecided: (evidence.undecided > 0).then_some(u64_of(evidence.undecided)),
+            looked: (evidence.looked.iter())
+                .flat_map(|each| each.rules().cloned())
+                .collect(),
         }
     }
 }
@@ -291,6 +314,7 @@ pub fn violations(
         examined: e.examined,
         source_empty: e.source_empty,
         declared_empty: e.declared_empty,
+        looked: e.looked,
         ..Receipt::default()
     }
 }

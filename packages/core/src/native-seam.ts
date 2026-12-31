@@ -20,7 +20,7 @@ import { isAbsolute, posix, relative, resolve } from 'node:path'
 import { availableParallelism } from 'node:os'
 import { types } from 'node:util'
 import { collectResult, hasEvidence } from './collect-result.js'
-import type { CollectResult, DeclaredMissing, Evidence } from './collect-result.js'
+import type { CollectResult, DeclaredMissing, Evidence, LookedAt } from './collect-result.js'
 import { ArchConfigError, isArchConfigError, isArchRuleError } from './errors.js'
 import type { ArchViolation } from './violation.js'
 import type { CheckOptions } from './check-options.js'
@@ -1553,6 +1553,7 @@ function evidenceOf(r: Record<string, unknown>): Evidence {
       ? { undecided: r['undecided'] }
       : {}),
     declaredMissing: declaredMissingOf(r['declaredMissing']),
+    looked: lookedOf(r['looked']),
   }
 }
 
@@ -1566,6 +1567,40 @@ export function declaredMissingOf(listed: unknown): readonly DeclaredMissing[] {
       examined: typeof one['examined'] === 'number' ? one['examined'] : 0,
       missing: stringsOf(one['missing']),
     }))
+}
+
+/** How much each rule of an answer looked at, as the engine lists it; none where it lists none. */
+export function lookedOf(listed: unknown): readonly LookedAt[] {
+  return arrayOf(listed)
+    .filter(isRecord)
+    .map((one) => ({
+      rule: String(one['rule']),
+      ...(typeof one['ruleId'] === 'string' ? { ruleId: one['ruleId'] } : {}),
+      examined: typeof one['examined'] === 'number' ? one['examined'] : 0,
+      ...(typeof one['of'] === 'number' ? { of: one['of'] } : {}),
+      unit: String(one['unit']),
+      ...sidesOf(one['sides']),
+      ...(typeof one['project'] === 'string' ? { project: one['project'] } : {}),
+      ...(isRecord(one['declaredMissing'])
+        ? { declaredMissing: countsOf(one['declaredMissing']) }
+        : {}),
+    }))
+}
+
+/** How many each side of a rule that compares two holds; no member for a rule that compares none. */
+function sidesOf(listed: unknown): Pick<LookedAt, 'sides'> {
+  const sides = arrayOf(listed)
+    .filter(isRecord)
+    .map((side) => ({ label: String(side['label']), count: Number(side['count']) }))
+  return sides.length === 0 ? {} : { sides }
+}
+
+/** The members of `counts` that are numbers. */
+function countsOf(counts: Record<string, unknown>): Record<string, number> {
+  const numbers = Object.entries(counts).flatMap(([name, count]) =>
+    typeof count === 'number' ? [[name, count] as const] : [],
+  )
+  return Object.fromEntries(numbers)
 }
 
 /** The engine's receipt, through the kernel's one constructor (clause 4). */
@@ -1809,6 +1844,7 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
                   deadGlob: ev('deadGlob'),
                   undecided: ev('undecided'),
                   declaredMissing: ev('declaredMissing'),
+                  looked: ev('looked'),
                 }
               : null,
         }
@@ -3268,6 +3304,7 @@ function receiptData(
           deadGlob: receipt.deadGlob,
           undecided: receipt.undecided,
           declaredMissing: receipt.declaredMissing,
+          looked: receipt.looked,
         }
       : null,
   }
@@ -3564,6 +3601,7 @@ const EVIDENCE = [
   'deadGlob',
   'undecided',
   'declaredMissing',
+  'looked',
 ]
 
 /**

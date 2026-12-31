@@ -3302,6 +3302,7 @@ fn judge_slices(
             .join(", "),
         wording.join(" and ")
     );
+    WHOLE_WORDS.with(|words| words.replace(Some(sentence.clone())));
     let mut owner: HashMap<&str, &str> = HashMap::new();
     for slice in &slices {
         for file in &slice.files {
@@ -3890,17 +3891,32 @@ pub fn empty_slice_sentence(rule: &Rule) -> Option<String> {
 thread_local! {
     /// How many units the whole rule just judged on this thread examined.
     static WHOLE_EXAMINED: Cell<usize> = const { Cell::new(0) };
+    /// And its words, where they name what was found: a slice rule's, for finding its slices again takes as long as the first time.
+    static WHOLE_WORDS: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
-/// A whole rule's findings, and how many units it examined: slices that hold a file, or the
-/// compiler options a tsconfig rule requires.
-pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> (Vec<Finding>, usize) {
+/// What judging a whole rule found.
+pub(crate) struct JudgedWhole {
+    pub found: Vec<Finding>,
+    /// How many units it examined: slices that hold a file, or the compiler options a tsconfig rule requires.
+    pub examined: usize,
+    /// The rule in words, of one whose words name what was found.
+    pub words: Option<String>,
+}
+
+/// A whole rule, judged.
+pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> JudgedWhole {
     WHOLE_EXAMINED.with(|n| n.set(0));
+    WHOLE_WORDS.take();
     if let Some(Whole::Tsconfig { requirements }) = &rule.whole {
         WHOLE_EXAMINED.with(|n| n.set(requirements.len()));
     }
     let found = judge_whole_findings(context, rule);
-    (found, WHOLE_EXAMINED.with(Cell::get))
+    JudgedWhole {
+        found,
+        examined: WHOLE_EXAMINED.with(Cell::get),
+        words: WHOLE_WORDS.take(),
+    }
 }
 
 /// The files of each layer of a `crossLayer()` rule, in the layers' order.

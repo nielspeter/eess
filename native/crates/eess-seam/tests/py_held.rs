@@ -21,8 +21,8 @@ fn project() -> PathBuf {
     dir
 }
 
-/// Waits until what the test wrote is settled: a read of a path changed less than two seconds before it
-/// began is never kept (the kernel's racily-clean rule, `eess_kernel::stamp::RACY`).
+/// Waits until what the test wrote is settled (`eess_kernel::stamp::RACY`): what the host stamped less than two seconds after
+/// a change is never kept, and a read of the project is kept by its stamps alone.
 fn settle() {
     std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
 }

@@ -21,9 +21,12 @@ import { diagram, classes } from '@nielspeter/eess-mermaid'
 
 const d = diagram('docs/architecture.mmd')
 
-// every class marked <<repository>> must be named ...Repository
-classes(d).that().haveStereotype('repository').should().haveNameEndingWith('Repository').check()
+// every class named ...Repository is marked <<repository>>
+classes(d).that().haveNameEndingWith('Repository').should().haveStereotype('repository').check()
 ```
+
+The words about a name select, after `.that()`. What a rule asserts, after `.should()`, is a stereotype
+(`haveStereotype`), an ancestor (`extend`), a dependency (`dependOn`), one of their `not…` forms, or `notExist`.
 
 Because it's the same kernel, the combinators (`not`, `and`, `or`) and the terminal `.check()` behave exactly as they do in `eess-ts` — the only thing that changes is the element type (Mermaid classes instead of TypeScript declarations).
 
@@ -51,6 +54,10 @@ export default [
 ```bash
 npx @nielspeter/eess-mermaid check mermaid.rules.ts
 ```
+
+A run ends with [how much each rule looked at](/cli#how-much-each-rule-looked-at): `` `diagram/kernel-stereotype` looked at
+all 12 diagram classes ``. With `--format json` each rule that fails writes a document of its own, with its entry in `rules`,
+and a rule that passes writes none.
 
 Two shapes the command refuses, both unsuppressable, because each is a gate that
 cannot fail:

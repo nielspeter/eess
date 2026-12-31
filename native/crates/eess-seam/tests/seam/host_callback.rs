@@ -1,7 +1,7 @@
 //! eess-md's host callback (decision 4200 item 3) driven from Rust: a plain closure is the host, and
 //! every case answers as the Node library answered it with the same host in JavaScript
-//! (`host-callback.json`, recorded by `proto/binding-spike/bench/host-callback.mjs`). The calls the
-//! engine makes are the same texts too.
+//! (`host-callback.json`, the engine's own answers, which `eess-seam-python`'s
+//! `tests/test_host_calls.py --record` writes). The calls the engine makes are the same texts too.
 use eess_seam::Engine;
 use serde_json::{Value, json};
 

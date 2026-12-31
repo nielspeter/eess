@@ -3,7 +3,8 @@
 // `record/ts-rule-files.mjs`) judged by the native tree's own `eess-ts check <rule file> --format
 // json`, in the case's working directory of the same eess tree stock judged, the library its
 // `@nielspeter/eess-binding` loads (`EESS_BINDING_PATH` to name one), TypeScript's checker the host's
-// own. Each answer (exit code, stdout, stderr) is compared whole with stock's, which is never edited.
+// own. Each answer (exit code, stdout, stderr) is compared whole with stock's, which is never edited; but for
+// what a run came to say later of how much each rule looked at (`looked.mjs`, plan 1285).
 //
 //   node native/conformance/replay/ts-rule-files.mjs <native eess tree> [<eess clone>]
 //
@@ -27,6 +28,7 @@ import { cpus, loadavg } from 'node:os'
 import { eessPin, eessRoot, scratch } from '../eess-root.mjs'
 import { RECORDED, SCHEMA, judge, keyMismatches, pool, rulesDir, runEnv } from '../record/ts-rule-files-lib.mjs'
 import { decided } from './decided.mjs'
+import { withoutLooked } from './looked.mjs'
 
 const [treeArg, eessArg] = process.argv.slice(2)
 if (treeArg === undefined) {
@@ -91,7 +93,8 @@ const answers = await pool(cases, width, async ({ file, c, run }, worker) => {
   const { ms: took, ...answer } = await judge({ cli, dir: dirs[worker], eess, c: run, rulesText: c.rulesFile, env, timeoutMs })
   ms += took
   if (process.env.PROGRESS) appendFileSync(process.env.PROGRESS, `${JSON.stringify({ key: `${file}#${c.key}`, exit: answer.exit, ms: took })}\n`)
-  return answer
+  // What no oracle of these answers said (plan 1285).
+  return { ...answer, stdout: withoutLooked(answer.stdout) }
 })
 load.push(loadavg()[0])
 

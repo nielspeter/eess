@@ -90,7 +90,7 @@ In the environment your code runs in: eess-py looks up each import where that in
 - `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
-- The first run within two seconds of a change takes up to about two seconds longer: it reads the project again for each rule. A file's time is not trusted until it is two seconds old, so that a second change within the clock's grain is never missed. Such a run ends within about two seconds of the change plus one read of the project, and the run after it reads once.
+- A run right after a change costs what any run costs. A file's time is not trusted until it is two seconds old, so for those two seconds each rule compares the file with what was read of it: a second change within the clock's grain is never missed.
 
 ## Which folders an import is looked up in
 
@@ -702,6 +702,79 @@ import os  # noqa
 ```
 
 `# noqa` and a comment that turns a checker off for a whole file are not read: only the ignores of mypy, pyright, ty and pyrefly on a line.
+
+## What a module loads
+
+`not_import` asks what a module imports itself. What those modules import in turn it does not follow, so a rule about one module passes over a way through another:
+
+```python
+# app/cli.py
+from app import totals
+
+
+def main() -> None:
+    print(totals.of_today())
+```
+
+```python
+# app/totals.py
+import sqlite3
+
+
+def of_today() -> int:
+    return sqlite3.connect("shop.db").execute("select sum(price) from item").fetchone()[0]
+```
+
+```python
+# app/usage.py
+def main() -> None:
+    from app import totals
+
+    print(totals.__doc__)
+```
+
+```python
+# load_rules.py
+from eess_py import modules, modules_named, project
+
+p = project()
+RULES = [
+    modules(p).that().reside_in("app/cli.py")  # passes: app/cli.py does not import sqlite3 itself
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="cli/no-database", because="the command line answers at once, and opens no database"),
+
+    modules(p).that().reside_in("app/**")  # finds the import in app/totals.py
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="app/no-database", because="the shop keeps its items in files"),
+]
+```
+
+**Select every module that may stand between**, as the second rule does. If no module under `app/` imports `sqlite3`, none of them loads it by way of another. A module that you leave out, because it is the one that may, is a way that the rule does not see.
+
+**Where only one module or a few are meant, ask Python.** A test imports the module in a new interpreter, and looks at what that then holds:
+
+```python
+# test_loads.py
+import subprocess
+import sys
+
+import pytest
+
+
+def loaded_by(module: str) -> set[str]:
+    """Every module that a new Python holds once it has imported `module`."""
+    run = subprocess.run([sys.executable, "-c", f"import sys, {module}; print(*sys.modules)"], check=True, capture_output=True, text=True)
+    return set(run.stdout.split())
+
+
+@pytest.mark.parametrize("module", ["app.cli", "app.usage"])
+def test_it_loads_no_database(module: str) -> None:
+    assert "sqlite3" not in loaded_by(module)
+```
+
+It fails for `app.cli`. It passes for `app.usage`, whose import is made only when `main` runs. It sees what an installed package loads too, and an import by a computed name. It needs a module that can be imported where the tests run, and it does not say by which way the thing was loaded: `python -X importtime -c "import app.cli"` prints that.
+
+**What a function reaches through the functions it calls, no rule of eess-py says.** "A click asks no model" is such a sentence, and a rule over the module's imports is the wrong one for it: the module may import what this function never calls. Hold it with a test that runs the function with the network shut.
 
 ## The other dialects, in Python
 
@@ -1476,6 +1549,254 @@ Architecture Violation [1 of 1]
 …
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (50ms)
 ```
+
+### A call that a function of one kind may not make
+
+"No `async` function reads the store": a call that waits stops every other task of the event loop with it. For the calls that Python and its known libraries make so, take ruff and not a rule of your own: its [`ASYNC` rules](https://docs.astral.sh/ruff/rules/#flake8-async-async) know `time.sleep`, `requests`, `subprocess` and `open`, under another name too. What ruff cannot know is a function of your own project that waits, such as `store.fetch` here:
+
+```python
+# app/pages.py
+import asyncio
+
+from app.db import store
+from app.db import store as items
+
+
+async def direct():
+    return store.fetch("clerk", "select 1")  # found
+
+
+async def by_another_name():
+    return items.fetch("clerk", "select 1")  # found
+
+
+async def in_a_list():
+    return [store.fetch("clerk", each) for each in ("select 1", "select 2")]  # found
+
+
+def not_async():
+    return store.fetch("clerk", "select 1")
+
+
+async def in_a_thread():
+    def work():
+        return store.fetch("clerk", "select 1")
+
+    return await asyncio.to_thread(work)
+
+
+async def in_a_thread_by_a_lambda():
+    return await asyncio.to_thread(lambda: store.fetch("clerk", "select 1"))
+
+
+async def by_a_default(rows=store.fetch("clerk", "select 1")):
+    return rows
+
+
+async def called_in_place():
+    def work():
+        return store.fetch("clerk", "select 1")  # not seen
+
+    return work()
+
+
+async def through_another():
+    return not_async()  # not seen
+```
+
+eess-py says which function each call is of, and Python's own `ast` says which function the call stands in:
+
+```python
+# async_rules.py
+import ast
+from functools import cache
+from pathlib import Path
+
+from eess_py import Call, calls, define_condition, each, project
+
+
+@cache
+def functions_of(file: str) -> list[ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda]:
+    tree = ast.parse(Path(file).read_bytes())
+    return [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda)]
+
+
+def is_in_no_async_function(call: Call) -> bool:
+    innermost = None
+    for function in functions_of(call.file):  # an outer one before those in it
+        body = function.body if isinstance(function.body, list) else [function.body]
+        if body[0].lineno <= call.line <= (body[-1].end_lineno or 0):
+            innermost = function
+    return not isinstance(innermost, ast.AsyncFunctionDef)
+
+
+RULES = [
+    calls(project()).that().call("app.db.store.fetch")
+    .should().satisfy(define_condition("be made by no async function", each(is_in_no_async_function, "is made by an async function")))
+    .rule(id="store/not-in-async", because="the store waits for the database, and every task of the loop with it"),
+]
+```
+
+```sh
+eess check async_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: store/not-in-async — calls that call 'app.db.store.fetch' should be made by no async function
+
+  is made by an async function
+  app/pages.py:9 — store.fetch
+…
+  is made by an async function
+  app/pages.py:13 — items.fetch
+…
+  is made by an async function
+  app/pages.py:17 — store.fetch
+…
+```
+
+- **A call belongs to the innermost function whose body it stands in.** So a function that is handed to a thread is right, and one that is called where it stands is not seen, as ruff does not see it either. A parameter's default is made when the module is read, and by no `async` function.
+- **What a function does through another one is not seen**, by this rule or by ruff: `through_another` waits for the store as `direct` does.
+- **It goes by lines.** Two functions on one line are not told apart.
+- **Ask for another kind in the last line:** the function's `name`, its `decorator_list`, or whether `innermost` is `None`, for a call that no function makes.
+- **A call whose name eess-py cannot settle is a finding**, as in every rule. eess-py asks that first, and your function is not asked about such a call.
+
+**Do not write a duty this way.** "Every page calls `authorize`" looks like the same rule turned round: take the findings of a rule over `calls`, and ask of each page whether one of them stands in it. But a call that eess-py cannot settle is among these findings too, so a page whose only call may be another `authorize` counts as one that has it, and the rule passes. eess-py has no word for such a duty yet. A duty to have a decorator can be written: it is the next section.
+
+### Ask that a function has a decorator
+
+"Every route asks for a login." First look at how your project asks. **A login that a parameter or the router asks for is no decorator**: FastAPI's `Depends(…)` and `dependencies=[…]`, a blueprint's `before_request`. A rule on decorators is red there over right code. Test it through the framework's own route table instead: one test that goes over `app.routes` (in Flask over `app.url_map`) and calls each without a login.
+
+Where the login is a decorator, `have_decorator` keeps the functions that have it, and eess-py has no word yet for "must have it". A function of your own asks. In this shop `web/fakes.py` holds another `login_required`, for the tests, which hands the view back as it is:
+
+```python
+# web/orders.py
+from flask import Blueprint
+from flask_login import login_required
+from flask_login import login_required as signed_in
+
+from web import fakes
+
+orders = Blueprint("orders", __name__)
+returns = Blueprint("returns", __name__)
+
+
+@orders.route("/orders")
+@login_required
+def every_order(): ...
+
+
+@orders.route("/orders/<int:order>")  # found
+def one_order(order): ...
+
+
+@returns.route("/returns")  # found
+def every_return(): ...
+
+
+# eess-exclude web/login: here one logs in
+@orders.route("/login")
+def login(): ...
+
+
+@orders.route("/late")  # found, though it asks for a login
+@signed_in
+def late(): ...
+
+
+@orders.route("/drafts")  # not seen
+@fakes.login_required
+def drafts(): ...
+
+
+@login_required  # found: the route below it is made without a login
+@orders.route("/totals")
+def totals(): ...
+
+
+def as_text(order): ...
+```
+
+```python
+# decorator_rules.py
+import ast
+from functools import cache
+from pathlib import Path
+
+from eess_py import Function, define_condition, define_predicate, each, functions, project
+
+
+@cache
+def tree(file: str) -> ast.Module:
+    return ast.parse(Path(file).read_bytes())
+
+
+def decorators(function: Function) -> list[str]:
+    """The last name of each decorator as the file writes it, from the top: `route` of `@orders.route("/orders")`."""
+    for node in ast.walk(tree(function.file)):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == function.name:
+            written = [one.func if isinstance(one, ast.Call) else one for one in node.decorator_list]
+            if written and written[0].lineno == function.line:
+                return [ast.unparse(one).split(".")[-1] for one in written]
+    return []
+
+
+def is_a_route(function: Function) -> bool:
+    return "route" in decorators(function)
+
+
+def asks_for_a_login(function: Function) -> bool:
+    # The route takes what stands under it. So, from the `def` up, the login comes before a route.
+    nearest = next(name for name in reversed(decorators(function)) if name in ("login_required", "route"))
+    return nearest == "login_required"
+
+
+RULES = [
+    functions(project()).that().satisfy(define_predicate("are routes", is_a_route))
+    .should().satisfy(define_condition("ask for a login", each(asks_for_a_login, "has no `@login_required` under its route")))
+    .rule(id="web/login", because="an order is shown to the one who made it"),
+]
+```
+
+```sh
+eess check decorator_rules.py
+```
+
+```
+Architecture Violation [1 of 4]
+
+  Rule: web/login — functions that are routes should ask for a login
+
+  has no `@login_required` under its route
+  web/orders.py:17 — one_order
+…
+  has no `@login_required` under its route
+  web/orders.py:21 — every_return
+…
+  has no `@login_required` under its route
+  web/orders.py:30 — late
+…
+  has no `@login_required` under its route
+  web/orders.py:40 — totals
+…
+```
+
+It goes by the last name of each decorator, as the file writes it:
+
+| the route has                                                             | the rule   |                           |
+| ------------------------------------------------------------------------- | ---------- | ------------------------- |
+| `@login_required` or `@flask_login.login_required`, called or not         | passes     | right                     |
+| no login                                                                  | finds      | right                     |
+| the login above it (`totals`): Flask registers the function without one   | finds      | right                     |
+| the login under another name (`late`), or one with no name (`@guards[0]`) | finds      | wrong, and you see it     |
+| **another module's `login_required`** (`drafts`)                          | **passes** | **wrong, and you do not** |
+
+- **The one that passes is this function's, and yours to close.** Where another decorator of that name exists, forbid it by a second rule: `have_decorator("web.fakes.login_required")` with `should().not_exist()` finds `drafts`. There eess-py reads the name, through imports, `as` and assignments.
+- **Choose the routes in your function too.** `have_decorator("web.orders.orders.route")` keeps the routes of that one blueprint. `returns` is another object, with a name of its own, and its routes would pass in silence until somebody adds the name. `is_a_route` takes any `.route`. What it does not take is a route made without the decorator, by `add_url_rule` or under another name.
+- **Count them once.** The summary says how many the rule looked at ("`web/login` looked at 7 of the 13 functions"). Compare it with the framework's own list, `flask routes`.
+- **A route that is open on purpose** says so on its line, as `login` does, and the run lists it.
 
 ### Classes
 

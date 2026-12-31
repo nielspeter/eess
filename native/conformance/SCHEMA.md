@@ -892,7 +892,9 @@ command line, `eess-ts check <RULES>/case.rules.mjs --format json`, in the case'
   own `cwd` (with `<EESS>`), and the replay reads them with the rest.
 - `replay/ts-rule-files.mjs <native eess tree> [<eess clone>]` runs every rule file through the
   native tree's `eess-ts check` (its host, its checker, the library `EESS_BINDING_PATH` names) over
-  the same eess clone and compares exit code, stdout and stderr whole. A case is identical,
+  the same eess clone and compares exit code, stdout and stderr whole, once `replay/looked.mjs` has taken
+  out of the native report what no oracle of these answers said, recorded or decided: how much each rule
+  looked at ([plan 1285](../../work/plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md)). A case is identical,
   declined (by the reason of `eess-native declined …`), known (listed in
   `cases/ts-rule-files/known-differences.json` by `<file>.json#<key>`, with its `finding` and
   `cause`), or different; any declined or different case fails the replay. Before it runs a case,
@@ -930,6 +932,12 @@ stock's version of the package, the host replay (`replay/mermaid-cli-tests.mjs`)
 `<VERSION>`, and the tree's stdout as `<VERSION>` only where it is exactly the tree's own
 `packages/<pkg>/package.json` version; the Rust command lines answer as stock 8595143 with its
 version (their `const VERSION`), so `replay/runs.rs` compares it as recorded.
+
+How much a rule looked at ([plan 1285](../../work/plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md)) is in no
+answer of an oracle's, for none said it. Each replay that compares a whole receipt or a whole report takes it out of the native answer first,
+and nothing else: `replay/looked.mjs` out of a report, for the rule files and for eess-mermaid's command; `replay/runs.rs` and
+eess-gherkin-native's `tests/rule_support/answer.rs` out of a receipt, of each dialect. What it says is held by the dialects' own tests. The engine's own
+answers have it, and are written again: `native/ci/smoke-expected.json`, and `host-callback.json` of `eess-seam`'s tests.
 
 `known-differences.json` holds only the limits of the replay: a decline, a recording artefact, an
 open gap, each with its record. It holds no intended change, and an entry it shares with

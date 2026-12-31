@@ -241,11 +241,6 @@ slices(p)
   .respectLayerOrder('controllers', 'services', 'domain')
   .check()
 
-// Fine-grained: domain must not import from node_modules/express
-modules(p)
-  .that()
-  .resideInFolder('**/domain/**')
-  .should()
-  .notImportFrom('**/node_modules/express/**')
-  .check()
+// Fine-grained: domain must not import express, or anything in it
+modules(p).that().resideInFolder('**/domain/**').should().notImportFrom('express/**').check()
 ```

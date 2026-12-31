@@ -130,15 +130,11 @@ When a module in `domain/` imports from `infrastructure/`, you see:
 ```
 Architecture Violation [1 of 1]
 
-  Rule: Modules in '**/domain/**' should only import from '**/domain/**', '**/shared/**'
+  Rule: that reside in folder matching "**/domain/**" should only import from "**/domain/**", "**/shared/**"
 
-  src/domain/order.service.ts:3 — order.service.ts
-
+  order.service.ts imports "/home/you/shop/src/infrastructure/database.ts" which does not match any of [**/domain/**, **/shared/**]
+  src/domain/order.service.ts:2 — order.service.ts
   Why: Domain must be independent of infrastructure
-
-    2 | import { OrderEntity } from './order.entity'
-  > 3 | import { db } from '../infrastructure/database'
-    4 | import { validate } from '../shared/validation'
 ```
 
 The test fails, your CI blocks the PR, the violation is caught before code review.

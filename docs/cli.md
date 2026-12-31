@@ -36,6 +36,34 @@ npx @nielspeter/eess-ts check spec.rules.ts --fix
 npx @nielspeter/eess-ts check spec.rules.ts --fix --apply
 ```
 
+#### How much each rule looked at
+
+A rule whose glob has come to match one file, where it matched 200, passes in the same words. So a run ends with how much each rule looked at, the smallest part first:
+
+```
+✓ eess-ts — 3 rules across 1 file · 0 failing (0.4s)
+  what each rule looked at:
+    1 of 214 modules: `api/no-express`
+    38 of 214 modules: `domain/no-infra`
+    all 1290 functions: `no-eval`
+```
+
+It is no warning: a rule about one file looks at 1 of the files, and that is right. Read it against what the rule should match.
+
+- **A run of more than eight rules names eight at most**, those that looked at the smallest part. Not among them are a rule that looked at everything, one that looked at nothing (it fails, or you declared that it may), and one that counts what is no part of a whole, as the pairs of a comparison. A name that several rules have is said once, where it looked at least: `` `no-express` ×7 `` are seven rules that looked at the same, and `(the least of 7)` says that the others looked at more.
+- **Where every rule looked at everything** it is one line: `every rule looked at everything: all 214 modules`. Read the number. A `tsconfig.json` that has come to load 3 files of your project gives a green run too, and this is where you see it.
+- **What is counted is said beside the number**: modules, documents, links, rows, scenarios, diagram classes. "Of how many" is all that the rule could select from, before `.that()`. For `rows()` it is every row of every table in the documents, so a table that has lost its heading is seen.
+- **A rule that compares two sides says how many each holds**, by the label you gave it: `` `spec/adr-index` looked at ADR index row (28) and ADR file (28) ``. It says both where it asks one direction too, and there it is the only place where you see that the other side has fallen to one. That is so for `correspondence()`, `crossProject()`, `adrCitationsResolve()` and `diagramMatchesCode()`. In a run of more than eight rules look for `sides` in the JSON.
+- **`(2 other rules do not say)`** counts the rules in the run that have no such number: those of a builder class that you wrote.
+- **With hundreds of rules the lines cannot tell you which rule shrank.** Many rules are about one file or two, and one that fell from 200 to 2 stands behind them. No run knows what the last one looked at. Compare the report for a program before and after an upgrade, or a change of folders:
+
+```bash
+npx @nielspeter/eess-ts check arch.rules.ts --format json | jq -r '.rules[] | "\(.examined)\t\(.ruleId // .rule)"' | sort -k2 > now.txt
+diff before.txt now.txt
+```
+
+In `--format json`, `rules` has an entry for each rule, after `violations`: `rule`, `ruleId`, `examined`, `unit` (what was counted), `of` where there is a whole, `sides` (`label` and `count` of each) for a rule that compares two, and `project`, the `tsconfig.json`. Under a test runner nothing is printed for a rule that passes: `rule.violations().examined` is the number to assert on.
+
 #### `--fix` — deterministic autofix
 
 `--fix` applies the repairs eess can prove are unique — a broken markdown link whose target moved to exactly one file, or a shortened `path:line` pointer that resolves to one file. It is **dry-run by default** (previews the edits, writes nothing); add `--apply` to write. Ambiguous cases, or anything requiring judgment (a missing section, a drifted spec), are never auto-applied — they are reported for a human or agent to resolve. This is the fix-side of the enforcement tiers: the deterministic layer repairs what it can prove, and routes the rest.
@@ -87,7 +115,11 @@ Globs that the rules forbid an import by: 9 (6 met by a file that the project re
     src/old/** (layers/no-old): src/old/cache/x.json
 ```
 
-In `--format json` each glob is an entry in `targets`: `rule`, `glob`, `ground` (`project`, `import`, `disk`, `package`, `declared`, `not-asked`, `not-determined` or `none`), and `at`, the file or the reason. A ban on a package is never reported, installed or not: it finds the package on the day that it comes. So a glob is not asked where it is one name (`knex`, `eslint-*`), nor where no folder has the name that it begins with (`@vendor/**`, `moment/locale/**`). Nor is one that begins with `..`, or one that names a folder that eess does not look into (`**/dist/**`).
+It lists too each glob that names [a package by its folder](/modules#a-package-by-its-folder), `'**/node_modules/knex/**'`, where the package is not installed. No import of it is found by that until it is, and `'knex/**'` finds one today. In the document the entry has that as `write`.
+
+In `--format json` each glob is an entry in `targets`: `rule`, `glob`, `ground` (`project`, `import`, `disk`, `package`, `declared`, `not-asked`, `not-determined` or `none`), and `at`, the file or the reason. A ban on a package is never reported, installed or not: it finds the package on the day that it comes. There is one exception, a package of your own workspace by its folder: `'**/node_modules/@acme/core/**'` finds nothing, for an import of it leads to its source, and `doctor` says to write `'@acme/core/**'`. So a glob is not asked where it is one name (`knex`, `eslint-*`), nor where no folder has the name that it begins with (`@vendor/**`, `moment/locale/**`). Nor is one that begins with `..`, or one that names a folder that eess does not look into (`**/dist/**`).
+
+A rule may write a module in each of its endings, `'**/db.js', '**/db.ts'`, as braces do: that is reported only where no file is there for any of them. And where the rule has the glob already that `doctor` would offer, it says that this one can go.
 
 ### `explain` — Dump Rule Metadata
 

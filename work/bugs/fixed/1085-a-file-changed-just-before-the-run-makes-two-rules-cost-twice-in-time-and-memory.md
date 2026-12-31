@@ -2,15 +2,15 @@
 
 ## Status
 
-- **State:** Draft. The cause is read ([spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)); the fix waits for a decision between its options. Measured on eess-py 1.0.0 as released (from PyPI, Python 3.13), on a generated project, five times in two sessions.
+- **State:** Fixed — the peak on 2026-12-28, on `fix-eess-py-read-once-a-run`; the time on 2026-12-31, on `a-young-stamp-is-settled-by-bytes`, by [plan 1102](../../plans/completed/1102-a-young-stamp-is-settled-by-what-the-path-holds.md).
 - **Severity:** Medium: a cost, never a verdict. A rule file of two rules run right after a file of the project changed took about twice the time and twice the peak memory of the same run a few seconds later (1,743 MB against 893 MB on 3,001 generated files). It is the run a coding agent makes after each edit, and the one CI makes after a checkout.
-- **Origin:** self-found · measuring [bug 1083](./fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), 2026-12-28
-- **Reported:** 2026-12-28
+- **Origin:** self-found · measuring [bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-31
 
 ## Symptom
 
 The generated project and `one.py` (two import rules, one `project(".")`) of
-[bug 1083](./fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md). Each line is one run of
+[bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md). Each line is one run of
 `/usr/bin/time .venv/bin/eess check one.py`, in the order made, on a machine busy with other work (so the times are to
 be read against each other, the peaks as they are):
 
@@ -35,7 +35,7 @@ rules over about 200 files; not measured here).
 
 ## Reproduction
 
-The commands of [bug 1083](./fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), then:
+The commands of [bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), then:
 
 ```bash
 t() { /usr/bin/time -f "%e s, %M KB" .venv/bin/eess check one.py --format terminal 2>&1 | tail -1; }
@@ -46,7 +46,7 @@ The second of the three lines is about twice the first and the third.
 
 ## Root cause
 
-Read 2026-12-28 by [spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md), which
+Read 2026-12-28 by [spike 1074](../../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md), which
 ran the reproduction above as written and counted the engine's work.
 
 - **The time is the kernel's rule for a read that cannot yet be trusted, working as decided.** A read that began less than
@@ -61,7 +61,7 @@ ran the reproduction above as written and counted the engine's work.
 
 ## Fix
 
-**The peak is fixed; the time is not, by decision, and stays open here.**
+**The peak first, then the time.**
 
 - **The peak, built 2026-12-28 on `fix-eess-py-read-once-a-run`.** The handle lets the read that does not hold go before it
   makes the next (`Held::project`), so two reads of one project are never held at once. The kernel's `BoundedMap` gains
@@ -73,20 +73,25 @@ ran the reproduction above as written and counted the engine's work.
 - **eess-ts and eess-md do not gain by the same line, and need none of their own as far as the code says.** eess-ts keeps
   a shared project by a weak reference (`loading.rs`, `shared_read`): the registry holds no read alive, so the one that no
   longer holds ends when its last rule lets it go. eess-md's parses are kept by their text and its corpus by its ticket;
-  neither is refused by the window. Not measured: what eess-ts's process holds in the window.
+  neither is refused by the window. Measured 2026-12-31: eess-ts holds 383 MB in the window where it holds 356 MB at rest.
 - **The time, decided 2026-12-28 from
-  [spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)'s options:** the rule
+  [spike 1074](../../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)'s options:** the rule
   stays, for a green may never rest on a stamp that cannot be trusted
-  ([ADR-009](../../adr/009-agent-first-failure-surfaces.md), [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md),
-  and [bug 0831](./fixed/0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md) chose so on
+  ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md), [ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md),
+  and [bug 0831](./0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md) chose so on
   purpose). One read for one run, whatever its stamps, is refused. The cure is to settle a young stamp by what the path
   holds, as git does, which is a design to be reviewed before it is built:
-  [plan 1102](../plans/1102-a-young-stamp-is-settled-by-what-the-path-holds.md). Until then the pages say what the first
-  run after a change costs.
+  [plan 1102](../../plans/completed/1102-a-young-stamp-is-settled-by-what-the-path-holds.md). Until then the pages said what the
+  first run after a change costs.
+- **The time, built 2026-12-31.** The kernel's door keeps a SHA-256 of each answer it gave of a path that had changed less than two
+  seconds before the read, and the check asks again and compares. The read made just after a change is kept while every path is what
+  it was, for eess-py and eess-ts alike. What a pass may rest on is part 5 of
+  [ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md), which the owner accepted on 2026-12-30. What the Python host stamps
+  itself is still derived again in the window: [bug 1229](../1229-py-the-roots-are-derived-again-for-each-rule-just-after-a-change-of-pyproject.md).
 
 ## Verification
 
-- [x] The cause is read and written here ([spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)).
+- [x] The cause is read and written here ([spike 1074](../../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)).
 - [x] Red test written first, for the peak: three rules right after the files are written never hold two reads of the
       project at once (`native/crates/eess-py-native/tests/one_read_held.rs`). Red before the fix: two held at once.
       It also holds what stays: three rules, three reads. The kernel's `let_go` has its own test in `bounded.rs`.
@@ -99,8 +104,9 @@ ran the reproduction above as written and counted the engine's work.
       | right after `touch pkg/m1.py` | 5.2 to 5.7 s | 1,743 MB | 6.1 to 6.3 s     | 895 MB |
       | the run after it          | 3.0 to 3.5 s   | 894 MB   | 3.0 to 3.9 s     | 895 MB |
 
-- [ ] The time: a run of two rules right after one file changed reads the project once. Not so today, by the rule above:
-      it reads once for each rule. Open until [plan 1102](../plans/1102-a-young-stamp-is-settled-by-what-the-path-holds.md)
-      is decided and built.
+- [x] The time: a run of two rules right after one file changed reads the project once. Red before the fix, three reads for three
+      rules, and now one (`native/crates/eess-py-native/tests/one_read_held.rs`; for eess-ts, `a_projects_list_is_kept_while_its_read_holds`
+      in its engine's `loading.rs`). The two rules over 3,000 modules above, 1.4.0's last candidate and the branch in turn, five times
+      each, medians: right after `touch pkg/m1.py` 5.60 s before and 3.24 s now, at rest 3.20 and 3.05 s.
 
 Deferred: none

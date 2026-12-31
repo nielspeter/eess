@@ -5,11 +5,10 @@ use crate::apply_fixes::{Fix, FsError, apply_fixes_in};
 use crate::baseline::dialect::{
     Baseline, Draft, GenerateError, Identity, draft, format_baseline_delta,
 };
-use crate::collect_result::{CollectResult, Evidence};
+use crate::collect_result::{CollectResult, Each, Evidence};
 use crate::dedupe::dedupe_config_findings;
 use crate::diff_aware::{DiffFilter, diff_aware};
 use crate::emitter::is_emitter_finding;
-use crate::missing::Declared;
 use crate::notes::Note;
 use crate::report::{
     OutputFormat, PresetReportOptions, ReportMode, finish_preset, report_violations_with,
@@ -24,12 +23,25 @@ use std::collections::HashSet;
 /// `finishPreset(receipt, { report: 'return' })`: the evidence gate, what a run that reports itself
 /// (ADR-008) does with a receipt before it filters (`checkAll`'s merged one).
 ///
-/// What the receipt's rules declare missing the run says at its end, with what else its verdict rests on.
+/// What the receipt's rules declare missing, and how much each looked at, the run says at its end, with what else its verdict
+/// rests on.
 pub fn gate(session: &mut Session, receipt: CollectResult) -> CollectResult {
     let evidence = receipt.evidence.as_ref();
     let declared = evidence.and_then(|evidence| evidence.declared_missing.as_deref());
-    for declares in declared.into_iter().flat_map(Declared::rules) {
-        session.note(Note::declares(declares.clone()));
+    let looked = evidence.and_then(|evidence| evidence.looked.as_deref());
+    let looked: Vec<_> = looked.into_iter().flat_map(Each::rules).collect();
+    for declares in declared.into_iter().flat_map(Each::rules) {
+        // A rule has one entry in a report for a program, and that of how much it looked at holds what it declares.
+        let has_one =
+            (looked.iter()).any(|one| one.id == declares.rule_id && one.rule == declares.rule);
+        session.note(if has_one {
+            Note::together(declares)
+        } else {
+            Note::declares(declares.clone())
+        });
+    }
+    for one in looked {
+        session.note(Note::looked(one.clone()));
     }
     let options = PresetReportOptions {
         report: ReportMode::Return,
@@ -41,6 +53,20 @@ pub fn gate(session: &mut Session, receipt: CollectResult) -> CollectResult {
     )]
     let gated = finish_preset(session, receipt, &options).expect("report: 'return' never throws");
     gated
+}
+
+/// Of a run that says how much each rule looked at (`says`), whether this one does not say it, which is counted; of the replay of a
+/// recorded run, which says none of it, what this one says is taken off its receipt.
+fn count_silent(session: &mut Session, receipt: &mut CollectResult, says: bool) {
+    let evidence = receipt.evidence.as_mut();
+    let looked = evidence.map(|evidence| &mut evidence.looked);
+    if says {
+        if !matches!(looked, Some(Some(_))) {
+            session.note(Note::silent());
+        }
+    } else if let Some(looked) = looked {
+        *looked = None;
+    }
 }
 
 /// What a `check` run collected over its rule files ([`collect`]).
@@ -118,6 +144,9 @@ pub struct Check {
     rule_count: usize,
     failed_rules: usize,
     rule_spans: Vec<std::ops::Range<usize>>,
+    /// Whether the run says how much each rule looked at (plan 1285): a command's does. One begun with [`Check::begin`] is the
+    /// replay of a recorded run, whose oracle says nothing of it.
+    says_looked: bool,
 }
 
 impl Check {
@@ -139,6 +168,7 @@ impl Check {
         Ok(Self {
             baseline,
             diff,
+            says_looked: false,
             ..Self::unfiltered(tool, format)
         })
     }
@@ -155,6 +185,7 @@ impl Check {
             rule_count: 0,
             failed_rules: 0,
             rule_spans: Vec::new(),
+            says_looked: true,
         }
     }
 
@@ -186,7 +217,10 @@ impl Check {
         self.rule_count += builders.len();
         for builder in builders {
             let found = match builder {
-                Ok(receipt) => gated(session, receipt, file),
+                Ok(mut receipt) => {
+                    count_silent(session, &mut receipt, self.says_looked);
+                    gated(session, receipt, file)
+                }
                 Err(thrown) => {
                     self.failed_rules += 1;
                     self.collected.extend(thrown);
@@ -517,9 +551,23 @@ pub struct Reporting {
     failures: usize,
     file_findings: usize,
     rules: usize,
+    /// Whether the run says how much each rule looked at, as [`Check`] has it: the command that ships does
+    /// ([`Reporting::of_command`]), the replay of a recorded run does not.
+    says_looked: bool,
+    /// What the verdicts of the rules reported rest on, for the end of the run: a report in JSON is of one rule, and holds that
+    /// rule's own alone.
+    notes: Vec<Note>,
 }
 
 impl Reporting {
+    /// The command's own run.
+    pub fn of_command() -> Reporting {
+        Reporting {
+            says_looked: true,
+            ..Reporting::default()
+        }
+    }
+
     /// A finding about a rule file itself, reported (`reportViolations`, nothing examined).
     pub fn file_finding(
         &mut self,
@@ -547,10 +595,24 @@ impl Reporting {
         writer: Option<&dyn MemberWriter>,
     ) {
         self.rules += 1;
+        let mut receipt = receipt;
+        count_silent(session, &mut receipt, self.says_looked);
         let gated = gate(session, receipt);
-        if gated.is_empty() {
-            return;
+        if !gated.is_empty() {
+            self.failed(session, file, gated, format, writer);
         }
+        self.notes.append(session.notes_mut());
+    }
+
+    /// A rule that failed, reported.
+    fn failed(
+        &mut self,
+        session: &mut Session,
+        file: &str,
+        gated: CollectResult,
+        format: OutputFormat,
+        writer: Option<&dyn MemberWriter>,
+    ) {
         self.failures += 1;
         let examined = gated.evidence.as_ref().map_or(0, |e| e.examined);
         let attributed = gated
@@ -568,6 +630,16 @@ impl Reporting {
             .collect();
         let receipt = CollectResult::new(attributed, Evidence::examined(examined));
         let _reported = report_violations_with(session, receipt, format, None, writer);
+    }
+
+    /// What the run's verdict rests on, said after its summary line: on the terminal and in GitHub's log, for a report in JSON has
+    /// said it. The session is left with none of it, for a watched run is followed by another.
+    pub fn say_notes(&mut self, session: &mut Session, format: OutputFormat) {
+        for note in std::mem::take(&mut self.notes) {
+            session.note(note);
+        }
+        session.say_notes(format);
+        session.notes_mut().clear();
     }
 
     /// The summary line (`\n✗ eess-mermaid — 1 of 2 rules across 1 file failing (12ms)\n`) of a
@@ -951,6 +1023,7 @@ mod tests {
             rule_count: 0,
             failed_rules: 0,
             rule_spans: Vec::new(),
+            says_looked: true,
         };
         let receipt =
             CollectResult::new(found.iter().map(|f| v(f)).collect(), Evidence::examined(1));
@@ -962,6 +1035,112 @@ mod tests {
     fn summary(stdout: &str) -> serde_json::Value {
         let parsed: serde_json::Value = serde_json::from_str(stdout).unwrap();
         parsed["summary"].clone()
+    }
+
+    /// The command says how much each rule looked at (plan 1285), a rule that declares something missing has one entry for both,
+    /// and the document ends with the entries. The replay of a recorded run says none of it: its oracle did not.
+    #[test]
+    fn a_command_says_what_each_rule_looked_at_and_the_replay_of_one_does_not() {
+        use crate::collect_result::Each;
+        use crate::missing::Declares;
+        use crate::notes::Looked;
+        let of = |id: &str, examined: u32, missing: &[&str]| {
+            let missing: Vec<String> = missing.iter().map(|&text| text.to_owned()).collect();
+            let looked = Looked {
+                rule: "should not import".to_owned(),
+                id: Some(id.to_owned()),
+                examined: examined.into(),
+                of: Some(9),
+                unit: "modules".to_owned(),
+                declared_missing: missing.iter().map(|text| (text.clone(), 0)).collect(),
+                ..Looked::default()
+            };
+            let declares = Declares {
+                rule: looked.rule.clone(),
+                rule_id: looked.id.clone(),
+                examined: examined.into(),
+                missing: missing.clone(),
+            };
+            let evidence = Evidence {
+                examined: examined.into(),
+                declared_missing: Each::of(if missing.is_empty() {
+                    vec![]
+                } else {
+                    vec![declares]
+                }),
+                looked: Each::of(vec![looked]),
+                ..Evidence::default()
+            };
+            CollectResult::new(Vec::new(), evidence)
+        };
+        let builders = || vec![of("a", 2, &[]), of("b", 9, &["src/v1/**"])];
+        let run = |mut check: Check| {
+            let mut session = Session::new("/r");
+            check.rule_file(&mut session, "rules.ts", builders());
+            assert_eq!(check.finish(&mut session, 5), 0);
+            (session.stdout, session.stderr)
+        };
+        let (_, said) = run(Check::unfiltered("eess-ts", OutputFormat::Terminal));
+        assert_eq!(
+            said.lines()
+                .skip_while(|line| !line.starts_with("  "))
+                .collect::<Vec<_>>(),
+            [
+                "  what each rule looked at:",
+                "    2 of 9 modules: `a`",
+                "    all 9 modules: `b`",
+                "  the rules declare missing: `src/v1/**` (`b`)",
+            ]
+        );
+        // A rule that does not say it is counted, for "each rule" is not said of it.
+        let mut session = Session::new("/r");
+        let mut check = Check::unfiltered("eess-ts", OutputFormat::Terminal);
+        let own = CollectResult::new(Vec::new(), Evidence::examined(1));
+        check.rule_file(&mut session, "rules.ts", vec![own, of("a", 9, &[])]);
+        check.finish(&mut session, 5);
+        assert!(
+            (session.stderr)
+                .ends_with("  `a` looked at all 9 modules (1 other rule does not say)\n"),
+            "{}",
+            session.stderr
+        );
+        let (document, _) = run(Check::unfiltered("eess-ts", OutputFormat::Json));
+        let document: serde_json::Value = serde_json::from_str(&document).unwrap();
+        let entry = |id: &str, examined: u32| serde_json::json!({ "rule": "should not import", "ruleId": id, "examined": examined, "of": 9, "unit": "modules" });
+        let mut declares = entry("b", 9);
+        declares["declaredMissing"] = serde_json::json!({ "src/v1/**": 0 });
+        assert_eq!(
+            document["rules"],
+            serde_json::json!([entry("a", 2), declares])
+        );
+        let keys: Vec<&String> = document.as_object().unwrap().keys().collect();
+        assert_eq!(
+            keys,
+            [
+                "summary",
+                "notes",
+                "untestedAllowlists",
+                "commentSuppressed",
+                "violations",
+                "rules"
+            ]
+        );
+        let replay = |format| {
+            let mut session = Session::new("/r");
+            run(Check::begin(&mut session, "eess-ts", format, None, None).unwrap())
+        };
+        let (_, said) = replay(OutputFormat::Terminal);
+        assert!(
+            !said.contains("looked at") && said.contains("declare missing"),
+            "{said}"
+        );
+        let (document, _) = replay(OutputFormat::Json);
+        let document: serde_json::Value = serde_json::from_str(&document).unwrap();
+        assert_eq!(
+            document["rules"].as_array().unwrap().len(),
+            1,
+            "what one declares: {document}"
+        );
     }
 
     /// `says so when it suppressed EVERYTHING, which is the run that looks clean`.
@@ -1827,6 +2006,50 @@ mod tests {
             "{}",
             session.stderr
         );
+    }
+
+    /// eess-mermaid's command reports each rule as it comes, so a report in JSON holds its own rule's entry alone, and the lines
+    /// for a person are of all of them, at the end. The replay of a recorded run says none of it, and a watched run's next says
+    /// its own.
+    #[test]
+    fn a_reporting_run_says_what_each_rule_looked_at_at_its_end() {
+        use crate::notes::Looked;
+        let of = |id: &str, examined, found: Vec<Violation>| {
+            let looked = Looked::at_part(("r", Some(id)), examined, Some(9), "diagram classes");
+            CollectResult::new(found, Evidence::looked(looked))
+        };
+        let run = |mut run: Reporting, format| {
+            let mut session = Session::new("/r");
+            for receipt in [
+                of("a", 2, vec![v("/a.mmd")]),
+                CollectResult::new(Vec::new(), Evidence::examined(1)),
+                of("b", 9, vec![v("/b.mmd")]),
+            ] {
+                run.rule(&mut session, "rules.ts", receipt, format, None);
+            }
+            assert_eq!(run.count(), 2);
+            let mut end = Session::new("/r");
+            run.say_notes(&mut end, format);
+            assert!(end.notes().is_empty() && run.notes.is_empty());
+            (session, end)
+        };
+        const LINES: &str = "  what each rule looked at (1 other rule does not say):\n    2 of 9 diagram classes: `a`\n    all 9 diagram classes: `b`\n";
+        let (session, end) = run(Reporting::of_command(), OutputFormat::Terminal);
+        assert!(!session.stderr.contains("looked at"), "{}", session.stderr);
+        assert_eq!(end.stderr, LINES);
+        let (_, end) = run(Reporting::of_command(), OutputFormat::Github);
+        assert_eq!(end.stdout, LINES);
+        let (session, end) = run(Reporting::of_command(), OutputFormat::Json);
+        assert_eq!((end.stdout.as_str(), end.stderr.as_str()), ("", ""));
+        let documents = serde_json::Deserializer::from_str(&session.stdout);
+        let entries: Vec<serde_json::Value> = documents
+            .into_iter::<serde_json::Value>()
+            .map(|document| document.unwrap()["rules"].clone())
+            .collect();
+        let entry = |id: &str, examined: u32| serde_json::json!([{ "rule": "r", "ruleId": id, "examined": examined, "of": 9, "unit": "diagram classes" }]);
+        assert_eq!(entries, [entry("a", 2), entry("b", 9)]);
+        let (_, end) = run(Reporting::default(), OutputFormat::Terminal);
+        assert_eq!(end.stderr, "");
     }
 
     /// `check --fix` over overlapping fixes, against stock's recorded answer: the host case

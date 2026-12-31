@@ -2,7 +2,10 @@
 
 ## Status
 
-- **State:** Draft — reproduced and measured; fix not built.
+- **State:** Draft — both halves are built: the summary line (2026-08-21), and how much each rule looked at, in each dialect
+  ([plan 1285](../plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md), 2026-12-31). **One box is open:** the instruction in
+  `CLAUDE.md` that this record is about. Its new text is written and handed to the owner, whose file it is, and this record closes in the
+  change that takes it in. The link there is to this file, so the two move together.
 - **Found:** 2026-08-20, enforcement review of the `fold-audit-0154-0160` branch
   (finding M4). The reviewer's stated cause was wrong — it concluded no emitter
   existed anywhere — which is why this record leads with the measurement.
@@ -151,17 +154,22 @@ which rule looked at least, and its JSON has `examined` and `of` for each rule. 
 
 ## Fix
 
-Not built. `CLAUDE.md` has been corrected in the meantime to describe what the
-gates actually print, so nothing false ships while this is open.
+[Plan 1285](../plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md) has the design, the measurements and the phases. None
+of the three ways above: the count goes with the rule's receipt, `looked` in its evidence, so the kernel's own builders and each preset
+give it without a wider `RuleBuilderLike`. It is said as what a rule looked at, "2 of 293 modules", and not as a finding: how much is enough
+only the author knows.
+
+`docs/cli.md`, "How much each rule looked at", says what the lines can tell and what they cannot.
 
 ## Verification
 
-- [ ] `check:arch`, `check:spec` and `check:family` print a success summary.
-- [ ] The denominator responds to a dead glob — sabotage a selector to match
-      nothing and the number drops. (This is the row that makes it a
-      non-vacuity signal rather than a decoration; without it, close this as
-      `won't-do` and keep the corrected `CLAUDE.md` instead.)
-- [ ] `--format json` / `github` on stdout stays machine-clean; the summary is
-      stderr, terminal-only.
-- [ ] `CLAUDE.md` restored to describing the real behaviour.
-- [ ] A run of eess-md's rules, through `eess check` and `eess-ts check`, says what each rule examined, on the terminal and in `--format json` (the 2026-12-28 entry above).
+- [x] `check:arch`, `check:spec` and `check:family` print a success summary.
+- [x] The denominator responds to a glob that has come to match less: "and one that has shrunk is among them", in
+      `packages/ts/tests/cli/what-each-rule-looked-at.test.ts`, has a rule that fell to one file, named in a run of 21. A selector that
+      matches nothing is a finding of its own and was one before.
+- [x] `--format json` and `github` on stdout stay machine-clean: the JSON is one document, `rules` a member of it. In `github` the lines
+      stand on stdout, as notes do there; none is a workflow command.
+- [ ] `CLAUDE.md` restored to describing the real behaviour. The text is written, and is with the owner.
+- [x] A run of eess-md's rules, through `eess check` and `eess-ts check`, says what each rule examined, on the terminal and in
+      `--format json` (the 2026-12-28 entry above): `packages/crossvalidate/tests/what-a-binding-looked-at.test.ts`, and
+      `test_eess_check_says_how_many_each_side_holds` in `packages/crossvalidate/python/tests/test_correspondence.py`.

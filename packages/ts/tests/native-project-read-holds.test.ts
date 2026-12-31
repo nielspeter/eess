@@ -4,9 +4,9 @@
 // and checks them before it hands the read, or the list kept of it, out again. A rule and its caller
 // are judged by that one check, so they list the same files, and the files a fresh process lists.
 //
-// A path changed less than two seconds before it was read is not trusted (git's "racily clean"
-// rule), so each fixture is written, then left two seconds before its first read: one wait for every
-// case of a block.
+// The stamp of a path changed less than two seconds before it was read is not trusted (git's "racily
+// clean" rule): the path is read again and compared (plan 1102). Each fixture is written, then left two
+// seconds before its first read, so that the stamps alone judge it: one wait for every case of a block.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
