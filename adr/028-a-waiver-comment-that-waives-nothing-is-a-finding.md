@@ -1,16 +1,22 @@
 # ADR-028: A waiver that waives nothing is a finding, a comment or an exclusion
 
-- **Status:** Proposed (2026-12-28). That it is an error at every door from the release that ships it is the
+- **Status:** Accepted (2026-12-31), by the owner; first written 2026-12-28. The owner said yes to version 2.0 as the text of
+  pull request 534 describes it: a waiver comment left over and an entry of `.excluding()` left over are both errors, `silent()`
+  takes a reason, and it ships in a `major`. The answer was to that text and not to this one, and the coordinator relayed it.
+  **Three parts that the text does not tell are still the coordinator's,** decided under the owner's delegation, and the owner may
+  overrule each: which files are the project's own (clause 2), that a waiver with no reason that waives nothing is one error and
+  which one (clause 4), and what is not this finding (clause 5).
+- **How it came to that:** that a comment left over is an error at every door from the release that ships it is the
   owner's decision of 2026-12-28, in the owner's words as the coordinator relayed them: "dont we agree that a 'waiver
   comment' make no sense if the code chages and should be an error?" and "a 'warning' can and will be ignored by a ai
-  agent". It replaces the coordinator's earlier decision under the owner's delegation, a warning until a major
-  release, which this text held until that day. **Clause 6, the same of an entry of `.excluding()`, was added on
-  2026-12-29.** Asked whether leftover waiver comments and leftover `.excluding()` entries should both be errors in a
-  version 2.0, the owner answered "why dont we just fix it?", which the coordinator took as yes to both and has told the
-  owner so. **Clause 7 was narrowed for comments, and the words of clauses 1 and 6 were mended, the same day, by a trial:** the owner
+  agent". It replaced the coordinator's earlier decision under the owner's delegation, a warning until a major
+  release. **Clause 6, the same of an entry of `.excluding()`, was added on
+  2026-12-29.** Asked whether both should be errors in a version 2.0, the owner answered "why dont we just fix it?", which the
+  coordinator took as yes to both; the text of pull request 534 names both. **Clause 7 was narrowed for comments, and the words of clauses 1
+  and 6 were mended, the same day, by a trial:** the owner
   asked that the choices listed at the end be settled by evidence, and version 2.0 was tried on copies of three projects that
   use eess (one in TypeScript, two in Python with some TypeScript). "What was decided, and by what", at the end, says of each choice what
-  that showed, and where it showed nothing. It is Accepted when the owner has read this wording.
+  that showed, and where it showed nothing.
 - **Extends:** [ADR-009](./009-agent-first-failure-surfaces.md) · [ADR-010](./010-a-pass-is-constructed-from-evidence.md) · [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) · [ADR-024](./024-a-claimed-files-waivers-are-read-from-its-registered-text.md)
 - **Context:** [spike 1092](../work/spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md),
   [bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md),
@@ -188,7 +194,7 @@ project read the file. So is an entry of a rule's `.excluding()` that matches no
   nothing has no use to weigh.
 - **It turns red a run that was right about the code.** With the comment deleted the same run is green, and no code has
   changed: what was wrong was the comment, or the list, not the verdict. So RELEASING.md's rule, "A fix that makes a wrongly green
-  run red is not a break", does not cover it, and which version it ships in is the owner's to say (the list below).
+  run red is not a break", does not cover it, and it ships in a `major` (the first choice below).
 
 ## What it closes, and what it leaves open
 
@@ -306,7 +312,8 @@ Left open, said plainly:
 
 ## What was decided, and by what
 
-Seven choices, made by the coordinator under the owner's delegation on 2026-12-28 and 29. The owner asked that they be settled by
+Seven choices, made by the coordinator under the owner's delegation on 2026-12-28 and 29. On 2026-12-31 the owner accepted 1, 3, 5, 6
+and 7, and 2 as far as the text of pull request 534 tells it; 4 is still the coordinator's (Status). The owner asked that they be settled by
 evidence, so version 2.0, as built on 2026-12-29, was run over copies of three projects that use eess, one in TypeScript and two in Python with
 some TypeScript. The figures are that trial's. The first has 181 entries of `.excluding()`, 40 of them in `silent()`, no comment, and
 1,625 tests in the suites that check its rules; the others have 9 entries and 3 comments. Each
@@ -334,9 +341,9 @@ this repository, with ten packages under one id in both hosts.
 | 6. `silent()` requires a reason (clause 6)                                      | **Measured, and it is not enough.** Of 40 entries in `silent()` 17 were in use in every run, 5 in some, 18 in none. The reason gives an author cause to look once; nothing asks again ([bug 1200](../work/bugs/1200-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md))                                                                                                                         | as decided                           |
 | 7. A list shared by rules of different ids is not folded (clause 7)             | **Measured as far as it could be:** no such list exists in the three projects. In the one place where two rules could share one, it would have held 12 entries that one of them does not use, each open for its next finding                                                                                                                                                                               | as decided                           |
 
-Choice 5 rests as well on a reading of the owner's words. The question, on 2026-12-29, was whether leftover waiver comments and leftover
-`.excluding()` entries should both be errors in a version 2.0. The answer, "why dont we just fix it?", names neither half. If only
-the comments were meant, clause 6 and choices 6 and 7 go, with the rows below that are about an entry.
+Choice 5 rested on a reading of the owner's words until 2026-12-31. The question, on 2026-12-29, was whether leftover waiver comments
+and leftover `.excluding()` entries should both be errors in a version 2.0, and the answer, "why dont we just fix it?", names neither
+half. Pull request 534 said so and asked, and the owner's yes was to that text.
 
 **Every run that was rightly green and is red after the upgrade,** besides one with a comment left over a mended line, or an
 exclusion left over from a mended finding:

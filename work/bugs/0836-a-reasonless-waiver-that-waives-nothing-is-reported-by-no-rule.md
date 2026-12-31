@@ -110,7 +110,7 @@ run holds (the first box) is not the rule's to say under that design either, and
 
 **Decided 2026-12-28 by the owner**, in their words as the coordinator relayed them: "dont we agree that a 'waiver
 comment' make no sense if the code chages and should be an error?" and "a 'warning' can and will be ignored by a ai
-agent". So [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed until the owner has read its wording): a waiver that names a rule and waives nothing is
+agent". So [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (accepted by the owner, 2026-12-31): a waiver that names a rule and waives nothing is
 a finding of that rule wherever its project read the file, an error at every door from the release that ships it.
 (The coordinator had first decided, under the owner's delegation, a warning until a major release; that was built
 once and taken out again.) Built by [plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md).

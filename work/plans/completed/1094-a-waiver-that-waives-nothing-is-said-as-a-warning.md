@@ -3,12 +3,12 @@
 ## Status
 
 - **State:** Done — built 2026-12-28 and 29, both parts on one branch and in one pull request into `eess-py-next`, so that the
-  error ships in every dialect at once. The decision is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s (Proposed). That the finding is an error at every door from the
+  error ships in every dialect at once. The decision is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s, which the owner accepted on 2026-12-31. That the finding is an error at every door from the
   release that ships it is the owner's decision of 2026-12-28, in the owner's words as the coordinator relayed them:
   "dont we agree that a 'waiver comment' make no sense if the code chages and should be an error?" and "a 'warning'
   can and will be ignored by a ai agent". This plan was first written, and its first pull request first built, for a
   warning until a major release (the coordinator's decision under the owner's delegation); it was revised on
-  2026-12-28 and the warning's machinery taken out again. Nothing of it merges before the owner has read [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md).
+  2026-12-28 and the warning's machinery taken out again. Nothing of it was to merge before the owner's word; it came on 2026-12-31.
 - **Priority:** High — a green over a violation, excused by a comment written for another
   ([bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), regraded High on its evidence of 2026-12-28).
 - **Effort:** Medium — two pull requests on one branch, about eight and about seven tasks of an hour or two.
@@ -146,7 +146,7 @@ Each is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-fin
    request 2 (eess-md names its files) and go in this one (the coordinator's decision of 2026-12-28); neither file is
    one of the pinned records of `scripts/lib/record-mention.mjs`. The three accidental directives in records name ids no rule holds, so they are
    not this finding ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 5) and are left as they are.
-10. **The version is the owner's to say** ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s list for the owner, item 1): a `major`, or a wider rule in
+10. **The version is a `major`** ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s first choice, accepted by the owner on 2026-12-31), and not a wider rule in
     RELEASING.md. The changeset is a `major` with the marker, and names the kernel's dependents. It was a `minor` until
     2026-12-29, on the reading that a run with a comment left over was wrongly green; the enforcement review showed that
     it was right about the code, for it is green again when the comment alone is deleted.

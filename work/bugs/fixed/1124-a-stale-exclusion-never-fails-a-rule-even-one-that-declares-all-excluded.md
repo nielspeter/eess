@@ -5,7 +5,7 @@
 - **State:** Fixed, 2026-12-29, on `a-stale-exclusion-is-an-error`: an entry of `.excluding()` that matches no finding of its rule is
   an error of that rule, in every dialect and both hosts, by [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 6. The owner, asked whether leftover waiver comments and
   leftover `.excluding()` entries should both be errors in a version 2.0, answered "why dont we just fix it?", which the
-  coordinator took as yes to both. Before that a Draft that waited for the answer. Reproduced on `@nielspeter/eess-ts` 1.0.7 (from npm, Node 24) and on eess-py 1.0.0 (`eess` 1.0.6, from PyPI, Python 3.13), on invented projects; the cause read at the release's sources.
+  coordinator took as yes to both; on 2026-12-31 the owner said yes to the text of pull request 534, which names both. Before that a Draft that waited for the answer. Reproduced on `@nielspeter/eess-ts` 1.0.7 (from npm, Node 24) and on eess-py 1.0.0 (`eess` 1.0.6, from PyPI, Python 3.13), on invented projects; the cause read at the release's sources.
 - **Severity:** Medium. An honesty gap, and the road to a false green: an exclusion that excuses nothing is told on stderr and the run exits 0, so a list of excused files "that only shrinks" is held by nobody. The entry then excuses the next finding of that name in silence. The owner's words of 2026-12-28, of the same weakness in a waiver comment: "a 'warning' can and will be ignored by a ai agent".
 - **Origin:** self-found · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project, and the Python trial of the same day, which measured the same in eess-py
 - **Reported:** 2026-12-28 · **Fixed:** 2026-12-29
@@ -97,9 +97,9 @@ configuration finding (it is stale; the ratchet has closed and the exclusion mus
 exclusions should work". So this is not a defect against a binding decision. It is the decision that ADR is waiting
 for, met by an adopter.
 
-**The comment half of that rule was decided on 2026-12-28.** [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed) takes up a waiver comment that
+**The comment half of that rule was decided on 2026-12-28.** [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (then Proposed) takes up a waiver comment that
 waives nothing, and says of itself that it decides "the comment half of rule 1" of that same ADR, "which never bound". The owner's direction for it is that such a thing is an error, in the words quoted above.
-**Whether a stale `.excluding()` is an error too is the owner's question, asked with that record.**
+**Whether a stale `.excluding()` is an error too was the owner's question, asked with that record,** and is answered: yes (2026-12-31).
 
 **It has been weighed once, and not ruled.** The review of that ADR's research
 ([spike 0386](../../spikes/0386-strings-that-name-code.md), "Review") objected to exactly this half: an exclusion that
