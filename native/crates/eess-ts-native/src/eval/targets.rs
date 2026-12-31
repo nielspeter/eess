@@ -191,7 +191,7 @@ impl<'c, 'p> Targets<'c, 'p> {
         // A first name with braces is another in each half, and what one of them may be, the glob may be.
         let halves = halves_of_the_first_name(glob);
         if !halves.is_empty() {
-            let mut each: Vec<Met> = halves.iter().map(|half| self.meets(half)).collect();
+            let mut each: Vec<Met> = halves.iter().map(|half| self.meets(&half.glob)).collect();
             let unknown = each.iter().position(|met| matches!(met, Met::Unknown(_)));
             let met = unknown.or_else(|| each.iter().position(|met| *met != Met::Nothing));
             return met.map_or(Met::Nothing, |at| each.swap_remove(at));
@@ -253,7 +253,6 @@ impl<'c, 'p> Targets<'c, 'p> {
     fn package(&self, glob: &str) -> Option<&str> {
         let whole = Target::import(glob).ok()?;
         let first = package_of(glob).and_then(|name| Target::import(name).ok());
-        let holds = |target: &Target, text: &str| target.target(None, Some(text)).is_some();
         let ground = self.context.world.ground();
         let in_modules = ground.matcher(glob, Kind::Other);
         let root = self.context.project.roots.first();
@@ -264,8 +263,8 @@ impl<'c, 'p> Targets<'c, 'p> {
         });
         let packages = packages.iter().map(String::as_str);
         packages.into_iter().find(|package| {
-            holds(&whole, package)
-                || first.as_ref().is_some_and(|first| holds(first, package))
+            whole.finds(package)
+                || first.as_ref().is_some_and(|first| first.finds(package))
                 || in_modules(&format!("{root}/node_modules/{package}/package.json"))
         })
     }

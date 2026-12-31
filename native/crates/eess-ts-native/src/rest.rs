@@ -1583,6 +1583,8 @@ pub struct World<'p> {
     followed: followed::Followed,
     /// Why the rule in progress cannot be judged ([`World::ran_out`]).
     ran_out: std::sync::OnceLock<String>,
+    /// The names that a path of the project begins with ([`World::begins_a_path`]).
+    first_names: std::sync::OnceLock<HashSet<String>>,
 }
 
 /// An error eess-ts's own code throws where the rule is judged (a stock defect its users see as
@@ -1674,6 +1676,7 @@ impl<'p> World<'p> {
             identity_root: Mutex::new(kept.identity_root),
             followed: followed::Followed::default(),
             ran_out: std::sync::OnceLock::new(),
+            first_names: std::sync::OnceLock::new(),
         }
     }
     /// What this world read once, for a later world of the same read ([`World::keeping`]).
@@ -1760,6 +1763,31 @@ impl<'p> World<'p> {
     /// The keys of the tsconfig's `paths`.
     pub fn paths_keys(&self) -> Vec<String> {
         self.names_by_options().0
+    }
+    /// Whether a path in the project begins with a name that `first` holds for: that of a folder in a project's own folder or in
+    /// the tsconfig's `baseUrl`, one that is read or one that is on the disk, or that of a key of the tsconfig's `paths`.
+    pub(crate) fn begins_a_path(&self, first: &eess_kernel::path_universe::PathGlob) -> bool {
+        let names = self
+            .first_names
+            .get_or_init(|| self.names_that_begin_a_path());
+        let mut names = names.iter();
+        names.any(|name| first.target(None, [name.as_str()]).is_some())
+    }
+    fn names_that_begin_a_path(&self) -> HashSet<String> {
+        let folder = |path: &str| path.split_once('/').map(|(first, _)| first.to_string());
+        let (keys, base) = self.names_by_options();
+        let of_keys = keys.iter().map(|key| folder(key).unwrap_or(key.clone()));
+        let mut names: HashSet<String> = of_keys.collect();
+        let on_disk = self.project.held.as_ref().is_none_or(|held| held.on_disk());
+        for root in self.project.roots.iter().chain(&base) {
+            let files = self.project.files.iter();
+            names.extend(files.filter_map(|file| folder(crate::eval::under(root, &file.path)?)));
+            let there = on_disk.then(|| std::fs::read_dir(root).ok()).flatten();
+            let folders = there.into_iter().flatten().flatten();
+            let folders = folders.filter(|entry| entry.path().is_dir());
+            names.extend(folders.map(|entry| entry.file_name().to_string_lossy().into_owned()));
+        }
+        names
     }
     /// `folder` as an import names it from the tsconfig's `baseUrl`, where that leads to a file.
     pub fn from_base(&self, folder: &str) -> Option<String> {

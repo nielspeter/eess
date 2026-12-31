@@ -269,7 +269,7 @@ fn is_a_package(context: &Context, first: &str) -> bool {
     let Ok(target) = Target::import(first) else {
         return true;
     };
-    packages(context).any(|name| target.target(None, Some(name.as_str())).is_some())
+    packages(context).any(|name| target.finds(&name))
 }
 
 /// The names of the packages that a file of the project may import ([`is_a_package`]), a folder read when it is come to.
@@ -301,9 +301,7 @@ fn is_live(context: &Context, pattern: &str, names: &[&str]) -> bool {
         return true;
     };
     let one = std::slice::from_ref(&target);
-    let may_be = |key: &str| {
-        target.target(None, Some(key)).is_some() || names.iter().any(|name| takes(key, name))
-    };
+    let may_be = |key: &str| target.finds(key) || names.iter().any(|name| takes(key, name));
     context.project.files.iter().any(|file| {
         let mut edges = file.edges.iter();
         edges.any(|edge| context.target(&file.path, edge, one).is_some())
@@ -321,12 +319,8 @@ fn is_live_path(context: &Context, pattern: &str, folders: &[(String, String)]) 
     if first.starts_with('@') {
         first = format!("{first}/{}", names.next().unwrap_or("*"));
     }
-    let named = |text: &str| {
-        Target::import(pattern).is_ok_and(|target| target.target(None, Some(text)).is_some())
-    };
-    let builtin = |name: &str| {
-        Target::import(&first).is_ok_and(|target| target.target(None, Some(name)).is_some())
-    };
+    let named = |text: &str| Target::import(pattern).is_ok_and(|target| target.finds(text));
+    let builtin = |name: &str| Target::import(&first).is_ok_and(|target| target.finds(name));
     let shown: Vec<&str> = folders.iter().map(|(_, name)| name.as_str()).collect();
     is_live(context, pattern, &shown)
         || folders.iter().any(|(folder, _)| {
@@ -386,9 +380,7 @@ fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let (pattern, _) = negation(glob);
     let named = as_scope(pattern)?;
     let package = format!("{named}/x");
-    let meets = |one: &str, package: &str| {
-        Target::import(one).is_ok_and(|to| to.target(None, Some(package)).is_some())
-    };
+    let meets = |one: &str, package: &str| Target::import(one).is_ok_and(|to| to.finds(package));
     if step.patterns().any(|one| meets(one, &package)) || is_live(context, pattern, &[named]) {
         return None;
     }
