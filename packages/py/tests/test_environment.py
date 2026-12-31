@@ -273,6 +273,12 @@ def test_an_interpreter_that_cannot_say_its_classes_is_said_so(tmp_path: pathlib
         _environment.read_classes(str(tmp_path / "no-python"))
     with pytest.raises(_environment.EnvironmentNotRead, match="it broke"):
         _environment.read_classes(an_interpreter(tmp_path, "import sys; sys.exit('it broke')"))
+    # One that waits is stopped, and told with the module it waits for.
+    waits = HAS_MODULES.replace("DOES = {", 'DOES = {"_0_waiting": lambda module: __import__("time").sleep(600), ')
+    with pytest.raises(_environment.EnvironmentNotRead, match=r"extend: it was still importing `_0_waiting` after 5 s, and was stopped$"):
+        _environment.read_classes(an_interpreter(tmp_path, waits), within=5)
+    with pytest.raises(_environment.EnvironmentNotRead, match=r"extend: it had said nothing after 1 s, and was stopped$"):
+        _environment.read_classes(an_interpreter(tmp_path, "import time; time.sleep(600)"), within=1)
     # One that ends whatever is left out is asked no more.
     with pytest.raises(_environment.EnvironmentNotRead, match=r"ends as it imports `\w+`, which it was told to leave out \((SIGSEGV|exit 3)\)$"):
         _environment.read_classes(an_interpreter(tmp_path, HAS_MODULES.replace("exec(", "import json; json.load = lambda file: {}\nexec(")))

@@ -238,19 +238,35 @@ def _interpreter(python: str | None) -> str:
     return interpreter
 
 
-def read_classes(python: str | None = None) -> CompiledClasses:
+#: How many seconds the interpreter has to say its classes, for which it takes a tenth of one: past them it is waiting, not slow.
+CLASSES_WITHIN: Final = 60.0
+
+
+def _said(printed: str) -> list[dict[str, Any]]:
+    """What `READ_CLASSES` has said so far. A line that was not written to its end says nothing."""
+    return [json.loads(line) for line in printed.splitlines(keepends=True) if line.endswith("\n")]
+
+
+def read_classes(python: str | None = None, within: float = CLASSES_WITHIN) -> CompiledClasses:
     """`compiled_classes` of `python` (by default the interpreter running this). A module that ends the interpreter as it is
-    imported is left out, with that as the reason, and the rest are asked again without it."""
+    imported is left out, with that as the reason, and the rest are asked again without it. One that is not imported `within`
+    so many seconds is refused by its name: how long it takes is the machine's, so it is no fact of the environment (ADR-016)."""
     interpreter = _interpreter(python)
     left_out: dict[str, str] = {}
     while True:
         try:
             ran = subprocess.run([interpreter, "-I", "-S", "-B", "-c", READ_CLASSES], input=json.dumps(left_out),
-                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=within)
         except OSError as error:
             raise EnvironmentNotRead(f"{interpreter} does not run: {error}") from None
-        # A line that was not written to its end says nothing.
-        said = [json.loads(line) for line in ran.stdout.splitlines(keepends=True) if line.endswith("\n")]
+        except subprocess.TimeoutExpired as waited:
+            # What was read before the limit is given as bytes, whatever `text` asks for.
+            said = _said((waited.stdout or b"").decode("utf-8", "replace"))
+            at = f"it was still importing `{said[-1]['begins']}`" if said and "begins" in said[-1] else "it had said nothing"
+            raise EnvironmentNotRead(
+                f"{interpreter} -I -S could not say what its compiled classes extend: {at} after {within:g} s, and was stopped"
+            ) from None
+        said = _said(ran.stdout)
         if said and "modules" in said[-1]:
             classes: CompiledClasses = said[-1]["modules"]
             return classes
