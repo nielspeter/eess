@@ -58,8 +58,9 @@ Counting all of a kind costs nothing: 9,624 calls in about 1 ms, once the projec
 
 ## What a run says
 
-One line for each count, the smallest part first, and at most eight rules named. Of a run of eight rules or fewer it is each rule, and
-says so. In GitHub's log they are the same lines, and in `--format json` one of the `notes`.
+One line for each count, the smallest part first. Of a run in which the rules have eight names or fewer, each at one number, it is each
+rule, and says so. Of a larger one it is at most eight names. In GitHub's log they are the same lines, and in `--format json` one of the
+`notes`.
 
 One rule:
 
@@ -78,29 +79,38 @@ Eight rules:
     22 of 293 modules: `eess/examples-md-public-blocks-only`
     23 of 293 modules: `eess/examples-md-no-hand-built-rules`
     all 2329 functions: `eess/no-stub-comments`
-    16 pairs: `spec/readme-packages-match-workspace`
+    16 subjects of both sides: `spec/readme-packages-match-workspace`
 ```
 
-This repository's 43 (the design took each rule's whole from one project; two of them are over another, `examples/`):
+This repository's 43, before phase 5 (four are rules of eess-md and eess-crossvalidate):
 
 ```
-  the rules that looked at least, 8 of 43:
-    1 of 293 modules: `eess/examples-md-public-blocks-only`, `eess/md-one-field-verdict`, `md/rules-ledger-engine-edge-is-current`
+  the rules that looked at least, of 39 (4 other rules do not say):
+    1 of 293 modules: `eess/md-one-field-verdict`, `md/rules-ledger-engine-edge-is-current`
+    1 of 255 modules: `eess/examples-md-public-blocks-only` (the least of 2)
     2 of 293 modules: `eess/md-one-link-resolver`, `md/rules-import-only-the-root`
     5 of 293 modules: `eess/gherkin-isolated`
     11 of 293 modules: `family/re-export-complete`
-    22 of 293 modules: `eess/examples-md-public-blocks-only`
+    23 of 293 modules: `eess/md-layers-point-down`
 ```
 
-The same rules once for each of seven packages, 301:
+The same rules once for each of seven packages, 301, where a rule set gives its rules one name in each package:
 
 ```
-  the rules that looked at least, 8 of 301:
-    1 of 293 modules: `pkg-1/examples-md-public-blocks-only`, `pkg-1/md-one-field-verdict`, `pkg-1/rules-ledger-engine-edge-is-current`, `pkg-2/examples-md-public-blocks-only`, `pkg-2/md-one-field-verdict`, `pkg-2/rules-ledger-engine-edge-is-current`, `pkg-3/examples-md-public-blocks-only`, `pkg-3/md-one-field-verdict`, and 13 more
+  the rules that looked at least, of 301:
+    1 of 293 modules: `eess/md-one-field-verdict` ×7, `md/rules-ledger-engine-edge-is-current` ×7
+    1 of 255 modules: `eess/examples-md-public-blocks-only` ×7 (the least of 14)
+    2 of 293 modules: `eess/md-one-link-resolver` ×7, `md/rules-import-only-the-root` ×7
+    5 of 293 modules: `eess/gherkin-isolated` ×7
+    11 of 293 modules: `family/re-export-complete` ×7
+    23 of 293 modules: `eess/md-layers-point-down` ×7
 ```
 
-- **Where a run has more than eight**, a rule that looked at everything is not among them, nor one that looked at nothing (it is red,
-  or declares that it may), nor one with no "of how many", for whose part there is no number. The JSON has them all.
+- **Names are counted and not rules.** Rules of one name that looked at the same number are said once, with how many (`×7`), and the eight
+  are eight different names. Where rules of one name are of several projects, the line says which one it is about.
+- **Where a run has more than eight**, each name stands once, where it looked at least, and `(the least of 14)` says that rules of that name
+  looked at more. A rule that looked at everything is not among them, nor one that looked at nothing (it is red, or declares that it
+  may), nor one with no "of how many", for whose part there is no number. The JSON has them all.
 - **Where every rule looked at everything**, one line, and no names:
 
   ```
@@ -108,22 +118,35 @@ The same rules once for each of seven packages, 301:
   ```
 
   It is not nothing, for a `tsconfig.json` that has come to load 3 files in place of 293 gives just such a run, green, and the number is
-  the one trace of it.
+  the one trace of it. Where some of more than eight looked at nothing and the others at everything, it begins `no rule looked at a part
+only:`.
 
-### Why eight, and what the line cannot tell
+- **A rule that does not say it is counted**, `what each rule looked at (1 other rule does not say):`, for "each rule" and "every rule" would
+  be false without it. It is one of a dialect that has no number yet (phase 5), one of a builder class that an adopter wrote, whose own
+  functions would have to be called once more to know it, or a receipt made by hand. A receipt that merges such a rule with others hides
+  it: the merge has no name for it.
 
-Each rule that looked at 20 or more was let fall to 2, one at a time. Is it named?
+### Why eight names, and what the lines cannot tell
 
-| Rules in the run          | One rule named | Eight named |
-| ------------------------- | -------------- | ----------- |
-| 20                        | 0 of 13        | 13 of 13    |
-| 43                        | 2 of 33        | 33 of 33    |
-| 301 (the 43, seven times) | 14 of 231      | 14 of 231   |
+Each rule that looked at 20 or more was let fall to 2, one at a time. Is it named, with its new number?
 
-One name is nearly always the same rule, one that is about one file. Eight are as many as any note lists.
+| Rules in the run                                     | One rule named | Eight rules named | Eight names, each once |
+| ---------------------------------------------------- | -------------- | ----------------- | ---------------------- |
+| 20                                                   | 0 of 13        | 13 of 13          | 12 of 13               |
+| 43                                                   | 2 of 31        | 31 of 31          | 30 of 31               |
+| 301: the 43 for each of seven packages alike         | 14 of 217      | 14 of 217         | **210 of 217**         |
+| 301: the 43 for each of seven packages of other size | 8 of 133       | 10 of 133         | **122 of 133**         |
+| 301 rules, each with a name of its own               | 14 of 217      | 14 of 217         | 14 of 217              |
 
-**At 300 rules the lines cannot tell it, and the documentation says so.** The way there is the JSON, which has every rule, compared
-before and after an upgrade or a change of the folders:
+One rule named is nearly always the same one, one that is about one file. Eight are as many as any note lists. In 301 rules eight are used up
+by one or two rules of each package, and that is why names are counted.
+
+**Why a name stands once in a large run.** Two numbers of one name are two facts, and a small run says both. In 301 rules over packages of
+different sizes, all numbers of eight names are 62 entries in 36 lines, for 123 of 133. Each once is 8 entries in 6 lines, for 122.
+
+**What they cannot tell** is the last row. With hundreds of rules of different names, many of which are about one file or two, those use up
+the eight, and one that fell from 200 to 2 stands behind them. No run knows what the last one looked at. The documentation says so. The way
+there is the JSON, which has every rule, compared before and after an upgrade or a change of the folders:
 
 ```bash
 eess-ts check --format json | jq -r '.rules[] | "\(.examined)\t\(.ruleId // .rule)"' | sort -k2 > now.txt
@@ -132,7 +155,8 @@ diff before.txt now.txt
 
 ### In `--format json`
 
-`rules` has an entry for each rule: `rule`, `ruleId`, `examined`, `of` where there is a whole, and `unit`. No flag asks for it. It is
+`rules` has an entry for each rule: `rule`, `ruleId`, `examined`, `of` where there is a whole, `unit`, `project` where the dialect says it
+(eess-ts: its `tsconfig.json`, from the folder the command was started in, so two machines' files compare), and `declaredMissing` where the rule declares any. No flag asks for it. It is
 about 250 letters a rule: 11 KB for 43 rules, 79 KB for 301. It stands after `violations`, so that a reader that cuts a long text does
 not lose the findings; today it stands before them.
 
@@ -141,9 +165,11 @@ not lose the findings; today it stands before them.
 As `declaredMissing` does: in the evidence of the receipt, an entry for each rule, kept when receipts are merged, and made a note where
 the run gates the receipt. eess-py keeps its own note. In the kernel's `Looked`, `of` may be missing, and `unit` is new.
 
-**An older eess-ts on this kernel says it too.** eess-ts 1.4.0 takes `@nielspeter/eess` `^1.3.0`, which pins its engine exactly; the
-engine counts, `@nielspeter/eess` carries the receipt and ends the run, and eess-ts has no part in it. The exit code is the same, and the
-JSON gets keys and loses none. That was read in the published packages, and phase 4 runs it.
+**An older eess-ts says none of it, on this kernel too.** The design read in the published packages that it would, for the engine counts
+and `@nielspeter/eess` ends the run. The run showed otherwise: eess-ts 1.4.0 as published, with this branch's `@nielspeter/eess` and
+engine under it, writes the same to the letter as on its own kernel, in all three formats, for a green rule and a red one. It makes its
+receipt of the engine's answer member by member, and leaves out what it does not know. So an adopter updates eess-ts to get the lines,
+and the changeset says so.
 
 ## What the replay no longer shows, and what does
 
@@ -167,7 +193,7 @@ eess-py's recorded cases go through no `Check`, so nothing is taken from them.
    run gates a receipt. `of` may be missing, `unit` is new. `rules` stands after `violations`. `Check` leaves it out.
 2. **The lines.** One for each count, at most eight names, and the texts above, for eess-py's runs too.
 3. **`@nielspeter/eess` carries it in npm**, from the engine's answer to the end of the run, `checkAll()` and a preset's merged receipt
-   included. The Python host hands the evidence on whole already, and a test says so.
+   included. The Python host hands the evidence on whole already; the first rules that need it there are phase 5's, and their tests hold it.
 4. **eess-ts gives it** for each kind in the table; and eess-ts 1.4.0, as published, is run on this kernel in the three formats.
 5. **The other dialects give it:** eess-md, eess-gherkin, eess-crossvalidate and eess-mermaid, and eess-mermaid's own command says its
    notes. From here on "each rule" is true of a run of any of them.
@@ -184,7 +210,8 @@ Phase 5 comes after phase 6 in the order of the pull requests, so the guide says
 - a rule that falls from many to two is named, in a run of 20;
 - a merged receipt keeps an entry for each of its rules, and `summary.examined` stays `null`;
 - the document's keys in their order, `violations` before `rules`;
-- a sabotage row for each: the entry dropped by a merge, by the host, by the gate; the order turned round; the ninth name.
+- a sabotage row for each: the entry dropped by a merge, by the host, by the gate; the order turned round; the ninth name; a rule that does
+  not say it, not counted.
 
 ## Out of scope
 

@@ -388,7 +388,10 @@ describe('what rests on a declaration says so', () => {
   it('and in the document of a run, on the entry of each rule', () => {
     const said: unknown = JSON.parse(check('json').stdout)
     expect(said).toMatchObject({
-      notes: [{ text: line, warns: false }],
+      notes: [
+        { text: line, warns: false },
+        { text: 'every rule looked at everything: all 3 modules', warns: false },
+      ],
       rules: [
         { ruleId: 'no/v1', examined: 3, declaredMissing: { 'src/v1/**': 0 } },
         { ruleId: 'no/old', examined: 3, declaredMissing: { 'src/old/**': 0 } },

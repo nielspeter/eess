@@ -98,7 +98,7 @@ describe('check --watch, and an edit saved while its first run goes on (bug 1177
   it('names the change nowhere before one was made', { timeout: 60_000 }, async () => {
     write('arch.rules.mjs', rules('outside.txt', 'watched by nobody'))
     expect(await watched('Watching for changes...')).toMatch(
-      /^eess-ts — watching for changes\n\n\s*✓ eess-ts — 2 rules across 1 file · 0 failing \([^)]+\)\n\nWatching for changes\.\.\.\n$/,
+      /^eess-ts — watching for changes\n\n\s*✓ eess-ts — 2 rules across 1 file · 0 failing \([^)]+\)\n {2}every rule looked at everything: 1 of 1 classes\n\nWatching for changes\.\.\.\n$/,
     )
   })
 })
