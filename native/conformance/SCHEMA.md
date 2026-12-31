@@ -892,7 +892,9 @@ command line, `eess-ts check <RULES>/case.rules.mjs --format json`, in the case'
   own `cwd` (with `<EESS>`), and the replay reads them with the rest.
 - `replay/ts-rule-files.mjs <native eess tree> [<eess clone>]` runs every rule file through the
   native tree's `eess-ts check` (its host, its checker, the library `EESS_BINDING_PATH` names) over
-  the same eess clone and compares exit code, stdout and stderr whole. A case is identical,
+  the same eess clone and compares exit code, stdout and stderr whole, once `replay/looked.mjs` has taken
+  out of the native report what no oracle of these answers said, recorded or decided: how much each rule
+  looked at ([plan 1285](../../work/plans/1285-a-run-says-how-much-each-rule-looked-at.md)). A case is identical,
   declined (by the reason of `eess-native declined …`), known (listed in
   `cases/ts-rule-files/known-differences.json` by `<file>.json#<key>`, with its `finding` and
   `cause`), or different; any declined or different case fails the replay. Before it runs a case,

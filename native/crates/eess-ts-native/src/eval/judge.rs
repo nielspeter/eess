@@ -45,16 +45,13 @@ pub(super) fn judge(
 ) -> Vec<Finding> {
     // Every finding returned before the subjects are counted is about the rule itself, and
     // eess-ts's receipt for those says zero examined.
-    counted.set(Counted {
-        examined: Some(0),
-        declared_empty: false,
-    });
+    counted.set(Counted::of(0, false));
     // A schema rule reads no project: `GraphqlRuleBuilder`'s gates and conditions, on its schema.
     if let Some((found, examined)) = crate::graphql::judge_schema(rule) {
-        counted.set(Counted {
-            examined: Some(examined),
-            declared_empty: rule.expect_empty && examined == 0 && !rule.words.1.is_empty(),
-        });
+        counted.set(Counted::of(
+            examined,
+            rule.expect_empty && examined == 0 && !rule.words.1.is_empty(),
+        ));
         return found;
     }
     let context = context_of(project, world);
@@ -91,10 +88,12 @@ pub(super) fn judge(
         return found;
     }
     let mut found = if rule.whole.is_some() {
-        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
+        let judged = crate::eval_rest::judge_whole(&context, rule);
+        let (mut found, examined) = (judged.found, judged.examined);
         counted.set(Counted {
             examined: Some(examined),
             declared_empty: examined == 0 && super::missing::compares_nothing(rule),
+            words: judged.words,
         });
         if examined == 0 {
             found.extend(super::unpaired::of(rule, &context, &found));
@@ -187,10 +186,7 @@ fn judge_cross(
         .sides
         .iter()
         .all(|(side, _)| cross.expect_empty.contains(side));
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0 && declares_empty,
-    });
+    counted.set(Counted::of(examined, examined == 0 && declares_empty));
     found
 }
 
@@ -208,10 +204,7 @@ fn judge_duplicates(
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (found, examined) =
         crate::smells::detect_duplicates(context, rule, duplicates).unwrap_or_default();
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0 && rule.expect_empty,
-    });
+    counted.set(Counted::of(examined, examined == 0 && rule.expect_empty));
     if found.is_empty() && examined == 0 && !rule.expect_empty {
         let loaded = context.project.files.len();
         let message = format!(
@@ -274,10 +267,7 @@ fn judge_siblings(
     }
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (mut found, examined) = crate::smells::detect(context, rule, siblings).unwrap_or_default();
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0 && rule.expect_empty,
-    });
+    counted.set(Counted::of(examined, examined == 0 && rule.expect_empty));
     if found.is_empty() && examined == 0 && !rule.expect_empty {
         let loaded = context.project.files.len();
         let message = format!(
@@ -477,10 +467,7 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
     if found.is_empty() {
         return None;
     }
-    counted.set(Counted {
-        examined: Some(0),
-        declared_empty: false,
-    });
+    counted.set(Counted::of(0, false));
     let name = rule_name(rule);
     Some(
         found
@@ -844,11 +831,10 @@ fn judge_selected(
     // stand-in condition that hands `subjects()` and `select()` the selection is judged.
     if rule.queried && !stands_in(rule) {
         let examined = selection.examined();
-        counted.set(Counted {
-            examined: Some(examined),
-            declared_empty: examined == 0
-                && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
-        });
+        counted.set(Counted::of(
+            examined,
+            examined == 0 && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+        ));
         return Vec::new();
     }
     if let Some(marks) = host_candidates(rule, &selection) {
@@ -862,11 +848,10 @@ fn judge_selected(
     }
     // A rule with nothing to judge cannot fail, and says so instead of passing.
     let examined = selection.examined();
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0
-            && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
-    });
+    counted.set(Counted::of(
+        examined,
+        examined == 0 && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+    ));
     if examined == 0 {
         return nothing_examined(rule, context, cardinal);
     }

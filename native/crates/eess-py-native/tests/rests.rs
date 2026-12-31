@@ -585,8 +585,11 @@ fn a_source_that_loaded_nothing_says_what_the_walk_left_out() {
     );
     // A rule that fails says what it rests on after its report.
     let last = said["writes"].as_array().unwrap().last().unwrap();
-    // No file, so no import, and nothing a rule looked at: what was read, and where modules would be looked up.
-    let read = format!("  {}\n  {}\n", answer.notes[0].text, answer.notes[1].text);
+    // No file, so no import: what was read, where modules would be looked up, and that the rule looked at nothing.
+    let read = format!(
+        "  {}\n  {}\n  `modules should be free of cycles` looked at no Python files read\n",
+        answer.notes[0].text, answer.notes[1].text
+    );
     assert!(last[1].as_str().unwrap().ends_with(&read), "{said}");
     assert!(read.starts_with("  read 0 Python files under "), "{read}");
 }

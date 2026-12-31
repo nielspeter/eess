@@ -30,6 +30,8 @@ mod bare_folder;
 mod by_text;
 #[cfg(test)]
 mod held;
+/// What a rule's receipt says of it beside its findings.
+mod looked;
 /// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
 mod missing;
 /// What meets each glob that a rule forbids an import by, for `diagnose()` and `doctor`.
@@ -2329,12 +2331,25 @@ pub fn needs_exports(rule: &Rule) -> bool {
 }
 
 /// What the engine knows of a rule's evidence when it has judged it.
-#[derive(Clone, Copy, Default)]
+#[derive(Default)]
 struct Counted {
     /// How many subjects the rule examined; `None` where this engine does not count them.
     examined: Option<usize>,
     /// The rule asserts absence over nothing, or declares `.expectEmpty()` over nothing.
     declared_empty: bool,
+    /// The rule in words, where judging it made them ([`crate::eval_rest::JudgedWhole::words`]).
+    words: Option<String>,
+}
+
+impl Counted {
+    /// So many examined, by a rule whose words judging it does not make.
+    fn of(examined: usize, declared_empty: bool) -> Counted {
+        Counted {
+            examined: Some(examined),
+            declared_empty,
+            words: None,
+        }
+    }
 }
 
 /// The subjects a selection matches, as a finding about each would name it and as a key reads it.
@@ -3006,17 +3021,10 @@ pub fn collected(
         .into_iter()
         .flat_map(|f| hosted_or(f, rule, &frame))
         .collect();
-    let counted = counted.get();
-    let examined = counted.examined? as i64;
-    Some(CollectResult::new(
-        violations,
-        Evidence {
-            examined,
-            declared_empty: counted.declared_empty,
-            declared_missing: missing::declares(rule, examined, &context_of(project, world)),
-            ..Evidence::default()
-        },
-    ))
+    let counted = counted.take();
+    counted.examined?;
+    let evidence = looked::evidence(rule, counted, &context_of(project, world), &session.cwd);
+    Some(CollectResult::new(violations, evidence))
 }
 
 /// The rule judged for a query, as eess-ts reads `subjects()`, `select()` and `examinedUnits()`:
@@ -3904,15 +3912,9 @@ fn filtered(
         index: &index,
         others: Default::default(),
     };
-    let counted = counted.get();
-    let examined = counted.examined.unwrap_or(0) as i64;
-    let evidence = Evidence {
-        examined,
-        declared_empty: counted.declared_empty,
-        declared_missing: missing::declares(rule, examined, &context_of(project, world)),
-        ..Evidence::default()
-    };
-    let counted = counted.examined.is_some();
+    let judged = counted.take();
+    let counted = judged.examined.is_some();
+    let evidence = looked::evidence(rule, judged, &context_of(project, world), &session.cwd);
     filters(
         session,
         violations,

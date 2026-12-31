@@ -168,7 +168,7 @@ pub fn format_shown_json(
         }),
         notes: notes::said(beside.notes)
             .into_iter()
-            .map(|(text, warns)| json!({ "text": text, "warns": warns }))
+            .map(|note| json!({ "text": note.whole(), "warns": note.warns }))
             .collect(),
         rules: notes::rules(beside.notes),
         untested: beside
@@ -190,11 +190,11 @@ struct Document<'a, 'v> {
     summary: Value,
     /// What the verdict rests on, where a run says any ([`crate::notes`]).
     notes: Vec<Value>,
-    /// How much each rule looked at, where a run says it.
-    rules: Vec<Value>,
     untested: Vec<Value>,
     suppressed: Vec<Value>,
     violations: Findings<'a, 'v>,
+    /// How much each rule looked at, where a run says it.
+    rules: Vec<Value>,
 }
 
 impl Serialize for Document<'_, '_> {
@@ -204,12 +204,13 @@ impl Serialize for Document<'_, '_> {
         if !self.notes.is_empty() {
             map.serialize_entry("notes", &self.notes)?;
         }
-        if !self.rules.is_empty() {
-            map.serialize_entry("rules", &self.rules)?;
-        }
         map.serialize_entry("untestedAllowlists", &self.untested)?;
         map.serialize_entry("commentSuppressed", &self.suppressed)?;
         map.serialize_entry("violations", &self.violations)?;
+        // Last: they are many, and a reader that cuts a long text keeps the findings.
+        if !self.rules.is_empty() {
+            map.serialize_entry("rules", &self.rules)?;
+        }
         map.end()
     }
 }
