@@ -68,7 +68,6 @@ export function executeCheck(
       deadGlob: violations.deadGlob,
       undecided: violations.undecided,
       declaredMissing: violations.declaredMissing,
-      looked: violations.looked,
     }
     reportViolations(collectResult(filtered, evidence), {
       format: options?.format,

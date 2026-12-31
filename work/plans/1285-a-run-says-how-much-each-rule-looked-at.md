@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Ready — the design is decided (2026-12-31, by the session that leads this work, under the owner's delegation) and its
+- **State:** Ready — **phases 1 to 4 and 6 are built (2026-12-31); phase 5 is open.** The design is decided (2026-12-31, by the session that leads this work, under the owner's delegation) and its
   numbers stand below. What the owner may want to overrule: **each run of a command says some lines more** ("What a run says").
 - **Priority:** High — a rule that looks at 4 files of 300 is green in the same words as one that looks at all of them.
 - **Effort:** Medium — six phases, each reviewed in one sitting, in two pull requests: phases 1 to 4 and 6, then phase 5.
@@ -196,12 +196,16 @@ eess-py's recorded cases go through no `Check`, so nothing is taken from them.
    included. The Python host hands the evidence on whole already; the first rules that need it there are phase 5's, and their tests hold it.
 4. **eess-ts gives it** for each kind in the table; and eess-ts 1.4.0, as published, is run on this kernel in the three formats.
 5. **The other dialects give it:** eess-md, eess-gherkin, eess-crossvalidate and eess-mermaid, and eess-mermaid's own command says its
-   notes. From here on "each rule" is true of a run of any of them.
+   notes. Their builders are the kernel's own, and three places on that road read an evidence member by member and drop this one:
+   `collectViolations()`'s, the terminal's (`evidenced`), and what `violations()` answers. From here on "each rule" is true of a run of
+   any of them.
 6. **The guide:** `docs/cli.md` and eess-py's README, with what the lines cannot tell at 300 rules, the `jq` and `diff` lines, and that
    under a test runner `.violations().examined` is the number to assert on. The text of the instruction in `CLAUDE.md` that
    [bug 0174](../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) began with is handed to the owner, whose file it is.
 
 Phase 5 comes after phase 6 in the order of the pull requests, so the guide says "each rule of eess-ts and eess-py" until then.
+
+**Built** (2026-12-31): phases 1 to 4 and 6. **Open:** phase 5.
 
 ## Test inventory
 
@@ -211,7 +215,8 @@ Phase 5 comes after phase 6 in the order of the pull requests, so the guide says
 - a merged receipt keeps an entry for each of its rules, and `summary.examined` stays `null`;
 - the document's keys in their order, `violations` before `rules`;
 - a sabotage row for each: the entry dropped by a merge, by the host, by the gate; the order turned round; the ninth name; a rule that does
-  not say it, not counted.
+  not say it, not counted;
+- eess-ts 1.4.0 as published, on this kernel, in the three formats: run by hand, for it needs the published package.
 
 ## Out of scope
 

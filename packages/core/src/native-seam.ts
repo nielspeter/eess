@@ -1835,7 +1835,6 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
                   deadGlob: ev('deadGlob'),
                   undecided: ev('undecided'),
                   declaredMissing: ev('declaredMissing'),
-                  looked: ev('looked'),
                 }
               : null,
         }
@@ -3592,7 +3591,6 @@ const EVIDENCE = [
   'deadGlob',
   'undecided',
   'declaredMissing',
-  'looked',
 ]
 
 /**

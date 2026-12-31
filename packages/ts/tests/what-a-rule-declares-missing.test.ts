@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
   ArchRuleError,
@@ -361,6 +361,26 @@ describe('what rests on a declaration says so', () => {
       'no/v1': 'warn',
     })
     expect(warned.declaredMissing).toEqual([entry('no/v1', 'src/v1/**')])
+
+    // How much each rule looked at (plan 1285) goes the same way, a rule's that declares nothing too.
+    const looked = (ruleId: string | undefined, glob: string, missing?: string) => ({
+      rule: `should not import from "${glob}"`,
+      ...(ruleId === undefined ? {} : { ruleId }),
+      examined: 3,
+      of: 3,
+      unit: 'modules',
+      project: relative(process.cwd(), join(dir, 'tsconfig.json')),
+      ...(missing === undefined ? {} : { declaredMissing: { [missing]: 0 } }),
+    })
+    const [first, last] = [
+      looked('no/v1', 'src/v1/**', 'src/v1/**'),
+      looked('no/old', 'src/old/**', 'src/old/**'),
+    ]
+    expect(v1.violations().looked).toEqual([first])
+    const each = [first, looked(undefined, 'src/x/**'), last]
+    expect(mergeCollectResults(parts).looked).toEqual(each)
+    expect(finished.looked).toEqual(each)
+    expect(warned.looked).toEqual([first])
   })
 
   const line = 'the rules declare missing: `src/v1/**` (`no/v1`); `src/old/**` (`no/old`)'
