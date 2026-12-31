@@ -133,13 +133,14 @@ describe('a fragment this rule cannot judge is one unsuppressable finding per ta
       thrown = e
     }
     expect(isArchRuleError(thrown) ? thrown.violations.length : thrown).toBe(2)
-    // A waiver is read from disk, so this half runs over a fixture written to a temp dir.
+    // A waiver is read from disk, so this half runs over a fixture written to a temp dir. The comment stands right
+    // above the line the first finding is on: it is refused there, and is not one that waives nothing (ADR-028 clause 5).
     const tmp = fs.mkdtempSync(join(os.tmpdir(), 'eess-fragment-waiver-'))
     try {
       for (const [rel, text] of Object.entries(files)) {
         const body =
           rel === 'docs/a.md'
-            ? `<!-- eess-exclude ${FRAGMENT_NOT_JUDGED}: a probe -->\n${text}`
+            ? text.replace('[x]', `<!-- eess-exclude ${FRAGMENT_NOT_JUDGED}: a probe -->\n[x]`)
             : text
         fs.mkdirSync(join(tmp, rel, '..'), { recursive: true })
         fs.writeFileSync(join(tmp, rel), body)

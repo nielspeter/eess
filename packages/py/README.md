@@ -164,6 +164,8 @@ Write the line at the top of the test file, under a name pytest collects (`test_
 test, and pytest seldom says so. In a class, write `staticmethod(rules_test(RULES))`.
 
 A passing pytest run does not say what the verdict rests on. `eess check` does, and so does `pytest -rP`, for each rule.
+And `eess check` finds what these tests do not: a waiver comment that waives nothing, in a file its rule does not
+examine. A project that uses pytest only is not told of it, so run `eess check` in CI too.
 
 Give each folder's rule file, and its helpers, a name of its own: pytest imports a name once, and would judge the first
 folder's rules twice and the second's never.
@@ -414,16 +416,26 @@ as in the JSON.
   waives the line below, not its own. A decorated function is found at its first decorator: write it there, or above the `def`.
   For several lines, `# eess-exclude-start db/one-driver: why` above them and `# eess-exclude-end` below. The run lists
   each finding a comment waived. A waiver with no reason turns nothing green: the rule fails on the waiver itself, until
-  it says why. A waiver left over a line that has no finding any more is told to nobody, and it waives the next finding of
-  that rule on that line. That is a defect of eess's (bug 0836 in its repository, "a reasonless waiver that waives nothing
-  is reported by no rule"), not how it is meant to be: take the comment out with the fix, and read the run's line
-  "N findings suppressed by inline # eess-exclude comments", which names each one, for a finding nobody decided to waive.
+  it says why. A waiver that waives nothing is an error of the rule it names, at the comment's line: it would excuse the next
+  finding written under it. Take the comment out with the fix. `eess check` says it in every file of the project; under
+  pytest each rule is judged alone, and says it in the files where it examined something. So run `eess check` in CI
+  too: it names a comment in a file that no rule looks at any more. Two rules that share one id
+  are judged together by `eess check`, where a waiver that one of them uses is in use for the other; under pytest, over a
+  file that both examine, each says that the other's waives nothing: give each an id of its own there, and do not delete the comment.
+  Nor where the finding is there under one Python and not under another: run the rules in one job of a test matrix. A
+  comment left over that hides a finding already is not said: read the run's list of what comments waived once, for a
+  finding nobody decided to waive.
 - **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
   is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
   `re` reads otherwise (`(?P<name>…)`, `(?i)`, `\Z`, a backreference) is refused where it is written, with what to write, and
-  `\d`, `\w` and `\b` know ASCII alone. An exclusion that waives nothing is said to be unused, and
-  fails nothing. A rule whose every finding is waived so fails, unless it says `.expect_all_excluded()`.
+  `\d`, `\w` and `\b` know ASCII alone. An exclusion that matches no finding fails the rule,
+  for it would waive the next finding it matches. What it is for may still be in the code, and the rule no longer look at it
+  (the finding says how much it examined): mend the rule then, and keep the exclusion. Else take it out. Where it is in use for another rule of the same id,
+  `eess check` sees both and says nothing; where only some projects have the finding, declare it with the reason:
+  `silent("app.worker", "only the api has a worker")`. Without the reason, which mypy and pyright ask for, it is judged as
+  any other. A rule whose every finding is waived so fails, unless it says
+  `.expect_all_excluded()`.
 
 ## What it cannot judge
 

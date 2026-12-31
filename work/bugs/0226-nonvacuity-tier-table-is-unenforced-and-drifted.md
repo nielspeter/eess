@@ -164,5 +164,5 @@ Deferred: none.
 - **The tiers themselves.** This record says the table is incomplete and
   ungated. It does not re-audit whether the 24 rows it does describe are
   described _accurately_ — that is a separate question and a harder one.
-- **[Bug 0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s open half.** The CLIs still print a rule/file denominator rather
+- **[Bug 0174](./fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)'s open half.** The CLIs still print a rule/file denominator rather
   than `examined`. Different instrument, different record.

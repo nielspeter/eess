@@ -1321,7 +1321,9 @@ test_docs_rules.py::test_docs[docs/titles] PASSED                        [100%]
 ============================== 2 passed in 0.11s ===============================
 ```
 
-A test that fails prints the report that `eess check` prints of its rule.
+A test that fails prints the report that `eess check` prints of its rule. One thing `eess check` says and these tests do not:
+a [waiver comment](./violation-reporting.md) that waives nothing, in a file its rule does not examine. A project that uses pytest only is not told of it, so
+run `eess check` in CI too.
 
 A rule judges itself where `.check()` is called on it:
 
@@ -1415,12 +1417,12 @@ What a baseline is, and is not:
 - **Read the `+` before you commit a baseline written again.** The pair after the arrow counts entries, as the numbers around the arrow do: `(+0, −2)` is two findings mended and none taken in, and a `+` that is not 0 is that many findings the file now accepts that it did not before, which the line says in words too. One more finding of a text a file already held is a `+1`. The count is by rule, file and text, as the baseline knows a finding: a finding added where another of the same text in the same file was mended is no `+` and no `−`, so `(+0, −2)` is also what three mended and one added of one text in one file print. That is the same limit as above: a run passes on it too.
 - **What cannot be judged is in no baseline.** A finding that says something is not known, a rule that examined nothing, a rule file that did not load: `eess baseline` leaves each out, lists it, and exits 1, and `eess check --baseline` fails on it as it does without one. Where the file would lose entries in such a run, or no rule was judged at all, it is left as it was: they may be missing for that alone.
 - **A rule whose words change** (a filter added, a step taken out) is another rule to the baseline: the run says which, and that its findings are reported as new.
-- **A comment that waives a finding** still waives it: the baseline is asked about what the waivers left.
+- **A comment that waives a finding** still waives it: the baseline is asked about what the waivers left. A comment that waives nothing is in no baseline: `eess baseline` lists it with its line and exits 1, for it would excuse the next finding written under it. Take the comment out with the fix.
 - **The file is `eess`'s own.** eess-ts writes a baseline too, which knows a finding by its rule and its text alone; each command says so of the other's file and reads none of it.
 - **The count is on the summary line**, which the terminal's report has: `--format json` and GitHub's annotations show the findings left and no count.
 - **`.check()` takes no baseline yet**, so neither does a rule under pytest: keep a rule that is being adopted in a rule file of its own, run by `eess check --baseline`, until it holds. `diffAware()` is not offered.
 
-To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing fails the rule, and so does a list that takes every finding of its rule, unless the rule says `.expect_all_excluded()`. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
 
 ### What a call is given
 

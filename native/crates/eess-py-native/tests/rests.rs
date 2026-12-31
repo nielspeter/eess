@@ -1679,9 +1679,14 @@ fn a_decorated_function_is_shown_and_waived_at_its_def() {
         ("inside-decorated", format!("@print\ndef f(x):\n{inside}")),
         ("behind", format!("@print\ndef f(x):  {waiver}    ...\n")),
     ] {
+        // The function's finding, and the comment's own: it waives nothing (ADR-028).
         let (found, stderr, _) = ask(name, &text);
-        assert_eq!(found.len(), 1, "{name}");
-        assert!(stderr.contains("suppressed nothing"), "{name}: {stderr}");
+        assert_eq!((found.len(), stderr.as_str()), (2, ""), "{name}");
+        let said = found[1]["message"].as_str().unwrap();
+        assert!(
+            said.starts_with("This waiver waives nothing: 'app/hints'"),
+            "{name}: {said}"
+        );
     }
 }
 
@@ -1726,23 +1731,35 @@ fn a_waiver_that_waives_nothing_says_why() {
             "# eess-exclude app/os only once",
             "[eess] The waiver at app/a.py:2 waives nothing of 'app/os', which has a finding there: it names 'app/os only once'.",
         ),
-        (
-            "too-far",
-            "# eess-exclude app/os: once\n",
-            "[eess] Exclusion comment for 'app/os' at app/a.py:2 suppressed nothing.",
-        ),
     ] {
         let (found, stderr, _) = ask(name, waiver);
         assert_eq!(found.len(), 1, "{name}: {found:?}");
         assert!(stderr.starts_with(says), "{name}: {stderr}");
         assert_eq!(stderr.matches("[eess]").count(), 1, "{name}: {stderr}");
     }
-    let (_, stderr, _) = ask("stale", "# eess-exclude app/os: once\n");
+    // One line too far from its finding, it waives nothing and is a finding of that beside the import's (ADR-028),
+    // which names the ways it comes about and what to do; the notice it was until then is said nowhere.
+    let (found, stderr, _) = ask("too-far", "# eess-exclude app/os: once\n");
+    assert_eq!((found.len(), stderr.as_str()), (2, ""), "{found:?}");
+    let stale = &found[1];
+    assert_eq!(
+        (&stale["line"], &stale["bypassFilters"]),
+        (&json!(2), &json!(true)),
+        "{stale}"
+    );
+    let said = stale["message"].as_str().unwrap();
     assert!(
-        stderr
-            .trim_end()
-            .ends_with("Remove it, or write it above the line it is to waive."),
-        "{stderr}"
+        said.starts_with(
+            "This waiver waives nothing: 'app/os' has no finding on the line under it."
+        ),
+        "{said}"
+    );
+    let fix = stale["suggestion"].as_str().unwrap();
+    assert!(
+        fix.starts_with(
+            "Remove the comment; or, if it is one line away from what it is to waive, move it."
+        ),
+        "{fix}"
     );
     // One of another rule is that rule's own, but over a finding that it could waive if it named this one.
     let bearer = (".gen/absentlib.py", "");
@@ -1801,17 +1818,31 @@ fn an_exclusion_that_waives_nothing_says_to_remove_it() {
         .unwrap()
         .clone();
     steps.push(json!({ "name": "excluding", "args": ["b.g"] }));
-    let (_, stderr, _) = told(
+    let (found, stderr, _) = told(
         "unused",
         &[("a.py", "def f() -> None: ...\n")],
         ("functions", json!(steps)),
     );
+    let [one] = found.as_slice() else {
+        panic!("not the one finding of the exclusion: {found:?}");
+    };
+    assert_eq!(one["element"], "\"b.g\"", "{one}");
+    let fix = one["suggestion"].as_str().unwrap();
     assert!(
-        stderr
-            .trim_end()
-            .ends_with("it may be stale after a rename. Remove it, or correct it."),
-        "{stderr}"
+        fix.starts_with(
+            "First see whether what the entry is for is still in the code: where it is and the rule no longer looks at it, mend what the rule selects (its `.that()`,"
+        ),
+        "{fix}"
     );
+    assert!(
+        fix.contains("Else take it out of this rule's exclusions, or correct it;"),
+        "{fix}"
+    );
+    assert!(
+        fix.contains("silent(\"b.g\", \"<why it may match nothing here>\")"),
+        "{fix}"
+    );
+    assert_eq!(stderr, "");
 }
 
 /// `request` judged in the runs of pytest from `folders`, each with its own `tests`, and those of `also` on the path too.

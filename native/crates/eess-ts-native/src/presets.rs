@@ -1495,7 +1495,7 @@ pub fn deliver(
             return Err(RuleError {
                 violations: gated.violations,
                 reason: reason.map(str::to_string),
-                evidence: gated.evidence,
+                evidence: gated.evidence.map(Box::new),
             });
         }
         return Ok(gated);

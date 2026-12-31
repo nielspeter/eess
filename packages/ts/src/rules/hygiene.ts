@@ -10,13 +10,13 @@ import { STUB_PATTERNS } from '../helpers/matchers.js'
  * Module must be imported by at least one other module.
  * Detects dead/orphaned files that nobody references.
  *
- * Exclude entry points (index.ts, main.ts) via .excluding().
+ * Exclude the entry points the project has via .excluding(): an entry that matches nothing is an error.
  *
  * @example
  * modules(p)
  *   .that().resideInFolder('src/**')
  *   .should().satisfy(noDeadModules())
- *   .excluding('index.ts', 'main.ts')
+ *   .excluding('main.ts')
  *   .check()
  */
 export function noDeadModules(): Condition<SourceFile> {

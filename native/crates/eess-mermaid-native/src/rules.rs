@@ -8,7 +8,9 @@ use serde_json::Value;
 
 use eess_kernel::code_frame::generate_code_frame;
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::filters::{
+    Exclusion, Flavor, RuleContext, Sight, Silence, WaiverSource, Waivers, apply_filters_with,
+};
 use eess_kernel::notes::Looked;
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped, read_exclusion};
 use eess_kernel::terminal::{
@@ -136,7 +138,7 @@ pub struct Rule {
     misplaced: Vec<String>,
     reason: Option<String>,
     metadata: Option<Metadata>,
-    exclusions: Vec<(Exclusion, bool)>,
+    exclusions: Vec<(Exclusion, Silence)>,
     expect_empty: Option<bool>,
     /// `.expectAllExcluded()` (eess bug 0233).
     expect_all_excluded: bool,
@@ -583,13 +585,22 @@ impl Rule {
             fn waivers(&mut self, _file: &str) -> Waivers {
                 Waivers::Absent
             }
+
+            /// eess-mermaid reads no waiver comment, so none can be spent or stale (ADR-028).
+            fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+                eess_kernel::filters::ReadFiles::NamesNone(
+                    eess_kernel::filters::NamesNone::ReadsNoComment,
+                )
+            }
         }
-        let found = apply_filters(
+        let sight = Sight::of(evidence.as_ref());
+        let found = apply_filters_with(
             session,
             found,
             &self.filtered_by(),
             &mut NoComments,
-            Flavor::KERNEL,
+            (Flavor::KERNEL, &sight),
+            None,
         )
         .kept;
         // The waivers a file's comments declare: a diagram file is neither code nor Markdown to
@@ -761,6 +772,15 @@ mod tests {
     /// The one project a test's chain reads.
     fn the_project(_: &Value) -> Result<usize, Refused> {
         Ok(0)
+    }
+
+    /// No diagram's file can hold a waiver, for the kernel reads no comment of a `.mmd` file, in any spelling: so this
+    /// crate's source says that it reads none (ADR-028 clause 2), and this fails the day the kernel reads one.
+    #[test]
+    fn a_diagram_file_holds_no_waiver_the_kernel_reads() {
+        let text = "%% eess-exclude r: why\n// eess-exclude r: why\n<!-- eess-exclude r: why -->\nclassDiagram\n";
+        let index = eess_kernel::filters::WaiverIndex::of([("docs/a.mmd".to_string(), text)]);
+        assert!(index.files_of("r").is_empty());
     }
 
     #[test]

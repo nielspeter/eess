@@ -246,6 +246,10 @@ pub struct Project {
     /// ([`resolve`], finding 5540).
     pub takes_js: TakesJs,
     pub roots: Vec<String>,
+    /// The files the project holds that none of its tsconfigs takes in (`files`, `include`): an import or
+    /// a reference brought each in, from a neighbouring package or from the package's other tsconfig. A
+    /// waiver in one is for the project that takes the file in to answer for (ADR-028 clause 2).
+    pub brought_in: Arc<HashSet<String>>,
     pub files: Vec<File>,
     /// A project the host holds ([`crate::held`]): how its program reaches a file outside the
     /// files it selects. `None` for a project read from its tsconfig, whose program is the disk.
@@ -278,6 +282,13 @@ impl Project {
             .map(|f| (f.path.as_str(), f.facts.source.as_str()))
             .collect()
     }
+}
+
+/// The files of a project that none of its tsconfigs takes in ([`Project::brought_in`]).
+fn brought_in(configs: &[Config], files: &[File]) -> Arc<HashSet<String>> {
+    let taken: HashSet<&String> = configs.iter().flat_map(|c| &c.files).collect();
+    let paths = files.iter().map(|f| &f.path);
+    Arc::new(paths.filter(|p| !taken.contains(p)).cloned().collect())
 }
 
 /// Name `project`'s read by its content: its files' paths in order, each file's text, and
@@ -1251,6 +1262,7 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
         maps_paths: project.maps_paths,
         takes_js: project.takes_js.clone(),
         roots: project.roots.clone(),
+        brought_in: Arc::clone(&project.brought_in),
         held: project.held.clone(),
         exports: OnceLock::new(),
         type_packages: project.type_packages.clone(),
@@ -1379,29 +1391,31 @@ pub fn load_through(
         &dependencies,
         &files,
     ));
+    let files: Vec<File> = ordered
+        .into_iter()
+        .filter_map(|path| files.remove(&path))
+        .collect();
     Ok(Project {
         config_path: primary.path.clone(),
         custom_conditions: primary.custom_conditions.clone(),
         maps_paths: primary.maps_paths,
         takes_js,
         roots: configs.iter().map(|c| c.root.clone()).collect(),
-        files: ordered
-            .into_iter()
-            .filter_map(|path| files.remove(&path))
-            .collect(),
+        brought_in: brought_in(configs, &files),
+        files,
         held: None,
         exports: OnceLock::new(),
-        type_packages: Some(
-            automatic
-                .iter()
-                .filter(|file| file.contains("/node_modules/"))
-                .cloned()
-                .collect(),
-        ),
+        type_packages: Some(type_packages_of(&automatic)),
         read: 0,
         content: String::new(),
         text_keys: Vec::new(),
     })
+}
+
+/// Those of the automatic type directives' files that are a package's, in `node_modules`.
+fn type_packages_of(automatic: &[String]) -> Vec<String> {
+    let of_a_package = |file: &&String| file.contains("/node_modules/");
+    automatic.iter().filter(of_a_package).cloned().collect()
 }
 
 /// The files the reading of a project starts from, each once: those its tsconfigs take in, then those of its

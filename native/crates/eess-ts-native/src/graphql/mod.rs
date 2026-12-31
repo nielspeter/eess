@@ -36,6 +36,7 @@ pub fn no_project() -> Project {
         maps_paths: false,
         takes_js: crate::project::TakesJs::NONE,
         roots: Vec::new(),
+        brought_in: std::sync::Arc::default(),
         files: Vec::new(),
         held: None,
         exports: std::sync::OnceLock::new(),

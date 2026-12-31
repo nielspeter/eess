@@ -40,6 +40,9 @@ import type { ArchProject } from '../../src/core/project.js'
 
 const RULE_ID = 'probe/no-forbidden'
 const CLASS_RULE_ID = 'probe/no-console'
+// `undocumented.ts` has an id of its own: a rule checked alone reads the waivers of its id in every file
+// of the project (ADR-028), and the tests share one.
+const UNDOCUMENTED_ID = 'probe/no-forbidden-undocumented'
 
 let tmpDir: string
 let project: ArchProject
@@ -119,7 +122,7 @@ beforeAll(() => {
   // Bug 0039: a directive with no reason. It still suppresses; what fails is the
   // missing justification.
   write('src/undocumented.ts', [
-    '// eess-exclude probe/no-forbidden',
+    `// eess-exclude ${UNDOCUMENTED_ID}`,
     "import { secret } from './forbidden.js'",
     'export const used = secret',
   ])
@@ -262,7 +265,7 @@ describe('an exclusion comment reaches every condition family (bug 0041)', () =>
       .resideInFile('**/undocumented.ts')
       .should()
       .notImportFrom('**/forbidden*')
-      .rule({ id: RULE_ID })
+      .rule({ id: UNDOCUMENTED_ID })
       .violations()
 
     // The exemption still applies — the import violation is gone.
@@ -285,7 +288,7 @@ describe('an exclusion comment reaches every condition family (bug 0041)', () =>
     // finding WITHOUT resurrecting the violation — otherwise "add a reason"
     // trades one failure for another, which is a remedy that does not remediate.
     write('src/undocumented.ts', [
-      '// eess-exclude probe/no-forbidden: deliberate, guarded by 0039',
+      `// eess-exclude ${UNDOCUMENTED_ID}: deliberate, guarded by 0039`,
       "import { secret } from './forbidden.js'",
       'export const used = secret',
     ])
@@ -301,7 +304,7 @@ describe('an exclusion comment reaches every condition family (bug 0041)', () =>
       .resideInFile('**/undocumented.ts')
       .should()
       .notImportFrom('**/forbidden*')
-      .rule({ id: RULE_ID })
+      .rule({ id: UNDOCUMENTED_ID })
       .violations()
 
     expect(violations).toHaveLength(0)

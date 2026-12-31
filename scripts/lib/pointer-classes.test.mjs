@@ -9,6 +9,9 @@ const BROKEN = 'broken code pointer: "x.ts:1" — no such file in the repo'
 const STALE = 'stale code pointer: a/x.ts has 5 lines; "a/x.ts:9" references line 9'
 const AMBIG =
   'ambiguous code pointer: "x.ts:1" matches 2 files (a/x.ts, b/x.ts) — cite a longer suffix'
+// The finding of a waiver of the pointer rule that waives nothing (ADR-028): no pointer's at all.
+const IDLE =
+  "This waiver waives nothing: 'corpus/pointers-resolve' has no finding on the line under it."
 
 test('no violations reads as a pass, not as an empty failure', () => {
   assert.equal(pointerSummary([]), '✓ all ground in code')
@@ -20,6 +23,7 @@ test('each class is named by its own label, not folded into a neighbour', () => 
   assert.equal(pointerSummary([AMBIG]), '✗ 1 ambiguous (matches several files)')
   assert.equal(pointerSummary([STALE]), '✗ 1 stale (line past end)')
   assert.equal(pointerSummary([BROKEN]), '✗ 1 broken (no such file)')
+  assert.equal(pointerSummary([IDLE]), '✗ 1 idle waiver (waives nothing: remove the comment)')
 })
 
 test('classes are counted separately and joined, in table order', () => {
@@ -43,7 +47,7 @@ test('a class the table does not know is named unclassified, never absorbed', ()
 test('a total is never claimed that the parts do not add up to', () => {
   // Every violation lands in exactly one bucket. Checked by summing the printed
   // integers rather than by trusting the loop.
-  const messages = [BROKEN, BROKEN, STALE, AMBIG, 'unknown shape']
+  const messages = [BROKEN, BROKEN, STALE, AMBIG, IDLE, 'unknown shape']
   const printed = [...pointerSummary(messages).matchAll(/(\d+) /g)].map((m) => Number(m[1]))
   assert.equal(
     printed.reduce((a, b) => a + b, 0),

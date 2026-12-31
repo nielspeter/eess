@@ -4,9 +4,11 @@
 use crate::num::i64_of;
 use std::rc::Rc;
 
+use crate::ledger_findings::Writes;
 use eess_kernel::collect_result::{CollectResult, Each, Evidence, merge_collect_results_in};
 use eess_kernel::format::{FormatOptions, format_violations};
 use eess_kernel::report::{PresetReportOptions, ReportMode, finish_preset, unknown_override_line};
+use eess_kernel::session::Suppression;
 use eess_kernel::violation::{Severity, severity_for};
 use eess_kernel::words::Words;
 use eess_kernel::{Session, Violation};
@@ -112,13 +114,14 @@ fn validate_overrides(session: &mut Session, overrides: &[(String, String)]) {
     }
 }
 
-/// `dispatchRule` under `warn`: `writeStderr(formatViolations(violations))`, when there are any.
+/// `dispatchRule` under `warn`: `writeStderr(formatViolations(violations))`, when there are any to write there.
 fn write_warned(session: &mut Session, violations: &[Violation]) {
+    let violations = eess_kernel::report::warned_written(violations);
     if violations.is_empty() {
         return;
     }
     let made = format_violations(
-        violations,
+        &violations,
         None,
         &FormatOptions::in_folder(&session.cwd, session.color, None),
     );
@@ -130,16 +133,77 @@ pub fn adr_enforcement(c: &MdCorpus, o: &AdrOptions) -> Result<Answer, RunError>
     adr_enforcement_writing(c, o, &eess_kernel::Invocation::default()).map(|(answer, _)| answer)
 }
 
+/// `dispatchRule` of each rule of the preset, by its id, as the overrides have it: its receipt, and the findings the
+/// rules' waiver comments removed.
+fn dispatched(
+    rules: &[(&str, DocRule)],
+    c: &MdCorpus,
+    o: &AdrOptions,
+    session: &mut Session,
+) -> Result<(Vec<CollectResult>, Vec<Suppression>), RunError> {
+    let mut parts = Vec::new();
+    let mut suppressed = Vec::new();
+    let mut judged = |rule| -> Result<CollectResult, RunError> {
+        let mut receipt = docs_rule::violations(rule, c)?;
+        suppressed.append(&mut receipt.waived);
+        Ok(collected(receipt))
+    };
+    for (id, rule) in rules {
+        let effective = o
+            .overrides
+            .iter()
+            .find(|(k, _)| k == id)
+            .map_or("error", |(_, v)| v.as_str());
+        match effective {
+            "off" => parts.push(CollectResult::new(
+                Vec::new(),
+                Evidence {
+                    examined: 0,
+                    not_run: true,
+                    ..Evidence::default()
+                },
+            )),
+            "warn" => {
+                let r = judged(rule)?;
+                write_warned(session, &r.violations);
+                let Evidence {
+                    examined, looked, ..
+                } = r.evidence.unwrap_or_default();
+                parts.push(CollectResult::new(
+                    r.violations
+                        .into_iter()
+                        .filter(|v| severity_for(v, Severity::Warn) == Severity::Error)
+                        .collect(),
+                    Evidence {
+                        examined,
+                        looked,
+                        ..Evidence::default()
+                    },
+                ));
+            }
+            "error" => parts.push(judged(rule)?),
+            other => {
+                return Err(RunError::Unsupported(format!(
+                    "{}: the severity `{other}`",
+                    o.words.step("adrEnforcement")
+                )));
+            }
+        }
+    }
+    Ok((parts, suppressed))
+}
+
 /// `adrEnforcement(corpus, options)` run as `run` says (its working directory, and whether its
 /// output is coloured), with each write it makes on stderr, in order (finding 4993): a line of
 /// `validateOverrides` for each override key the preset has no rule for, `dispatchRule`'s
 /// `formatViolations` of each `warn` rule's findings, then `finishPreset`'s report (unless the
-/// caller finishes the receipt itself).
+/// caller finishes the receipt itself); and the findings its rules' waiver comments removed, each with
+/// the comments that did it, which the host's run counts and knows to be in use (ADR-028 clause 7).
 pub fn adr_enforcement_writing(
     c: &MdCorpus,
     o: &AdrOptions,
     run: &eess_kernel::Invocation,
-) -> Result<(Answer, Vec<String>), RunError> {
+) -> Result<(Answer, Writes), RunError> {
     let mut session = Session::for_invocation(run);
     validate_overrides(&mut session, &o.overrides);
     let roles = ["tier", "mechanism", "status"];
@@ -178,52 +242,14 @@ pub fn adr_enforcement_writing(
             rule_of(o, rows(RowCheck::Citations), RULE_IDS[2])?,
         ));
     }
-    let mut parts = Vec::new();
-    for (id, rule) in &rules {
-        let effective = o
-            .overrides
-            .iter()
-            .find(|(k, _)| k == id)
-            .map_or("error", |(_, v)| v.as_str());
-        match effective {
-            "off" => parts.push(CollectResult::new(
-                Vec::new(),
-                Evidence {
-                    examined: 0,
-                    not_run: true,
-                    ..Evidence::default()
-                },
-            )),
-            "warn" => {
-                let r = collected(docs_rule::violations(rule, c)?);
-                write_warned(&mut session, &r.violations);
-                let Evidence {
-                    examined, looked, ..
-                } = r.evidence.unwrap_or_default();
-                parts.push(CollectResult::new(
-                    r.violations
-                        .into_iter()
-                        .filter(|v| severity_for(v, Severity::Warn) == Severity::Error)
-                        .collect(),
-                    Evidence {
-                        examined,
-                        looked,
-                        ..Evidence::default()
-                    },
-                ));
-            }
-            "error" => parts.push(collected(docs_rule::violations(rule, c)?)),
-            other => {
-                return Err(RunError::Unsupported(format!(
-                    "{}: the severity `{other}`",
-                    o.words.step("adrEnforcement")
-                )));
-            }
-        }
-    }
+    let (parts, suppressed) = dispatched(&rules, c, o, &mut session)?;
     let merged = merge_collect_results_in(&parts, &o.words);
+    let wrote = |session: &Session| Writes {
+        stderr: session.stderr_writes().to_vec(),
+        suppressed,
+    };
     if o.unfinished {
-        return Ok((Answer::Returned(merged), session.stderr_writes().to_vec()));
+        return Ok((Answer::Returned(merged), wrote(&session)));
     }
     let options = PresetReportOptions {
         report: o.report,
@@ -238,13 +264,83 @@ pub fn adr_enforcement_writing(
             Answer::Threw(e.violations, message)
         }
     };
-    Ok((answer, session.stderr_writes().to_vec()))
+    Ok((answer, wrote(&session)))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::corpus_load::{self, Options};
+
+    fn corpus_of(files: &[(&str, &str)]) -> MdCorpus {
+        let files: Vec<(String, String)> = files
+            .iter()
+            .map(|(p, t)| (p.to_string(), t.to_string()))
+            .collect();
+        let loaded = corpus_load::corpus_from_text(&files, None, &Options::default()).unwrap();
+        let texts: std::collections::HashMap<String, String> = files.into_iter().collect();
+        MdCorpus::new(&loaded, Box::new(move |rel: &str| texts.get(rel).cloned()))
+            .unwrap()
+            .of_texts(true)
+    }
+
+    /// ADR-028 clause 7: what the preset's waivers removed is handed on with its receipt, each with the waiver that did
+    /// it, so that the run which finishes the receipt knows the comment is in use.
+    #[test]
+    fn what_a_presets_waivers_removed_is_handed_on_with_the_waivers() {
+        let adr = "# ADR-1\n\n<!-- eess-exclude-start adr/valid-tiers: not decided yet -->\n\n## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| --- | --- | --- | --- |\n| a | 9 | review | manual |\n\n<!-- eess-exclude-end -->\n";
+        let c = corpus_of(&[("docs/adr/0001-x.md", adr)]);
+        for unfinished in [false, true] {
+            let o = AdrOptions {
+                report: ReportMode::Return,
+                unfinished,
+                ..AdrOptions::default()
+            };
+            let run = eess_kernel::Invocation::default();
+            let (Answer::Returned(r), writes) = adr_enforcement_writing(&c, &o, &run).unwrap()
+            else {
+                panic!("threw")
+            };
+            assert!(r.violations.is_empty(), "{:?}", r.violations);
+            let waived: Vec<_> = writes
+                .suppressed
+                .iter()
+                .map(|s| (s.rule_id.as_str(), s.waivers.as_slice()))
+                .collect();
+            let by: &[(String, u32)] = &[("adr/valid-tiers".to_string(), 3)];
+            assert_eq!(waived, [("adr/valid-tiers", by)]);
+        }
+    }
+
+    /// A rule of the preset turned to a warning writes no waiver that waives nothing where it runs: the preset's end says it,
+    /// once, as the error it is (ADR-028 clause 7).
+    #[test]
+    fn a_warning_rule_of_the_preset_leaves_a_waiver_that_waives_nothing_to_its_end() {
+        let row = "| Clause | Tier | Mechanism | Status |\n| --- | --- | --- | --- |\n| a | 9 | review | manual |\n";
+        let adr = format!(
+            "# ADR-1\n\n<!-- eess-exclude adr/valid-tiers: left over -->\n\n## Enforcement\n\n{row}"
+        );
+        let c = corpus_of(&[("docs/adr/0001-x.md", adr.as_str())]);
+        let o = AdrOptions {
+            overrides: vec![("adr/valid-tiers".into(), "warn".into())],
+            ..AdrOptions::default()
+        };
+        let run = eess_kernel::Invocation::default();
+        let (answer, writes) = adr_enforcement_writing(&c, &o, &run).unwrap();
+        let Answer::Threw(found, _) = answer else {
+            panic!("returned")
+        };
+        let stale: Vec<u32> = found.iter().map(|v| v.line).collect();
+        assert_eq!(stale, [3], "{found:?}");
+        let warned = writes.stderr.first().map_or("", String::as_str);
+        assert!(!warned.contains("waives nothing"), "{warned}");
+        let all = writes.stderr.concat();
+        assert_eq!(
+            all.matches("This waiver waives nothing").count(),
+            1,
+            "{all}"
+        );
+    }
 
     /// eess bug 0447 (finding 6089): a dotted name in a Mechanism cell (`it.skip`,
     /// `describe.each`, `process.env`) is not read as a cited file; a root-level file
@@ -253,18 +349,10 @@ mod tests {
     #[test]
     fn a_dotted_name_is_not_a_cited_file_and_a_missing_path_still_is() {
         let adr = "# ADR-1\n\n## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| --- | --- | --- | --- |\n| a | 1 | `it.skip` and `describe.each` | gated |\n| b | 1 | `process.env` beside `vitest.config.ts` | gated |\n| c | 1 | `scripts/gone.mjs` and `README.MD` | gated |\n";
-        let files: Vec<(String, String)> = [
+        let c = corpus_of(&[
             ("docs/adr/0001-x.md", adr),
             ("vitest.config.ts", "export default {}"),
-        ]
-        .iter()
-        .map(|(p, t)| (p.to_string(), t.to_string()))
-        .collect();
-        let loaded = corpus_load::corpus_from_text(&files, None, &Options::default()).unwrap();
-        let texts: std::collections::HashMap<String, String> = files.into_iter().collect();
-        let c = MdCorpus::new(&loaded, Box::new(move |rel: &str| texts.get(rel).cloned()))
-            .unwrap()
-            .of_texts(true);
+        ]);
         let o = AdrOptions {
             report: ReportMode::Return,
             ..AdrOptions::default()

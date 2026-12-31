@@ -43,7 +43,11 @@ afterEach(() => {
 
 const tsconfigPath = path.resolve(import.meta.dirname, '../fixtures/exclusion-e2e/tsconfig.json')
 
+// One id for each fixture that holds a waiver: the fixtures are one project, and a rule checked
+// alone reads the waivers of its id in every file of it (ADR-028). `violating-plain.ts` holds none.
 const RULE_ID = 'test/no-forbidden-call'
+const BLOCK_ID = 'test/no-forbidden-block'
+const PLAIN_ID = 'test/no-forbidden-plain'
 const OTHER_ID = 'test/some-other-rule'
 
 /** A `notContain(call('forbiddenFn'))` rule scoped to a single fixture file. */
@@ -60,13 +64,13 @@ describe('inline exclusion comments — end-to-end (condition → applyFilters �
   it('(a) throws when the forbidden call has no exclusion comment', () => {
     let caught: ArchRuleError | undefined
     try {
-      forbiddenCallRule('violating-plain.ts', RULE_ID).check()
+      forbiddenCallRule('violating-plain.ts', PLAIN_ID).check()
     } catch (err) {
       caught = err as ArchRuleError
     }
     expect(caught).toBeInstanceOf(ArchRuleError)
     expect(caught!.violations).toHaveLength(1)
-    expect(caught!.violations[0]!.ruleId).toBe(RULE_ID)
+    expect(caught!.violations[0]!.ruleId).toBe(PLAIN_ID)
   })
 
   it('(b) passes when a matching single-line exclude comment sits above the violation', () => {
@@ -136,45 +140,34 @@ describe('inline exclusion comments — end-to-end (condition → applyFilters �
   })
 
   it('(d3) …and eess-ts reports a directive that suppressed nothing (bug 0255)', () => {
-    // The id-scoped half. Review measured that the ts copy had NO test for it:
-    // deleting the whole reporting block, or the `spent` tracking that decides
-    // which directives did work, left the entire packages/ts suite green. The
-    // parity fixture (`engine/applyfilters-parity`) is the structural guard;
-    // this names the property in the dialect's own suite so a reader of this
-    // file can see it is covered.
-    //
-    // `excluded-far.ts` carries a directive that is not immediately above the
-    // finding, so it can never reach it — the TypeScript shape of the same
-    // fault a markdown table cell produces.
+    // The id-scoped half. `excluded-far.ts` carries a directive that is not
+    // immediately above the finding, so it can never reach it — the TypeScript
+    // shape of the same fault a markdown table cell produces. It is a finding
+    // beside the call's, at the directive's line (ADR-028), and no notice.
     const lines: string[] = []
     const spy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
       lines.push(String(chunk))
       return true
     })
     try {
-      expect(() =>
-        functions(project(tsconfigPath))
-          .that()
-          .resideInFile('**/excluded-far.ts')
-          .should()
-          .notContain(call('forbiddenFn'))
-          .rule({ id: 'demo/no-forbidden' })
-          .check(),
-      ).toThrow(ArchRuleError)
+      const found = functions(project(tsconfigPath))
+        .that()
+        .resideInFile('**/excluded-far.ts')
+        .should()
+        .notContain(call('forbiddenFn'))
+        .rule({ id: 'demo/no-forbidden' })
+        .violations()
+      expect(found.map((v) => v.line)).toEqual([7, 1])
+      expect(found[1]?.message).toMatch(/^This waiver waives nothing: 'demo\/no-forbidden'/)
     } finally {
       spy.mockRestore()
     }
-    const stderr = lines.join('')
-    expect(stderr).toMatch(/suppressed nothing/)
-    expect(stderr).toMatch(/demo\/no-forbidden/)
+    expect(lines.join('')).toEqual('')
   })
 
   it('(d4) …and a WORKING directive is not falsely reported (the spent-tracking guard)', () => {
-    // The mutation review proved nothing in packages/ts could catch: deleting
-    // the `spent` bookkeeping makes every directive that DOES suppress also get
-    // reported as having suppressed nothing. A positive assertion on the
-    // message cannot see that — the mutation adds output — so this asserts the
-    // absence, on the fixture whose directive works.
+    // Deleting the `spent` bookkeeping makes every directive that DOES suppress
+    // a finding that it waives nothing: `.check()` would throw here.
     const lines: string[] = []
     const spy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
       lines.push(String(chunk))
@@ -191,42 +184,31 @@ describe('inline exclusion comments — end-to-end (condition → applyFilters �
     } finally {
       spy.mockRestore()
     }
-    expect(lines.join('')).not.toMatch(/suppressed nothing/)
+    expect(lines.join('')).toEqual('')
   })
 
   it("(d5) …and another rule's directive is not reported as this rule's problem", () => {
-    // The third ts mutation review named, and the one neither ts test caught:
-    // dropping the `c.ruleId !== ruleIdForComments` filter makes the report fire
-    // for directives belonging to other rules. The parity fixture catches it
-    // structurally (the kernel still scopes, so the copies diverge); this names
-    // the property in the dialect's own suite so it does not depend on the other
-    // copy staying correct.
-    //
     // `excluded-far.ts` carries a directive for `demo/no-forbidden`. Running a
-    // DIFFERENT id over the same file must report nothing about it.
+    // DIFFERENT id over the same file must report nothing about it: the call's
+    // finding on line 7, and none on the directive's line.
     const lines: string[] = []
     const spy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
       lines.push(String(chunk))
       return true
     })
     try {
-      expect(() =>
-        functions(project(tsconfigPath))
-          .that()
-          .resideInFile('**/excluded-far.ts')
-          .should()
-          .notContain(call('forbiddenFn'))
-          .rule({ id: 'some/other-rule' })
-          .check(),
-      ).toThrow(ArchRuleError)
+      const found = functions(project(tsconfigPath))
+        .that()
+        .resideInFile('**/excluded-far.ts')
+        .should()
+        .notContain(call('forbiddenFn'))
+        .rule({ id: 'some/other-rule' })
+        .violations()
+      expect(found.map((v) => v.line)).toEqual([7])
     } finally {
       spy.mockRestore()
     }
-    // Asserted on the file and the report phrase, not on the other rule's id —
-    // the message names the RUNNING rule, so that id never appears in it and a
-    // regex looking for it could not fail. That mistake has been made four times
-    // on this branch; this is the shape that does not repeat it.
-    expect(lines.join('')).not.toMatch(/excluded-far\.ts:\d+ suppressed nothing/)
+    expect(lines.join('')).toEqual('')
   })
 
   it('(d6) an id-less rule is named by its own sentence, through the real DSL', () => {
@@ -292,13 +274,13 @@ describe('inline exclusion comments — end-to-end (condition → applyFilters �
       .resideInFile('**/violating-plain.ts')
       .should()
       .satisfy(functionNotContain(call('forbiddenFn')))
-      .rule({ id: RULE_ID })
+      .rule({ id: PLAIN_ID })
     expect(() => throwing.check()).toThrow(ArchRuleError)
   })
 
   describe('block form (eess-exclude-start / -end)', () => {
     it('passes when a matching block fences all the violations', () => {
-      expect(() => forbiddenCallRule('excluded-block.ts', RULE_ID).check()).not.toThrow()
+      expect(() => forbiddenCallRule('excluded-block.ts', BLOCK_ID).check()).not.toThrow()
     })
 
     it('is id-scoped too — throws for a different id, one violation per fenced call', () => {

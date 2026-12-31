@@ -296,7 +296,11 @@ export default [
     .areAsync()
     .should()
     .notExist()
-    .excluding(/^[a-m]/, 'run', silent(/never-matches-anything/))
+    .excluding(
+      /^[a-m]/,
+      'run',
+      silent(/never-matches-anything/, 'the bench measures an entry that matches nothing'),
+    )
     .rule({
       id: 'fn/040-p-excluding',
       because: 'reason of p-excluding',

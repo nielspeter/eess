@@ -96,6 +96,13 @@ const NAMED_FOR = new Map([
 ])
 
 /**
+ * The parameters a type asks for and a call runs without, in Python as in TypeScript, where what a call leaves out is
+ * `undefined` and the engine tells its author of it. `silent()` took no reason until 2.0: a call without one, were it refused,
+ * would stop every rule of its file, and its author would never see whether the entry waives anything (bug 1124).
+ */
+const ASKED_BY_TYPE = new Set(['silent.reason'])
+
+/**
  * The options whose list or dict names what is asked for, so that an empty one asks for less than its author wrote: a list
  * that was computed and came out empty. `columns`: any table has all of no columns.
  */
@@ -452,6 +459,7 @@ class Layout {
         type: this.#type(type, capital(name) + capital(p)),
         rest,
         optional,
+        askedByType: ASKED_BY_TYPE.has(`${name}.${p}`),
       })),
       options: fields && { of: last.type.options, fields, optional: last.optional ?? false },
     }

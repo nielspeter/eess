@@ -171,7 +171,7 @@ record is
       every other recorded case unchanged (`cargo test --workspace` and the host replays).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's head.
 
-Deferred: [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md), [bug 0836](../0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), [bug 0837](../0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md). The first is the
+Deferred: [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md), [bug 0836](../0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), [bug 0837](./0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md). The first is the
 same defect in a copy of the filters this fix does not reach (two commands no gate runs); the
 second, a reasonless waiver that waives nothing, which this fix left reported by no rule; the third,
 the reasonless finding's message, which says it suppresses a real finding when it suppresses nothing

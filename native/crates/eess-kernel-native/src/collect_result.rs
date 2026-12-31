@@ -34,6 +34,10 @@ pub struct Evidence {
     /// Why the rule examined nothing, where its dialect knows: said in the kernel's finding of that.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why_nothing: Option<Box<WhyNothing>>,
+    /// The files that held a subject the rule examined, each by the path a finding names it by; `None` where who judged it
+    /// does not say. For the terminal alone ([`crate::filters::Looked`]): a receipt is written without it.
+    #[serde(skip)]
+    pub files: Option<std::sync::Arc<std::collections::BTreeSet<String>>>,
 }
 
 impl Evidence {
@@ -280,6 +284,7 @@ pub fn with_source_empty(loaded_nothing: bool, receipt: CollectResult) -> Collec
                 declared_missing: evidence.declared_missing,
                 looked: evidence.looked,
                 why_nothing: None,
+                files: evidence.files,
             },
         );
     }

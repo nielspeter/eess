@@ -767,40 +767,12 @@ describe('Hygiene', () => {
     ).check()
   })
 
-  it('source functions must not throw generic Error (excluding argument validation)', () => {
+  it('source functions must not throw generic Error', () => {
     gate(
-      functions(p)
-        .that()
-        .satisfy(inProjectSrc())
-        .should()
-        .satisfy(functionNoGenericErrors())
-        .excluding(
-          // Argument validation in predicate/condition factories — thrown at construction time, not evaluation
-          /haveMaxExports/,
-          /havePropertyNamed/,
-          /notHavePropertyNamed/,
-          /haveArgumentWithProperty/,
-          /notHaveArgumentWithProperty/,
-          'areHtmlElements',
-          // Project loader — single point of failure with descriptive message
-          'project',
-          'workspace',
-          // Precondition guard — caller must verify the initializer
-          'fromFunctionInitializerDeclaration',
-          // GraphQL schema loader — requires graphql peer dep
-          'requireGraphQL',
-          'loadSchemaFromGlob',
-          // Rule-file loader — a malformed rule file must fail LOUDLY at load
-          // (plan 0061 Phase 0), before any rule runs, so there is no violation
-          // list to wrap in an ArchRuleError. The message names the file, the
-          // entry index and the fix, which is what the rule is protecting.
-          'loadRuleFiles',
-          'resolveExported',
-        )
-        .rule({
-          id: 'quality/typed-errors-fn',
-          because: 'Use ArchRuleError or a specific Error subclass',
-        }),
+      functions(p).that().satisfy(inProjectSrc()).should().satisfy(functionNoGenericErrors()).rule({
+        id: 'quality/typed-errors-fn',
+        because: 'Use ArchRuleError or a specific Error subclass',
+      }),
     ).check()
   })
 
@@ -815,7 +787,7 @@ describe('Hygiene', () => {
     ).check()
   })
 
-  it('source functions must not use JSON.parse (excluding CLI and baseline)', () => {
+  it('source functions must not use JSON.parse (excluding the CLI)', () => {
     gate(
       functions(p)
         .that()
@@ -824,11 +796,8 @@ describe('Hygiene', () => {
         .satisfy(functionNoJsonParse())
         .excluding(
           'getVersion', // CLI: reads package.json version
-          'withBaseline', // baseline: parses baseline JSON file
-          'readPriorHashes', // baseline: parses the file about to be overwritten, for the delta (plan 0071)
           'readJsonc', // init: parses the user's tsconfig for source-root detection
           'planPackageJson', // init: parses the user's package.json to merge scripts
-          'declaresWorkspaces', // identity root: reads package.json to detect a monorepo root
         )
         .expectAllExcluded() // bug 0233: an allow-list, each exception named above
         .rule({

@@ -9929,9 +9929,111 @@
     }
    }
   },
+  "core__exclusion-comments-reach-every-condition#08f075b4558a": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, asked for its `.violations()`, which speaks of every comment (clause 7): the waivers of probe/no-forbidden outside this rule's files (src/consumer-excluded.ts:1, src/undocumented.ts:1) waive nothing of it, and each is a finding. The rule's own findings, and the waiver it does use, are as stock had them.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "probe/no-forbidden",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-forbidden' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-forbidden' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-forbidden' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 1,
+    "identities": [
+     null
+    ],
+    "keys": {}
+   }
+  },
+  "core__exclusion-comments-reach-every-condition#0dd459367cb2": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, asked for its `.violations()`, which speaks of every comment (clause 7): the waivers of probe/no-forbidden outside this rule's files (src/consumer-excluded.ts:1, src/undocumented.ts:1) waive nothing of it, and each is a finding. The rule's own findings, and the waiver it does use, are as stock had them.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "that reside in file matching \"**/consumer-*.ts\" should not import from \"**/forbidden*\"",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "consumer-plain.ts",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "consumer-plain.ts imports \"/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts\" which matches forbidden [**/forbidden*]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "probe/no-forbidden",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-forbidden' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-forbidden' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-forbidden' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 2,
+    "identities": [
+     "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts::import::/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts::secret",
+     null
+    ],
+    "keys": {
+     "violations": [
+      [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "because",
+       "identity",
+       "ruleId",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
+      ]
+     ]
+    }
+   }
+  },
   "core__exclusion-comments-reach-every-condition#3c7c8acd7941": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. The waiver of probe/no-console stands above the class in src/logger-excluded.ts:1, where stock's finding was; the finding is at the offending call since finding 6086, so the waiver waives nothing and is a finding, in the rules that select that file and in the one that does not (the test shares one fixture among its rules). Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
    "answer": {
     "findings": [
      {
@@ -9949,18 +10051,35 @@
       "codeFrame": "    1 | // eess-exclude probe/no-console: deliberate, guarded by 0041\n    2 | export class LoggerExcluded {\n    3 |   run(): void {\n  > 4 |     console.log('x')\n    5 |   }\n    6 | }\n    7 | ",
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "probe/no-console",
+      "ruleId": "probe/no-console",
+      "severity": "error",
+      "element": "probe/no-console@/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-console' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-console' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-console' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 1,
     "identities": [
-     "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts::LoggerExcluded.run::call matching /^console\\.log$/#1"
+     "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts::LoggerExcluded.run::call matching /^console\\.log$/#1",
+     null
     ],
     "keys": {}
    }
   },
   "core__exclusion-comments-reach-every-condition#8446c13c1af1": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. The waiver of probe/no-console stands above the class in src/logger-excluded.ts:1, where stock's finding was; the finding is at the offending call since finding 6086, so the waiver waives nothing and is a finding, in the rules that select that file and in the one that does not (the test shares one fixture among its rules). Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
    "answer": {
     "findings": [
      {
@@ -9994,12 +10113,29 @@
       "codeFrame": "    1 | export class LoggerPlain {\n    2 |   run(): void {\n  > 3 |     console.log('x')\n    4 |   }\n    5 | }\n    6 | ",
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "probe/no-console",
+      "ruleId": "probe/no-console",
+      "severity": "error",
+      "element": "probe/no-console@/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-console' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-console' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-console' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 2,
     "identities": [
      "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts::LoggerExcluded.run::call matching /^console\\.log$/#1",
-     "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts::LoggerPlain.run::call matching /^console\\.log$/#1"
+     "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts::LoggerPlain.run::call matching /^console\\.log$/#1",
+     null
     ],
     "keys": {
      "violations": [
@@ -10030,14 +10166,25 @@
        "codeFrame",
        "identity",
        "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
       ]
      ]
     }
    }
   },
   "core__exclusion-comments-reach-every-condition#a30d727b64ac": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. The waiver of probe/no-console stands above the class in src/logger-excluded.ts:1, where stock's finding was; the finding is at the offending call since finding 6086, so the waiver waives nothing and is a finding, in the rules that select that file and in the one that does not (the test shares one fixture among its rules). Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
    "answer": {
     "findings": [
      {
@@ -10055,11 +10202,28 @@
       "codeFrame": "    1 | export class LoggerPlain {\n    2 |   run(): void {\n  > 3 |     console.log('x')\n    4 |   }\n    5 | }\n    6 | ",
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "probe/no-console",
+      "ruleId": "probe/no-console",
+      "severity": "error",
+      "element": "probe/no-console@/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-console' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-console' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-console' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 1,
     "identities": [
-     "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts::LoggerPlain.run::call matching /^console\\.log$/#1"
+     "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts::LoggerPlain.run::call matching /^console\\.log$/#1",
+     null
     ],
     "keys": {
      "violations": [
@@ -10075,6 +10239,218 @@
        "docs",
        "codeFrame",
        "identity",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
+      ]
+     ]
+    }
+   }
+  },
+  "core__exclusion-comments-reach-every-condition#ac54d67be3c9": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, asked for its `.violations()`, which speaks of every comment (clause 7): the waivers of probe/no-forbidden outside this rule's files (src/consumer-excluded.ts:1, src/undocumented.ts:1) waive nothing of it, and each is a finding. The rule's own findings, and the waiver it does use, are as stock had them.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "probe/no-forbidden",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-forbidden' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-forbidden' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-forbidden' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 1,
+    "identities": [
+     null
+    ],
+    "keys": {}
+   }
+  },
+  "core__exclusion-comments-reach-every-condition#e74ec6249e78": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, asked for its `.violations()`, which speaks of every comment (clause 7): the waivers of probe/no-forbidden outside this rule's files (src/consumer-excluded.ts:1, src/undocumented.ts:1) waive nothing of it, and each is a finding. The rule's own findings, and the waiver it does use, are as stock had them.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "probe/no-forbidden",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
+      "because": null,
+      "suggestion": "Add a reason: // eess-exclude probe/no-forbidden: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "probe/no-forbidden",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-forbidden' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-forbidden' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-forbidden' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 1,
+    "identities": [
+     null,
+     null
+    ],
+    "keys": {
+     "violations": [
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
+      ]
+     ]
+    }
+   }
+  },
+  "core__exclusion-comments-reach-every-condition#f3e0a4f6a976": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, asked for its `.violations()`, which speaks of every comment (clause 7): the waivers of probe/no-forbidden outside this rule's files (src/consumer-excluded.ts:1, src/undocumented.ts:1) waive nothing of it, and each is a finding. The rule's own findings, and the waiver it does use, are as stock had them.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "that reside in file matching \"**/consumer-plain.ts\" should not import from \"**/forbidden*\"",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "consumer-plain.ts",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "consumer-plain.ts imports \"/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts\" which matches forbidden [**/forbidden*]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "probe/no-forbidden",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-forbidden' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-forbidden' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-forbidden' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "probe/no-forbidden",
+      "ruleId": "probe/no-forbidden",
+      "severity": "error",
+      "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts:1",
+      "file": "/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'probe/no-forbidden' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'probe/no-forbidden' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'probe/no-forbidden' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 1,
+    "identities": [
+     "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts::import::/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts::secret",
+     null,
+     null
+    ],
+    "keys": {
+     "violations": [
+      [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "because",
+       "identity",
+       "ruleId",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
        "severity"
       ]
      ]
@@ -16372,9 +16748,38 @@
     }
    }
   },
+  "integration__exclusion-comments-e2e#0b230b019181": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, its findings read as `.violations()` hands them on, which speaks of every comment (clause 7): the waiver of test/no-forbidden-call in excluded-single.ts:6 is outside this rule's one file (excluded-block.ts) and waives nothing of it.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts:6",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+      "line": 6,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 2,
+    "identities": [
+     null
+    ],
+    "keys": {}
+   }
+  },
   "integration__exclusion-comments-e2e#0bca87b25b7a": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Two here: the waiver of test/no-forbidden-call in this rule's own file (excluded-single.ts:6) stands above the function, where stock's finding was, and the finding is at the call since finding 6086; and the one in excluded-block.ts:4 is another test's, in a file this rule does not judge. Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
    "answer": {
     "findings": [
      {
@@ -16392,18 +16797,52 @@
       "codeFrame": null,
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts:6",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+      "line": 6,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts:4",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts",
+      "line": 4,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding between it and its end. Either the finding it was written for is gone, or the comments are no longer around it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 1,
     "identities": [
-     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts::handler::call to 'forbiddenFn'#1"
+     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts::handler::call to 'forbiddenFn'#1",
+     null,
+     null
     ],
     "keys": {}
    }
   },
   "integration__exclusion-comments-e2e#1668eb954c64": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Two here: the waiver of test/no-forbidden-call in this rule's own file (excluded-single.ts:6) stands above the function, where stock's finding was, and the finding is at the call since finding 6086; and the one in excluded-block.ts:4 is another test's, in a file this rule does not judge. Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same; so the case's exclusion comment, on the line above the class or function, no longer covers the finding, which is now at the read (a waiver covers the line after it): stock 8595143 suppresses it",
    "answer": {
     "findings": [
      {
@@ -16421,11 +16860,45 @@
       "codeFrame": null,
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts:6",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+      "line": 6,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts:4",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts",
+      "line": 4,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding between it and its end. Either the finding it was written for is gone, or the comments are no longer around it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 1,
     "identities": [
-     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts::handler::call to 'forbiddenFn'#1"
+     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts::handler::call to 'forbiddenFn'#1",
+     null,
+     null
     ],
     "keys": {}
    }
@@ -16517,6 +16990,82 @@
     }
    }
   },
+  "integration__exclusion-comments-e2e#62833f3a8a3f": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test puts the waiver on the second file of a duplicate pair on purpose, where it \"suppresses in neither direction\": the pair's finding stands at the first file, a.ts, so the waiver at b.ts:1 waives nothing.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+      "ruleId": "smells/duplicate-waiver",
+      "severity": "error",
+      "element": "alphaFn",
+      "file": "/tmp/eess-0242-waiver-fdKY1t/a.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": [
+       "/tmp/eess-0242-waiver-fdKY1t/b.ts"
+      ]
+     },
+     {
+      "rule": "smells/duplicate-waiver",
+      "ruleId": "smells/duplicate-waiver",
+      "severity": "error",
+      "element": "smells/duplicate-waiver@/tmp/eess-0242-waiver-fdKY1t/b.ts:1",
+      "file": "/tmp/eess-0242-waiver-fdKY1t/b.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'smells/duplicate-waiver' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'smells/duplicate-waiver' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'smells/duplicate-waiver' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 2,
+    "identities": [
+     "duplicate-pair::/tmp/eess-0242-waiver-fdKY1t/a.ts#alphaFn::/tmp/eess-0242-waiver-fdKY1t/b.ts#bravoFn",
+     null
+    ],
+    "keys": {
+     "check": [
+      [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "relatedFiles",
+       "message",
+       "identity",
+       "because",
+       "ruleId",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
+      ]
+     ]
+    }
+   }
+  },
   "integration__exclusion-comments-e2e#a7b3061d5a0b": {
    "record": "finding 6086",
    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
@@ -16563,8 +17112,8 @@
    }
   },
   "integration__exclusion-comments-e2e#bc8b6610ab49": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, its findings read as `.violations()` hands them on, which speaks of every comment (clause 7): the waivers of test/no-forbidden-call in excluded-single.ts:6 and excluded-block.ts:4 are outside this rule's one file (violating-plain.ts) and waive nothing of it. Its `.check()` hands back its own finding alone, where it handed back these two as well (`keys.check`, from three lists to one): a rule that ends itself speaks only of the comments in files where it examined a subject (clause 7, after the trial of 2.0), and another rule of the id looks at each of these files. Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
    "answer": {
     "findings": [
      {
@@ -16582,11 +17131,45 @@
       "codeFrame": null,
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts:4",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts",
+      "line": 4,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding between it and its end. Either the finding it was written for is gone, or the comments are no longer around it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts:6",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+      "line": 6,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 1,
     "identities": [
-     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts::handler::call to 'forbiddenFn'#1"
+     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts::handler::call to 'forbiddenFn'#1",
+     null,
+     null
     ],
     "keys": {
      "check": [
@@ -16608,8 +17191,8 @@
    }
   },
   "integration__exclusion-comments-e2e#c1c9d6fe7719": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test shares one fixture among tests that each build one rule of the same id over different files, and each case is one of those rules alone, its findings read as `.violations()` hands them on, which speaks of every comment (clause 7): the waivers of test/no-forbidden-call in excluded-single.ts:6 and excluded-block.ts:4 are outside this rule's one file (violating-plain.ts) and waive nothing of it. Its `.check()` hands back its own finding alone, where it handed back these two as well (`keys.check`, from three lists to one): a rule that ends itself speaks only of the comments in files where it examined a subject (clause 7, after the trial of 2.0), and another rule of the id looks at each of these files. Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
    "answer": {
     "findings": [
      {
@@ -16627,11 +17210,45 @@
       "codeFrame": null,
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts:4",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts",
+      "line": 4,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding between it and its end. Either the finding it was written for is gone, or the comments are no longer around it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test/no-forbidden-call",
+      "ruleId": "test/no-forbidden-call",
+      "severity": "error",
+      "element": "test/no-forbidden-call@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts:6",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+      "line": 6,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'test/no-forbidden-call' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'test/no-forbidden-call' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'test/no-forbidden-call' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 1,
     "identities": [
-     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts::handler::call to 'forbiddenFn'#1"
+     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts::handler::call to 'forbiddenFn'#1",
+     null,
+     null
     ],
     "keys": {
      "check": [
@@ -16728,8 +17345,8 @@
    }
   },
   "integration__exclusion-comments-e2e#dfce1669ee9e": {
-   "record": "finding 6086",
-   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Stock's fixture holds one on purpose, excluded-far.ts:1, out of reach of the finding further down (bug 0255). Pinned before under finding 6086, whose change this answer still holds: finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
    "answer": {
     "findings": [
      {
@@ -16747,11 +17364,28 @@
       "codeFrame": null,
       "measured": null,
       "relatedFiles": null
+     },
+     {
+      "rule": "demo/no-forbidden",
+      "ruleId": "demo/no-forbidden",
+      "severity": "error",
+      "element": "demo/no-forbidden@<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts:1",
+      "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'demo/no-forbidden' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/no-forbidden' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/no-forbidden' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
      }
     ],
     "examined": 2,
     "identities": [
-     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts::usesForbidden::call to 'forbiddenFn'#1"
+     "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts::usesForbidden::call to 'forbiddenFn'#1",
+     null
     ],
     "keys": {
      "check": [
@@ -16766,6 +17400,93 @@
        "ruleId",
        "suggestion",
        "docs",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
+       "severity"
+      ]
+     ]
+    }
+   }
+  },
+  "integration__exclusion-comments-e2e#e9784b9d8ea9": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, in every file of the project; eess 8595143 read a rule's waivers only in the files its findings name, and said nothing of the others. Stock's test puts the waiver on the second file of a duplicate pair on purpose, where it \"suppresses in neither direction\": the pair's finding stands at the first file, a.ts, so the waiver at b.ts:1 waives nothing.",
+   "answer": {
+    "findings": [
+     {
+      "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+      "ruleId": "smells/duplicate-waiver",
+      "severity": "error",
+      "element": "alphaFn",
+      "file": "/tmp/eess-0242-waiver-fdKY1t/a.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": [
+       "/tmp/eess-0242-waiver-fdKY1t/b.ts"
+      ]
+     },
+     {
+      "rule": "smells/duplicate-waiver",
+      "ruleId": "smells/duplicate-waiver",
+      "severity": "error",
+      "element": "smells/duplicate-waiver@/tmp/eess-0242-waiver-fdKY1t/b.ts:1",
+      "file": "/tmp/eess-0242-waiver-fdKY1t/b.ts",
+      "line": 1,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'smells/duplicate-waiver' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'smells/duplicate-waiver' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'smells/duplicate-waiver' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 2,
+    "identities": [
+     "duplicate-pair::/tmp/eess-0242-waiver-fdKY1t/a.ts#alphaFn::/tmp/eess-0242-waiver-fdKY1t/b.ts#bravoFn",
+     null
+    ],
+    "keys": {
+     "check": [
+      [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "relatedFiles",
+       "message",
+       "identity",
+       "because",
+       "ruleId",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters",
        "severity"
       ]
      ]

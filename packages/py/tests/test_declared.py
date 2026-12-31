@@ -14,14 +14,13 @@ import re
 import subprocess
 import sys
 import textwrap
-import warnings
 from collections.abc import Callable, Mapping
 
 import eess_binding
 import pytest
 
 from eess import _cli
-from eess_py import ArchRuleError, ArchWarning, ModulesRule, files, modules, modules_named, project, silent, stdlib, third_party
+from eess_py import ArchRuleError, ModulesRule, files, modules, modules_named, project, silent, stdlib, third_party
 from eess_py._runtime import Made, Project
 
 
@@ -151,8 +150,7 @@ def test_a_declaration_that_declares_nothing_is_a_finding_that_nothing_lowers_an
         assert (of_itself[0].suggestion or "").startswith("Remove the declaration.") and "No waiver applies to this" in (of_itself[0].suggestion or "")
     # It settles nothing: what the rule says of the module is what it says without the declaration.
     assert sorted(each.message for each in declared.violations() if each.line != 0) == undeclared
-    with pytest.warns(ArchWarning, match="Unused exclusion"):
-        kept = declared.excluding(of_itself[0].message).violations()
+    kept = declared.excluding(of_itself[0].message).violations()
     assert of_itself[0].message in [each.message for each in kept]
 
 
@@ -295,10 +293,8 @@ def test_a_wrong_declaration_of_a_glob_is_lowered_by_nothing(at: Write, glob: st
         with pytest.raises(ArchRuleError) as failed:
             judge()
         assert message in [each.message for each in failed.value.violations], failed.value
-    for waived in (message, silent(message)):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ArchWarning)
-            assert message in [each.message for each in rule.excluding(waived).violations()]
+    for waived in (message, silent(message, "to try it")):
+        assert message in [each.message for each in rule.excluding(waived).violations()]
 
 
 #: A project whose modules are imported from `src`, and one of which is imported from `lib`.

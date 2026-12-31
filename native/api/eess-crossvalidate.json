@@ -831,6 +831,10 @@
   {
    "name": "finishPreset",
    "dialect": "kernel"
+  },
+  {
+   "name": "silent",
+   "dialect": "kernel"
   }
  ],
  "unrecorded": [],

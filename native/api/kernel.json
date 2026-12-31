@@ -368,7 +368,7 @@
     },
     {
      "name": "excluding",
-     "doc": "Exclude specific elements from violation reporting.\n\nMatched violations are silently suppressed. Use for permanent,\nintentional exceptions — not for temporary violations (use baseline for those).\n\nMatches against the violation's `element` field.\nSupports exact strings and regex patterns.\n\nEmits a warning if an exclusion matches zero violations (stale exclusion).",
+     "doc": "Exclude specific elements from violation reporting.\n\nMatched violations are silently suppressed. Use for permanent,\nintentional exceptions — not for temporary violations (use baseline for those).\n\nMatches against the violation's `element` field.\nSupports exact strings and regex patterns.\n\nAn entry that matches no violation of the rule is an error, which nothing suppresses: left in\nthe list, it excuses the next violation it matches. One that may match nothing says so, with\nthe reason: `silent(pattern, reason)`.",
      "role": "step",
      "kind": "exclusion",
      "params": [
@@ -1919,7 +1919,7 @@
   },
   {
    "name": "silent",
-   "doc": "Wrap an exclusion pattern to suppress the \"unused exclusion\" warning.\n\nBy default, `.excluding()` warns when a pattern matches zero violations\n(stale-exclusion detection). Use `silent()` for patterns that are\nintentionally broad and may legitimately match nothing in some contexts.",
+   "doc": "Declare that an entry of `.excluding()` may match nothing, and why.\n\nAn entry that matches no violation of its rule is an error: left in the list, it excuses the\nnext violation it matches. Use `silent()` for one that is in use in some runs of the rule and\nnot in others, such as a list shared by several workspaces. The reason is for whoever reads the\nlist; without one, the declaration is not taken and the entry is judged as any other.",
    "role": "value",
    "file": "packages/core/src/silent-exclusion.ts",
    "entryPoints": [
@@ -1942,6 +1942,13 @@
         "is": "pattern"
        }
       ]
+     }
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string",
+      "is": "text"
      }
     }
    ],

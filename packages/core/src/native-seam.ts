@@ -1617,8 +1617,18 @@ export function receiptOf(r: Record<string, unknown>, withFix = false): CollectR
  * eess-mermaid's), with the evidence {@link receiptOf} reads of it.
  */
 export function findingsReceiptOf(answer: Record<string, unknown>, withFix = false): CollectResult {
-  return receiptOf({ ...answer, violations: answer['findings'] }, withFix)
+  const receipt = receiptOf({ ...answer, violations: answer['findings'] }, withFix)
+  if (Array.isArray(answer['waiverFiles'])) waiverFiles.set(receipt, answer['waiverFiles'])
+  return receipt
 }
+
+/**
+ * The files of the project that hold a waiver of the rule a receipt is of, as the engine that judged
+ * the rule names them (`waiverFiles`, eess-md's): handed on, unread, to the kernel's terminal, which
+ * has the receipt and no project and finds there each waiver that waives nothing (ADR-028 clause 2).
+ * Each is a path, or `{ file, examined: false }` where the rule examined nothing of it (clause 7).
+ */
+const waiverFiles = new WeakMap<object, readonly unknown[]>()
 
 // ─── Dialects whose kernel terminals are answered natively ───────
 
@@ -2672,6 +2682,19 @@ export function kernelKept<T>(given: readonly T[], places: unknown): T[] {
 }
 
 /**
+ * `violations`, the findings of several rules, without those that say a waiver comment waives
+ * nothing where one of the rules used it, or one of its id did not judge (ADR-028 clause 7): the
+ * kernel's own fold at the end of a run, for a door that hands the findings on and ends none. The
+ * kernel is handed the configuration findings, among which both are.
+ */
+export function kernelWithoutWaiversInUse<T extends ArchViolation>(violations: readonly T[]): T[] {
+  const own = violations.filter((v) => v.bypassFilters === true)
+  if (own.length === 0) return [...violations]
+  const kept = new Set(kernelKept(own, kernelCall('withoutWaiversInUse', [own])))
+  return violations.filter((v) => v.bypassFilters !== true || kept.has(v))
+}
+
+/**
  * eess's exported formatter `fn` over the caller's own findings (`violations`, or a receipt as
  * `{ violations, evidence }`), each member that is not a primitive held here and written where the
  * kernel's formatter reads it, as stock's formatter writes it there (`memberWrites`, finding 5875);
@@ -3369,7 +3392,9 @@ interface FilterContext {
   metadata?: { id?: string; suggestion?: string; docs?: string }
   exclusions?: (string | RegExp)[]
   silentIndices?: Set<number>
+  unstatedIndices?: Set<number> | undefined
   expectAllExcluded?: boolean
+  expectEmpty?: boolean
   describe?: () => string
 }
 
@@ -3385,7 +3410,9 @@ function ruleData(ctx: FilterContext): Record<string, unknown> {
       typeof p === 'string' ? { text: p } : { regex: p.source, flags: p.flags },
     ),
     silent: [...(ctx.silentIndices ?? [])],
+    unstated: [...(ctx.unstatedIndices ?? [])],
     expectAllExcluded: ctx.expectAllExcluded === true,
+    ...(ctx.expectEmpty === true ? { expectEmpty: true } : {}),
   }
 }
 
@@ -3587,6 +3614,7 @@ const BUILDER_FIELDS = [
   '_metadata',
   '_exclusions',
   '_silentIndices',
+  '_unstatedIndices',
   '_expectAllExcluded',
   '_predicates',
   '_conditions',
@@ -3679,12 +3707,14 @@ function terminalRequest(
   ctx: FilterContext,
   options?: CheckOptions,
 ): Record<string, unknown> {
-  const registry = receipt.length === 0 ? undefined : sourceRegistry()
+  const files = waiverFiles.get(receipt)
+  const reads = receipt.length > 0 || (files !== undefined && files.length > 0)
+  const registry = reads ? sourceRegistry() : undefined
   const unread = registry === undefined ? undefined : notAPath(receipt)
   return {
     op: 'terminal',
     terminal,
-    rule: ruleData(ctx),
+    rule: { ...ruleData(ctx), ...(files === undefined ? {} : { waiverFiles: files }) },
     // The realm's source-text registry (ADR-024): the kernel reads each claimed file's waivers from
     // it, and what looking up a `file` that is no text throws first is Node's (`notAPath`).
     ...(registry === undefined ? {} : { registry }),

@@ -47,7 +47,7 @@ describe('exclusions that suppress every finding (bug 0233)', () => {
 
   it('silent() does not quiet it', () => {
     vi.spyOn(process.stderr, 'write').mockReturnValue(true)
-    const found = abstracts().excluding(silent('BaseService')).violations()
+    const found = abstracts().excluding(silent('BaseService', 'a base class')).violations()
     expect(found.map((v) => v.message)).toEqual([expect.stringMatching(FOUND)])
   })
 
@@ -60,7 +60,9 @@ describe('exclusions that suppress every finding (bug 0233)', () => {
   it('an exclusion that leaves a violation, or a rule that found none, says nothing of it', () => {
     vi.spyOn(process.stderr, 'write').mockReturnValue(true)
     const left = abstracts().excluding('NotAClass').violations()
-    expect(left.map((v) => v.element)).toEqual(['BaseService'])
+    // The entry that matches nothing is a finding of its own (ADR-028 clause 6), and not this one.
+    expect(left.map((v) => v.element)).toEqual(['BaseService', "'NotAClass'"])
+    expect(left.some((v) => FOUND.test(v.message))).toBe(false)
     const none = classes(p)
       .that()
       .haveNameMatching(/^NoSuchClassAnywhere$/)

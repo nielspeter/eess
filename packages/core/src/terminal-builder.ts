@@ -48,6 +48,8 @@ export abstract class TerminalBuilder {
   protected _metadata?: RuleMetadata
   protected _exclusions: (string | RegExp)[] = []
   protected _silentIndices: Set<number> = new Set()
+  /** The entries in `silent()` with no reason, which declare nothing (ADR-028). Held only where there are any. */
+  declare protected _unstatedIndices?: Set<number>
   /**
    * Bug 0233: `.expectAllExcluded()`, the exclusions may suppress every violation. Declared, not
    * initialised: a builder that never declares it holds no such property, as before the method.
@@ -143,11 +145,16 @@ export abstract class TerminalBuilder {
    * Matches against the violation's `element` field.
    * Supports exact strings and regex patterns.
    *
-   * Emits a warning if an exclusion matches zero violations (stale exclusion).
+   * An entry that matches no violation of the rule is an error, which nothing suppresses: left in
+   * the list, it excuses the next violation it matches. One that may match nothing says so, with
+   * the reason: `silent(pattern, reason)`.
    */
   excluding(...patterns: (string | RegExp | SilentExclusion)[]): this {
     const next = this.copy()
-    recordExclusions(patterns, next._exclusions, next._silentIndices)
+    const unstated = recordExclusions(patterns, next._exclusions, next._silentIndices)
+    if (unstated.length > 0) {
+      next._unstatedIndices = new Set([...(next._unstatedIndices ?? []), ...unstated])
+    }
     return next
   }
 
@@ -182,7 +189,9 @@ export abstract class TerminalBuilder {
       metadata: this._metadata,
       exclusions: this._exclusions,
       silentIndices: this._silentIndices,
+      unstatedIndices: this._unstatedIndices,
       expectAllExcluded: this._expectAllExcluded === true,
+      expectEmpty: this._expectEmpty === true,
       // Bug 0258 round 2: an id-less rule still has a sentence, and every
       // builder already implements `describeRule()`. Deferred, because this
       // runs on every terminal call and is read only when an id-less rule meets

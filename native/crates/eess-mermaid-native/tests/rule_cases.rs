@@ -109,7 +109,7 @@ fn judge(case: &Value, ctx: &Ctx) -> Result<Native, String> {
             ) {
                 Err(e) => json!({ "threw": rule_error_value(&e) }),
                 Ok(_) => {
-                    json!({ "threw": rule_error_value(&RuleError { violations, reason, evidence: carried }) })
+                    json!({ "threw": rule_error_value(&RuleError { violations, reason, evidence: carried.map(Box::new) }) })
                 }
             }
         }

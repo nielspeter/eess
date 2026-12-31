@@ -37,6 +37,7 @@ pub(super) fn evidence(rule: &Rule, counted: Counted, context: &Context, cwd: &s
     Evidence {
         examined,
         declared_empty: counted.declared_empty,
+        files: counted.files.map(std::sync::Arc::new),
         declared_missing: Each::of(declares.into_iter().collect()),
         looked: Each::of(looked.into_iter().collect()),
         ..Evidence::default()

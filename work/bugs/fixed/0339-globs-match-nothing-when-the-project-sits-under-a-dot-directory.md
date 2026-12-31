@@ -215,7 +215,7 @@ than reachability, and `matchesPath` is not "the ONE place" while `disk-set.ts` 
 
 ## Related
 
-- [0174](../0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the other record about a rule
+- [0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the other record about a rule
   that cannot say what it examined.
 - [0330](../0330-what-a-rule-reads-is-ruled-in-archived-bug-records.md) — where a ruling about what a
   rule reads should live. This record filed itself there as a further entry rather than resting on the

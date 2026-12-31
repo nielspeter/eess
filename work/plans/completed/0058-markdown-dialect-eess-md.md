@@ -346,7 +346,6 @@ adrEnforcement(c, {
   (must not register), outside-repo (must not flag).
 - Pointers: ok, stale (line > file length), broken, ambiguous bare
   basename, frozen-folder drift (warn not error), range form
-  <!-- eess-exclude corpus/pointers-resolve: illustrative pointer-syntax examples, not live claims -->
   (`file.ts:10-20`), bracketed route (`[id].vue:160`).
 - Kernel integration: `.excluding()`, baseline mode, JSON/GitHub
   formatters all work unchanged over MD elements.

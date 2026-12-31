@@ -273,6 +273,10 @@ const NOT_AS_DESCRIBED = new Map([
   ],
   ['generateBaseline(): violations: no list', 'a receipt, which is a list of violations'],
   [
+    'silent(): reason is not given',
+    "stock's `silent()` took none, and the native release requires one (ADR-028 clause 6)",
+  ],
+  [
     'collectViolations(): a query, given as a value',
     'its answer, handed to generateBaseline() by the case: two queries, and no rule',
   ],

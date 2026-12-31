@@ -261,6 +261,10 @@ impl WaiverSource for RecordedWaivers<'_> {
             None => Waivers::Unreadable("the read was not recorded".into()),
         }
     }
+
+    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::HandedNoProject)
+    }
 }
 
 /// What a rule file threw, from the recorded value (before `plain`, which drops an error's fields):
@@ -382,12 +386,14 @@ fn apply_filters_with(
         docs: text(&meta["docs"]),
         exclusions,
         expect_all_excluded: false,
+        expect_empty: false,
         silent: ctx["silentIndices"]
             .as_array()
             .into_iter()
             .flatten()
             .filter_map(|n| n.as_u64().map(|n| n as usize))
             .collect(),
+        unstated: Default::default(),
     };
     let mut session = Session::new(case["cwd"].as_str().unwrap_or("/"));
     let filtered = apply_filters(&mut session, violations, &context, source, Flavor::TS);
@@ -1036,6 +1042,7 @@ fn apply_filters_through_the_engines_disk() {
         maps_paths: false,
         takes_js: eess_ts_native::project::TakesJs::NONE,
         roots: Vec::new(),
+        brought_in: std::sync::Arc::default(),
         files: Vec::new(),
         held: None,
         exports: std::sync::OnceLock::new(),

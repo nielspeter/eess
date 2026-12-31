@@ -69,12 +69,15 @@ describe('a waiver in a text corpus applies as on disk (ADR-024)', () => {
     expect(fromText.found).toEqual(onDisk.found)
   })
 
-  it('an unused waiver warns on stderr, the same on both', () => {
+  it('an unused waiver is a finding, the same on both (ADR-028)', () => {
     const text = `# A\n\n<!-- eess-exclude ${RULE}: covers a line with nothing on it -->\nPlain text.\n\nSee \`src/missing.ts:1\`.\n`
     const { fromText, onDisk } = both({ 'docs/a.md': text })
-    expect(fromText.found).toEqual([expect.stringMatching(/^docs\/a\.md:6 /)])
-    expect(fromText.stderr).toMatch(/suppressed nothing/)
-    expect(fromText.stderr).toEqual(onDisk.stderr)
+    expect(fromText.found).toEqual([
+      expect.stringMatching(/^docs\/a\.md:6 /),
+      expect.stringMatching(/^docs\/a\.md:3 This waiver waives nothing: /),
+    ])
+    expect(fromText.found).toEqual(onDisk.found)
+    expect([fromText.stderr, onDisk.stderr]).toEqual(['', ''])
   })
 
   it('a malformed directive reaches stderr only on a document with a violation, the same on both', () => {

@@ -7,7 +7,7 @@
 - **Severity:** Low — the finding still fails the build; the notice beside it sent the author the
   wrong way. It said the waiver "suppressed nothing. It may be stale", which tells the author to
   delete or move a waiver that does reach the finding, and learn nothing about why the finding stays.
-  [Bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s defect,
+  [Bug 0487](./0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s defect,
   on the comment's path rather than `.excluding()`'s.
 - **Origin:** self-found · building [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   task 44 (eess-py's waivers), on a trial project whose three failing rules were each a cause on one
@@ -94,7 +94,7 @@ No recorded case's answer changed: no recorded scenario put a waiver over an uns
 
 Not in this fix: `.excluding()`'s notice of a pattern that matched only a configuration finding,
 which the kernel's flavour still calls unused, is
-[bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s, another
+[bug 0487](./0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s, another
 path with its own code (`excluded_said`). Two commands of `eess-md-native`, `corpus-rest` and
 `mention-rule`, keep their own copy of the comment filters for the record-mention rule:
 [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md).
@@ -135,7 +135,7 @@ Limits of this fix, each kept on purpose:
 - [x] The other dialects' waiver tests unchanged and green; no recorded case's answer changed.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's head.
 
-Deferred: [bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md),
+Deferred: [bug 0487](./0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md),
 [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md). The first is
 `.excluding()`'s path, the second eess-md-native's mention commands, each with its own code. The two
 limits above are dropped on purpose, with why.

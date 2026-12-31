@@ -133,6 +133,21 @@ pub struct Filters<'a> {
 
 const OTHERS: &str = " The other rule files in this run were still checked.";
 
+/// What a finding about a rule file itself is filed under, after the command's name.
+const RULE_FILE: &str = ": rule file";
+/// What the finding of a rule file that stopped says first ([`Command::truncated`]).
+const STOPPED: &str = "This rule file stopped ";
+
+/// Whether `v` is about a rule file itself, which did not give the run every rule it holds: which they are is not known.
+pub(crate) fn is_of_a_rule_file(v: &Violation) -> bool {
+    v.bypass_filters && v.rule_id.is_none() && v.rule.ends_with(RULE_FILE)
+}
+
+/// Whether `v` says that a rule file stopped at the finding above it ([`Command::truncated`]).
+pub(crate) fn says_it_stopped(v: &Violation) -> bool {
+    is_of_a_rule_file(v) && v.message.starts_with(STOPPED)
+}
+
 /// JavaScript's white space and line terminators, which `trimEnd()` removes.
 fn js_space(c: char) -> bool {
     (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
@@ -218,7 +233,7 @@ impl Command<'_> {
     /// A finding about the rule file itself, which no filter suppresses.
     fn finding(&self, met: &Met, element: &str, message: String, suggestion: String) -> Violation {
         Violation {
-            rule: format!("{}: rule file", self.tool),
+            rule: format!("{}{RULE_FILE}", self.tool),
             element: element.to_string(),
             file: met.file.to_string(),
             line: met.line,
@@ -285,14 +300,14 @@ impl Command<'_> {
         let (message, suggestion) = match self.language {
             Language::TypeScript => (
                 format!(
-                    "This rule file stopped evaluating at the finding above, so any rule declared after that point never ran and its violations are not in this report. Rules that had already run are reported normally.{}",
+                    "{STOPPED}evaluating at the finding above, so any rule declared after that point never ran and its violations are not in this report. Rules that had already run are reported normally.{}",
                     others
                 ),
                 "Fix the finding above, then re-run to see the rest of this file. To make the file always evaluate in full: if its rules come from a preset, pass `report: 'builders'` — e.g. `recommended(p, { report: 'builders' })` — which returns the builders instead of running them at module scope. A spread like `export default [...recommended(p)]` does NOT avoid this on its own, because the spread evaluates before the array exists. Otherwise move the rules into `export default [rule1, rule2]` and drop the terminal calls, so every rule is built before any of them runs.",
             ),
             Language::Python => (
                 format!(
-                    "This rule file stopped at what is found above: nothing after that call ran, and no rule in its RULES was judged, so what they find is not in this report.{others}"
+                    "{STOPPED}at what is found above: nothing after that call ran, and no rule in its RULES was judged, so what they find is not in this report.{others}"
                 ),
                 "Clear what is found above, then run again to see the rest of this file. To have its rules judged whatever else is found: hold each in `RULES = [rule1, rule2]` and leave out its `.check()`, for `eess check` judges what RULES holds. A preset is judged where it is called, so call it in a test of its own, or in another rule file.",
             ),

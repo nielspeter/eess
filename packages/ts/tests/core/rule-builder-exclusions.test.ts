@@ -94,7 +94,7 @@ describe('.excluding()', () => {
     warnSpy.mockRestore()
   })
 
-  it('warns about unused exclusions', () => {
+  it('fails for an exclusion that matches no violation', () => {
     const warnSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
     const builder = new TestRuleBuilder(stubProject, elements)
     try {
@@ -102,7 +102,9 @@ describe('.excluding()', () => {
     } catch {
       // expected
     }
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("Unused exclusion 'NonExistent'"))
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining("This exclusion excludes nothing: 'NonExistent'"),
+    )
     warnSpy.mockRestore()
   })
 
@@ -239,25 +241,23 @@ describe('.excluding()', () => {
     warnSpy.mockRestore()
   })
 
-  it('silent() exclusion suppresses unused-exclusion warning through builder chain', () => {
+  it('silent() with a reason declares through the builder chain that an exclusion may match nothing', () => {
     const warnSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
     const builder = new TestRuleBuilder(stubProject, elements)
     try {
       builder
         .should()
         .withCondition(alwaysFail())
-        .excluding(silent(/SilentPattern/), 'LoudPattern')
+        .excluding(silent(/SilentPattern/, 'one of the projects has none'), 'LoudPattern')
         .rule({ id: 'test/silent-rule' })
         .check()
     } catch {
       // expected — other violations remain
     }
-    // silent(/SilentPattern/) should NOT warn, but 'LoudPattern' should
-    const warnings = warnSpy.mock.calls.map((c) => String(c[0]))
-    const unusedWarnings = warnings.filter((w) => w.includes('Unused exclusion'))
-    expect(unusedWarnings).toHaveLength(1)
-    expect(unusedWarnings[0]).toContain('LoudPattern')
-    expect(unusedWarnings[0]).not.toContain('SilentPattern')
+    // Nothing is said of the silent one, and 'LoudPattern' is a finding.
+    const written = warnSpy.mock.calls.map((c) => String(c[0])).join('')
+    const said = [...written.matchAll(/This exclusion excludes nothing: (\S+)/g)].map((m) => m[1])
+    expect(new Set(said)).toEqual(new Set(["'LoudPattern'"]))
     warnSpy.mockRestore()
   })
 
@@ -268,7 +268,7 @@ describe('.excluding()', () => {
       builder
         .should()
         .withCondition(alwaysFail())
-        .excluding(silent(/Helper$/))
+        .excluding(silent(/Helper$/, 'one of the projects has none'))
         .check()
       expect.unreachable('should have thrown')
     } catch (error) {
@@ -288,20 +288,20 @@ describe('.excluding()', () => {
     const selection = new TestRuleBuilder(stubProject, elements)
       .that()
       .withPredicate(nameMatches(/Service$/))
-      .excluding(silent(/NonExistent/))
+      .excluding(silent(/NonExistent/, 'one of the projects has none'))
 
     try {
       selection.should().withCondition(alwaysFail()).check()
     } catch {
       // expected
     }
-    // silent exclusion should not warn even after fork
-    const warnings = warnSpy.mock.calls.map((c) => String(c[0]))
-    expect(warnings.filter((w) => w.includes('Unused exclusion'))).toHaveLength(0)
+    // Nothing is said of a silent exclusion, even after the fork.
+    const written = warnSpy.mock.calls.map((c) => String(c[0])).join('')
+    expect(written).not.toContain('This exclusion excludes nothing')
     warnSpy.mockRestore()
   })
 
-  it('unused exclusion warning includes the rule ID', () => {
+  it('the finding for an exclusion that matches nothing names the rule id', () => {
     const warnSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
     const builder = new TestRuleBuilder(stubProject, elements)
     try {
@@ -314,7 +314,9 @@ describe('.excluding()', () => {
     } catch {
       // expected
     }
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("rule 'test/my-rule'"))
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining("'NonExistent' matches no finding of 'test/my-rule'"),
+    )
     warnSpy.mockRestore()
   })
 })

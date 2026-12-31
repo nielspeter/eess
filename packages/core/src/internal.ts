@@ -185,6 +185,7 @@ export {
   registerEntryMade as nativeRegisterEntryMade,
   adopterWrote as nativeAdopterWrote,
   kernelCall as nativeKernelCall,
+  kernelWithoutWaiversInUse as nativeWithoutWaiversInUse,
   kernelDecided as nativeKernelDecided,
 } from './native-seam.js'
 export { environmentVariable as nativeEnvironmentVariable } from './environment.js'

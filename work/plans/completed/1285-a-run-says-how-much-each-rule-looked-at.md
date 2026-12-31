@@ -8,7 +8,7 @@
 - **Effort:** Medium — six phases, each reviewed in one sitting, in two pull requests: phases 1 to 4 and 6, then phase 5.
 - **Created:** 2026-12-31
 - **Deferred:** none. What it leaves out on purpose is under "Out of scope".
-- **For:** [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md), its second half. The record itself closes with the owner's text for `CLAUDE.md` (phase 6).
+- **Closes:** [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md), its second half.
 - **Context:** [ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) and
   [ADR-014](../../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) for the receipt;
   [plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md) for the road that `declaredMissing` takes, which this follows.
@@ -288,7 +288,7 @@ The other recorded answers with an `examined` in them are compared by the member
    rule" is true of a run of any of them.
 6. **The guide:** `docs/cli.md` and eess-py's README, with what the lines cannot tell at 300 rules, the `jq` and `diff` lines, and that
    under a test runner `.violations().examined` is the number to assert on. The text of the instruction in `CLAUDE.md` that
-   [bug 0174](../../bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) began with is handed to the owner, whose file it is.
+   [bug 0174](../../bugs/fixed/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) began with is handed to the owner, whose file it is.
 
 Phase 5 came after phase 6 in the order of the pull requests, so the guide said "each rule of eess-ts and eess-py" between them.
 

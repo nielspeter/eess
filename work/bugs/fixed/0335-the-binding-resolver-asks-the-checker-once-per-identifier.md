@@ -54,7 +54,7 @@ the two horizons take the same fix.
 
 - [0305](./0305-security-rules-miss-a-global-reached-through-a-local-alias.md) — the fix that
   introduced the resolver, with its own measured cost.
-- [0174](../0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the other record about a
+- [0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — the other record about a
   gate's honesty rather than its correctness.
 
 ## Verification

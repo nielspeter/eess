@@ -90,6 +90,11 @@ records that this advisory-versus-finding asymmetry is real and deliberately lef
 alone; this record is about attribution only, and re-litigating the other would
 bundle two decisions into one change.
 
+**Since 2026-12-29 the note is a finding** ([bug 1124](./fixed/1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md), [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 6), so the loop above is red at the
+package that has no such file. Its words no longer say "stale after a rename": they say that another rule of the id may use the
+entry, and what to do (`checkAll()` over the packages, or `silent()` with the reason). Judged in one run, the entry is in use and
+nothing is said. What stays open here is the name of the project the instance ran against, which the finding does not give either.
+
 ## What was NOT the bug
 
 The reporter's first hypothesis, and mine, was that exclusion matching was broken.

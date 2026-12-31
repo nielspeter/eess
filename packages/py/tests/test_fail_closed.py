@@ -16,7 +16,7 @@ from typing import Any, NamedTuple
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, ModulesRule, Refused, calls, files, functions, modules, modules_named, project, references, third_party
+from eess_py import ArchRuleError, ModulesRule, Refused, calls, files, functions, modules, modules_named, project, references, third_party
 from eess_py._runtime import Project
 
 Rule = Callable[[Project], ModulesRule]
@@ -358,8 +358,7 @@ def test_a_project_with_no_python_is_red_whatever_the_rule_declares(at: Write) -
     for judge in (rule.check, rule.warn):
         with pytest.raises(ArchRuleError, match="loaded zero units"):
             judge()
-    with pytest.warns(ArchWarning, match="Unused exclusion"):
-        found = rule.violations()
+    found = rule.violations()
     assert found.examined == 0 and len(found) == 1
 
 
@@ -414,8 +413,7 @@ def test_a_declaration_that_declares_nothing_is_lowered_by_nothing(at: Write, sa
         (found,) = failed.value.violations
         assert found.message.startswith(f"this rule's {says}"), found.message
         assert found.suggestion == "Remove the declaration. No waiver applies to this."
-    with pytest.warns(ArchWarning, match="Unused exclusion"):
-        kept = declared.excluding(found.message).violations()
+    kept = declared.excluding(found.message).violations()
     assert [each.message for each in kept] == [found.message]
 
 

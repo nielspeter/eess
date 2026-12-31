@@ -221,6 +221,7 @@ pub fn describe_answer(plan: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eess_kernel::filters::Silence;
     use serde_json::json;
 
     /// [`super::answer`] of a request that says no more than its plan.
@@ -360,7 +361,7 @@ mod tests {
             { "name": "should", "args": [] },
             { "name": "haveUniqueTitles", "args": [] },
             { "name": "rule", "args": [{ "id": "g/u", "because": null }] },
-            { "name": "excluding", "args": ["x", { "regex": "y", "flags": "i" }, { "chain": [{ "name": "silent", "args": ["z"] }] }] },
+            { "name": "excluding", "args": ["x", { "regex": "y", "flags": "i" }, { "chain": [{ "name": "silent", "args": ["z", "why"] }] }, { "chain": [{ "name": "silent", "args": ["z"] }] }] },
         ])))
         .unwrap();
         assert_eq!(call.cwd.as_deref(), Some("f"));
@@ -369,8 +370,13 @@ mod tests {
             rule.description(),
             "that have tag @wip should be unique by title"
         );
-        assert_eq!(rule.exclusions.len(), 3);
-        assert!(rule.exclusions[2].1, "silent() is read");
+        let silences: Vec<Silence> = rule
+            .exclusions
+            .iter()
+            .map(|(_, silence)| *silence)
+            .collect();
+        let [plain, stated, unstated] = [Silence::Plain, Silence::Stated, Silence::Unstated];
+        assert_eq!(silences, [plain, plain, stated, unstated]);
     }
 
     /// A folder of one feature file with two scenarios of the same title, for `answer`.
