@@ -25,7 +25,7 @@ use crate::vacuity::Kind;
 
 /// What a step lets through where any one of its globs matches it, or what is asked of a module that has it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Thing {
+pub(super) enum Thing {
     /// An import, of `onlyImportFrom()`; whether it asks of type-only ones too.
     Import { types: bool },
     /// A file that imports the module, of `onlyBeImportedVia()`.
@@ -216,7 +216,7 @@ fn importers_to_write(allowed: &[&str], forbidden: &[String], excepted: Option<&
 ///
 /// Of a module with one import the steps for a `dependOn()`, and the selection for a `notImportFrom()`, say what the list was to say. Of one
 /// that has more they are stricter and wider, for no step asks two things of one import, and that is said too.
-fn to_write(
+pub(super) fn to_write(
     thing: Thing,
     preset: bool,
     allowed: &[&str],
@@ -320,13 +320,13 @@ fn of_globs(context: &Context, thing: Thing, preset: bool, globs: &[String]) -> 
     })
 }
 
-/// What is told of each predicate of `preds` that leaves out a module for what it imports. What another selects by an import is
-/// selected too where such a list has it, which is seen.
-fn of_selections(context: &Context, preds: &[Pred], told: &mut Vec<Told>) {
+/// The predicates in `preds` that leave out a module for what it imports, each with its globs, as written and compiled. What another selects by
+/// an import is selected too where a `!…` in it takes nothing out, which is seen.
+pub(super) fn leaving<'r>(preds: &'r [Pred], out: &mut Vec<(&'r [String], &'r [Target], Thing)>) {
     for pred in preds {
         let (inner, by_not) = match pred {
             Pred::And(list) | Pred::Or(list) => {
-                of_selections(context, list, told);
+                leaving(list, out);
                 continue;
             }
             Pred::Not(inner) => (&**inner, true),
@@ -341,8 +341,7 @@ fn of_selections(context: &Context, preds: &[Pred], told: &mut Vec<Told>) {
             && *negate != by_not
         {
             let types = !ignore_type;
-            let found = of_globs(context, Thing::LeftOut { types, by_not }, false, written);
-            told.extend(found.filter(|_| !finds_one(context, globs)));
+            out.push((written, globs, Thing::LeftOut { types, by_not }));
         }
     }
 }
@@ -381,10 +380,15 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Told> {
         }
         _ => None,
     };
-    let mut told = Vec::new();
-    of_selections(context, &rule.preds, &mut told);
-    told.extend(rule.conds.iter().filter_map(of_a_step));
-    told
+    let mut selections = Vec::new();
+    leaving(&rule.preds, &mut selections);
+    let of_a_selection = |(written, globs, thing): (&[String], &[Target], Thing)| {
+        let found = of_globs(context, thing, false, written);
+        found.filter(|_| !finds_one(context, globs))
+    };
+    let told = selections.into_iter().filter_map(of_a_selection);
+    told.chain(rule.conds.iter().filter_map(of_a_step))
+        .collect()
 }
 
 #[cfg(test)]

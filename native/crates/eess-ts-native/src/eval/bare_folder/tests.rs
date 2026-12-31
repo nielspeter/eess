@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 
 use super::super::held::{Held, step};
-use super::Silent;
+use super::{Silent, Thing};
 
 const FILES: [(&str, &str); 6] = [
     (
@@ -98,18 +98,19 @@ fn added(found: &[(bool, String, String)], glob: &str) -> Option<String> {
 #[test]
 fn a_step_with_nothing_to_write_says_so() {
     let all = ["**".to_string()];
-    for allows in [true, false] {
+    let types = true;
+    let need = Thing::Needed { types };
+    for passes in [Some(Thing::Import { types }), Some(need), None] {
         let step = Silent {
             all: &all,
-            allows,
+            passes,
             beside: Vec::new(),
             of: "condition",
-            importers: false,
         };
         let (ways, things) = (["src/x/**".to_string()], ["src/x/a.ts".to_string()]);
         let said = step.remedy("src/x", &ways, "it", &things, |one, _| one == "**");
         let none = "It would find none with \"/**\" either.".to_string();
-        assert_eq!(said, (None, none), "{allows}");
+        assert_eq!(said, (None, none), "{passes:?}");
     }
 }
 
@@ -839,4 +840,128 @@ fn a_folder_of_who_may_import_that_is_on_disk_alone_is_told() {
         assert!(found.is_empty(), "{glob}: {found:?}");
     }
     std::fs::remove_dir_all(&above).unwrap();
+}
+
+/// `src/app/a.ts` imports `src/infra/db.ts` and nothing else, and has no default export.
+fn of_one_import(steps: Vec<Value>) -> Vec<(bool, String, String)> {
+    let files = [
+        ("/p/src/app/a.ts", "import '../infra/db.js'\n"),
+        ("/p/src/infra/db.ts", "export default 1\n"),
+    ];
+    judged_at("/p", &files, &json!({}), steps)
+}
+
+/// A `dependOn()` of it, or a selection by `notImportFrom()` that it is in where it passes no glob.
+fn passed(word: &str, globs: &Value) -> Vec<(bool, String, String)> {
+    let (that, should) = (step("that", &json!([])), step("should", &json!([])));
+    of_one_import(if word == "dependOn" {
+        let only = step("resideInFile", &json!(["src/app/a.ts"]));
+        vec![that, only, should, step(word, globs)]
+    } else {
+        let end = step("haveDefaultExport", &json!([]));
+        vec![that, step(word, globs), should, end]
+    })
+}
+
+/// A folder's own path is met by any import where it has a `!`, in two more words, and what is said is of the word (bug 1282).
+#[test]
+fn a_folder_that_any_import_passes_is_told_in_the_words_that_it_passes() {
+    for (word, so) in [
+        ("dependOn", "any import meets it"),
+        ("notImportFrom", "any import leaves its module out"),
+    ] {
+        for (glob, says, writes, finds) in [
+            ("!src/infra", "and no file, so ", "!src/infra/**", 1),
+            ("!src/infra/", "and no file, so ", "!src/infra/**", 1),
+            (
+                "!@acme",
+                "no import is written \"!@acme\", so ",
+                "!@acme/**",
+                0,
+            ),
+        ] {
+            let what = if glob == "!@acme" { "scope" } else { "folder" };
+            let found = passed(word, &json!([glob]));
+            assert_eq!(told(&found, what).as_deref(), Some(writes), "{word} {glob}");
+            assert!(
+                found[0].1.contains(&format!("{says}{so}. ")),
+                "{}",
+                found[0].1
+            );
+            let after = passed(word, &json!([writes]));
+            assert_eq!(after.len(), finds, "{word} {writes}");
+            assert!(!said(&after));
+        }
+        // Without a `!` nothing passes by it, and a `!` with its stars is as it was.
+        assert!(!said(&passed(word, &json!(["src/infra"]))), "{word}");
+    }
+}
+
+/// Where another glob matches what is in the folder a `!` takes nothing out, with stars or without. What is to be written then is
+/// what is said of one with its stars (bug 1223), for all that the author has.
+#[test]
+fn a_folder_that_another_glob_matches_is_told_with_what_to_write_in_its_place() {
+    let globs = json!(["!zod", "src/i*/**", "!src/infra"]);
+    let typed = json!([globs, { "ignoreTypeImports": true }]);
+    let why = "Its \"!\" takes nothing out with \"/**\" either: another glob matches what it names, and any one is enough. Write ";
+    for (word, globs, writes) in [
+        (
+            "dependOn",
+            &globs,
+            r#"Write two steps: .satisfy(dependOn("src/i*/**")).andShould().notImportFrom("zod", "src/infra/**"). They also find "#,
+        ),
+        (
+            "dependOn",
+            &typed,
+            r#"Write two steps: .satisfy(dependOn(["src/i*/**"], { ignoreTypeImports: true })).andShould().notImportFromWithOptions(["zod", "src/infra/**"], { ignoreTypeImports: true }). They also find "#,
+        ),
+        (
+            "notImportFrom",
+            &globs,
+            r#"Write .satisfy(or(predicateNotImportFrom("src/i*/**"), importFrom("zod", "src/infra/**"))) in its place. It also selects "#,
+        ),
+        (
+            "notImportFromWithOptions",
+            &typed,
+            r#"Write .satisfy(or(predicateNotImportFrom(["src/i*/**"], { ignoreTypeImports: true }), importFrom(["zod", "src/infra/**"], { ignoreTypeImports: true }))) in its place. It also selects "#,
+        ),
+    ] {
+        let found = passed(word, globs);
+        let [(true, message, remedy)] = found.as_slice() else {
+            panic!("{word}: {found:?}");
+        };
+        assert!(remedy.starts_with(writes), "{remedy}");
+        assert!(
+            message.contains(why) && message.contains(remedy),
+            "{message}"
+        );
+    }
+}
+
+/// One glob in three words is told of each, and twice in one word it is told once.
+#[test]
+fn a_folder_is_told_once_for_each_word() {
+    let globs = json!(["!src/infra"]);
+    let typed = json!([globs, { "ignoreTypeImports": true }]);
+    let found = of_one_import(vec![
+        step("that", &json!([])),
+        step("notImportFrom", &globs),
+        step("should", &json!([])),
+        step("dependOn", &globs),
+        step("andShould", &json!([])),
+        step("dependOn", &typed),
+        step("andShould", &json!([])),
+        step("onlyImportFrom", &globs),
+        step("andShould", &json!([])),
+        step("onlyImportFromWithOptions", &typed),
+    ]);
+    let says = [
+        "import predicate names a folder",
+        "any import meets it",
+        "it finds no import of what is in it",
+    ];
+    assert_eq!(found.len(), says.len(), "{found:?}");
+    for ((_, message, _), says) in found.iter().zip(says) {
+        assert!(message.contains(says), "{message}");
+    }
 }

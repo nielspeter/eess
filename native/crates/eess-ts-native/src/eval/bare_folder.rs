@@ -8,13 +8,15 @@
 //! a step that is red, or stricter, when its glob finds nothing, nor where another glob finds the same.
 //!
 //! `onlyBeImportedVia('!src/old')` is told too (bug 1224). What it asks is the path of a file, which a folder has not, so its `!`
-//! lets every importer in.
+//! lets every importer in. And so are `dependOn('!src/log')`, which any import meets, and a selection by `notImportFrom('!src/log')`, which
+//! any import leaves (bug 1282).
 use std::collections::HashSet;
 use std::path::Path;
 
 use eess_kernel::glob::negation;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
+use super::allows_all::{self, Thing};
 use super::by_text::Told;
 use super::{Cond, Context, Pred, Rule, Target, path_glob};
 use crate::eval_rest::RestCond;
@@ -41,20 +43,18 @@ const INDEX: [&str; 9] = [
 struct Silent<'r> {
     /// All of its globs, as written.
     all: &'r [String],
-    /// Whether it lets through what one of them matches (`onlyImportFrom()`): a `!…` that finds nothing is
-    /// then the silent one.
-    allows: bool,
+    /// What an import, or a file that imports, has that one of them matches: a `!…` that finds nothing is then the silent
+    /// one. `None` of a step that forbids what they match, or selects by it.
+    passes: Option<Thing>,
     /// What the other steps of its kind find: a rule may say a thing twice in two steps as in one.
     beside: Vec<&'r str>,
     of: &'static str,
-    /// Whether its globs are asked of the files that import (`onlyBeImportedVia()`), and not of what is imported.
-    importers: bool,
 }
 
 impl<'r> Silent<'r> {
     /// The globs that find nothing in silence, as written.
     fn asked(&self) -> impl Iterator<Item = &'r str> + use<'r> {
-        let allows = self.allows;
+        let allows = self.passes.is_some();
         let all = self.all.iter().map(String::as_str);
         all.filter(move |glob| negation(glob).1 == allows)
     }
@@ -62,6 +62,18 @@ impl<'r> Silent<'r> {
     fn patterns(&self) -> impl Iterator<Item = &'r str> {
         let own = self.asked().map(|glob| negation(glob).0);
         own.chain(self.beside.iter().copied())
+    }
+    /// Whether its globs are asked of the files that import (`onlyBeImportedVia()`), and not of what is imported.
+    fn of_importers(&self) -> bool {
+        self.passes == Some(Thing::Importer)
+    }
+    /// What comes of a glob that no import can meet; `none`: that it finds none, as a step has it that is about what is forbidden or allowed.
+    fn so<'t>(&self, none: &'t str) -> &'t str {
+        match self.passes {
+            Some(Thing::Needed { .. }) => "any import meets it",
+            Some(Thing::LeftOut { .. }) => "any import leaves its module out",
+            _ => none,
+        }
     }
     /// What to do about `glob`, which names `what`, and that as the message has it: to write the first of `ways` with which
     /// the step finds each of `things`; `meets`: whether a pattern matches one. In `onlyImportFrom()` a `!…` beside another
@@ -74,14 +86,14 @@ impl<'r> Silent<'r> {
         things: &[String],
         meets: impl Fn(&str, &str) -> bool,
     ) -> (Option<String>, String) {
-        let bang = if self.allows { "!" } else { "" };
+        let bang = if self.passes.is_some() { "!" } else { "" };
         let mut written = ways.iter().map(|way| format!("{bang}{way}"));
         let finds = |way: &String| {
             let mut things = things.iter();
             things.all(|thing| self.finds(glob, way, |one| meets(one, thing)))
         };
         if let Some(way) = written.find(finds) {
-            let package = if self.importers {
+            let package = if self.of_importers() {
                 ""
             } else {
                 " If a package is meant, write its name."
@@ -98,7 +110,12 @@ impl<'r> Silent<'r> {
             let none = "It would find none with \"/**\" either.";
             return (None, none.to_string());
         };
-        let (word, step) = if self.importers {
+        if let Some(thing @ (Thing::Needed { .. } | Thing::LeftOut { .. })) = self.passes {
+            let remedy = self.without(glob, way, thing);
+            let why = "Its \"!\" takes nothing out with \"/**\" either: another glob matches what it names, and any one is enough.";
+            return (Some(remedy.clone()), format!("{why} {remedy}"));
+        }
+        let (word, step) = if self.of_importers() {
             let step = format!("onlyBeImportedVia({})", quoted(&format!("!{way}")));
             ("importer", step)
         } else {
@@ -113,9 +130,17 @@ impl<'r> Silent<'r> {
         );
         (Some(remedy.clone()), format!("{why} {remedy}"))
     }
+    /// What to write for the step where a `!` takes nothing out ([`allows_all::to_write`]), with `way` in the place of `glob`.
+    fn without(&self, glob: &str, way: &str, thing: Thing) -> String {
+        let all = self.all.iter().map(String::as_str);
+        let (negated, allowed): (Vec<&str>, Vec<&str>) = all.partition(|one| negation(one).1);
+        let of = |one: &str| if one == glob { way } else { negation(one).0 }.to_string();
+        let forbidden: Vec<String> = negated.into_iter().map(of).collect();
+        allows_all::to_write(thing, false, &allowed, &forbidden, None)
+    }
     /// Whether the step finds a thing with `way` in the place of `glob`; `hits`: whether a pattern matches it.
     fn finds(&self, glob: &str, way: &str, hits: impl Fn(&str) -> bool) -> bool {
-        if !self.allows {
+        if self.passes.is_none() {
             return hits(way);
         }
         let mut read = self
@@ -145,7 +170,7 @@ fn selecting<'r>(preds: &'r [Pred], keeps: bool, out: &mut Vec<&'r [String]>) {
 }
 
 /// The steps of the rule that may pass in silence: what is forbidden, and what `onlyImportFrom('!…')` takes
-/// out of what is allowed.
+/// out of what is allowed, or `dependOn('!…')` out of what meets it.
 fn silent(rule: &Rule) -> Vec<Silent<'_>> {
     fn plain(globs: &[String]) -> impl Iterator<Item = &str> {
         let read = globs.iter().map(|glob| negation(glob));
@@ -158,10 +183,19 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
     for all in selected {
         found.push(Silent {
             all,
-            allows: false,
+            passes: None,
             beside: every.clone(),
             of: "predicate",
-            importers: false,
+        });
+    }
+    let mut leaving = Vec::new();
+    allows_all::leaving(&rule.preds, &mut leaving);
+    for (all, _, thing) in leaving {
+        found.push(Silent {
+            all,
+            passes: Some(thing),
+            beside: Vec::new(),
+            of: "predicate",
         });
     }
     // Each step that forbids, and whether it lets a type-only import through.
@@ -180,23 +214,36 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
             let as_strict = as_strict.filter(|(_, pass)| types_pass || !pass);
             Silent {
                 all,
-                allows: false,
+                passes: None,
                 beside: as_strict.flat_map(|(globs, _)| plain(globs)).collect(),
                 of: "condition",
-                importers: false,
             }
         } else {
-            let (all, importers) = match cond {
-                Cond::OnlyImportFrom { globs, .. } => (globs, false),
-                Cond::OnlyBeImportedVia { globs, .. } => (globs, true),
+            let (all, thing) = match cond {
+                Cond::OnlyImportFrom {
+                    globs, ignore_type, ..
+                } => (
+                    globs,
+                    Thing::Import {
+                        types: !ignore_type,
+                    },
+                ),
+                Cond::DependOn {
+                    globs, ignore_type, ..
+                } => (
+                    globs,
+                    Thing::Needed {
+                        types: !ignore_type,
+                    },
+                ),
+                Cond::OnlyBeImportedVia { globs, .. } => (globs, Thing::Importer),
                 _ => continue,
             };
             Silent {
                 all,
-                allows: true,
+                passes: Some(thing),
                 beside: Vec::new(),
                 of: "condition",
-                importers,
             }
         });
     }
@@ -400,10 +447,11 @@ fn folder(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let ways = [format!("{named}/**"), format!("{}/**", as_glob(shown))];
     let (remedy, what_to_do) = step.remedy(glob, &ways, "what is in it", &of_each, meets);
     let message = format!(
-        "A glob of this rule's import {} names a folder, and an import leads to a file: {} matches the folder {}, which exists, and no file, so it finds no import of what is in it. {what_to_do} {UNSUPPRESSABLE}",
+        "A glob of this rule's import {} names a folder, and an import leads to a file: {} matches the folder {}, which exists, and no file, so {}. {what_to_do} {UNSUPPRESSABLE}",
         step.of,
         quoted(glob),
         quoted(shown),
+        step.so("it finds no import of what is in it"),
     );
     Some((message, remedy))
 }
@@ -456,9 +504,10 @@ fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let ways = [format!("{named}/**")];
     let (remedy, what_to_do) = step.remedy(glob, &ways, "the packages of it", &[package], meets);
     let message = format!(
-        "A glob of this rule's import {} names a scope, and an import names a package of one: no import is written {}, so it finds none. {what_to_do} {UNSUPPRESSABLE}",
+        "A glob of this rule's import {} names a scope, and an import names a package of one: no import is written {}, so {}. {what_to_do} {UNSUPPRESSABLE}",
         step.of,
         quoted(glob),
+        step.so("it finds none"),
     );
     Some((message, remedy))
 }
@@ -474,15 +523,16 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Told> {
     let mut said = HashSet::new();
     let mut told = Vec::new();
     for step in silent(rule) {
+        let word = step.passes.as_ref().map(std::mem::discriminant);
         for glob in step.asked() {
-            let found = if step.importers {
+            let found = if step.of_importers() {
                 importers(context, &step, glob)
             } else if as_scope(negation(glob).0).is_some() {
                 scope(context, &step, glob)
             } else {
                 folder(context, &step, glob)
             };
-            if let Some((message, remedy)) = found.filter(|_| said.insert((step.importers, glob))) {
+            if let Some((message, remedy)) = found.filter(|_| said.insert((word, glob))) {
                 told.push(Told {
                     glob: glob.to_string(),
                     message,

@@ -248,6 +248,69 @@ describe('a `!` under another glob of a selection by notImportFrom() is told', (
   })
 })
 
+/**
+ * Bug 1282: an import leads to a file, and no file has the path of a folder. So the `!` of `dependOn('!src/log')` held for
+ * any import, one of what is in the folder too, as in bug 1224.
+ */
+describe('a folder with no stars is told where any import passes', () => {
+  const LOG = ['nothing', 'log', 'index', 'oldLog', 'oldIndex', 'log-oldLog'].sort()
+  const FOLDER = (glob: string, folder: string, so: string) =>
+    `names a folder, and an import leads to a file: "${glob}" matches the folder "${folder}", which exists, and no file, so ${so}. `
+  const WAYS: [string, (...globs: string[]) => ArchViolation[], string][] = [
+    ['dependOn()', (...globs) => should(dependOn(...globs)), 'any import meets it'],
+    [
+      'a selection by notImportFrom()',
+      (...globs) => kept(predicateNotImportFrom(...globs)),
+      'any import leaves its module out',
+    ],
+  ]
+
+  describe.each(WAYS)('in %s', (_, ask, so) => {
+    it.each([
+      ['!src/log', '!src/log/**'],
+      ['!src/log/', '!src/log/**'],
+      ['!./src/log', '!src/log/**'],
+    ])('%s, and with what is written it finds the module that passed', (glob, writes) => {
+      const { message, suggestion } = told(ask(glob))
+      expect(message).toContain(FOLDER(glob, 'src/log', so))
+      expect(suggestion).toContain(`write "${writes}"`)
+      expect(found(ask(writes))).toEqual(LOG)
+    })
+
+    it('beside an exception, which stays', () => {
+      const { suggestion } = told(ask('!src/log', 'src/log/old/index.ts'))
+      expect(suggestion).toContain('write "!src/log/**"')
+    })
+
+    it('a scope, of which no import is written', () => {
+      const { message, suggestion } = told(ask('!@acme'))
+      expect(message).toContain(`no import is written "!@acme", so ${so}. `)
+      expect(suggestion).toContain('write "!@acme/**"')
+      expect(found(ask('!@acme/**'))).toEqual(['nothing'])
+    })
+  })
+
+  it('and where another glob matches what is in it, it says what to write as it does of a `!` with its stars', () => {
+    const globs = ['!src/log/old', 'src/{log,app}*/**']
+    const need = told(should(dependOn(...globs))).suggestion
+    expect(need).toContain(
+      'Write two steps: .satisfy(dependOn("src/{log,app}*/**")).andShould().notImportFrom("src/log/old/**").',
+    )
+    const selection = told(kept(predicateNotImportFrom(...globs))).suggestion
+    expect(selection).toContain(
+      'Write .satisfy(or(predicateNotImportFrom("src/{log,app}*/**"), importFrom("src/log/old/**"))) in its place.',
+    )
+  })
+
+  it('and nothing is said where nothing passes by it', () => {
+    // Each module is found: what is asked for is in no folder's own path.
+    expect(found(should(dependOn('src/log')))).toEqual([...APP].sort())
+    expect(found(kept(predicateNotImportFrom('src/log')))).toEqual([...APP].sort())
+    // One name alone is a package's.
+    expect(found(should(dependOn('!zod')))).toEqual(['nothing', 'zod'])
+  })
+})
+
 // Each as eess-ts 1.4.0 answers it.
 describe('nothing is told of a right list, or without proof', () => {
   const LOG = ['log', 'index', 'oldLog', 'oldIndex', 'log-oldLog']

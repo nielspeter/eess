@@ -216,7 +216,8 @@ A selection reads its globs so too: `.that().notImportFrom('src/infra/**', '!src
 each module that imports anything, and it fails. Write
 `.that().satisfy(or(predicateNotImportFrom('src/infra/**'), importFrom('src/infra/pub.ts')))`. It also selects a
 module that imports both. In both words a `!` alone, or one with exceptions to it, is right as it is:
-`dependOn('!src/log/**', 'src/log/index.ts')`.
+`dependOn('!src/log/**', 'src/log/index.ts')`. With a folder's own path, `dependOn('!src/log')`, any import would
+pass, so that fails too, and the finding gives `'!src/log/**'`.
 
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
