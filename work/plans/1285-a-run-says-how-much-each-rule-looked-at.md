@@ -56,6 +56,9 @@ So this is no new mechanism: the dialects give the note that eess-py gives.
 
 Counting all of a kind costs nothing: 9,624 calls in about 1 ms, once the project is read.
 
+To name a slice rule cost more, for its words name the slices found. They were found a second time for it: 5 ms a rule over 3,000 modules
+and 31 ms with twenty globs, 41 ms of a run of 331. The entry takes the words that judging the rule made.
+
 ## What a run says
 
 One line for each count, the smallest part first. Of a run in which the rules have eight names or fewer, each at one number, it is each

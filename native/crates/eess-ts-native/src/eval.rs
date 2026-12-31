@@ -2331,12 +2331,14 @@ pub fn needs_exports(rule: &Rule) -> bool {
 }
 
 /// What the engine knows of a rule's evidence when it has judged it.
-#[derive(Clone, Copy, Default)]
+#[derive(Default)]
 struct Counted {
     /// How many subjects the rule examined; `None` where this engine does not count them.
     examined: Option<usize>,
     /// The rule asserts absence over nothing, or declares `.expectEmpty()` over nothing.
     declared_empty: bool,
+    /// The rule in words, where judging it made them ([`crate::eval_rest::JudgedWhole::words`]).
+    words: Option<String>,
 }
 
 /// The subjects a selection matches, as a finding about each would name it and as a key reads it.
@@ -3008,7 +3010,7 @@ pub fn collected(
         .into_iter()
         .flat_map(|f| hosted_or(f, rule, &frame))
         .collect();
-    let counted = counted.get();
+    let counted = counted.take();
     counted.examined?;
     let evidence = looked::evidence(rule, counted, &context_of(project, world), &session.cwd);
     Some(CollectResult::new(violations, evidence))
@@ -3899,9 +3901,9 @@ fn filtered(
         index: &index,
         others: Default::default(),
     };
-    let counted = counted.get();
-    let evidence = looked::evidence(rule, counted, &context_of(project, world), &session.cwd);
-    let counted = counted.examined.is_some();
+    let judged = counted.take();
+    let counted = judged.examined.is_some();
+    let evidence = looked::evidence(rule, judged, &context_of(project, world), &session.cwd);
     filters(
         session,
         violations,

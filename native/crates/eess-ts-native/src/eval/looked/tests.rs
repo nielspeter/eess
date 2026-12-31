@@ -1,8 +1,13 @@
 //! How much a rule's receipt says it looked at (plan 1285), over a project held in memory.
+use std::cell::Cell;
+use std::collections::HashMap;
+
 use serde_json::{Value, json};
 
-use super::super::NO_ID;
 use super::super::held::{Held, step};
+use super::super::{Counted, NO_ID, Registry, context_of, judge, rule_of};
+use super::named;
+use crate::reader::Matchers;
 
 const FILES: [(&str, &str); 3] = [
     (
@@ -138,6 +143,35 @@ fn what_is_no_part_of_a_whole_has_none() {
         slices,
         json!({ "rule": "slices [app, infra] should be free of cycles", "ruleId": "no/cycles", "examined": 2, "unit": "slices", "project": "p/tsconfig.json" })
     );
+}
+
+/// A slice rule's words name the slices found, and judging it makes them. To find the slices again for its entry took a tenth of a run
+/// over 3,000 modules.
+#[test]
+fn the_words_that_judging_a_slice_rule_made_are_taken() {
+    let project = json!({ "held": { "tsConfigPath": "/p/tsconfig.json", "options": {}, "files": [
+        { "path": "/p/src/app/a.ts", "text": "export const a = 1\n" },
+        { "path": "/p/src/infra/b.ts", "text": "export const b = 1\n" },
+    ] } });
+    let plan = json!({ "chain": [
+        { "name": "slices", "from": "@nielspeter/eess-ts", "args": [project] },
+        step("matching", &json!(["src/*/"])),
+        step("should", &json!([])),
+        step("beFreeOfCycles", &json!([])),
+    ] });
+    let mut registry = Registry::new(0);
+    let rule = rule_of("s", &plan, &HashMap::new(), &mut registry).unwrap();
+    let project = crate::loading::load(&project, &Matchers::none(), "/").unwrap();
+    let world = crate::rest::World::new(&project);
+    let counted = Cell::new(Counted::default());
+    judge(&rule, &project, &world, &HashMap::new(), &counted);
+    let made = counted.take().words;
+    assert_eq!(
+        made.as_deref(),
+        Some("slices [app, infra] should be free of cycles")
+    );
+    let named = named(&rule, Some("as made".into()), &context_of(&project, &world));
+    assert_eq!(named, ("as made".into(), Some("s".into())));
 }
 
 /// What a rule declares missing stands in its entry too, with how often it let something by: never, for nothing meets it.

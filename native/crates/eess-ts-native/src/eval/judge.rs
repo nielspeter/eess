@@ -47,13 +47,14 @@ pub(super) fn judge(
     // eess-ts's receipt for those says zero examined.
     counted.set(Counted {
         examined: Some(0),
-        declared_empty: false,
+        ..Counted::default()
     });
     // A schema rule reads no project: `GraphqlRuleBuilder`'s gates and conditions, on its schema.
     if let Some((found, examined)) = crate::graphql::judge_schema(rule) {
         counted.set(Counted {
             examined: Some(examined),
             declared_empty: rule.expect_empty && examined == 0 && !rule.words.1.is_empty(),
+            ..Counted::default()
         });
         return found;
     }
@@ -91,10 +92,12 @@ pub(super) fn judge(
         return found;
     }
     let mut found = if rule.whole.is_some() {
-        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
+        let judged = crate::eval_rest::judge_whole(&context, rule);
+        let (mut found, examined) = (judged.found, judged.examined);
         counted.set(Counted {
             examined: Some(examined),
             declared_empty: examined == 0 && super::missing::compares_nothing(rule),
+            words: judged.words,
         });
         if examined == 0 {
             found.extend(super::unpaired::of(rule, &context, &found));
@@ -190,6 +193,7 @@ fn judge_cross(
     counted.set(Counted {
         examined: Some(examined),
         declared_empty: examined == 0 && declares_empty,
+        ..Counted::default()
     });
     found
 }
@@ -211,6 +215,7 @@ fn judge_duplicates(
     counted.set(Counted {
         examined: Some(examined),
         declared_empty: examined == 0 && rule.expect_empty,
+        ..Counted::default()
     });
     if found.is_empty() && examined == 0 && !rule.expect_empty {
         let loaded = context.project.files.len();
@@ -277,6 +282,7 @@ fn judge_siblings(
     counted.set(Counted {
         examined: Some(examined),
         declared_empty: examined == 0 && rule.expect_empty,
+        ..Counted::default()
     });
     if found.is_empty() && examined == 0 && !rule.expect_empty {
         let loaded = context.project.files.len();
@@ -479,7 +485,7 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
     }
     counted.set(Counted {
         examined: Some(0),
-        declared_empty: false,
+        ..Counted::default()
     });
     let name = rule_name(rule);
     Some(
@@ -848,6 +854,7 @@ fn judge_selected(
             examined: Some(examined),
             declared_empty: examined == 0
                 && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+            ..Counted::default()
         });
         return Vec::new();
     }
@@ -866,6 +873,7 @@ fn judge_selected(
         examined: Some(examined),
         declared_empty: examined == 0
             && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+        ..Counted::default()
     });
     if examined == 0 {
         return nothing_examined(rule, context, cardinal);

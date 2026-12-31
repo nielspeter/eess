@@ -7,14 +7,14 @@ use eess_kernel::missing::Declares;
 use eess_kernel::notes::Looked;
 
 use super::{Context, Counted, NO_ID, Rule, described};
-use crate::eval_rest::Whole;
+use crate::eval_rest::{Whole, slices_read};
 use crate::project::File;
 
 /// The evidence of `rule`, judged; `cwd`: where the run was started, from which its project is named.
 pub(super) fn evidence(rule: &Rule, counted: Counted, context: &Context, cwd: &str) -> Evidence {
     let examined = counted.examined.unwrap_or(0);
     let missing: Vec<&str> = rule.missing.iter().map(|one| one.text.as_str()).collect();
-    let (words, id) = named(rule, context);
+    let (words, id) = named(rule, counted.words, context);
     let looked = counted.examined.map(|examined| Looked {
         rule: words.clone(),
         id: id.clone(),
@@ -42,12 +42,12 @@ pub(super) fn evidence(rule: &Rule, counted: Counted, context: &Context, cwd: &s
     }
 }
 
-/// The rule in words, and its id where it has one.
-fn named(rule: &Rule, context: &Context) -> (String, Option<String>) {
+/// The rule in words, `made` where judging it made them, and its id where it has one.
+fn named(rule: &Rule, made: Option<String>, context: &Context) -> (String, Option<String>) {
     let has_id = rule.id != NO_ID;
-    // The words of a rule over slices name those that are found, so they are made as it runs.
-    let slices = crate::eval_rest::slices_read(context, rule).map(|(words, _)| words);
-    let words = slices.unwrap_or_else(|| {
+    // The words of a rule over slices name those that are found. One that found none was not judged so far as to make them.
+    let made = made.or_else(|| slices_read(context, rule).map(|(words, _)| words));
+    let words = made.unwrap_or_else(|| {
         if has_id {
             rule.sentence.clone()
         } else {
