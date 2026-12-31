@@ -30,6 +30,8 @@ mod bare_folder;
 mod by_text;
 #[cfg(test)]
 mod held;
+/// What a rule's receipt says of it beside its findings.
+mod looked;
 /// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
 mod missing;
 /// What meets each glob that a rule forbids an import by, for `diagnose()` and `doctor`.
@@ -3007,16 +3009,9 @@ pub fn collected(
         .flat_map(|f| hosted_or(f, rule, &frame))
         .collect();
     let counted = counted.get();
-    let examined = counted.examined? as i64;
-    Some(CollectResult::new(
-        violations,
-        Evidence {
-            examined,
-            declared_empty: counted.declared_empty,
-            declared_missing: missing::declares(rule, examined, &context_of(project, world)),
-            ..Evidence::default()
-        },
-    ))
+    counted.examined?;
+    let evidence = looked::evidence(rule, counted, &context_of(project, world), &session.cwd);
+    Some(CollectResult::new(violations, evidence))
 }
 
 /// The rule judged for a query, as eess-ts reads `subjects()`, `select()` and `examinedUnits()`:
@@ -3905,13 +3900,7 @@ fn filtered(
         others: Default::default(),
     };
     let counted = counted.get();
-    let examined = counted.examined.unwrap_or(0) as i64;
-    let evidence = Evidence {
-        examined,
-        declared_empty: counted.declared_empty,
-        declared_missing: missing::declares(rule, examined, &context_of(project, world)),
-        ..Evidence::default()
-    };
+    let evidence = looked::evidence(rule, counted, &context_of(project, world), &session.cwd);
     let counted = counted.examined.is_some();
     filters(
         session,

@@ -185,6 +185,7 @@ pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
     let mut gated = gated(evidence, count);
     if let Gate::Appended(_, after) | Gate::Replaced(_, after) = &mut gated {
         after.declared_missing = evidence.and_then(|before| before.declared_missing.clone());
+        after.looked = evidence.and_then(|before| before.looked.clone());
     }
     gated
 }
@@ -392,6 +393,7 @@ pub fn finish_preset_with(
                 dead_glob: evidence.dead_glob.clone(),
                 declared_empty: true,
                 declared_missing: evidence.declared_missing.clone(),
+                looked: evidence.looked.clone(),
                 ..Evidence::default()
             },
         ),
@@ -989,6 +991,75 @@ mod tests {
         }
     }
 
+    /// How much each rule looked at (plan 1285) stands on the receipt as what it declares missing does: merged, over a source that
+    /// loaded nothing, found empty, or declared empty by the preset's caller; and the run that gates it says so.
+    #[test]
+    fn how_much_each_rule_looked_at_stands_on_the_receipt_whatever_becomes_of_it() {
+        use crate::collect_result::{Each, merge_collect_results, with_source_empty};
+        let part = |id: &str, examined: i64| {
+            let looked = crate::notes::Looked {
+                rule: "modules should not import".into(),
+                id: Some(id.to_owned()),
+                examined: examined.unsigned_abs(),
+                of: Some(9),
+                unit: "modules".to_owned(),
+                project: None,
+                declared_missing: std::collections::BTreeMap::new(),
+            };
+            let evidence = Evidence {
+                examined,
+                looked: Each::of(vec![looked]),
+                ..Evidence::default()
+            };
+            CollectResult::new(Vec::new(), evidence)
+        };
+        let stands = |result: &CollectResult| -> Vec<(String, u64)> {
+            let evidence = result.evidence.as_ref();
+            let looked = evidence.and_then(|evidence| evidence.looked.as_ref());
+            let rules = looked.unwrap().rules();
+            rules
+                .map(|one| (one.id.clone().unwrap(), one.examined))
+                .collect()
+        };
+        let of = |id: &str, examined: u64| (id.to_owned(), examined);
+        // Dialects that say nothing of it leave none.
+        let plain = CollectResult::new(Vec::new(), Evidence::examined(1));
+        let merged = merge_collect_results(&[plain.clone(), plain]);
+        assert!(merged.evidence.unwrap().looked.is_none());
+        // A preset's rules in one receipt, each with its own number, though one of them is a finding.
+        let merged = merge_collect_results(&[part("a", 2), part("b", 0)]);
+        assert_eq!(
+            (merged.violations.len(), stands(&merged)),
+            (1, vec![of("a", 2), of("b", 0)])
+        );
+        for examined in [0, 2] {
+            let loaded_nothing = with_source_empty(true, part("a", examined));
+            assert_eq!(stands(&loaded_nothing), [of("a", examined.unsigned_abs())]);
+        }
+        let gated = with_evidence_gate(part("a", 0));
+        assert_eq!(
+            (gated.violations.len(), stands(&gated)),
+            (1, vec![of("a", 0)])
+        );
+        let mut session = Session::new(String::new());
+        let options = PresetReportOptions {
+            report: ReportMode::Return,
+            expect_empty: true,
+            ..PresetReportOptions::default()
+        };
+        let declared = finish_preset(&mut session, part("a", 0), &options).unwrap();
+        assert_eq!(
+            (declared.violations.len(), stands(&declared)),
+            (0, vec![of("a", 0)])
+        );
+        assert!(session.notes().is_empty(), "only a run says it");
+        crate::cli::gate(&mut session, merged);
+        assert_eq!(
+            crate::notes::said(session.notes())[0].whole(),
+            "what each rule looked at: none of 9 modules: `b`; 2 of 9 modules: `a`"
+        );
+    }
+
     /// What rules declare missing (plan 1248) stands on the receipt whatever becomes of it: merged, found empty, or declared empty
     /// by the preset's caller; and the run that gates it says so.
     #[test]
@@ -1027,7 +1098,7 @@ mod tests {
         );
         let mut session = Session::new(String::new());
         assert_eq!(stands(&crate::cli::gate(&mut session, merged)), both);
-        assert!(crate::notes::said(session.notes())[0].0.ends_with(
+        assert!(crate::notes::said(session.notes())[0].text.ends_with(
             "`src/v1/**` (`modules should not import`); `src/v0/**` (`modules should not import`)"
         ));
         let gated = with_evidence_gate(part(0, both[0]));

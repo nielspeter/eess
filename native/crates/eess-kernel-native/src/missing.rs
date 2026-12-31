@@ -32,22 +32,8 @@ pub struct Declares {
     pub missing: Vec<String>,
 }
 
-/// What several rules declare missing, an entry for each that declares anything: behind a pointer in the evidence, which every
-/// receipt and every thrown error holds and few have any of.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct Declared(Vec<Declares>);
-
-impl Declared {
-    /// `rules`, or none where there are none.
-    pub fn of(rules: Vec<Declares>) -> Option<Box<Declared>> {
-        (!rules.is_empty()).then(|| Box::new(Declared(rules)))
-    }
-
-    pub fn rules(&self) -> impl Iterator<Item = &Declares> {
-        self.0.iter()
-    }
-}
+/// What several rules declare missing, an entry for each that declares anything.
+pub type Declared = crate::collect_result::Each<Declares>;
 
 /// What is wrong with a declaration: what is said of it after "this rule's", and what to do.
 #[derive(Clone, Debug, PartialEq, Eq)]
