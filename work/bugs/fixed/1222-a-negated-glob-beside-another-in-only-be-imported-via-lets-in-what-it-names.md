@@ -45,14 +45,14 @@ steps: .onlyBeImportedVia("src/**").andShould().onlyBeImportedVia("!src/old/**")
 
 **Asked of every other word of eess-ts that takes several globs**, by reading and then on 1.4.0:
 
-| the word                                                                 | a `!` beside another glob                                                                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `dependOn()`, and `.that().notImportFrom()`                              | **silent**: [bug 1223](../1223-depend-on-and-a-selection-by-not-import-from-read-a-negated-glob-beside-another-as-everything-else.md) |
-| the condition `notImportFrom()`, `onlyHaveTypeImportsFrom()`             | forbids more than is meant, so it is red                                                                                              |
-| `.that().importFrom()`                                                   | selects more than is meant, so more is judged                                                                                         |
-| the smells' `ignorePaths()`, `ruleFiles` of `agentGuardrails()`          | leaves out every file where the `!` is a part of the other glob, and the rule says that it examined none                              |
-| the smells' `inFolder()`, called twice                                   | looks in more folders than is meant                                                                                                   |
-| `resideInFile()`, `resideInFolder()`, a slice, a layer, `folders`, `src` | takes one glob                                                                                                                        |
+| the word                                                                 | a `!` beside another glob                                                                                                                                 |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dependOn()`, and `.that().notImportFrom()`                              | **silent** in 1.4.0, told since: [bug 1223](./1223-depend-on-and-a-selection-by-not-import-from-read-a-negated-glob-beside-another-as-everything-else.md) |
+| the condition `notImportFrom()`, `onlyHaveTypeImportsFrom()`             | forbids more than is meant, so it is red                                                                                                                  |
+| `.that().importFrom()`                                                   | selects more than is meant, so more is judged                                                                                                             |
+| the smells' `ignorePaths()`, `ruleFiles` of `agentGuardrails()`          | leaves out every file where the `!` is a part of the other glob, and the rule says that it examined none                                                  |
+| the smells' `inFolder()`, called twice                                   | looks in more folders than is meant                                                                                                                       |
+| `resideInFile()`, `resideInFolder()`, a slice, a layer, `folders`, `src` | takes one glob                                                                                                                                            |
 
 The code is `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 

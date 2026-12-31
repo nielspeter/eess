@@ -1,4 +1,4 @@
-//! Of which `onlyImportFrom()` it is told that it can find nothing, and of which it is not, over a project held in memory
+//! Of which list it is told that a `!…` in it takes nothing out, and of which it is not, over a project held in memory
 //! (bug 1260).
 use serde_json::{Value, json};
 
@@ -712,4 +712,237 @@ fn a_star_beside_letters_is_read_of_a_negated_glob() {
         assert!(!read(glob, true).is_empty(), "{glob}");
         assert!(read(glob, false).is_empty(), "{glob}");
     }
+}
+
+/// Each module of `src/app` is named by what it imports (bug 1223).
+const APP: [(&str, &str); 9] = [
+    ("/p/src/app/nothing.ts", "export const it = 1\n"),
+    ("/p/src/app/log.ts", "import '../log/log.js'\n"),
+    ("/p/src/app/old.ts", "import '../log/old/way.js'\n"),
+    (
+        "/p/src/app/both.ts",
+        "import '../log/log.js'\nimport '../log/old/way.js'\n",
+    ),
+    ("/p/src/app/zod.ts", "import 'zod'\n"),
+    (
+        "/p/src/app/type.ts",
+        "import type { C } from '../log/log.js'\nexport type A = C\n",
+    ),
+    ("/p/src/log/log.ts", "export type C = number\n"),
+    ("/p/src/log/index.ts", "export const c = 1\n"),
+    ("/p/src/log/old/way.ts", "export const c = 1\n"),
+];
+
+/// A predicate or a condition that is handed to a step, `not(importFrom("a"))`.
+fn handed(name: &str, args: &Value) -> Value {
+    json!({ "chain": [{ "name": name, "from": "@nielspeter/eess-ts", "args": args }] })
+}
+
+/// `modules(p).that().resideInFolder('src/app/**')`, then `steps` over the files of `APP`: the modules found, or the message and the
+/// remedy of each finding of the rule itself.
+fn of_app(steps: Vec<Value>) -> Result<Vec<String>, Vec<(String, String)>> {
+    let mut chain = vec![
+        step("that", &json!([])),
+        step("resideInFolder", &json!(["src/app/**"])),
+    ];
+    chain.extend(steps);
+    let found = Held::in_memory(&APP, &json!({})).found(chain, Err);
+    let text = |v: &Value, name: &str| v[name].as_str().unwrap().to_string();
+    if found.iter().any(|v| v["bypassFilters"] == true) {
+        let own = |v: &Value| (text(v, "message"), text(v, "suggestion"));
+        return Err(found.iter().map(own).collect());
+    }
+    let of = |v: &Value| {
+        let file = text(v, "file");
+        file.trim_start_matches("/p/src/app/").replace(".ts", "")
+    };
+    let mut found: Vec<String> = found.iter().map(of).collect();
+    found.sort_unstable();
+    found.dedup();
+    Ok(found)
+}
+
+/// The modules without each of `conditions`.
+fn needing(conditions: &[Value]) -> Result<Vec<String>, Vec<(String, String)>> {
+    let mut steps = Vec::new();
+    for (at, condition) in conditions.iter().enumerate() {
+        let word = if at == 0 { "should" } else { "andShould" };
+        steps.extend([step(word, &json!([])), step("satisfy", &json!([condition]))]);
+    }
+    of_app(steps)
+}
+
+/// The modules that `predicate` selects, by a condition that each of them fails.
+fn selected(predicate: &Value) -> Result<Vec<String>, Vec<(String, String)>> {
+    of_app(vec![
+        step("and", &json!([])),
+        step("satisfy", &json!([predicate])),
+        step("should", &json!([])),
+        step("haveDefaultExport", &json!([])),
+    ])
+}
+
+/// The one finding of the rule itself.
+fn one(said: Result<Vec<String>, Vec<(String, String)>>) -> (String, String) {
+    let Ok([only]) = <[_; 1]>::try_from(said.unwrap_err()) else {
+        panic!("not one finding");
+    };
+    assert!(only.0.contains(&only.1) && only.0.contains("cannot be suppressed"));
+    only
+}
+
+/// Any import meets such a list. The finding stands beside a module that imports nothing, which the rule does find, and the steps
+/// that it says to write find the module that the rule passed over, and one that imports both.
+#[test]
+fn a_need_that_every_import_meets_is_told() {
+    let depend = |args: Value| handed("dependOn", &args);
+    for (args, first, second, but) in [
+        (
+            json!(["src/log/**", "!src/log/old/**"]),
+            r#".satisfy(dependOn("src/log/**"))"#,
+            r#".notImportFrom("src/log/old/**")"#,
+            "",
+        ),
+        (
+            json!([["src/log/**", "!src/log/old"], { "ignoreTypeImports": true }]),
+            r#".satisfy(dependOn(["src/log/**"], { ignoreTypeImports: true }))"#,
+            r#".notImportFromWithOptions(["src/log/old/**"], { ignoreTypeImports: true })"#,
+            " but types",
+        ),
+    ] {
+        let (message, remedy) = one(needing(&[depend(args)]));
+        assert!(
+            message.starts_with(
+                "A glob of this rule's dependOn() takes nothing out: an import meets it"
+            )
+        );
+        let so = format!(
+            "Each import that \"!src/log/old/**\" names is matched by \"src/log/**\", and it matches every other, so every import meets it, and it finds only a module that imports nothing{but}. "
+        );
+        assert!(message.contains(&so), "{message}");
+        assert_eq!(
+            remedy,
+            format!(
+                "Write two steps: {first}.andShould(){second}. They also find a module that imports both: something that counts, and something that a \"!\" names."
+            )
+        );
+    }
+    let steps = |of: fn(&str) -> Value| {
+        [
+            handed("dependOn", &of("src/log/**")),
+            handed("conditionNotImportFrom", &of("src/log/old/**")),
+        ]
+    };
+    let any = needing(&steps(|glob| json!([glob])));
+    assert_eq!(any.unwrap(), ["both", "nothing", "old", "zod"]);
+    let runs = needing(&steps(
+        |glob| json!([[glob], { "ignoreTypeImports": true }]),
+    ));
+    assert_eq!(runs.unwrap(), ["both", "nothing", "old", "type", "zod"]);
+    // Beside an exception, the way to keep one is of a step that forbids.
+    let (_, remedy) = one(needing(&[depend(json!([
+        "src/log/**",
+        "!src/log/old/**",
+        "src/log/old/index.ts"
+    ]))]));
+    assert!(
+        remedy.ends_with(
+            "for each \"!\", .onlyImportFrom(\"!src/log/old/**\", \"<the exception>\")."
+        )
+    );
+}
+
+/// Any import leaves a module out of such a selection.
+#[test]
+fn a_selection_that_every_import_leaves_is_told() {
+    let globs = json!(["src/log/**", "!src/log/old/**"]);
+    let without = handed("predicateNotImportFrom", &globs);
+    let with = handed("importFrom", &globs);
+    let any = handed("importFrom", &json!(["**"]));
+    let steps = r#"Write .satisfy(or(predicateNotImportFrom("src/log/**"), importFrom("src/log/old/**"))) in its place. It also selects a module that imports both: something that a "!" names, and something that is left out."#;
+    for (predicate, word) in [
+        (without.clone(), "notImportFrom()"),
+        (handed("not", &json!([with])), "not(importFrom())"),
+        (handed("and", &json!([any, without])), "notImportFrom()"),
+        (handed("or", &json!([without, any])), "notImportFrom()"),
+    ] {
+        let (message, remedy) = one(selected(&predicate));
+        let said = format!(
+            "A glob of this rule's selection by {word} takes nothing out: a module is left out where any one of the globs matches an import of it. Each import that \"!src/log/old/**\" names is matched by \"src/log/**\", and it matches every other, so every import leaves its module out, and it keeps only the modules that import nothing. "
+        );
+        assert!(message.starts_with(&said), "{message}");
+        assert_eq!(remedy, steps);
+    }
+    let options = json!({ "ignoreTypeImports": true });
+    let typed = json!([["src/log/**", "!src/log/old/**"], options]);
+    let (message, remedy) = one(selected(&handed("predicateNotImportFrom", &typed)));
+    assert!(message.contains("the modules that import nothing but types. "));
+    assert!(remedy.starts_with(
+        r#"Write .satisfy(or(predicateNotImportFrom(["src/log/**"], { ignoreTypeImports: true }), importFrom(["src/log/old/**"], { ignoreTypeImports: true }))) "#
+    ));
+    let written = |of: fn(&str) -> Value| {
+        let without = handed("predicateNotImportFrom", &of("src/log/**"));
+        let with = handed("importFrom", &of("src/log/old/**"));
+        selected(&handed("or", &json!([without, with]))).unwrap()
+    };
+    assert_eq!(
+        written(|glob| json!([glob])),
+        ["both", "nothing", "old", "zod"]
+    );
+    assert_eq!(
+        written(|glob| json!([[glob], { "ignoreTypeImports": true }])),
+        ["both", "nothing", "old", "type", "zod"]
+    );
+    // One that takes in what imports a thing takes in too much by such a list, which is seen.
+    for (predicate, takes) in [
+        (with.clone(), &["both", "log", "old", "type", "zod"][..]),
+        (
+            handed("not", &json!([without])),
+            &["both", "log", "old", "type", "zod"],
+        ),
+        (
+            handed("not", &json!([handed("and", &json!([with, any]))])),
+            &["nothing"],
+        ),
+    ] {
+        assert_eq!(selected(&predicate).unwrap(), takes, "{predicate}");
+    }
+}
+
+/// Both of one rule are told, the selection first, and neither of an import that no glob matches.
+#[test]
+fn a_need_and_a_selection_are_told_of_each_where_every_import_is_matched() {
+    let rule = |globs: Value| {
+        vec![
+            step("that", &json!([])),
+            step("notImportFrom", &globs),
+            step("should", &json!([])),
+            step("satisfy", &json!([handed("dependOn", &globs)])),
+        ]
+    };
+    let said = |text: &str| -> Vec<String> {
+        let files = [("/p/src/app/order.ts", text)];
+        let found =
+            Held::in_memory(&files, &json!({})).found(rule(json!(["zod/**", "!zod/*"])), Err);
+        let message = |v: &Value| v["message"].as_str().unwrap().to_string();
+        found.iter().map(message).collect()
+    };
+    let told = said("export const b = 1\n");
+    let [selection, need] = told.as_slice() else {
+        panic!("{told:?}");
+    };
+    assert!(
+        selection
+            .starts_with("A glob of this rule's selection by notImportFrom() takes nothing out")
+    );
+    assert!(need.starts_with("A glob of this rule's dependOn() takes nothing out"));
+    // No `**` holds a line break: this import is matched by neither, and it is what the rule selects and finds.
+    let found = said("import { a } from 'zod/a\\nb'\nexport const b = a\n");
+    let [only] = found.as_slice() else {
+        panic!("{found:?}");
+    };
+    assert!(
+        only.contains("does not import from any path matching"),
+        "{only}"
+    );
 }
