@@ -190,6 +190,15 @@ findings a baseline held back. That is right only while a test of the command th
 
 eess-py's recorded cases go through no `Check`, so nothing is taken from them.
 
+**The 1,469 recorded rule files are run by the command that ships**, `eess-ts check … --format json`
+(`native/conformance/replay/ts-rule-files.mjs`, the job `host-replays (rule-files)`), so what `Check` leaves out for a replay is in their
+answers. On the first run of CI 1,285 recorded answers and 63 decided ones differed by it. `native/conformance/replay/looked.mjs` takes it
+out of the native report before both kinds are compared: the note, the entries of `rules` that say how much and declare nothing missing,
+and `of`, `unit` and `project` of an entry that does. It takes out nothing else, and no answer was written again: none of the records that
+decided them decided this. So a `rules` that is wrong passes there. `packages/ts/tests/cli/what-each-rule-looked-at.test.ts` is where it
+goes red: "in JSON, an entry for each and one note, with the findings before the entries" holds the whole of both, and the place, and "each
+kind of rule says what it counts, and of how many" holds each kind in the table above.
+
 ## Phases
 
 1. **The kernel carries it.** The entry in the evidence, kept by a merge and by a source that loaded nothing, and the note of it where a
