@@ -225,6 +225,26 @@ literally: `'.storybook/**'` works, because a project-relative glob is matched f
 where the dot is ordinary text. A dot-segment in the path the project sits under (a worktree
 manager's layout, a cache directory, some CI workspaces) decides nothing: it is no name.
 
+### Several globs in braces
+
+Braces with a comma in them write several globs as one, and the glob finds what each of them finds by itself:
+
+| glob                         | is                                     |
+| ---------------------------- | -------------------------------------- |
+| `'src/{infra,old}/**'`       | `'src/infra/**'` and `'src/old/**'`    |
+| `'{src/infra/**,**/old/**}'` | `'src/infra/**'` and `'**/old/**'`     |
+| `'{zod/**,pg/**}'`           | `'zod/**'` and `'pg/**'`, in an import |
+
+So each may begin in its own way: with a name, with `**/`, or as an absolute path. With a `!` before the
+braces the glob finds what none of them does.
+
+One whose text can match no path in any project, as `'./src/old/**'` in `'{src/infra/**,./src/old/**}'`, fails
+a selection, as it does by itself. One that names a folder that is not there is not told where another finds
+something.
+
+Braces may stand in braces, and one glob may make 256 so: one that makes more is refused with their number.
+`{a}` is a name, as no comma is in it, and `{1..3}` is `1`, `2` or `3`.
+
 ### Which files a folder glob selects
 
 `resideInFolder(glob)` is asked of the folder a file lies in, and a glob that closes in `/**` holds for
