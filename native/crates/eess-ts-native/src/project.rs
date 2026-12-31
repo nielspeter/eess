@@ -15,7 +15,9 @@ use crate::tsconfig::{Config, Resolution};
 
 mod cache;
 mod classic;
+pub(crate) use classic::names_by_options;
 mod esm;
+mod exports;
 mod type_directives;
 mod typescript_first;
 mod unread;
@@ -83,18 +85,57 @@ pub struct ModuleEdge {
     pub kind: &'static str,
     pub specifier: String,
     pub resolved_path: Option<String>,
+    /// Where its name leads, of an import that TypeScript gives no file ([`ModuleEdge::leads`]).
+    #[serde(skip)]
+    pub leads_to: Option<String>,
     pub line: u32,
     pub type_only: bool,
     pub erases_module_request: bool,
     pub names: Vec<String>,
     pub bound_names: Option<Vec<String>>,
     pub ordinal: u32,
+    /// The other name of the module of Node's own that it names (bug 1240): `node:fs` where `fs` is written.
+    #[serde(skip)]
+    pub other_name: Option<&'static str>,
     /// The mode stock's program resolved it in ([`Mode`]).
     #[serde(skip)]
     pub mode: Mode,
     /// The offset of its name: its place among the file's imports.
     #[serde(skip)]
     pub pos: u32,
+}
+
+impl ModuleEdge {
+    /// The path its name leads to: the file TypeScript gives the import, else [`ModuleEdge::leads`]'s.
+    pub fn path(&self) -> Option<&str> {
+        self.resolved_path.as_deref().or(self.leads_to.as_deref())
+    }
+    /// TypeScript gives this import no file, though its name leads to one: that one is where it leads.
+    fn withhold(&mut self) {
+        self.leads_to = self.resolved_path.take();
+    }
+    /// Where the name of this import of `file` leads, whether or not a file is there: the one it was
+    /// not given, else the path a relative name is, `./a.css` a stylesheet's (bug 1189). `None` for a
+    /// name that is no path and leads to nothing.
+    fn leads(&mut self, file: &str) {
+        if self.resolved_path.is_none() && self.leads_to.is_none() {
+            self.leads_to = classic::is_relative(&self.specifier).then(|| {
+                let name = without_mark(&self.specifier);
+                classic::normalized(&classic::joined(&parent(file), name))
+            });
+        }
+    }
+}
+
+/// A name as a bundler reads it, where no file says whether a mark is a letter of it: up to its `?`, or to
+/// a `#` in its last part (`./icons.svg#home`), for one before that is in a folder's name (`./C#/a.css`).
+fn without_mark(specifier: &str) -> &str {
+    let name = specifier.split('?').next().unwrap_or(specifier);
+    let last = name.rfind('/').map_or(0, |at| at + 1);
+    match name[last..].find('#') {
+        Some(at) if at > 0 => &name[..last + at],
+        _ => name,
+    }
 }
 
 pub struct File {
@@ -382,6 +423,13 @@ pub(crate) fn is_declaration_file(path: &str) -> bool {
         || (name.ends_with(".ts") && name.contains(".d."))
 }
 
+/// A `.js`, `.jsx`, `.mjs` or `.cjs` file.
+pub(crate) fn is_javascript(path: &str) -> bool {
+    [".js", ".jsx", ".mjs", ".cjs"]
+        .iter()
+        .any(|e| path.ends_with(e))
+}
+
 /// Whether the file at `path`, whose text is `text`, is a module, as TypeScript reads it
 /// ([`reader::is_external_module`], finding 5790); one the parser gives up on is one, as a file that
 /// cannot be read is ([`crate::disk::Door::is_module`]).
@@ -402,11 +450,24 @@ pub fn is_module_text(path: &str, text: &str) -> bool {
 /// gives the module specifier no symbol (`resolveExternalModule`: "is not a module"), and eess-ts's
 /// edge names none (`edgesOf` reads the specifier's symbol). The program holds the file all the
 /// same, so the files it reads are what they were. A file of the project is told by its facts, one
-/// outside it by `outside`.
+/// outside it by `outside`. This is the last a load does to its imports, so where each leads is
+/// settled here too ([`ModuleEdge::leads`]), and which are of a module of Node's own, by what the nearest
+/// `package.json` asks for.
 pub(crate) fn unresolve_scripts<'f>(
     files: impl IntoIterator<Item = &'f mut File>,
     outside: &dyn Fn(&str) -> bool,
+    texts: Texts,
 ) {
+    let mut asked: HashMap<String, Vec<String>> = HashMap::new();
+    let mut asks_for = |file: &str, package: &str| {
+        let folder = parent(file);
+        let packages = asked.entry(folder).or_insert_with_key(|folder| {
+            let mut above = Path::new(folder).ancestors();
+            let text = above.find_map(|at| texts(&at.join("package.json").to_string_lossy()));
+            crate::node_names::packages_asked_for(&text.unwrap_or_default())
+        });
+        packages.iter().any(|name| name == package)
+    };
     let mut files: Vec<&mut File> = files.into_iter().collect();
     let modules: HashMap<String, bool> = files
         .iter()
@@ -420,7 +481,15 @@ pub(crate) fn unresolve_scripts<'f>(
                     .copied()
                     .unwrap_or_else(|| outside(target))
             {
-                edge.resolved_path = None;
+                edge.withhold();
+            }
+            edge.leads(&file.path);
+            let own_file = |path: &str| !path.contains("/node_modules/");
+            if !edge.path().is_some_and(own_file) {
+                edge.other_name =
+                    crate::node_names::other_name_beside(&edge.specifier, |package| {
+                        asks_for(&file.path, package)
+                    });
             }
         }
     }
@@ -826,7 +895,7 @@ fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
     } = *at;
     let dir = Path::new(file).parent()?;
     let bare = !(specifier.starts_with('.') || specifier.starts_with('/'));
-    if let Some(found) = as_typescript(resolver, dir, specifier, takes_js, mode, texts) {
+    if let Some(found) = as_typescript(resolver, dir, specifier, at) {
         return taken(found?, bare, takes_js, door)
             .filter(|found| takes_js.keeps_arbitrary(file, specifier, found));
     }
@@ -850,25 +919,14 @@ fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
             .or_else(|| in_type_roots(resolver, specifier, takes_js))
             .or_else(any)
     } else {
-        any().map(|found| typescript_first::package(resolver, dir, specifier, found))
+        typescript_first::package(resolver, dir, specifier, any(), at)
     };
     let found_nothing = found.is_none();
     let direct = found.as_deref().and_then(|path| {
         if is_declared(path) {
             Some(path.to_string())
         } else {
-            beside(path, door).or_else(|| {
-                if !bare {
-                    return None;
-                }
-                // No package's `exports` where the resolution reads none (finding 5763).
-                let reads_exports = !resolver.options().exports_fields.is_empty();
-                let typed = reads_exports
-                    .then(|| door.types_only(dir, specifier))
-                    .flatten()
-                    .filter(|p| is_declared(p));
-                typed.or_else(|| root_declaration(path, door))
-            })
+            beside(path, door).or_else(|| bare.then(|| root_declaration(path, door)).flatten())
         }
     });
     let javascript = move || {
@@ -952,24 +1010,16 @@ fn as_typescript<Fs: oxc_resolver::FileSystem + 'static>(
     resolver: &oxc_resolver::ResolverGeneric<Fs>,
     dir: &Path,
     specifier: &str,
-    takes_js: &TakesJs,
-    mode: Mode,
-    texts: Texts,
+    at: &Asking,
 ) -> Option<Option<String>> {
-    let roots = takes_js.type_roots.as_deref();
-    match (takes_js.resolution, mode) {
+    let roots = at.takes_js.type_roots.as_deref();
+    match (at.takes_js.resolution, at.mode) {
         (Resolution::Classic { json }, _) => {
             Some(classic::resolve(resolver, dir, specifier, json, roots))
         }
-        (Resolution::Node16 { json }, Mode::Import) => Some(esm::resolve(
-            resolver,
-            dir,
-            specifier,
-            json,
-            roots,
-            takes_js.preserve_symlinks,
-            texts,
-        )),
+        (Resolution::Node16 { json }, Mode::Import) => {
+            Some(esm::resolve(resolver, dir, specifier, json, at))
+        }
         _ => None,
     }
 }
@@ -1297,7 +1347,9 @@ pub fn load_through(
     }
     let takes_js = TakesJs::of(primary);
     unresolve_unheld_jsx(&takes_js, &mut files);
-    unresolve_scripts(files.values_mut(), &|path| door.is_module(path));
+    unresolve_scripts(files.values_mut(), &|path| door.is_module(path), &|path| {
+        door.text(path)
+    });
     let ordered = in_project_order(&added_order(
         configs,
         &automatic_files,
@@ -1719,6 +1771,8 @@ pub(crate) fn module_edges(
                 kind: edge.kind,
                 specifier: edge.specifier,
                 resolved_path,
+                leads_to: None,
+                other_name: None,
                 line: edge.line,
                 type_only: edge.type_only,
                 erases_module_request: edge.type_only
@@ -1750,7 +1804,7 @@ fn unresolve_unheld(automatic: &[String], files: &mut HashMap<String, File>) {
                 && !held.contains(target)
                 && !automatic.contains(target)
             {
-                edge.resolved_path = None;
+                edge.withhold();
             }
         }
     }
@@ -1771,7 +1825,7 @@ fn unresolve_unheld_jsx(takes_js: &TakesJs, files: &mut HashMap<String, File>) {
                 && takes_js.wants_jsx(target)
                 && !held.contains(target)
             {
-                edge.resolved_path = None;
+                edge.withhold();
             }
         }
     }

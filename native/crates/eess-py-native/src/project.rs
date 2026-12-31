@@ -20,6 +20,7 @@ use crate::disk::Reading;
 use crate::facts::Facts;
 use crate::plan::PROJECT_OPTIONS;
 use crate::resolve::Root;
+use crate::unread::Unread;
 use crate::{Declined, Parse, PyVersion};
 
 /// `project({ root, scriptDirs, ignore })` as the caller wrote it, each key absent when not given.
@@ -210,6 +211,12 @@ pub struct PyFile {
 }
 
 impl PyFile {
+    /// Its text as its facts were read from it, which a place of theirs is a place of; `None` of one that has none. Each asking reads the
+    /// whole of its bytes, so of many elements of one file it is asked once.
+    pub(crate) fn source(&self) -> Option<&str> {
+        crate::text::shown(self.bytes.as_deref()?)
+    }
+
     /// The source around `line`, as the kernel frames it for a report; `None` of a line it does not have, and of bytes that
     /// are no text.
     pub(crate) fn code_frame(&self, line: u32) -> Option<String> {
@@ -219,7 +226,7 @@ impl PyFile {
     /// [`PyFile::code_frame`] of what starts at `line` and has the line a reader knows it by at `to`: a function by its `def`,
     /// below its decorators. One further down than a frame is long is not shown.
     pub(crate) fn code_frame_to(&self, line: u32, to: u32) -> Option<String> {
-        let source = crate::text::shown(self.bytes.as_deref()?)?;
+        let source = self.source()?;
         let ends = self.ends.get_or_init(|| {
             let index = LineIndex::from_source_text(source);
             let starts = index.line_starts().iter().skip(1);
@@ -289,7 +296,8 @@ impl Default for Bounds {
     }
 }
 
-/// A path the walk did not walk, with why and how many Python files it holds where that is known.
+/// A path the walk did not walk, with why and how many Python files it holds where that is known; or a file that holds Python
+/// and is no `.py` file.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LeftOut {
     pub path: String,
@@ -316,9 +324,33 @@ pub enum Left {
     Unreadable,
     /// One of the caller's `ignore` globs.
     Ignored,
+    /// A file that holds Python and is no `.py` file: never judged (bug 0931).
+    Unread(Unread),
 }
 
 impl LeftOut {
+    /// The files that hold Python and that `glob`, one of the caller's `ignore`, leaves out.
+    fn ignored(glob: String, files: usize) -> LeftOut {
+        LeftOut {
+            path: glob,
+            reason: "the project's ignore".to_owned(),
+            files: Some(files),
+            more_than: None,
+            what: Left::Ignored,
+        }
+    }
+
+    /// A file that holds Python and is no `.py` file.
+    fn unread(path: String, what: Unread) -> LeftOut {
+        LeftOut {
+            path,
+            reason: what.reason(),
+            files: None,
+            more_than: None,
+            what: Left::Unread(what),
+        }
+    }
+
     /// This, with the count of its Python files, or, where it holds more entries than are read for the count, that bound.
     fn counted(self, files: Option<usize>, bound: i64) -> LeftOut {
         LeftOut {
@@ -332,7 +364,7 @@ impl LeftOut {
     pub(crate) fn marker(&self) -> Option<Marker> {
         match self.what {
             Left::Folder(marker) => Some(marker),
-            Left::Link | Left::Unreadable | Left::Ignored => None,
+            Left::Link | Left::Unreadable | Left::Ignored | Left::Unread(_) => None,
         }
     }
 }
@@ -349,8 +381,11 @@ pub struct Project {
     /// The project's root, as the request gives it and as a path to read.
     pub root: String,
     pub root_path: std::path::PathBuf,
-    /// What the walk read and did not keep, each path from the root: the Python files the caller's
-    /// `ignore` leaves out, and every file that is not Python (what a dead glob may match).
+    /// The folders under the project's root that modules are imported from, each by its path from it: `src`, and nothing for the root.
+    pub source_roots: Vec<String>,
+    /// What the walk read and did not keep, each path from the root: the files that hold Python and that the caller's
+    /// `ignore` leaves out, and every other that is neither a `.py` file nor named in `left_out` for the Python it holds (what a
+    /// dead glob may match).
     pub ignored: Vec<String>,
     pub others: Vec<String>,
     /// Each link to a folder the walk saw, by its path from the root, and the folder it leads to.
@@ -477,8 +512,8 @@ impl Project {
         };
         let under = self.folders_not_walked().flat_map(inside);
         under
-            .filter(|path| path.ends_with(".py"))
             .chain(self.ignored.iter().cloned())
+            .filter(|path| path.ends_with(".py"))
             .collect()
     }
 }
@@ -978,6 +1013,28 @@ pub fn load(
     load_within(reading, cwd, call, roots, version, Bounds::default())
 }
 
+/// The path from `root` of each of `roots` that lies under it, once each, in their order.
+fn under(root: &Path, roots: &[Root]) -> Vec<String> {
+    let mut under: Vec<String> = Vec::new();
+    for given in roots {
+        let path = from_root(&normal(&given.path), root);
+        if let Some(path) = path.filter(|path| !under.contains(path)) {
+            under.push(path);
+        }
+    }
+    under
+}
+
+/// The globs of the caller's `ignore`, each beside its text.
+fn ignored_by(call: &ProjectCall) -> Result<Vec<(String, Glob)>, String> {
+    let globs = call.ignore.iter();
+    let globs = globs.map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)));
+    globs.collect::<Result<_, _>>().map_err(|e| {
+        let ignore = call.words.option_of("project", "ignore");
+        format!("{ignore} holds a glob that does not read: {e}")
+    })
+}
+
 /// [`load`], what it reads of the folders it leaves out bounded by `bounds`.
 pub fn load_within(
     reading: &Reading,
@@ -995,15 +1052,7 @@ pub fn load_within(
             call.words.with_option("project", "root", &call.root)
         ));
     }
-    let ignore = call
-        .ignore
-        .iter()
-        .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| {
-            let ignore = call.words.option_of("project", "ignore");
-            format!("{ignore} holds a glob that does not read: {e}")
-        })?;
+    let ignore = ignored_by(call)?;
     let named = Named::of(reading, Path::new(cwd), &root_path, call, roots)?;
     let root = root_path.to_string_lossy().into_owned();
     let walked = walk_marked(reading, "", &root, &root, &|folder, relative| {
@@ -1014,19 +1063,29 @@ pub fn load_within(
         cwd: normal(Path::new(cwd)),
         root: call.root.clone(),
         root_path: root_path.clone(),
+        source_roots: under(&normal(&root_path), roots),
         bounds,
         ..Project::default()
     };
     project.disclose(reading, &walked.not_walked, &named);
     let mut passed: Vec<LeftOut> = Vec::new();
     let mut ignored: Vec<(String, usize)> = Vec::new();
+    let mut unread: Vec<LeftOut> = Vec::new();
     for path in walked.files {
-        if !path.ends_with(".py") {
+        let is_read = path.ends_with(".py");
+        let what = (!is_read).then(|| Unread::of(reading, &root_path, &path));
+        let what = what.flatten();
+        if !is_read && what.is_none() {
             project.others.push(path);
             continue;
         }
         let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
         if let Some((ancestor, marker)) = named.beside_the_way(reading, &root_path, &path) {
+            // What a folder left out holds is counted by its `.py` files, one that is passed through as any other.
+            if !is_read {
+                project.others.push(path);
+                continue;
+            }
             let said = marker.said();
             match passed.iter_mut().find(|l| l.path == parent) {
                 Some(LeftOut { files: Some(n), .. }) => *n += 1,
@@ -1054,6 +1113,10 @@ pub fn load_within(
             project.ignored.push(path);
             continue;
         }
+        if let Some(what) = what {
+            unread.push(LeftOut::unread(path, what));
+            continue;
+        }
         let absolute = normal(&root_path.join(&path));
         let read = read_file(reading, &absolute, version);
         // The read keeps them for whoever asks what the module at this path holds, so its text is not parsed again (bug 0876).
@@ -1071,15 +1134,10 @@ pub fn load_within(
         });
     }
     project.left_out.extend(passed);
-    project
-        .left_out
-        .extend(ignored.into_iter().map(|(glob, files)| LeftOut {
-            path: glob,
-            reason: "the project's ignore".to_owned(),
-            files: Some(files),
-            more_than: None,
-            what: Left::Ignored,
-        }));
+    let ignored = ignored.into_iter();
+    let ignored = ignored.map(|(glob, files)| LeftOut::ignored(glob, files));
+    project.left_out.extend(ignored);
+    project.left_out.extend(unread);
     Ok(project)
 }
 

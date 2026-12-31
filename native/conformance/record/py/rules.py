@@ -71,14 +71,15 @@ JUDGED = {
     "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields", "haveTypeHints", "notHaveTypeHints", "notExist"},
     "exceptHandlers": {"resideIn", "doNotResideIn", "catchBroadly", "notBeSilent", "notExist"},
     "comments": {"resideIn", "doNotResideIn", "areTypeIgnores", "haveAReason", "notExist"},
+    "classes": {"resideIn", "doNotResideIn", "haveNameMatching", "notExist"},
 }
 # The steps that ask for what a module defines, by its name.
 DEFINED = ("call", "haveDecorator", "notCall", "notRead")
-SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments")
+SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments", "classes")
 SHARED = {"that", "and", "should", "andShould", "because", "rule", "excluding", "expectEmpty",
           "expectNonEmpty", "expectAllExcluded"}
 FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator", "call",
-           "areClassFields", "catchBroadly", "areTypeIgnores"}
+           "areClassFields", "catchBroadly", "areTypeIgnores", "haveNameMatching"}
 
 # Runs in the interpreter being recorded: for each file of a list (read from standard input), whether
 # it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`compile` of the
@@ -305,6 +306,83 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
     return out
 
 
+def brace_halves(glob: str, start: int, end: int) -> list:
+    """The braces with a comma in `glob[start:end]`, but for one inside another or inside a group: of each, for each of its halves,
+    the glob that has the half in the brace's place, and where in it the half stands."""
+    braces, i = [], start
+    while i < end:
+        shut = closing(glob, i, "{", "}") if glob[i] == "{" else -1
+        halves = alternatives(glob[i + 1:shut], ",") if shut != -1 else []
+        if glob[i] == "\\":
+            i += 2
+        elif glob[i] == "[" and glob.find("]", i + 2) != -1:
+            i = glob.find("]", i + 2) + 1
+        elif glob[i] == "(" and closing(glob, i, "(", ")") != -1:
+            i = closing(glob, i, "(", ")") + 1
+        elif len(halves) > 1:
+            braces.append([(glob[:i] + half + glob[shut + 1:], i, i + len(half)) for half in halves])
+            i = shut + 1
+        else:
+            i += 1
+    return braces
+
+
+def dead_halves(glob: str, paths: list, start: int = 0, end: int | None = None) -> list:
+    """The globs that the halves of a glob's braces make and that match none of `paths`, of a glob that matches one (bug 1241).
+    Each half is asked with the other braces as they are, so one of `{a,b}/{x,y}` is dead where nothing is under it at all, and
+    of a half that lives the braces in it are asked. A half that is a live one but for the file's ending (`*.{py,pyi}`) is not
+    said: such braces mean whichever there is."""
+    def but_for_ending(text: str) -> str:
+        stem, dot, ending = text.rpartition(".")
+        return stem + dot if dot and "/" not in ending else text
+
+    dead = []
+    for halves in brace_halves(glob, start, len(glob) if end is None else end):
+        lives = {half: any(glob_regex(half).match(path) for path in paths) for half, _, _ in halves}
+        for half, first, last in halves:
+            if lives[half]:
+                dead += dead_halves(half, paths, first, last)
+            elif not any(lives[other] and but_for_ending(other) == but_for_ending(half) for other in lives):
+                dead.append(half)
+    return list(dict.fromkeys(dead))
+
+
+def letters_apart(one: str, other: str) -> int:
+    """How many letters are dropped, added or changed between two names."""
+    row = list(range(len(other) + 1))
+    for n, letter in enumerate(one, 1):
+        row, over = [n], row
+        for m, its in enumerate(other, 1):
+            row.append(min(over[m] + 1, row[m - 1] + 1, over[m - 1] + (letter != its)))
+    return row[-1]
+
+
+def near_to(glob: str, files: list) -> str:
+    """The folders and files whose name is near the first name of the glob that nothing there has, in the folders that the names
+    before it match: at most a third of its letters apart, an ending not counted. Nothing where a brace or a group stands before
+    that name or in it."""
+    names = glob.removeprefix("./").split("/")
+    for n, name in enumerate(names):
+        if "{" in name or "(" in name:
+            break
+        before = glob_regex("/".join(names[:n]))
+        beside = set()
+        for path in files:
+            parts = path.split("/")
+            for at in range(len(parts)):
+                over = "/".join(parts[:at])
+                if before.match(over) if over and n else not over and set(names[:n]) <= {"**"}:
+                    beside.add("/".join(parts[:at + 1]))
+        if any(glob_regex(name).match(path.rpartition("/")[2]) for path in beside):
+            continue
+        apart = {path: letters_apart(name, path.rpartition("/")[2]) for path in beside}
+        near = sorted((path for path in beside if apart[path] * 3 <= len(name.rpartition(".")[0] or name) + 2), key=lambda path: (apart[path], path))
+        listed = [f"`{path}`" for path in near[:5]]
+        named = " and ".join([", ".join(listed[:-1]), listed[-1]] if len(listed) > 1 else listed)
+        return f"; near it {'is' if len(listed) == 1 else 'are'} {named}" if listed else ""
+    return ""
+
+
 def negation(written: str) -> tuple:
     """A glob without the `!`s that negate it, and whether an odd number does: `!(` opens a group, and negates nothing."""
     negated = False
@@ -389,18 +467,53 @@ def python_said(count: int) -> str:
     return f"{count} Python file{'' if count == 1 else 's'}"
 
 
+#: What holds Python and is no `.py` file (bug 0931): one of each kind and several of it, in the order a run says them.
+UNREAD = {"a notebook": "notebooks", "a Cython source": "Cython sources", "a `.pyw` file": "`.pyw` files",
+          "a script whose first line names Python": "scripts whose first line names Python",
+          "a file with no suffix that cannot be read": "files with no suffix that cannot be read"}
+ONLY_PY = "eess-py reads only `.py` files"
+
+
+def unread_kind(file: pathlib.Path):
+    """Which of `UNREAD` a file is that is no `.py` file: by its suffix, or, of a name with none, by a `#!` line that names Python."""
+    if "." in file.name:
+        return {"ipynb": "a notebook", "pyx": "a Cython source", "pyw": "a `.pyw` file"}.get(file.name.rpartition(".")[2])
+    try:
+        with file.open("rb") as opened:
+            line = opened.read(256).partition(b"\n")[0]
+    except OSError:
+        return "a file with no suffix that cannot be read"
+    return "a script whose first line names Python" if re.match(rb"#!.*python", line, re.DOTALL) else None
+
+
+def is_unread(left: dict) -> bool:
+    return left["reason"].endswith(ONLY_PY)
+
+
+def not_read(project: dict, left_out: list) -> str:
+    """What a run says of the files that hold Python and are no `.py` file: each kind with its count and its first three."""
+    kinds = []
+    for one, many in UNREAD.items():
+        names = [f"`{from_cwd(project, left['path'])}`" for left in left_out if left["reason"] == f"{one}: {ONLY_PY}"]
+        if names:
+            named = ", ".join(names[:3] + [f"and {len(names) - 3} more"] * (len(names) > 3))
+            kinds.append(f"{f'{len(names)} {many}' if len(names) > 1 else '1' + one[1:]} ({named})")
+    return f"; not read, for {ONLY_PY}: {', '.join(kinds)}" if kinds else ""
+
+
 def no_python(project: dict, left_out: list) -> str:
     """Why a project whose walk kept no Python file is one: what the walk left out that holds a Python file or may, the first
-    eight, then how many more."""
+    eight, then how many more, and what holds Python and is no `.py` file."""
     ignored = "the project's ignore"
-    held = [left for left in left_out if left.get("files") != 0]
+    held = [left for left in left_out if left.get("files") != 0 and not is_unread(left)]
     at = lambda left: left["path"] if left["reason"] == ignored else from_cwd(project, left["path"])  # noqa: E731
     said = lambda left: (', ' + python_said(left['files']) if 'files' in left  # noqa: E731
                          else f", more than {left['moreThan']} entries, not counted" if 'moreThan' in left else '')
     items = [f"`{at(left)}` ({left['reason']}{said(left)})" for left in held]
     items = items[:8] + [f"and {len(items) - 8} more"] * (len(items) > 8)
     nothing = f"No Python file lies under the project's root `{project.get('root', '.')}`"
-    return f"{nothing} but in what the walk leaves out: {', '.join(items)}." if items else f"{nothing}."
+    left = f" but in what the walk leaves out: {', '.join(items)}" if items else ""
+    return f"{nothing}{left}{not_read(project, left_out)}."
 
 
 def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, roots: list):
@@ -423,6 +536,11 @@ def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, root
         named.append(path)
     relative = sorted({p.relative_to(base).as_posix() for p in named if p.is_relative_to(base)} - {"."})
     return relative, None
+
+
+def under(root: pathlib.Path, folders: list) -> list:
+    """The folders that lie under the project's root, each by its path from it, in the order given."""
+    return list(dict.fromkeys(folder.relative_to(root).as_posix() for folder in folders if folder != root and folder.is_relative_to(root)))
 
 
 def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
@@ -510,13 +628,18 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
         for gone in left_out:
             if name == gone["path"] or name.startswith(gone["path"] + "/"):
                 return None, {"refusedFor": "the walk cannot enter it", "path": f"`{from_cwd(project, name)}`"}
-    kept, passed, ignored = [], {}, {}
-    seen = {"ignored": [], "others": [path for path in files if not path.endswith(".py")], "beside": {}}
+    kept, passed, ignored, unread = [], {}, {}, []
+    seen = {"ignored": [], "others": [], "beside": {}}
     for path in files:
-        if not path.endswith(".py"):
+        kind = None if path.endswith(".py") else unread_kind(root / path)
+        if not path.endswith(".py") and kind is None:
+            seen["others"].append(path)
             continue
         parent = path.rsplit("/", 1)[0] if "/" in path else ""
         beside = beside_the_way(path)
+        if beside is not None and kind is not None:
+            seen["others"].append(path)
+            continue
         if beside is not None:
             ancestor, marker = beside
             reason = (f"{marker}; the walk enters it only toward a folder the rule names" if ancestor == parent
@@ -526,13 +649,16 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             seen["beside"].setdefault(parent, []).append(path)
             continue
         glob = next((g for g in ignore if matches(g, path)), None)
-        if glob is None:
+        if glob is None and kind is None:
             kept.append(path)
+        elif glob is None:
+            unread.append((path, kind))
         else:
             ignored[glob] = ignored.get(glob, 0) + 1
             seen["ignored"].append(path)
     left_out += list(passed.values())
     left_out += [{"path": g, "reason": "the project's ignore", "files": n} for g, n in ignored.items()]
+    left_out += [{"path": path, "reason": f"{kind}: {ONLY_PY}"} for path, kind in unread]
     return (kept, left_out, unreadable, seen), None
 
 
@@ -561,15 +687,19 @@ def read_rule(plan):
             elif name == "because":
                 rule["because"] = step["args"][0]
         elif name in JUDGED[subject]:
-            refused = misread_targets(name, step["args"]) if name in ("notImport", "onlyImport") else misread_options(name, step["args"], subject)
+            refused = (misread_targets(name, step["args"]) if name in ("notImport", "onlyImport")
+                       else None if name == "expectMissing" and declares_one_with_not(step["args"]) else misread_options(name, step["args"], subject))
             if refused:
                 return None, refused
             if name in (*DEFINED, "expectMissing") and not step["args"]:
                 return None, {"refusedFor": "takes at least one name", "path": f"{name}()"}
             # A name is compared with the project's own, so it is one.
-            misnamed = [arg for arg in step["args"] if name in (*DEFINED, "expectMissing") and not dotted(arg)]
+            misnamed = [arg for arg in step["args"] if name in DEFINED and not dotted(arg)
+                        or name == "expectMissing" and not (isinstance(arg, dict) or dotted(arg) or may_be_a_glob(arg))]
             if misnamed:
                 return None, {"refusedFor": "takes dotted names", "path": f'"{misnamed[0]}"'}
+            if name == "haveNameMatching" and [type(arg) for arg in step["args"]] != [dict]:
+                return None, {"refusedFor": "takes one pattern", "path": f"{name}()"}
             # A condition asserts, so it is written after `.should()`: before it, it is refused.
             if name not in FILTERS and name != "expectMissing" and not asserting:
                 return None, {"refusedFor": "written before .should()", "path": f"`{name}()`"}
@@ -585,9 +715,170 @@ def stale_of(rule) -> list:
     """The names `.expectMissing()` declares that declare nothing, in the order written: one that no condition of the rule has in
     `modulesNamed()` and no step of it asks for. Each is a finding of the rule itself where it is judged, which nothing lowers,
     and no refusal at the reading of the plan (plan 0686, task 92, its first step: spike 1048)."""
+    named = asked_for(rule)
+    return [missing for missing in names_missing(rule) if missing not in named]
+
+
+def asked_for(rule) -> set:
+    """The names that a condition of the rule has in `modulesNamed()`, or that a step of it asks for."""
     named = {text for kind, texts in targets_of(rule) for text in texts if kind == "modulesNamed"}
-    named |= {text for name, args in rule["steps"] if name in DEFINED for text in args}
-    return [missing for name, args in rule["steps"] if name == "expectMissing" for missing in args if missing not in named]
+    return named | {text for name, args in rule["steps"] if name in DEFINED for text in args}
+
+
+def declarations(rule) -> list:
+    """Each text that `.expectMissing()` declares, in the order written, with the names its `not` says are something else."""
+    declared = []
+    for name, args in rule["steps"]:
+        if name == "expectMissing":
+            answers = [arg["not"] for arg in args if isinstance(arg, dict)]
+            others = [answers[0]] if answers and isinstance(answers[0], str) else answers[0] if answers else []
+            declared += [(text, others) for text in args if isinstance(text, str)]
+    return declared
+
+
+def globs_of(rule) -> list:
+    """The globs of the rule's `files()`, as written."""
+    return [text for kind, texts in targets_of(rule) for text in texts if kind == "files"]
+
+
+def names_missing(rule) -> list:
+    """The declared texts that are dotted names, but for one that the rule has as a glob of `files()` alone (`legacy.py`)."""
+    named, globs = asked_for(rule), globs_of(rule)
+    return [text for text, _ in declarations(rule) if dotted(text) and (text in named or text not in globs)]
+
+
+def globs_missing(rule) -> list:
+    """The declared texts that are globs of the rule's `files()`, or no names, each with what its `not` says (plan 1248)."""
+    globs = globs_of(rule)
+    return [(text, others) for text, others in declarations(rule) if not dotted(text) or text in globs]
+
+
+def declares_one_with_not(args: list) -> bool:
+    """Whether a declaration is one text and `not`: a name, or a list of them."""
+    if len(args) != 2 or not isinstance(args[1], dict) or list(args[1]) != ["not"]:
+        return False
+    others = args[1]["not"] if isinstance(args[1]["not"], list) else [args[1]["not"]]
+    return bool(others) and all(isinstance(text, str) and text for text in [args[0], *others])
+
+
+def may_be_a_glob(text) -> bool:
+    """Whether a declared text that is no name may be a glob: a path, a pattern or a Python file's name."""
+    return isinstance(text, str) and (any(sign in text for sign in "/*?[{") or text.endswith(".py"))
+
+
+def slip_beside(text: str, others: list, files: list):
+    """The nearest name one slip from the first name of a declared glob that nothing there has, in the folders that the names
+    before it match, but for those that `others` answers: the name as far as it, the whole glob with it, where it is, and which
+    slip it is. None where that name is a pattern or one letter."""
+    names = in_the_project(text).split("/")
+    for n, name in enumerate(names):
+        over = glob_regex("/".join(names[:n]), dot=True)
+        beside = {}
+        for path in files:
+            parts = path.split("/")
+            for at in range(len(parts)):
+                folder = "/".join(parts[:at])
+                if set(names[:n]) <= {"**"} if not folder else n and over.match(folder):
+                    beside.setdefault("/".join(parts[:at + 1]), parts[at])
+        if any(glob_regex(name, dot=True).match(own) for own in beside.values()):
+            continue
+        if len(name) < 2 or any(sign in name for sign in "*?[({\\"):
+            return None
+        turned = {name[:at] + name[at + 1] + name[at] + name[at + 2:] for at in range(len(name) - 1)}
+        slips = sorted((letters_apart(name, own), at) for at, own in beside.items() if letters_apart(name, own) == 1 or own in turned)
+        for apart, at in slips:
+            written = "/".join([*names[:n], beside[at]])
+            if written not in others:
+                # A glob that ends with a folder's name reaches nothing in it.
+                rest = names[n + 1:] or ["**"] * (at not in files)
+                return written, "/".join([written, *rest]), at, "one letter off" if apart == 1 else "with two letters the other way round"
+        return None
+    return None
+
+
+def in_the_project(glob: str) -> str:
+    """A glob without the leading `./` and the trailing `/` that no name of a file has."""
+    return glob.removeprefix("./").rstrip("/")
+
+
+def further_in(text: str, others: list, files: list):
+    """Where the files that a glob names lie behind some folder, for its author reckoned from there: the first such file, the glob
+    from the project's folder that names it, what `not` answers it by, and how many more folders have one. None where `others`,
+    each a glob or a folder, answers for every such file."""
+    glob, there = in_the_project(text), {}
+    folder = None if glob.endswith("**") else glob_regex(glob, dot=True)
+    answers = [glob_regex(in_the_project(other), dot=True) for other in others]
+    for path in files:
+        parts = path.split("/")
+        if any(answer.match("/".join(parts[:n])) for answer in answers for n in range(1, len(parts) + 1)):
+            continue
+        for at in range(1, len(parts)):
+            over, inside = "/".join(parts[:at]), parts[at:]
+            if matches(glob, "/".join(inside)):
+                there.setdefault(f"{over}/{glob}", (path, ""))
+                break
+            if folder and any(folder.match("/".join(inside[:n])) for n in range(1, len(inside))):
+                there.setdefault(f"{over}/{glob}/**", (path, "/**"))
+                break
+    if not there:
+        return None
+    written = min(there)
+    path, ending = there[written]
+    return path, written, written if len(there) == 1 else f"**/{glob}{ending}", len(there) - 1
+
+
+def folder_met(text: str, files: list):
+    """The first folder of the files that a glob matches as it is written, reaching nothing in it (`**/infra`, `src/inf*`)."""
+    glob = in_the_project(text)
+    read = glob_regex(glob, dot=True)
+    folders = ("/".join(path.split("/")[:n]) for path in files for n in range(1, path.count("/") + 1))
+    return None if glob.endswith("**") else next((folder for folder in folders if read.match(folder)), None)
+
+
+# What is said of a file that is there now, where it may be one that a build makes (ADR-018).
+MADE_BY_A_BUILD = ("Where a build makes that file, run the build before the rules in a fresh clone too: no text of the rule is right both "
+                   "with it and without it.")
+
+
+def declared_glob_faults(rule, files: list, at_fault):
+    """What is wrong with the globs a rule declares missing (ADR-018 rule 3, plan 1248), with what to do: one that no `files()` of
+    the rule has is stale, one that a file meets has expired, one that is met further in is written from there, and one that is one
+    slip from what is there says which is meant. Of one that is at fault itself (`at_fault`) the target is told."""
+    globs = globs_of(rule)
+    for text, others in globs_missing(rule):
+        said = f"this rule's .expectMissing('{text}')"
+        met = next((path for path in files if matches(text, path)), None)
+        if text not in globs:
+            has = "names " + ", ".join(f"'{glob}'" for glob in globs) if globs else "names nothing that can be declared missing"
+            yield f"{said} is stale: the rule {has}, and not '{text}'", "Write the text as the rule has it, or remove the declaration."
+        elif met:
+            yield f"{said} has expired: {met} is there", f"Remove the declaration. {MADE_BY_A_BUILD}"
+        elif folder_met(text, files):
+            alone = " If files alone are meant, write their ending in the glob." if "*" in text.rpartition("/")[2] else ""
+            yield (f"{said} has expired: the folder {folder_met(text, files)} is there, and the glob matches it and nothing in it",
+                   f"Remove the declaration, and write '{text.rstrip('/')}/**' in the rule to reach what is in it.{alone}")
+        elif at_fault(text):
+            continue
+        elif further_in(text, others, files):
+            path, written, answer, more = further_in(text, others, files)
+            one, are = ("one of them is", "they are") if more else ("that is", "it is")
+            folders = f", with what is in {more} more folder{'s' * (more > 1)}" if more else ""
+            answers = ", ".join(f"'{other}'" for other in [*others, answer])
+            answers = answers if not others else f"[{answers}]"
+            yield (f"{said} hides {path}, which is there{folders}: a glob is read from the project's folder, and '{text}' is written from another",
+                   f"If {one} meant, write '{written}' in the rule and remove the declaration. If '{text}' is "
+                   f"right as it is, say that {are} something else: .expectMissing('{text}', {{ not: {answers} }}).")
+        else:
+            near = slip_beside(text, others, files)
+            if near:
+                written, whole, at, slip = near
+                then = ("write it in the rule and remove the declaration" if any(matches(whole, path) for path in files)
+                        else "write it in the rule and declare that missing, for nothing meets it either")
+                answers = ", ".join(f"'{other}'" for other in [*others, written])
+                answers = answers if not others else f"[{answers}]"
+                yield (f"{said} has a near name: '{written}' is there ({at}), {slip}",
+                       f"If '{whole}' is meant, {then}. If '{text}' is right as it is, say that "
+                       f"'{written}' is something else: .expectMissing('{text}', {{ not: {answers} }}).")
 
 
 # Whether the set being recorded excuses files from Python's own run of their imports (`rewritten_at_run_time`).
@@ -662,10 +953,15 @@ def misread_targets(name: str, args: list):
     return None
 
 
+def targets_judged(rule) -> list:
+    """The made values of the rule's import conditions, each its factory, its texts, and whether the condition forbids it."""
+    return [(arg["chain"][0]["name"], arg["chain"][0]["args"], name == "notImport")
+            for name, args in rule["steps"] if name in ("notImport", "onlyImport") for arg in args]
+
+
 def targets_of(rule) -> list:
     """The made values of the rule's import conditions, each its factory and its texts."""
-    return [(arg["chain"][0]["name"], arg["chain"][0]["args"])
-            for name, args in rule["steps"] if name in ("notImport", "onlyImport") for arg in args]
+    return [(kind, texts) for kind, texts, _ in targets_judged(rule)]
 
 
 def target_said(kind: str, texts: list) -> str:
@@ -685,10 +981,20 @@ TEXTS = {"ignoring": ["deferred-imports"]}
 OF_FUNCTIONS = ("ignoreStarArgs", "ignoreInitReturn")
 
 
+def pattern_said(pattern: dict) -> str:
+    """A pattern as TypeScript writes it: its text between slashes, and its flags."""
+    return f"/{pattern['regex']}/{pattern['flags']}"
+
+
+def name_matches(name: str, pattern: dict) -> bool:
+    """Whether the pattern is found anywhere in the name, by Python's `re`: the sets hold only patterns that ECMAScript reads the same."""
+    return re.search(pattern["regex"], name, re.I if pattern["flags"] == "i" else 0) is not None
+
+
 def misread_options(name: str, args: list, subject: str):
     """Why a step given an options object is refused, if it is: an option it does not read, there or on this subject, or a
     value the option does not take."""
-    for options in args:
+    for options in args if name != "haveNameMatching" else []:
         if not isinstance(options, dict):
             continue
         for option, value in options.items():
@@ -724,6 +1030,8 @@ def sentence(rule) -> str:
         elif name in ("notImport", "onlyImport"):
             said[asserting].append(f"{words(name)} " + " or ".join(
                 target_said(arg["chain"][0]["name"], arg["chain"][0]["args"]) for arg in args))
+        elif name == "haveNameMatching":
+            said[asserting].append(f"{words(name)} {pattern_said(args[0])}")
         elif name != "expectMissing":
             values = {option: value for arg in args if isinstance(arg, dict) for option, value in arg.items()}
             options = [words(o) + (f" '{values[o]}'" if o in TEXTS else "") for o in OPTIONS.get(name, []) if o in given(name, args)]
@@ -832,7 +1140,7 @@ def variable_hints(variable, facts, options, project, file: str, own):
         return []
     if variable["made_by"] and project.asks(read_at(facts, variable["made_by"]), file, own, DECLARES, False)[0] is True:
         return []
-    if variable["class"] is not None and (os.path.realpath(file), variable["class"]) in project.enumerations():
+    if variable["class"] is not None and project.enumerations()[os.path.realpath(file), variable["class"]] == YES:
         return []
     return [f"`{called}` has no type hint"]
 
@@ -1015,6 +1323,11 @@ OWNERS = {"stdlib": "stdlib", "thirdParty": "third-party"}
 UNWRITTEN = ("it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a "
              "relative name, a level, or a `fromlist` that is no list of names")
 IMPORTS_BY_NAME = {"importlib.import_module", "importlib.__import__", "__import__", "builtins.__import__", "__builtins__.__import__"}
+# The plugins that pytest imports from its own package by a short name: `builtin_plugins` of `_pytest/config/__init__.py`, of pytest
+# 7.0, 7.4, 8.4, 9.0 and 9.2 together (bug 0775).
+PYTEST_OWN = set("""assertion cacheprovider capture debugging doctest faulthandler fixtures freeze_support helpconfig junitxml legacypath logging
+main mark monkeypatch nose pastebin pytester pytester_assertions python python_path pythonpath recwarn reports runner setuponly setupplan
+skipping stepwise subtests terminal terminalprogress threadexception tmpdir unittest unraisableexception warnings""".split())
 # What Python gives every module, whatever its source binds (`dir(types.ModuleType)` and what the import
 # system sets; a package's `__path__` among it).
 OF_EVERY_MODULE = set(dir(types.ModuleType)) | {
@@ -2117,7 +2430,17 @@ class Project:
         asks it, with the import it makes, as a row of the facts, where the call writes all that Python reads the module from (`__import__`
         with no `level` or `0`; `import_module` with an absolute name, or a relative one and its package as a text), and with no row where
         it does not, which is not known. One given a name that is computed is passed over, as every read that hands such a function on is:
-        the source is judged as it is written (ADR-026 clause 7)."""
+        the source is judged as it is written (ADR-026 clause 7). And each module that a list of texts, or a text, given to `pytest_plugins`
+        names, with its statement: pytest imports it once it has imported this one, so later than this one's own statements (bug 0775)."""
+        for change in facts.get("pytest_plugins", []):
+            for name in change["names"] or []:
+                # pytest refuses a name that begins or ends with a dot, and an empty one.
+                if "" in name.split("."):
+                    continue
+                yield {"line": change["line"], "scope": None}, {
+                    "line": change["line"], "kind": "import", "module": f"_pytest.{name}" if name in PYTEST_OWN else name, "level": 0, "name": None,
+                    "asname": None, "lazy": False, "eager": True, "type_checking": False, "try_import_error": False, "function": False,
+                    "call": f'pytest_plugins = ["{name}"]', "by": (change["line"], name), "by_pytest": name}
         # One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read; a `:=`
         # hands it on besides.
         given_on = {alias["reference"] for alias in facts["aliases"] for each in facts["variables"]
@@ -2262,7 +2585,11 @@ class Project:
             return None
         # Found wrong under each, or not known under each for one reason: one that holds under one order alone is not said as if it held under all (bug 0927).
         if None not in answers and (not any(cause for _, _, cause, *_ in answers) or len({text for _, text, *_ in answers}) == 1):
-            return min(answers)
+            line, text, cause, *rest = min(answers)
+            # pytest asks first which installed plugin has an entry point of that name, which no file of the project says.
+            if "by_pytest" in row and cause and "." not in row["module"]:
+                text = or_else(text, "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`)")
+            return line, text, cause, *rest
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 
     def turns_on_the_roots(self, every: list) -> str:
@@ -2786,34 +3113,47 @@ class Project:
             why_not = why_not or held
         return why_not or False
 
-    def enumerations(self) -> set:
-        """The classes of the project that are enumerations, each by its file and its place among its definitions: those of
-        `enum`'s, then those of these, until there are no more."""
+    def enumerations(self) -> dict:
+        """Whether each class of the project is an enumeration (`YES`, `NO` or `UNKNOWN`), by its file and its place among its definitions."""
         if self.enums is None:
-            self.enums, bases = set(), {}
-            for path, facts in self.facts_by_file.items():
-                at = self.inside(pathlib.Path(path), self.real)
-                if at is None:
-                    continue
-                file = str(self.root / self.kept.get(path, [at])[0])
-                own, _ = module_name(pathlib.Path(file), self.roots)
-                for at, each in enumerate(facts["defs"]):
-                    for base in (each["base_names"] if each["kind"] == "class" else []):
-                        if base is None:
-                            continue
-                        read = read_at(facts, base)
-                        if self.asks(read, file, own, ENUMERATIONS, False)[0] is True:
-                            self.enums.add((path, at))
-                        bases.setdefault((path, at), []).extend(self.classes_named(read, file, own))
-            while more := {each for each, of in bases.items() if set(of) & self.enums} - self.enums:
-                self.enums |= more
+            self.enums = self.extends(ENUMERATIONS)
         return self.enums
 
-    def classes_named(self, read, file: str, own) -> list:
-        """The classes of the project that a name may be, each by its file and its place there."""
-        defined = {each for _, held in self.means(read, file, own, (), False, False) for each in held["defined"]}
-        return sorted({(os.path.realpath(path), at) for path, name in defined for at, each in enumerate(self.read_at_path(path)["defs"])
-                       if each["kind"] == "class" and each["qualname"] == name})
+    def extends(self, names: list) -> dict:
+        """Whether each class of the project extends one of some names (ADR-017 rule 8, plan 1235's decision 5). It does where some base
+        does, whichever of the things it may be it is; it may where some thing that some base may be does or may. Both are asked of
+        the bases alone first, then by the classes found so far, until there are no more."""
+        bases = {}
+        for path, facts in self.facts_by_file.items():
+            at = self.inside(pathlib.Path(path), self.real)
+            if at is None:
+                continue
+            file = str(self.root / self.kept.get(path, [at])[0])
+            own, _ = module_name(pathlib.Path(file), self.roots)
+            for at, each in enumerate(facts["defs"]):
+                if each["kind"] == "class":
+                    bases[path, at] = [(False, True, []) if base is None else self.of_a_base(read_at(facts, base), file, own, names, (path, at))
+                                       for base in each["base_names"]]
+        does, may = set(), set()
+        while more := {each for each, above in bases.items() if any((it or ours) and not other and does.issuperset(ours) for it, other, ours in above)} - does:
+            does |= more
+        while more := {each for each, above in bases.items() if any(it or other or not may.isdisjoint(ours) for it, other, ours in above)} - may:
+            may |= more
+        return {each: YES if each in does else UNKNOWN if each in may else NO for each in bases}
+
+    def of_a_base(self, read, file: str, own, names: list, below: tuple) -> tuple:
+        """What a base of the class `below` may be: whether one of `names`; whether anything that the project defines nowhere; and the
+        definitions of the project, each by its file and its place there. The class itself is none of its own bases, so that of
+        `class Order(Order)` those above it are meant."""
+        asked, one, another, found = self.meanings(tuple(names), False)[0], False, False, []
+        for meaning, held in self.means(read, file, own, tuple(names), False, False):
+            it, ours, other = meaning.it_or_ours(held["things"], asked.sure, asked.doubted)
+            one, another = one or it, another or other
+            for path, name in ours:
+                real = os.path.realpath(path)
+                at_name = [(real, at) for at, each in enumerate(self.read_at_path(path)["defs"]) if each["qualname"] == name]
+                found += [each for each in at_name if below not in at_name or each < below]
+        return one, another, found
 
     def module_names_of(self, file: str) -> set:
         return self.place(file, False)["names"]
@@ -2908,7 +3248,7 @@ class Cycles:
             # What is imported for type checking alone never runs.
             if row and row["type_checking"]:
                 continue
-            later = in_a_function(facts["scopes"], read["scope"]) if read else row["function"] or row["lazy"] or self.lazy(facts, row, own, path)
+            later = True if row and "by_pytest" in row else in_a_function(facts["scopes"], read["scope"]) if read else row["function"] or row["lazy"] or self.lazy(facts, row, own, path)
             if later and self.deferred:
                 continue
             line = read["line"] if read else row["line"]
@@ -3562,17 +3902,36 @@ def importable_stems(top: pathlib.Path, suffixes: list, skipped=lambda folder: i
     return stems, whole
 
 
+def declarable(left_out: list) -> list:
+    """What the walk left out and knows of without reading a folder: a file it does not read, a link, what the ignore names."""
+    return [left for left in left_out if is_unread(left) or "a symbolic link" in left["reason"] or left["reason"] == "the project's ignore"]
+
+
 def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """What is wrong with the rule's targets themselves: the findings' messages and what each says to do, and
     the causes' messages."""
     faults, causes = [], []
-    missing = missing_of(rule)
-    for kind, texts in targets_of(rule):
+    missing, globs_not_there = missing_of(rule), {text for text, _ in globs_missing(rule)}
+    for kind, texts, forbids in targets_judged(rule):
         for text in texts:
             if kind == "files":
                 if not any(matches(text, path) for path in files):
-                    why = diagnose(text, root, rule["project"], files, left_out, seen)
-                    faults.append((f"this rule's target files('{text}') names no file: {why}", "Correct the glob."))
+                    # Of a declared one no folder that the walk leaves out is asked: another checkout has none.
+                    asked = text, root, rule["project"], files, declarable(left_out) if text in globs_not_there else left_out, seen
+                    broken = is_broken(*asked)
+                    if text in globs_not_there and not broken:
+                        continue
+                    there = further_in(text, [], files)
+                    correct = f"Correct the glob: '{there[1]}' names {there[0]}." if there and not broken else "Correct the glob."
+                    option = f", {{ not: '{there[2]}' }}" if there else ""
+                    declare = "" if broken else f" Where it is meant to name nothing here, declare it with .expectMissing('{text}'{option})."
+                    faults.append((f"this rule's target files('{text}') names no file: {diagnose(*asked)}", f"{correct}{declare}"))
+                    continue
+                for half in dead_halves(text, files) if forbids else []:
+                    why = diagnose_half(half, root, rule["project"], files, left_out, seen)
+                    alone = "" if is_broken(half, root, rule["project"], files, left_out, seen) else (
+                        f" Where it is meant to name nothing here, write it as a glob of its own and declare that with .expectMissing('{half}').")
+                    faults.append((f"this rule's target '{half}', from the braces of files('{text}'), names no file: {why}", MEND_HALF + alone))
                 continue
             found = project.found(text)
             found = [answer for answer in found if not project.only_folders(answer)]
@@ -3668,7 +4027,7 @@ def names_faults(rule, project: Project):
 
 def missing_of(rule) -> set:
     """The names `.expectMissing()` declares."""
-    return {name for step, args in rule["steps"] if step == "expectMissing" for name in args}
+    return set(names_missing(rule))
 
 
 def module_name(path: pathlib.Path, roots: list):
@@ -3739,6 +4098,9 @@ def admitted(rule, element, facts, project, file, own):
             holds = bool(element["parts"]) and project.asks(element, file, own, args, False, lacked=True)[0]
         elif name == "areTypeIgnores":
             holds = element["kind"] == "type_ignore"
+        elif name == "haveNameMatching":
+            # The class's own name, whatever holds the class: `Meta` of `Order.Meta`.
+            holds = name_matches(element["qualname"].rpartition(".")[2], args[0])
         elif name == "catchBroadly":
             holds = project.catches_broadly(element, facts, file, own)
             # Where the rule asks that none be silent and no more, one that is not is passed whether it is broad or not.
@@ -3768,6 +4130,18 @@ def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out
     return why if isinstance(why, str) else why[0]
 
 
+#: What a finding of one half of a glob's braces says to do.
+MEND_HALF = "Correct it, or take it out of the braces; where one name is left, write that name without braces."
+
+
+def diagnose_half(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> str:
+    """`diagnose`'s words of the glob that one half of a brace makes, and what is near it where it names what is not there."""
+    why = diagnosed(glob, root, project, files, left_out, seen)
+    if isinstance(why, str):
+        return why
+    return why[0] + (near_to(glob, files) if why[0].startswith("no file under") else "")
+
+
 def is_broken(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> bool:
     """Whether a glob that matches no kept Python file is at fault: what it was written for is there, Python that the
     project or the walk leaves out or that it is written otherwise than a glob is read to match. One that is not names
@@ -3787,10 +4161,17 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     ignored = sum(bool(read.match(path)) for path in seen["ignored"])
     if ignored:
         return f"it matches {plural(ignored)} the project's ignore leaves out"
+    unread = [left for left in left_out if is_unread(left) and read.match(left["path"])]
+    if unread:
+        more = f", and {len(unread) - 1} more that are not read" if len(unread) > 1 else ""
+        return (f"it matches no `.py` file, and eess-py reads only those: it matches `{unread[0]['path']}`, "
+                f"{unread[0]['reason'].removesuffix(': ' + ONLY_PY)}{more}")
     # The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
     folder = glob.removeprefix("./").rstrip("/")
     names_kept = bool(folder) and any(path.startswith(folder + "/") for path in files)
     for left in left_out:
+        if is_unread(left):
+            continue
         at, reason = left["path"], left["reason"]
         if "a symbolic link" in reason or reason == "the project's ignore":
             if glob == at or glob.startswith(at + "/"):
@@ -3825,7 +4206,11 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     slashed = as_separators(glob)
     if slashed and any(matches(slashed, path) for path in files):
         return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"
+    behind = from_a_source_root(glob, files, seen["roots"])
+    behind = behind and f"{NOT_FROM} `{behind[0]}`, which modules are imported from: write '{behind[1]}'"
     others = [path for path in seen["others"] if read.match(path)]
+    if others and behind:
+        return behind
     if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
         return (f"it matches no Python file, only others (`{others[0]}`{more})",)
@@ -3837,13 +4222,36 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
             return f"`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
     if glob.startswith(base + "/") and any(matches(glob[len(base) + 1:], path) for path in files):
         return f"a glob is read from the project's root `{base}`: write '{glob[len(base) + 1:]}'"
+    written = as_a_module(glob, files)
+    if written:
+        return f"it is a module's name, and a glob is a path from the project's root: write '{written}'"
+    return behind or ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
+
+
+# How the diagnosis of a glob begins that is written from a source root.
+NOT_FROM = "a glob is read from the project's root, and not from"
+
+
+def as_a_module(name: str, files: list):
+    """The glob of the package's folder or of the file that a module's name is among the files, or None."""
     # A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
-    if "." in glob and dotted(glob) and not glob.endswith(".py"):
-        path = glob.replace(".", "/")
-        written = f"{path}/**" if any(file.startswith(path + "/") for file in files) else f"{path}.py" if f"{path}.py" in files else None
+    if "." not in name or not dotted(name) or name.endswith(".py"):
+        return None
+    path = name.replace(".", "/")
+    return f"{path}/**" if any(file.startswith(path + "/") for file in files) else f"{path}.py" if f"{path}.py" in files else None
+
+
+def from_a_source_root(glob: str, files: list, roots: list):
+    """The first of the folders that modules are imported from in which a glob, a folder's path or a module's name is of a file, and
+    what to write for it from the project's root; or None."""
+    text = in_the_project(glob)
+    for root in roots:
+        inside = [path[len(root) + 1:] for path in files if path.startswith(root + "/")]
+        written = (text if any(matches(text, path) for path in inside)
+                   else as_a_module(text, inside) or (f"{text}/**" if any(path.startswith(text + "/") for path in inside) else None))
         if written:
-            return f"it is a module's name, and a glob is a path from the project's root: write '{written}'"
-    return ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
+            return root, f"{root}/{written}"
+    return None
 
 
 def text_problem(glob: str):
@@ -3889,31 +4297,52 @@ def leaves_out_all(rule):
     return None
 
 
+def clears(why: str) -> str:
+    """What clears a rule of absence of a glob that is at fault as `diagnose` says, which is said to that rule alone."""
+    if why.startswith("it matches no `.py` file, and eess-py reads only those"):
+        return ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+    return ""
+
+
+def fails_absence(why: str, *asked) -> bool:
+    """Whether a rule of absence fails for a glob that `diagnose` says `why` of: it is at fault, and not only for being written from a
+    source root, which is also how one says that nothing is to be where the code was before it moved into that folder."""
+    return is_broken(*asked) and not why.startswith(NOT_FROM)
+
+
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
-    nothing; and of the first of those that is at fault, how the rule writes it and why (`is_broken`)."""
-    selecting, excluding, broken = [], [], []
+    nothing; of the first of those that is at fault, how the rule writes it and why (`is_broken`); and what is said of each half
+    of a selecting glob's braces that selects nothing, where the glob selects something. A half that leaves nothing out is not said:
+    the rule judges more for it."""
+    selecting, excluding, broken, halves = [], [], [], []
     if not files:
-        return selecting, excluding, None
+        return selecting, excluding, None, halves
     project = rule["project"]
     for name, args in rule["steps"]:
         if name not in ("resideIn", "doNotResideIn"):
             continue
         glob, negated = negation(args[0])
         if any(matches(glob, path) for path in files):
+            for half in dead_halves(glob, files) if (name == "resideIn") != negated else []:
+                why = diagnose_half(half, root, project, files, left_out, seen)
+                site = f"'{half}', from the braces of {name}('{args[0]}'),"
+                halves.append(f"{site} matches no file, so it selects nothing — {why}")
+                if fails_absence(why, half, root, project, files, left_out, seen):
+                    broken.append(f"{site}: {why}{clears(why)}")
             continue
         why = diagnose(glob, root, project, files, left_out, seen)
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
-            if is_broken(glob, root, project, files, left_out, seen):
-                broken.append(f"{name}('{args[0]}'): {why}")
+            if fails_absence(why, glob, root, project, files, left_out, seen):
+                broken.append(f"{name}('{args[0]}'): {why}{clears(why)}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
     for glob in project.get("ignore", []):
         if not any(matches(glob, path) for path in files + seen["ignored"]):
             why = diagnose(glob, root, project, files, left_out, seen)
             excluding.append(f"project({{ ignore }}) glob '{glob}' matches no file, so it leaves nothing out — {why}")
-    return selecting, excluding, (broken or [None])[0]
+    return selecting, excluding, (broken or [None])[0], halves
 
 
 def admitted_path(rule, path: str) -> bool:
@@ -3949,6 +4378,8 @@ def elements_of(subject: str, read: dict) -> list:
     """The elements of a rule's subject in a file, by its facts; a module is its file, and has no fact of its own."""
     if subject == "functions":
         return [d for d in read["defs"] if d["kind"] == "function"]
+    if subject == "classes":
+        return [d for d in read["defs"] if d["kind"] == "class"]
     if subject in ("variables", "calls", "references", "comments", "exceptHandlers"):
         return read[{"exceptHandlers": "handlers"}.get(subject, subject)]
     return [None]
@@ -3986,6 +4417,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     selected, undecided, causes = [], [], []
     root = pathlib.Path(os.path.normpath(root))
     at_roots = [pathlib.Path(os.path.normpath(fixture / r)) for r in roots]
+    seen["roots"] = under(root, at_roots)
+
+    def at_fault(text):
+        return is_broken(text, root, project, files, declarable(left_out), seen)
+
     imports = Project(fixture, root, project, files, left_out, seen, at_roots, resolved, named) if resolved and files else None
     if imports:
         imports.declared, imports.met, imports.settled = missing_of(rule), set(), set()
@@ -4018,7 +4454,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
-    selecting, excluding, broken = dead_globs(rule, root, files, left_out, seen)
+    selecting, excluding, broken, halves = dead_globs(rule, root, files, left_out, seen)
     asserts_nothing = bool(selected) and rule["expect"] is None and (not conditions or misplaced)
     # A rule whose every condition is that nothing is selected asserts cardinality, as the family's does (ADR-010): an empty
     # selection is what it asks for.
@@ -4029,6 +4465,10 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
         for text, fix in names_faults(rule, imports):
             (faults if fix else open_).append((text, fix) if fix else text)
         causes += [{"file": "", "element": rule["id"] or sentence(rule), "line": 0, "message": message} for message in open_]
+    # What a half of a selecting glob names and is not there: a rule of absence says as little of it as of a whole glob, and so
+    # does one that is declared to select nothing.
+    if not absence and rule["expect"] != "expectEmpty":
+        faults = [(f"this rule's {half}", MEND_HALF) for half in halves] + faults
     said = sentence(rule)
     meant = {"because": rule["because"], "docs": rule["docs"]}
     if not asserts_nothing and conditions:
@@ -4079,9 +4519,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                                      "message": message, **meant,
                                      "suggestion": rule["suggestion"] or (fix or [fix_of(name, rule, False)])[0]})
     if rule["select"]:
-        return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
+        return select(rule, selected, undecided, selecting + halves, excluding, project, root, at_roots, files, left_out, at_fault)
     # A stale declaration is said whatever the project holds, as the refusal it was: of a project with no Python too.
     faults = [fault for name in stale_of(rule) for fault in [declaration_fault(rule, name, imports, fixture)] if fault] + faults
+    # Of what is declared, as `target_faults` asks it: of no folder that the walk leaves out.
+    faults += declared_glob_faults(rule, files, at_fault)
     if imports and imports.settled and EXCUSED:
         # What Python says of a declared import is the oracle for "missing": no file that changes itself as it runs may excuse it.
         raise SystemExit(f"{rule['id'] or sentence(rule)}: an import is settled by a declaration in a set that excuses files (`rewritten_at_run_time`): "
@@ -4152,6 +4594,8 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
     """Which of the rule's filters, in the order they are written, was the first to leave none of its subjects, and what to do
     about it, of a rule that examined nothing over files that were read and left nothing undecided (bug 0858)."""
     def subjects(count):
+        if rule["subject"] == "classes":
+            return "class" if count == 1 else "classes"
         every = "`type: ignore` comments" if rule["subject"] == "comments" else words(rule["subject"])
         return every[:-1] if count == 1 else every
     read = [path for path in files if reads[str(root / path)] == "facts"]
@@ -4168,7 +4612,7 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
         before, alone = len(left), {**rule, "steps": [[name, args], *others]}
         left = [(path, element) for path, element in left if admitted_path(alone, path) and admitted(
             alone, element, facts[str(root / path)], imports, str(root / path), module_name(root / path, at_roots)[0]) is not False]
-        given_ = ', '.join(f"'{arg}'" for arg in args)
+        given_ = ', '.join(pattern_said(arg) if isinstance(arg, dict) else f"'{arg}'" for arg in args)
         written = f"`{name}({given_})`"
         if not left:
             does = {"haveDecorator": "is decorated with", "call": "calls"}.get(name)
@@ -4179,17 +4623,19 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
     raise SystemExit(f"{rule['id']}: examined nothing, and each of its filters leaves a subject")
 
 
-def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out):
+def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out, at_fault):
     """What `.select()` hands back: the elements the filters hold of, or why it cannot: it reports no
     finding, so it refuses what a rule would report (ADR-021 clause 6)."""
     stale = stale_of(rule)
     if stale:
         return {"refusedFor": "select() cannot answer: a declaration of the rule names no target and no step", "path": f"expectMissing('{stale[0]}')"}
+    for fault, _ in declared_glob_faults(rule, files, at_fault):
+        return {"refusedFor": f"select() cannot answer: {fault}", "path": ""}
     if undecided:
         return {"refusedFor": "select() cannot answer: a predicate cannot judge a subject", "path": undecided[0]["message"]}
     dead = excluding + ([] if rule["expect"] == "expectEmpty" else selecting)
     if dead:
-        return {"refusedFor": "select() cannot answer: a glob of the rule matches no file", "path": dead[0].replace(" matches no file, so it leaves nothing out — ", " matches no file: ")}
+        return {"refusedFor": "select() cannot answer: a glob of the rule matches no file", "path": dead[0].replace(" matches no file, so it leaves nothing out — ", " matches no file: ").replace(" matches no file, so it selects nothing — ", " matches no file: ")}
     elements = []
     for path, _, element in selected:
         file = from_cwd(project, path)
@@ -4835,7 +5281,10 @@ def call_as_written(file: str, row: dict) -> str:
     and the level that Python reads it by, each as its own text in the source, so that Python and not this evaluator says what the call
     imports. What Python does not read the import from (`globals`, `locals`, the package of an absolute name) is given as the module's
     own, or none: a name of the file that is bound nowhere in the run would raise for no reason of the import. Of a `fromlist`, the name
-    asked for is then taken of what the call gives, as the statement that the reading stands for takes it."""
+    asked for is then taken of what the call gives, as the statement that the reading stands for takes it. A plugin's module is
+    imported as pytest imports it."""
+    if "by_pytest" in row:
+        return f"import importlib\n_held = importlib.import_module({row['module']!r})"
     line, col, parts, function = row["by"]
     source = pathlib.Path(file).read_text(encoding="utf-8-sig")
     calls = [node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Call) and (node.lineno, node.col_offset) == (line, col)
@@ -5096,8 +5545,7 @@ targets, held = {}, []
 
 
 def load():
-    # The main module, loaded once what is asked for is known: a name of the project's own once its module has run. Each
-    # value is held, so that no other is given its place.
+    # The main module, and what each name asked for gives there.
     targets.clear()
     for name in asked["names"]:
         held.append(value_of(name))
@@ -5105,9 +5553,21 @@ def load():
     return importlib.import_module(asked["main"])
 
 
+def named(ran):
+    # What each place gave is told once all has run: a module's own top and the body of its classes run while it is loaded, before
+    # what is asked for of it is known. Each value is held until then, so that no other is given its place.
+    out = {}
+    for at, value, first in ran:
+        # A method is called by its function, with what it is of first.
+        for key in {told(value), (id(value), id(first))}:
+            for name in targets.get(key, ()):
+                out.setdefault(at, set()).add(name)
+    return out
+
+
 load()
 forget()
-calls, made, monitoring = {}, set(), sys.monitoring
+ran, made, monitoring = [], set(), sys.monitoring
 
 
 def on_call(code, offset, called, first):
@@ -5118,10 +5578,7 @@ def on_call(code, offset, called, first):
     for at, (line, end_line, col, end_col) in enumerate(code.co_positions()):
         if at == offset // 2:
             made.add((code.co_filename, line, col, end_line, end_col))
-            # A method is called by its function, with what it is of first.
-            for key in {told(called), (id(called), id(first))}:
-                for name in targets.get(key, ()):
-                    calls.setdefault((code.co_filename, line, col, end_line, end_col), set()).add(name)
+            ran.append(((code.co_filename, line, col, end_line, end_col), called, first))
 
 
 monitoring.use_tool_id(1, "eess")
@@ -5129,14 +5586,14 @@ monitoring.register_callback(1, monitoring.events.CALL, on_call)
 monitoring.set_events(1, monitoring.events.CALL)
 load().main()
 monitoring.set_events(1, 0)
+calls = named(ran)
 forget()
-reads, seen = {}, set()
+ran, seen = [], set()
 
 
 def probe(path, line, col, end_line, end_col, value):
     seen.add((path, line, col, end_line, end_col))
-    for name in targets.get(told(value), ()):
-        reads.setdefault((path, line, col, end_line, end_col), set()).add(name)
+    ran.append(((path, line, col, end_line, end_col), value, None))
     return value
 
 
@@ -5181,6 +5638,7 @@ class Loader(importlib.machinery.SourceFileLoader):
 sys.path_hooks[:] = [importlib.machinery.FileFinder.path_hook((Loader, [".py"]))] + sys.path_hooks
 sys.path_importer_cache.clear()
 load().main()
+reads = named(ran)
 print("\n" + repr({"calls": sorted((at, sorted(names)) for at, names in calls.items()), "made": sorted(made),
                     "reads": sorted((at, sorted(names)) for at, names in reads.items()), "seen": sorted(seen)}))
 """
@@ -5214,8 +5672,9 @@ def ends_of(path: str, calls: bool) -> dict:
 def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
     """Runs a project of the fixture, and stops the recording where what it called or read is not what this evaluator
     says: a call or a read of what is asked for that it does not find, nor says is not known; and one it finds that is of
-    something else. `limits` lists what is not followed, which the plan states: each is missed, and nothing else. The files of `wider`
-    hold what is read as what a scope around gives it, for nothing says whether the class has bound it yet (spike 0693)."""
+    something else. `limits` lists what is not followed, which the plan states: each is missed, and nothing else. The files of `wider`,
+    which a project made at random may give (`random_names.py`), hold what may be the class's and may be what a scope around gives it,
+    where the statement of the class's body that binds the name may not have run (spike 0693)."""
     root, names = fixture / runs["root"], tuple(runs["names"])
     roots, kept = [root], {path: read for path, read in facts.items() if pathlib.Path(path).is_relative_to(root)}
     resolved = resolutions(python, fixture, [str(root.relative_to(fixture))], environment, kept, list(names), names)
@@ -5252,7 +5711,7 @@ def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: di
                     counted[kind] += truly
                     if truly and said is False:
                         missed.append(f"{pathlib.Path(path).name}:{each['line']} {'.'.join(each['parts'])} is {name}")
-                    elif said is True and at in done and not truly and not unsaid(each, read, path, own) and pathlib.Path(path).stem not in runs["wider"]:
+                    elif said is True and at in done and not truly and not unsaid(each, read, path, own) and pathlib.Path(path).stem not in runs.get("wider", ()):
                         wrong.append(f"{where} is not {name}, and it is found")
     counted["missed"] = len(missed)
     # What Python called or read of what is asked for where the facts have nothing: it is compared with nothing, so it stops the recording.
@@ -5438,7 +5897,8 @@ def hinted(held):
 
 def classes(held, over):
     for each in vars(held).values():
-        if inspect.isclass(each) and each.__qualname__ == over + each.__name__ and each.__module__ == module.__name__:
+        # One that a function defines is met where the module holds it.
+        if inspect.isclass(each) and each.__qualname__ in (over + each.__name__, f"makes.<locals>.{each.__name__}") and each.__module__ == module.__name__:
             yield each
             yield from classes(each, each.__qualname__ + ".")
 
@@ -5455,14 +5915,14 @@ print("\n" + repr(out))
 
 def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
     """Imports some modules of the fixture, and stops the recording where Python has a hint for a name that this evaluator
-    says has none, or none for one it says has; where a class is an enumeration and not said to be, or the other way, or has no such
-    member; and where a name holds a type its module declares by a call, and is not said to, or the other way."""
+    says has none, or none for one it says has; where a class is an enumeration and not said to be, but for those that `unknown` lists,
+    or the other way, or has no such member; and where a name holds a type its module declares by a call, and is not said to, or the other way."""
     root, at_roots, project = run_from(fixture, runs)
     kept = {path: read for path, read in facts.items() if any(pathlib.Path(path).is_relative_to(each) for each in at_roots)}
     resolved = resolutions(python, fixture, runs.get("roots", [runs["root"]]), environment, kept, [])
     answer = ast.literal_eval(interpreter(python, HELD, repr({"search": [*map(str, at_roots), *environment["sys_path"]], "modules": runs["modules"]})).strip().splitlines()[-1])
     project = Project(fixture, root, project, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, at_roots, resolved)
-    wrong, counted = [], collections.Counter()
+    wrong, unknown, counted = [], [], collections.Counter()
     for path, read in kept.items():
         own, _ = module_name(pathlib.Path(path), at_roots)
         held = answer.get(own)
@@ -5472,7 +5932,15 @@ def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: d
             real = held["classes"].get(each["qualname"])
             if each["kind"] == "class" and real:
                 counted["enumerations"] += real["members"] is not None
-                if ((os.path.realpath(path), at) in project.enumerations()) != (real["members"] is not None):
+                said = project.enumerations()[os.path.realpath(path), at]
+                of_the_name = {project.enumerations()[os.path.realpath(path), n] for n, other in enumerate(read["defs"])
+                               if other["kind"] == "class" and other["qualname"] == each["qualname"]}
+                if len(of_the_name) > 1:
+                    # One of an `if` and its `else`: the run holds one class of the name, and does not say which.
+                    counted["one of several"] += 1
+                elif said == UNKNOWN and real["members"] is not None:
+                    unknown.append(f"{own}.{each['qualname']}")
+                elif (said == YES) != (real["members"] is not None):
                     wrong.append(f"{own}.{each['qualname']}: whether it is an enumeration is read otherwise")
         for variable in read["variables"]:
             of, name = held, variable["name"]
@@ -5490,6 +5958,8 @@ def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: d
             if variable["class"] is None and variable["first"] and variable["made_by"] and declares != (name in held["declares"]):
                 wrong.append(f"{own}:{variable['line']} {variable['qualname']}: whether it is a type declared by a call is read otherwise")
             counted["declared"] += declares
+    wrong += [f"{each}: an enumeration that is not known to be one, and is not said to be" for each in unknown if each not in runs.get("unknown", ())]
+    wrong += [f"{each}: said to be an enumeration that is not known to be one" for each in runs.get("unknown", ()) if each not in unknown]
     if wrong:
         raise SystemExit(f"{len(wrong)} names Python has otherwise than the evaluator reads them:\n" + "\n".join(sorted(wrong)))
     return counted

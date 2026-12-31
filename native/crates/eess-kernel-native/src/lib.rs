@@ -7,6 +7,10 @@
 //! JavaScript keeps run state in module variables (the suppressed-by-comment list, the edge
 //! coverage tally, what was written to stderr). Here that state is a [`session::Session`] the
 //! caller owns and passes in.
+/// The kernel by the name that the case runners' shared files know it by: this crate's own tests include one of them (`filters.rs`).
+#[cfg(test)]
+extern crate self as eess_kernel;
+
 pub mod apply_fixes;
 pub mod baseline;
 pub mod bounded;
@@ -43,6 +47,7 @@ pub mod jsre;
 pub mod jsre16;
 pub mod mask;
 pub mod matching;
+pub mod missing;
 pub mod notes;
 pub mod path_suffix;
 pub mod path_universe;

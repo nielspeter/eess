@@ -2,6 +2,78 @@
  "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
  "suites": {
   "ts-loader": {
+   "allow-js-imports · check · loader/js-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 5,
+     "sha256": "9935228bb57a8b90590a6e0423c83d5a64c0b0a076d565d8fee2bd882e0171d6"
+    }
+   },
+   "bundler-other-extensions · check · loader/other-extension-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 5,
+     "sha256": "6d8c4dc8c0ba16f8ba19c35cfaa8d2b1d81ace73d96ef65f10c6f2ad535648d0"
+    }
+   },
+   "classic-amd-allow-js-jsx · check · loader/classic-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 14,
+     "sha256": "c4e7958d9659e0c8f0890bcb007067e552f96bd56abecf31b6d06e6bdaf53980"
+    }
+   },
+   "classic-implied-by-module · check · loader/classic-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 14,
+     "sha256": "912eb772944bad6e9589f4d7f9b180b4321509c7e7d862038b3b7fd9e4fa7f43"
+    }
+   },
+   "classic-implied-by-target · check · loader/classic-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 14,
+     "sha256": "912eb772944bad6e9589f4d7f9b180b4321509c7e7d862038b3b7fd9e4fa7f43"
+    }
+   },
+   "classic-module-none-json · check · loader/classic-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 14,
+     "sha256": "912eb772944bad6e9589f4d7f9b180b4321509c7e7d862038b3b7fd9e4fa7f43"
+    }
+   },
+   "classic-other-extensions · check · loader/other-extension-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 1,
+     "sha256": "dec9e8258f3255bdecd489dd1ecb9247df81ab299db48c080b7245329f9ecb57"
+    }
+   },
+   "classic-other-extensions-edges · check · loader/other-extension-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 5,
+     "sha256": "6d8c4dc8c0ba16f8ba19c35cfaa8d2b1d81ace73d96ef65f10c6f2ad535648d0"
+    }
+   },
+   "classic-written-allow-js · check · loader/classic-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 14,
+     "sha256": "c4e7958d9659e0c8f0890bcb007067e552f96bd56abecf31b6d06e6bdaf53980"
+    }
+   },
    "commonjs-case-clauses-and-import-meta · check · loader/unused-exports": {
     "record": "finding 6086",
     "cause": "finding 6086: intended, fixed in the native release (finding 5854): the first CommonJS module a rule asks has its exports judged like every other module's (here its unused ones are reported), where stock 8595143 sees none of them because its type checker did not exist yet",
@@ -50,12 +122,60 @@
      "sha256": "671bbea77e8140da6f9a07da8b98188014f149440357860f0fbae45590a891e0"
     }
    },
+   "imports-of-a-script-by-own-name-nodenext · check · loader/own-name-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 7,
+     "sha256": "e87a3ea26bf5fafa7fd1132676fa76ab1a371a2c29f6218e109af3a097e88f17"
+    }
+   },
+   "imports-of-a-script-name-no-file · check · loader/own-name-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 34,
+     "sha256": "09427b828ab9308980b4fb82dc85d18f9eabeb4b6a9b978c3e5b151fdf968de4"
+    }
+   },
+   "js-imports-without-allow-js · check · loader/js-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 6,
+     "sha256": "c86e12eda2188ed39474870fbb7aed342d00712c5174399cad3a8aa27cc4e458"
+    }
+   },
    "namespace-member-reads · check · loader/unused-exports": {
     "record": "finding 6086",
     "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
     "answer": {
      "count": 9,
      "sha256": "2898a1b0198080f219a67529f04d326ae519e75579fc0149978793a500a1c9d3"
+    }
+   },
+   "no-resolve · check · loader/resolved-imports": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 4,
+     "sha256": "2a4e94258794070709e03d8beaf35e34b184462e871f61e8e7f2e3d55b096098"
+    }
+   },
+   "node10-other-extensions · check · loader/other-extension-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 5,
+     "sha256": "6d8c4dc8c0ba16f8ba19c35cfaa8d2b1d81ace73d96ef65f10c6f2ad535648d0"
+    }
+   },
+   "node10-typescript-first · check · loader/any-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 4,
+     "sha256": "a3b8f625c490b41608da820bb444de67fc045bb4b9df9c8a1e01f5d6d2c3257f"
     }
    },
    "nodenext-module-files · check · loader/files": {
@@ -72,6 +192,14 @@
     "answer": {
      "count": 3,
      "sha256": "9e53d750dbab05405583769df98d0d421ff48298ab2e04c61db27095b21f12ea"
+    }
+   },
+   "nodenext-other-extensions · check · loader/other-extension-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 5,
+     "sha256": "6d8c4dc8c0ba16f8ba19c35cfaa8d2b1d81ace73d96ef65f10c6f2ad535648d0"
     }
    },
    "nodenext-own-name-through-the-cache · check · loader/own-name-targets": {
@@ -112,6 +240,22 @@
     "answer": {
      "count": 5,
      "sha256": "7adabf6b273dbc4b5e0bf2e4707d07022b0938c213139b938bb9bdef5d1b16e3"
+    }
+   },
+   "tsx-imports-without-jsx · check · loader/jsx-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 4,
+     "sha256": "3856777f077936309cf1d50a585f71d0ee85dfc83a04f1a7c4c5fadc92505b41"
+    }
+   },
+   "tsx-imports-without-jsx-or-allow-js · check · loader/jsx-targets": {
+    "record": "bug 1189",
+    "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a style sheet, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+    "answer": {
+     "count": 4,
+     "sha256": "3856777f077936309cf1d50a585f71d0ee85dfc83a04f1a7c4c5fadc92505b41"
     }
    },
    "whole-module-exports · check · loader/unused-exports": {

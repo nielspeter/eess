@@ -68,8 +68,8 @@ s.that().mutations()
 // Select types by name pattern
 s.that().typesNamed(/Collection$/)
 
-// Select fields that return a list
-s.that().returnListOf()
+// Select fields that return a list of User; /./ is a list of any type
+s.that().returnListOf('User')
 ```
 
 ### Schema conditions
@@ -89,17 +89,23 @@ s.that()
 s.that()
   .queries()
   .and()
-  .returnListOf()
+  .returnListOf(/./)
   .should()
   .acceptArgs('skip', 'limit')
   .because('list endpoints must support pagination')
   .check()
 
-// Every Query field must have a matching resolver
+// Every Query field must have a matching resolver: give it the resolver files' texts, by path
+const resolverTexts = new Map(
+  p
+    .getSourceFiles()
+    .map((file): [string, string] => [file.getFilePath(), file.getFullText()])
+    .filter(([path]) => path.includes('/src/resolvers/')),
+)
 s.that()
   .queries()
   .should()
-  .haveMatchingResolver('src/resolvers/**')
+  .haveMatchingResolver(resolverTexts)
   .because('unresolved query fields return null at runtime')
   .check()
 ```
@@ -155,7 +161,7 @@ s.that()
   .check()
 
 // All list queries must accept pagination args
-s.that().queries().and().returnListOf().should().acceptArgs('skip', 'limit').check()
+s.that().queries().and().returnListOf(/./).should().acceptArgs('skip', 'limit').check()
 ```
 
 ### DataLoader enforcement
@@ -179,11 +185,18 @@ r.that()
 ### Schema-resolver sync
 
 ```typescript
+const resolverTexts = new Map(
+  p
+    .getSourceFiles()
+    .map((file): [string, string] => [file.getFilePath(), file.getFullText()])
+    .filter(([path]) => path.includes('/src/resolvers/')),
+)
+
 // Every query field must have a resolver implementation
 s.that()
   .queries()
   .should()
-  .haveMatchingResolver('src/resolvers/**')
+  .haveMatchingResolver(resolverTexts)
   .rule({
     id: 'graphql/resolver-coverage',
     because: 'Unresolved query fields return null at runtime with no error',

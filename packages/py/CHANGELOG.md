@@ -1,5 +1,172 @@
 # eess-py
 
+## 1.2.0
+
+### Minor Changes
+
+- 867a4a1: **Findings can go quiet, where a class's body gives a name of its own that the module has too** (bug 1233). Both kinds were wrong:
+  - **A call, a read or a decorator is no longer taken for the module's import.** With `from subprocess import run` at the top, and a `def run` in a class whose body then writes `run()` or `@run`, `not_call("subprocess.run")`, `not_read("subprocess.run")` and `have_decorator("subprocess.run")` reported it. Python calls the class's own.
+  - **`have_type_hints()` asks no hint of an enumeration's members** where the enumeration's base is defined in a class's body or in a function. It asked for one, which a type checker refuses.
+
+  **A check that was green can turn red**, for the same reason. The field `BLUE` here passed `have_type_hints()`, for the base was read as the module's enumeration:
+
+  ```python
+  class Colour(enum.Enum):
+      RED = 1
+
+
+  class Other:
+      class Colour:
+          pass
+
+      class Of(Colour):  # the plain class above
+          BLUE = 2
+  ```
+
+  So can a rule on a class that another class's body defines. `not_read("app.c.Outer.Inner")`, `not_call("app.c.Outer.Inner")` and `have_decorator("app.c.Outer.helper")` now find where `Outer`'s own body reads `Inner` or `Inner.limit`, calls `Inner()` or writes `@helper`. They found it only where `Outer.Inner` was written out. A rule on `app.c.Outer` itself does not: that body never names `Outer`.
+
+  **Who is affected:** a project with a class whose body defines, assigns or imports a name that the module has too, and reads it further down in that body. Methods read the module's name, as before.
+
+  **What to do:** nothing for the findings that are gone. An `.excluding()` that you wrote for one of them is named as unused, and can go. Where one is gone that you did not expect, look for a statement in the class's body, above the line, that gives the name.
+
+  The reason: a class's body reads its own name once it has bound it, and the module's only until then. eess-py always read the module's. Where the class binds the name only under a condition, or may unbind it again (`del run`, `except KeyError as run:`), it may be either from there on. What the module imports by the name is reported as before; of a class or a function that the module defines, a rule that names it (`not_call`, `not_read`, `have_decorator`) now says that it is not known.
+
+- c995030: **A rule of eess-py's can ask what a call is given.** `satisfy()` takes a predicate or a condition of yours on `calls` too. Your function is handed a `Call`, whose `arguments` are what the file writes, in its order: each has a `name` (its keyword), a `kind` (`positional`, `keyword`, `var-positional`, `var-keyword`) and a `value`, the text of the expression.
+
+  ```python
+  def says_check(call: Call) -> bool:
+      return any(argument.name == "check" for argument in call.arguments)
+
+  calls(p).that().call("subprocess.run").should().satisfy(define_condition("say `check=`", each(says_check, "does not say `check=`")))
+  ```
+
+  Which function a call is of stays `.call()`'s to say, for it follows the file's imports: `Call` has no name to compare. A value is text, and what a name holds is not looked up. Where a `**` hides what you ask for, raise `CannotJudge("why")`, and the rule fails there.
+
+  Nothing that was judged before is judged otherwise. The page shows two such rules, run: [What a call is given](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-a-call-is-given).
+
+- 5d6d991: A run says what its rules declare missing, and eess-py declares a glob of `files()` (plan 1248).
+
+  **Every run lists what is declared**, on the terminal, in `--format github` and among the `notes` of `--format json`:
+
+  ```
+    the rules declare missing: `src/legacy/**` (`layers/no-legacy`)
+  ```
+
+  In `--format json` the rule's entry in `rules` has `declaredMissing`. Such an entry has no `of` in eess-ts. In a test, `declaredMissing` is on what `violations()` answers, and `finishPreset()` keeps it. `eess-ts doctor` and `diagnose()` do not tell of a layer that is declared, and its site in `globs()` says so.
+
+  **In eess-py**, `.expect_missing()` takes a glob of `files()` as well as a name:
+
+  ```python
+  modules(p).should().not_import(files("app/legacy/**")).expect_missing("app/legacy/**")
+  modules(p).should().not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/v2")
+  ```
+
+  Such a glob failed the rule until now, with no way to say that it is meant; the finding names the declaration. A wrong declaration fails the rule as well: where no `files()` has the glob, where a file or a folder is there, and where a name one letter off is. `declaredMissing` in eess-py's JSON has each declared text, with 0 where no import was let by on it; until now it had only those with a count.
+
+  **In both languages a declaration fails where it hides what is there**: `.expectMissing('legacy/**')` with a `src/legacy`, or `'packages/a/src/legacy/**'` in the project of `packages/a`. A glob is read from the project's folder, so the ban reaches none of it. The finding says what to write, and `not` takes a glob where another folder of that name is right: `{ not: '**/legacy/**' }`.
+
+  **eess-py says of a glob that is written from a source root what to write instead**: `files("shop/legacy/**")` for `src/shop/legacy`, a folder's path or a module's name too. Such a rule was red before, for a glob that names no file.
+
+- 86a658d: **A check that was green can turn red: `have_type_hints()` over a class whose base may be one of two classes, where one is an enumeration and the other is not.** The members of an enumeration are asked no hint. eess-py took the class for one where either of the two was, so a plain class's fields passed without their hints:
+
+  ```python
+  if sys.platform == "win32":
+      class Kind(enum.Enum): ...
+  else:
+      class Kind: ...
+
+
+  class Order(Kind):
+      size = 1  # asked for its hint now
+  ```
+
+  **Who is affected:** a project that defines a class twice under one name, once as an enumeration, and has another class extend it. Of 185 open-source applications none has it: their 209,251 findings are the same.
+
+  **What to do:** give the field its hint, or give the two classes two names. An import beside a class of the same name is read as before: the import is what the name is, but where a `try` says that it may fail.
+
+- 6555921: **A rule of eess-py's can be about classes.** `classes(p)` is each `class` statement of your files, one in another class or in a function too. Its filters are `reside_in`, `do_not_reside_in` and `have_name_matching`, and `not_exist()` says that none is left:
+
+  ```python
+  classes(p).that().have_name_matching(pattern("Repository$")).and_().do_not_reside_in("app/repositories/**")
+  .should().not_exist()
+  .rule(id="repositories/at-home", because="a repository is looked for in one folder")
+  ```
+
+  The pattern is asked of the class's own name, `Meta` of `Order.Meta`. A finding, a waiver and a baseline name a class as Python does, `Order.Meta`, so `.excluding("Order.Meta")` leaves `Order` asked. A decorated class is found at its first decorator, and waived there or at its `class`.
+
+  A pattern that fits no class passes, for the rule is that none is left. Where some class must have such a name, a second rule says so: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`. What makes a class without a `class` statement, `type("Row", (), {})` or `namedtuple(…)`, is a call, and not one of these.
+
+  Nothing that was judged before is judged otherwise.
+
+- de186da: **A check that was green can turn red: a module that `pytest_plugins` names is an import** (bug 0775). pytest imports each module that a `conftest.py`, a test module or a plugin names there, and eess-py saw none of them. So `not_import(files("shop/**"))` over `billing/` passed a `billing/tests/conftest.py` with
+
+  ```python
+  pytest_plugins = ["shop.fixtures"]
+  ```
+
+  It fails now, at that line, and so do `only_import` and `be_free_of_cycles`. One text (`"shop.fixtures,shop.db"`) is read, and a list or a tuple of texts. pytest's own short names are its own modules: `"pytester"` is `_pytest.pytester`, third-party. A list of which any part is computed is passed over whole, as every import by a computed name is.
+
+  **Who is affected:** 23 of 314 real projects say `pytest_plugins`. `git grep -n pytest_plugins` finds yours. Of the 14 we could judge as they lie, 11 get new findings: 5 from a rule that forbids their own test folders, and 7 a name that is "not known" because its package is not installed or its source folder is not given.
+
+  **What may be "not known":** a name that is no module's but one that an installed plugin registers with pytest, such as `helpers_namespace`. Take it out of the list, for pytest loads every installed plugin by itself. If your project turns that off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`), write the plugin's module in its place. To a rule against cycles these are imports made later, so `ignoring="deferred-imports"` leaves them out.
+
+- 41e82ff: **A check that was green can turn red: each place in a glob's braces must match a file** (bug 1241). Where the folder is `app/domain`, `reside_in("app/{domian,legacy}/**")` judged `app/legacy` alone and said nothing. `not_import(files("app/{infar,legacy}/**"))` passed every import of `app/infra`. Both fail now, and say which place it is:
+
+  ```
+  this rule's "app/domian/**", from the braces of reside_in("app/{domian,legacy}/**"), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`
+  ```
+
+  A glob of which no place matches a file failed before, and fails with the same words. No waiver applies to the finding.
+
+  **Who is affected:** a rule with braces in `reside_in`, or in `files(…)` that `not_import` forbids, of which one place is misspelt, or is not there in your project. Correct it, or take it out of the braces; where one name is left, write that name without braces: `reside_in("app/legacy/**")`. Where a folder may be missing in one of the projects that share the rule, write the group, `reside_in("@(src|lib)/**")`: a name that is misspelt in it is then not told. Of two real projects one writes braces: 23 times, with 206 places, and each matches a file. The first run after the upgrade names yours, if you have one.
+
+  **What stays green:** a place that is not there in `do_not_reside_in`, in the project's `ignore` or in `files(…)` that `only_import` allows; the ending of a file, `*.{py,pyi}`, which is whichever there is; two braces of which one pair is not there, as `app/{api,web}/{views,forms}.py` with no `app/web/forms.py`; and a rule of `.should().not_exist()` or `.expect_empty()`, which is told nothing of a folder that is not there, in braces as without.
+
+- ae1e882: **A finding that goes quiet: a glob of `ignore` may match only Python that eess-py does not read** (bug 0931): notebooks, Cython sources (`.pyx`), `.pyw` files, and scripts with no suffix whose first line names Python. `ignore=["nb/**"]` over a folder of notebooks failed every rule with "matches no file, so it leaves nothing out"; now it is taken, and the run says how many files it left out. No waiver held that finding back, so if your rules pass today you have no such glob. If one of them fails with those words, read the first line under the summary after the upgrade: it names each `ignore` glob with its count.
+
+  **eess-py names the Python it does not read.** It reads `.py` files alone, and nothing said so. A rule passed over a notebook, a Cython source (`.pyx`), a `.pyw` file and a script with no suffix whose first line names Python, such as `bin/run` with `#!/usr/bin/env python3`. The first note of a run names them now, and `left_out` lists each:
+
+  ```
+  read 412 Python files under `.`; not read, for eess-py reads only `.py` files: 2 notebooks (`docs/a.ipynb`, `docs/b.ipynb`), 1 script whose first line names Python (`bin/run`)
+  ```
+
+  They are still not judged. To have one judged, give it a name that ends in `.py`, or keep its code in a module that it imports. Of 314 real projects 79 have such a file. In the others the note is as it was. A file with no suffix that cannot be read is named with them, for it may be such a script.
+
+  **A check that was green can turn red.** Who is affected: a rule whose glob matches such files and no `.py` file, and which says that something is not there, as `calls(p).that().reside_in("bin/*").and_().call("os.system").should().not_exist()` over a folder of such scripts. It passed, having read none of them. It fails now and names a file that its glob matches. If you meant `.py` files alone, end the glob in `.py`: that clears a rule of `.should().not_exist()`. In `reside_in` of another rule, in `do_not_reside_in` and in `files(…)` such a glob failed before and still fails: correct it or take it out.
+
+### Patch Changes
+
+- 7883872: Every request to the native engine now says which form of its answers this package reads. Nothing you see changes. It is what lets a later engine tell an older package from a newer one, and answer it in a form it reads, or refuse by name, where until now it could be misread (plan 1203). Update the eess packages of a project together: a release before this one says nothing, and is answered in the first form.
+- Updated dependencies [a9fe802]
+- Updated dependencies [fbafe04]
+- Updated dependencies [42efbcc]
+- Updated dependencies [96ae59a]
+- Updated dependencies [62d556d]
+- Updated dependencies [b488a62]
+- Updated dependencies [5d6d991]
+- Updated dependencies [f33d9b5]
+- Updated dependencies [e8bfaba]
+- Updated dependencies [d014fc0]
+- Updated dependencies [b653e32]
+- Updated dependencies [7883872]
+- Updated dependencies [1696814]
+- Updated dependencies [a3b4928]
+- Updated dependencies [5c5a5c7]
+  - @nielspeter/eess@1.4.0
+
+## 1.1.3
+
+### Patch Changes
+
+- adba488: eess-py asks for the `eess` of this release, the one it is tested with. Nothing else changes.
+- Updated dependencies [7d8a8f2]
+- Updated dependencies [b7fb019]
+- Updated dependencies [94f965f]
+- Updated dependencies [e92453f]
+- Updated dependencies [d1addf3]
+- Updated dependencies [56f6174]
+  - @nielspeter/eess@1.3.0
+
 ## 1.1.2
 
 ### Patch Changes

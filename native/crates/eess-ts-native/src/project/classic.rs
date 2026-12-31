@@ -3,8 +3,8 @@
 //! CommonJS, the `node*` kinds and `preserve` (`getEmitModuleResolutionKind`).
 //!
 //! Two passes, TypeScript's own files and declarations first, then JavaScript (and JSON with
-//! `resolveJsonModule`). Each pass tries the tsconfig's `paths` (a name they match is looked for
-//! there alone), else `baseUrl` for a bare name; then a relative name (or a rooted one) is the file
+//! `resolveJsonModule`). Each pass tries the tsconfig's `paths`, or `baseUrl` for a bare
+//! name that no pattern matches; then a relative name (or a rooted one) is the file
 //! beside the importer, and a bare one the file of that name in the importer's folder or the
 //! nearest ancestor that has one, then, in the first pass, a package under a `node_modules/@types`,
 //! then in each of `typeRoots` (finding 5700). A name is only ever a file: no folder's `index`, no
@@ -196,8 +196,8 @@ impl<Fs: FileSystem + 'static> Files<Fs> {
         dir: &str,
         name: &str,
     ) -> Option<String> {
-        if let Some(settled) = self.settings(tsconfig, kinds, dir, name) {
-            return settled;
+        if let Some(found) = self.settings(tsconfig, kinds, dir, name) {
+            return Some(found);
         }
         if is_relative_or_rooted(name) {
             return self.load(kinds, &normalized(&joined(dir, name)));
@@ -261,22 +261,22 @@ impl<Fs: FileSystem + 'static> Files<Fs> {
         })
     }
 
-    /// `tryLoadModuleUsingOptionalResolutionSettings`: `Some` where the settings decide the
-    /// answer: a `paths` pattern the name matches (its substitutions alone are tried, found or
-    /// not), else what `baseUrl` (a bare name) or `rootDirs` (a relative one) finds.
+    /// `tryLoadModuleUsingOptionalResolutionSettings`: what a `paths` pattern that the name matches
+    /// finds, else, where none matches, what `baseUrl` (a bare name) or `rootDirs` (a relative one)
+    /// finds. Where they find nothing the search goes on (bug 1255).
     pub(super) fn settings(
         &self,
         tsconfig: Option<&TsConfig>,
         kinds: Kinds,
         dir: &str,
         name: &str,
-    ) -> Option<Option<String>> {
+    ) -> Option<String> {
         let options = &tsconfig?.compiler_options;
         if let Some(paths) = &options.paths
             && !is_relative(name)
             && let Some((pattern, star)) = matched_pattern(paths.keys(), name)
         {
-            let found = paths.get(pattern)?.iter().find_map(|substitution| {
+            return paths.get(pattern)?.iter().find_map(|substitution| {
                 let substitution = substitution.to_string_lossy();
                 let path = match star {
                     Some(star) => substitution.replacen('*', star, 1),
@@ -290,15 +290,13 @@ impl<Fs: FileSystem + 'static> Files<Fs> {
                 }
                 self.load(kinds, &candidate)
             });
-            return Some(found);
         }
         if !is_relative_or_rooted(name) {
             let base = options.base_url.as_ref()?;
             let candidate = normalized(&joined(&base.to_string_lossy(), name));
-            return self.load(kinds, &candidate).map(Some);
+            return self.load(kinds, &candidate);
         }
         self.root_dirs(options.root_dirs.as_deref()?, kinds, dir, name)
-            .map(Some)
     }
 
     /// `tryLoadModuleUsingRootDirs`: the root folder that is the longest prefix of the candidate,
@@ -509,6 +507,22 @@ pub(super) fn has_known_extension(path: &str) -> bool {
     KNOWN
         .iter()
         .any(|e| path.len() > e.len() && path.ends_with(e))
+}
+
+/// The keys of the `paths` of the resolver's tsconfig, and its `baseUrl`.
+pub(crate) fn names_by_options<Fs: FileSystem + 'static>(
+    resolver: &ResolverGeneric<Fs>,
+) -> (Vec<String>, Option<String>) {
+    let Ok(Some(tsconfig)) = tsconfig_of(resolver) else {
+        return (Vec::new(), None);
+    };
+    let options = &tsconfig.compiler_options;
+    let keys = options.paths.iter().flat_map(|paths| paths.keys());
+    let base = options.base_url.as_ref();
+    (
+        keys.cloned().collect(),
+        base.map(|base| normalized(&base.to_string_lossy())),
+    )
 }
 
 /// `matchPatternOrExact`: a key equal to the name, else the key with one `*` whose prefix is the

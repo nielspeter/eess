@@ -101,6 +101,13 @@ export const SETUP = new Set([
   'eess-ts SmellBuilder.minLines',
 ])
 
+/** The steps that declare what is so of the rule's project and are not every builder's, named as in `SETUP`. */
+const DECLARES = new Set([
+  'eess-ts ModuleRuleBuilder.expectMissing',
+  'eess-ts PairFinalBuilder.expectMissing',
+  'eess-ts SliceRuleBuilder.expectMissing',
+])
+
 /** What a step is, by the builder's method its body calls to add it (each `RuleBuilder`'s own). */
 const ADDS = { addPredicate: 'filter', addCondition: 'condition', dualUse: 'dual' }
 
@@ -745,13 +752,14 @@ function refuseUnasked(p, { classes, functions }) {
 }
 
 /**
- * A step's kind: a shared step's, `setup` (`SETUP`), the engine's (`ENGINES`), or what its body adds (a
+ * A step's kind: a shared step's, `setup` (`SETUP`), a declaration's (`DECLARES`), the engine's (`ENGINES`), or what its body adds (a
  * predicate, a condition, or a check of a correspondence, which is a condition); none where none of these says it.
  */
 function kindOf(p, cls, name, body) {
   if (Object.hasOwn(SHARED_KINDS, name)) return SHARED_KINDS[name]
   const key = `${p.dialect} ${cls}.${name}`
   if (SETUP.has(key)) return 'setup'
+  if (DECLARES.has(key)) return 'declaration'
   if (ENGINES.has(key)) return ENGINES.get(key)
   const adds = new Set(
     callsUnder(body)
@@ -1307,11 +1315,12 @@ export function extractAll(overlay) {
       refusals.push(
         `scripts/api/extract.mjs: MEANT names ${key}, which no description has: take it out`,
       )
-  for (const key of SETUP)
-    if (!descriptions.some((d) => hasStep(d, key)))
-      refusals.push(
-        `scripts/api/extract.mjs: SETUP names ${key}, which is no step now: take it out`,
-      )
+  for (const [named, keys] of Object.entries({ SETUP, DECLARES }))
+    for (const key of keys)
+      if (!descriptions.some((d) => hasStep(d, key)))
+        refusals.push(
+          `scripts/api/extract.mjs: ${named} names ${key}, which is no step now: take it out`,
+        )
   for (const key of ENGINES.keys())
     if (!descriptions.some((d) => hasStep(d, key)))
       refusals.push(

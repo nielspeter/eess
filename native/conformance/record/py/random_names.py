@@ -193,6 +193,45 @@ def shapes(rnd: random.Random) -> dict:
     return made
 
 
+# What the name of a definition begins with that nobody names: neither another, nor its own body, which reads what it defines itself.
+QUIET = "quiet"
+
+
+class Bodies:
+    """Definitions within definitions, one to three deep, each of which is read in the body that defines it, by its own name (bug
+    1277): what that body names is the inner one, and nothing around it. `names`: those that a rule can ask for, the outer first."""
+
+    def __init__(self, rnd: random.Random):
+        self.rnd, self.names, self.lines, self.runs = rnd, [], [], []
+        for at in range(rnd.choice((2, 3, 4))):
+            is_class, is_quiet = rnd.random() < 0.6, at == 0 or rnd.random() < 0.5
+            name = f"{QUIET if is_quiet else 'said'}{at}"
+            self.lines += [*self.define(name, "", is_class, rnd.choice((1, 2, 3)), itself=None if is_quiet else name), "", ""]
+            # It is run without a name of it, where nobody is to name it.
+            taken = f"globals()['{name}']" if is_quiet else name
+            self.runs.append(f"{taken}().says()" if is_class else f"{taken}('A')")
+
+    def define(self, name: str, within: str, is_class: bool, depth: int, itself: str | None) -> list:
+        """The lines of one, which reads what it defines; and, by `itself`, its own name where that is seen from its body."""
+        rnd, path = self.rnd, f"{within}.{name}"
+        self.names.append(path.removeprefix("."))
+        inner, inner_is_class = f"{rnd.choice(('Inner', 'Held'))}{depth}", rnd.random() < 0.6
+        # What a function defines has no name that a rule can write.
+        asked = self.names.copy()
+        body = self.define(inner, path, inner_is_class, depth - 1, None) if depth else []
+        self.names = self.names if is_class else asked
+        used = rnd.sample([inner, f"{inner}('A')" if not inner_is_class else f"{inner}()", *([f"{inner}.limit"] * inner_is_class)], 2) if depth else []
+        if is_class:
+            says = ["def says(self) -> object:", f"    return {itself or 1}"]
+            body = ["limit = 1", *body, *(f"use{at} = {use}" for at, use in enumerate(used)), *says]
+        else:
+            body = [*body, *used, *([f"if name == 'B':\n        {itself}('A')", itself] if itself else []), "return name"]
+        return [f"class {name}:" if is_class else f"def {name}(name: str = 'A') -> str:", *(f"    {line}" for line in body)]
+
+    def source(self) -> str:
+        return "\n".join(self.lines) + "\ndef main() -> None:\n" + "".join(f"    {run}\n" for run in self.runs)
+
+
 def write(base: pathlib.Path, seed: str) -> dict:
     """Makes a project under `base`, and says how it is run and what is asked of it."""
     rnd = random.Random(seed)
@@ -218,11 +257,14 @@ def write(base: pathlib.Path, seed: str) -> dict:
             others[name] = {held: kind for held, kind in others[name].items() if held in listed}
     extra = shapes(rnd) if rnd.random() < 0.5 else {}
     sources |= extra
+    # From a seed of its own, so that every other module is made as before.
+    bodies = Bodies(random.Random(f"{seed}-bodies"))
+    sources["bodies"] = bodies.source()
     mains = [name for name, source in extra.items() if "def main()" in source and not name.endswith("__init__") and "." not in name]
-    sources["start"] = "\n".join(f"import {name}" for name in ("common", "twin_call", *MODULES, *mains)) + "\n\n\ndef main() -> None:\n" + "".join(
-        f"    {name}.main()\n" for name in ("common", "twin_call", *MODULES, *mains))
+    sources["start"] = "\n".join(f"import {name}" for name in ("common", "twin_call", "bodies", *MODULES, *mains)) + "\n\n\ndef main() -> None:\n" + "".join(
+        f"    {name}.main()\n" for name in ("common", "twin_call", "bodies", *MODULES, *mains))
     for name, source in sources.items():
         path = base / "runs" / (name.replace(".", "/") + ".py")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(source, encoding="utf-8")
-    return {"root": "runs", "main": "start", "names": [*NAMES, "twin_one.util"], "limits": [], "wider": [name.rpartition(".")[2] for name in MODULES] if rebinds else []}
+    return {"root": "runs", "main": "start", "names": [*NAMES, "twin_one.util", *(f"bodies.{name}" for name in bodies.names)], "limits": [], "wider": [name.rpartition(".")[2] for name in MODULES] if rebinds else []}

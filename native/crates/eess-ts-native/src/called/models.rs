@@ -83,6 +83,7 @@ pub(super) fn collect_functions(args: &[Value]) -> Result<Called, String> {
             &held.file.text,
             line_starts,
             crate::project::is_declaration_file(&held.file.path),
+            crate::reader::exported_names(program, &held.file.path),
             &[],
         ))
     })?;

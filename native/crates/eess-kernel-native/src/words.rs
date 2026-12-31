@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::exclusion_comments::SLASHES;
+use crate::jsre::JsRegex;
 
 /// The languages a rule is written in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -207,32 +208,46 @@ impl Words {
         }
     }
 
-    /// The pattern of `source` and `flags` as the host writes one: `/_pb2\.py$/i` in TypeScript, which is `display`
-    /// (`String(pattern)`), and `pattern(r"_pb2\.py$", "i")` in Python.
-    pub fn pattern(&self, source: &str, flags: &str, display: &str) -> String {
+    /// A pattern of a rule as the host writes one: `/\d$/i`, `pattern(r"\d$", "i")`, raw where it holds a `\` and can be.
+    pub fn pattern(&self, source: &str, flags: &str) -> String {
         if self.language == Language::TypeScript {
-            return display.to_owned();
+            return JsRegex::display(source, flags);
         }
         // A raw text holds a backslash as it is, and neither the quote that would end it nor a backslash before that one.
         let raw =
-            source.contains('\\') && !source.contains(['"', '\n', '\r']) && !source.ends_with('\\');
+            source.contains('\\') && !source.ends_with('\\') && !source.contains(['"', '\n', '\r']);
         let source = if raw {
             format!("r\"{source}\"")
         } else {
             self.text(source)
         };
-        let flags = if flags.is_empty() {
-            String::new()
+        if flags.is_empty() {
+            format!("pattern({source})")
         } else {
-            format!(", {}", self.text(flags))
-        };
-        format!("{}({source}{flags})", self.step("pattern"))
+            format!("pattern({source}, {})", self.text(flags))
+        }
     }
 
     /// The step `name` called with the texts `args`: `expectMissing('openai')`, `expect_missing("openai")`.
     pub fn called(&self, name: &str, args: &[&str]) -> String {
         let args: Vec<String> = args.iter().map(|arg| self.text(arg)).collect();
         format!("{}({})", self.step(name), args.join(", "))
+    }
+
+    /// The step `name` called with the text `arg` and the option `key`, one text or a list of them:
+    /// `expectMissing('a', { not: 'b' })`, `expect_missing("a", not_=["b", "c"])`.
+    pub fn called_with_option(&self, name: &str, arg: &str, key: &str, values: &[&str]) -> String {
+        let texts: Vec<String> = values.iter().map(|value| self.text(value)).collect();
+        let value = match texts.as_slice() {
+            [one] => one.clone(),
+            texts => format!("[{}]", texts.join(", ")),
+        };
+        let option = self.option(key, &value);
+        let option = match self.language {
+            Language::TypeScript => format!("{{ {option} }}"),
+            Language::Python => option,
+        };
+        format!("{}({}, {option})", self.step(name), self.text(arg))
     }
 
     /// The step `name` given the option `key` the text `value`: `rule({ id: '<your-id>' })`,
@@ -368,9 +383,9 @@ mod tests {
             (r#"\.call\(""#, "", r#"pattern("\\.call\\(\"")"#),
             ("a\\", "", r#"pattern("a\\")"#),
         ] {
-            assert_eq!(python.pattern(source, flags, ""), written);
+            assert_eq!(python.pattern(source, flags), written);
         }
-        assert_eq!(TYPESCRIPT.pattern("a", "i", "/a/i"), "/a/i");
+        assert_eq!(TYPESCRIPT.pattern("a", "i"), "/a/i");
     }
 
     fn python() -> Words {
@@ -412,6 +427,7 @@ mod tests {
             typescript.with_list("project", "ignore", &["a", "b"]),
             "project({ ignore: ['a', 'b'] })"
         );
+        assert_eq!(typescript.pattern("Repo$", "i"), "/Repo$/i");
         assert_eq!(typescript.option("label", "'Status'"), "label: 'Status'");
         assert_eq!(typescript.yes(), "true");
         assert_eq!(
@@ -447,6 +463,12 @@ mod tests {
         assert_eq!(python.waiver(), "# eess-exclude");
         assert_eq!(python.option_of("rule", "id"), "rule(id=…)");
         assert_eq!(python.with_list("rule", "id", &["a"]), "rule(id=[\"a\"])");
+        assert_eq!(python.pattern("Repo$", "i"), r#"pattern("Repo$", "i")"#);
+        assert_eq!(python.pattern(r"\d$", ""), r#"pattern(r"\d$")"#);
+        // Where a raw text cannot hold it.
+        assert_eq!(python.pattern(r#"\d""#, ""), r#"pattern("\\d\"")"#);
+        assert_eq!(python.pattern(r"\\", ""), r#"pattern("\\\\")"#);
+        assert_eq!(python.pattern("\\d\n", ""), r#"pattern("\\d\n")"#);
         assert_eq!(python.unsuppressable(), "No waiver applies to this.");
         assert_eq!(
             python.option("doNotResideIn", "\"a\""),

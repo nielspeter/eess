@@ -69,7 +69,7 @@ A glob is read as eess-ts and eess-md read theirs, which is not always as `fnmat
 uv run eess check tools/eess/arch_rules.py
 ```
 
-`reside_in` and `do_not_reside_in` take one glob each: a second one is Python's own `TypeError`. Several places are one glob with braces, which saves a chain of `.and_().do_not_reside_in(…)`: `do_not_reside_in("app/{db,migrations}.py")` is both files, and `reside_in("{app,jobs}/**")` both folders.
+`reside_in` and `do_not_reside_in` take one glob each: a second one is Python's own `TypeError`. Several places are one glob with braces, which saves a chain of `.and_().do_not_reside_in(…)`: `do_not_reside_in("app/{db,migrations}.py")` is both files, and `reside_in("{app,jobs}/**")` both folders. In `reside_in`, and in `files(…)` that `not_import` forbids, each place in the braces must match a file: with no `jobs/` in the project the rule fails, and says which place matches nothing and what has a name near it. The ending of a file is not asked: `*.{py,pyi}` is whichever there is. Where a folder may be missing in one of the projects that share the rule, write the group, `@(app|jobs)/**`: its names are not asked, so one that is misspelt is not told.
 
 A rule's words are `.rule()`'s, each given by name: `id`, `because` (the report's `Why:`), `suggestion` (its `Fix:`) and `docs`, where the rule is written down, a link or a path in your repository. `docs` is the report's `Docs:` line, it is in GitHub's annotation and in the JSON, and it is what makes a failure point at the sentence of your own documents that the rule rests on:
 
@@ -241,6 +241,39 @@ rule.check()
 
 Write the condition from what you know (a version, a platform), never from the fact itself: `if importlib.util.find_spec("MySQLdb") is None` declares the package missing exactly where it is missing, so the declaration can never expire and the rule can never tell an environment that was not installed from one that is meant to lack it.
 
+### A folder that is not there yet, or no longer
+
+`not_import(files("app/legacy/**"))` fails where no file is under `app/legacy`: the glob may be misspelt. Where it is right, declare it by the glob as the rule has it:
+
+```python
+from eess_py import files, modules, project
+
+p = project()
+modules(p).should().not_import(files("app/legacy/**")).expect_missing("app/legacy/**").check()
+modules(p).should().not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/v2").check()
+```
+
+It turns nothing off: an import of a file that comes to be there is found. A wrong declaration fails the rule, and nothing lowers that:
+
+- it is **stale**: no `files()` of the rule has the glob;
+- it has **expired**: a file of the project meets it, or it names a folder that is there and nothing in it (`**/infra`, where `**/infra/**` is meant). For a folder that a build makes, run the build before the rules, in a fresh clone too: no text is right both with the files and without them;
+- it is **written from another folder**: `src/shop/legacy/db.py` is there, and the rule and the declaration say `legacy/**`. A glob is read from the project's root, so the rule reaches none of it: write `src/shop/legacy/**`. If another folder of that name may be there, say so, `not_="src/shop/legacy/**"`, or `not_="**/legacy/**"` for any of them;
+- it has a **near name**: `app/infra` is there, and the rule and the declaration say `app/infar/**`. Correct both, or say with `not_` that the other is something else, a name or a list of names.
+
+It is asked of the files that eess-py reads. A folder that the walk leaves out is not looked into, for another checkout may not have it. A glob that is at fault itself is red declared or not: `app/infra` for what is in the folder, and `shop/legacy/**`, written from the source root `src` as an import is, for `src/shop/legacy/**`.
+
+One place in braces cannot be declared, as in `files("app/{db,old}/**")`: write it as a glob of its own, `files("app/db/**", "app/old/**")`, and declare that.
+
+Each run lists what the rules in `RULES` declare: ``the rules declare missing: `app/legacy/**` (`app/no-legacy`)``. A rule that ends in `.check()` in the rule file is judged as the file is read, and is not in the list.
+
+Some mistakes it cannot tell:
+
+- **A wrong name with nothing close to it.** Your folder is `app/store` and you ban `files("app/persistence/**")`. The rule is red until you declare it, and quiet for good after. Before you declare, find the file that the rule's reason is about.
+- **A folder that a build makes.** Where it was built eess-py reads it, and a declaration has expired; in a fresh clone the glob is dead without one. Build first, then run the rules.
+- **A folder left over on your machine** makes a ban look alive. A fresh clone in CI has none, so what CI says counts.
+
+A function that makes rules for several projects cannot have one fixed declaration for them all. Take the list as an argument, and hand it on: `.expect_missing(*missing)`.
+
 ## What eess-py judges
 
 Your project as its source is written. What a name is, and which module an import names, are read from the statements of your files: an import, an assignment, a definition, `__all__`, a module's `__getattr__`. Nothing is run. So code that changes itself while it runs is passed over, with no finding and no word of doubt, as eess-ts passes over the same in TypeScript ([ADR-026](https://github.com/NielsPeter/eess/blob/main/adr/026-eess-py-reads-its-environment-from-the-interpreter.md), clause 7):
@@ -282,9 +315,27 @@ Two things follow:
 
 An import by a name that is written out is an import: `__import__("app.db", globals(), locals(), [], 0)` and `importlib.import_module(".db", "app")` import `app.db`, and `__import__("app", fromlist=["db"])` is read as `from app import db`, for Python loads `app.db` for it. Where the name is written and the rest is not (`importlib.import_module(".db", package)`, a `fromlist` that is a variable, a `level` other than `0`), which module it is is not known, and the rule fails.
 
+**`pytest_plugins` is an import of each module it names**, for pytest imports them once it has imported the file. It is read wherever a module gives it texts in its own code: one text, which pytest parts at its commas, or a list or a tuple of texts. A finding stands at the line of the statement and shows the name.
+
+```python
+# billing/tests/conftest.py
+pytest_plugins = ["shop.fixtures", "pytester"]  # imports `shop.fixtures`, and pytest's own `_pytest.pytester`
+```
+
+A list of which any part is computed is passed over whole, as a computed name given to `import_module` is. A name that no module bears fails the rule as "not known". It may be the name that an installed plugin registers with pytest, and not a module's (`helpers_namespace`). Then take it out of the list, for pytest loads every installed plugin by itself. Where your project turns that off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD`, or `--disable-plugin-autoload`), write the plugin's module in its place: without it the plugin would be gone. To a rule against cycles these imports are made later than the file's own statements, so `ignoring="deferred-imports"` leaves them out.
+
 What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, an `__all__` that is put together, two roots that hold a module of one name, and a name that comes from a module of your own that is not read (one that does not parse, or is not UTF-8), by an import of the name or by a `*` import. One thing is not followed there: a `*` import of a module that is not read is not taken to give `__package__`, though an `__all__` that nobody could read may list it, so the relative imports after it are read from the module's own package. The unread file fails the rules itself.
 
 A rule that a project can switch on to flag such code, so that it is seen where it is not wanted, is planned for after the first release.
+
+**Which files it reads.** The `.py` files. Four kinds of file hold Python too and are judged by no rule: a notebook (`.ipynb`), a Cython source (`.pyx`), a `.pyw` file, and a script whose name has no suffix and whose first line names Python (`#!/usr/bin/env python3`). `eess check` names them under its summary, for a rule is green over what it did not read, and with them a file with no suffix that cannot be read, which may be such a script:
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (75ms)
+  read 57 Python files under `/work/shop`; not read, for eess-py reads only `.py` files: 2 notebooks (`docs/prices.ipynb`, `docs/stock.ipynb`), 1 script whose first line names Python (`bin/import-orders`)
+```
+
+A rule about nothing but such files fails, one of `.should().not_exist()` too: `reside_in("bin/**")` where `bin/` holds only `import-orders`. To have a script judged, name it `import-orders.py`, or keep its code in a module of your project and let the script import that. What no rule is to judge, leave out: `project(".", ignore=["docs/**/*.ipynb"])`, and the run counts it. That quiets the note alone: a rule that nothing is in the folder still fails, and a glob that ends in `.py` is its way out. Nothing is said of a stub (`.pyi`), which Python never runs, of a script with another suffix, or of one whose first line does not name Python (`#!/usr/bin/env -S uv run --script`). A first line names Python where the word `python` stands anywhere in it, so a shell script that begins `#!/bin/sh /opt/python/run` is named too. Nor is anything said of a script in a folder that the walk leaves out, a hidden one such as `.tools/`: a rule that nothing is there passes over it ([bug 1220](../work/bugs/1220-eess-py-judges-no-script-whose-name-has-no-suffix.md)).
 
 ## What each rule finds
 
@@ -323,6 +374,11 @@ exec("import sqlite3")  # not seen
 ```python
 # app/through.py
 from app.db import sqlite3  # not seen
+```
+
+```python
+# app/tests/conftest.py
+pytest_plugins = ["sqlite3"]  # found
 ```
 
 ```python
@@ -528,6 +584,8 @@ with contextlib.suppress(Exception):  # not seen
     ...
 ```
 
+What is taken of a value is passed over, whatever holds it: `except held.Error`, where `held` is what a call gives, is not seen either.
+
 `contextlib.suppress` is a call, so ban it as one: `.not_call("contextlib.suppress")`. That bans `suppress(FileNotFoundError)` too.
 
 ### `no-broad-handler`
@@ -560,7 +618,7 @@ except Exception:  # not seen: the rule is about the domain
 
 `.expect_empty()` says the same with no condition, and fails with a count the day something is selected. `not_exist()` names each one, so a finding can be waived on its line.
 
-A rule like this cannot tell a folder that is gone from a folder whose name is misspelt: `reside_in("app/domian/**")` selects nothing and passes. Where the folder must exist, end the rule with `.expect_non_empty()`. eess-py fails the rule for what it can see is wrong: a glob that matches files the project's `ignore` or the walk leaves out, a folder's name without `/**`, a module's name (`app.domain`) where a path is read, `\` written for `/`, a path written from the working directory instead of the project's root, a leading `/`, and a filter that leaves out the very glob that selects (`reside_in(g).do_not_reside_in(g)`). Filters that leave nothing in another way, `do_not_reside_in("**")` among them, are not seen. The finding begins "This absence rule examined nothing because its selector … is broken", and `.expect_empty()` does not silence it.
+A rule like this cannot tell a folder that is gone from a folder whose name is misspelt: `reside_in("app/domian/**")` selects nothing and passes, and nothing is said of the `domian` in `reside_in("app/{domian,legacy}/**")`. Where the folder must exist, end the rule with `.expect_non_empty()`. eess-py fails the rule for what it can see is wrong: a glob that matches files the project's `ignore` or the walk leaves out, a folder's name without `/**`, a module's name (`app.domain`) where a path is read, `\` written for `/`, a path written from the working directory instead of the project's root, a leading `/`, and a filter that leaves out the very glob that selects (`reside_in(g).do_not_reside_in(g)`). Filters that leave nothing in another way, `do_not_reside_in("**")` among them, are not seen. The finding begins "This absence rule examined nothing because its selector … is broken", and `.expect_empty()` does not silence it.
 
 A name that names nothing (`call("os.sytem")`) fails the rule as anywhere. So does a file that does not parse, or a handler whose exception types eess-py cannot read: either might be what the rule forbids. With another condition beside it (`.and_should().not_be_silent()`) it is an ordinary rule again: selecting nothing is then reported, not passed.
 
@@ -588,7 +646,7 @@ double = lambda n: n * 2  # not seen
 
 ### `typed-fields`
 
-The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`).
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`): see below.
 
 ```python
 # app/models.py
@@ -606,6 +664,26 @@ class Order:
 
 LIMIT = 10
 ```
+
+A type checker refuses a hint on a member of an enumeration, so where the base is another package's, do not write the one that the rule asks for. Name the classes in the rule, `.excluding(pattern(r"^(Status|Kind)\."))`, and add each new one; or say it in the file:
+
+```python
+# app/choices.py
+from django.db import models
+
+
+class Status(models.TextChoices):
+    OPEN = "open"  # found
+
+
+# eess-exclude-start typed-fields: a type checker refuses a hint on a member
+class Kind(models.TextChoices):
+    BOOK = "book"
+    FILM = "film"
+# eess-exclude-end
+```
+
+A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member.
 
 pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
 
@@ -1258,6 +1336,212 @@ What a baseline is, and is not:
 - **`.check()` takes no baseline yet**, so neither does a rule under pytest: keep a rule that is being adopted in a rule file of its own, run by `eess check --baseline`, until it holds. `diffAware()` is not offered.
 
 To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing fails the rule, and so does a list that takes every finding of its rule, unless the rule says `.expect_all_excluded()`. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+
+### What a call is given
+
+eess-py's `.call("subprocess.run")` says which function a call is of, and follows the file's imports. What the call gives it is for a function of your own to judge, which is handed the call's arguments as the file writes them:
+
+```python
+# app/jobs.py
+import subprocess
+from subprocess import run
+
+from app.db import store
+
+
+def archive(folder, **options):
+    subprocess.run(["tar", "-cf", "old.tar", folder], check=True)
+    run(["rm", "-r", folder])
+    subprocess.run(["sync"], **options)
+
+
+def prices():
+    return store.fetch("clerk", "select price from item")
+
+
+def clerks():
+    return store.fetch(query="clerk", role="owner")
+```
+
+```python
+# app/db.py
+class Store:
+    def fetch(self, role, query): ...
+
+
+store = Store()
+
+
+def drop_prices():
+    return store.fetch("owner", "delete from item")
+```
+
+```python
+# call_rules.py
+from eess_py import Call, CannotJudge, calls, define_condition, each, project
+
+
+def says_check(call: Call) -> bool:
+    if any(argument.name == "check" for argument in call.arguments):
+        return True
+    if any(argument.kind == "var-keyword" for argument in call.arguments):
+        raise CannotJudge("its keywords come from a `**`: write `check=` beside it")
+    return False
+
+
+def is_read_as_the_clerk(call: Call) -> bool:
+    for at, argument in enumerate(call.arguments):
+        if argument.name == "role" or (at == 0 and argument.kind == "positional"):
+            return argument.value == '"clerk"'
+    if any(argument.kind.startswith("var-") for argument in call.arguments):
+        raise CannotJudge("its role comes from a `*` or a `**`: write it out")
+    return False
+
+
+RULES = [
+    calls(project()).that().call("subprocess.run")
+    .should().satisfy(define_condition("say `check=`", each(says_check, "does not say `check=`")))
+    .rule(id="process/says-check", because="a command that failed goes unseen"),
+
+    calls(project()).that().call("app.db.store.fetch")
+    .should().satisfy(define_condition("be read as the role `clerk`", each(is_read_as_the_clerk, "is not read as the role `clerk`")))
+    .rule(id="store/clerk", because="another role may write"),
+]
+```
+
+```sh
+eess check call_rules.py
+```
+
+```
+Architecture Violation [1 of 4]
+
+  Rule: process/says-check — calls that call 'subprocess.run' should say `check=`
+
+  does not say `check=`
+  app/jobs.py:10 — run
+…
+  its keywords come from a `**`: write `check=` beside it
+  app/jobs.py:11 — subprocess.run
+…
+  is not read as the role `clerk`
+  app/db.py:10 — store.fetch
+…
+  is not read as the role `clerk`
+  app/jobs.py:19 — store.fetch
+…
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 4 violations (154ms)
+```
+
+- **`arguments` holds what the call writes, in its order.** Each has a `name` (its keyword; `None` for one given by its place, and for `*rest` and `**more`), a `kind` (`positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`) and a `value`, the text of the expression. A decorator that is a name alone (`@functools.cache`) is a call that writes none.
+- **An argument may be given by its place in one call and by its name in another.** Ask for both, as `is_read_as_the_clerk` does. The last call of `app/jobs.py` holds `"clerk"` first, and gives it as the `query`.
+- **A text is not what it means.** `store.fetch(ROLE, …)` is a finding of `store/clerk`, whatever `ROLE` holds, and so is `'clerk'` in single quotes. Python's own `ast.literal_eval(f"({argument.value})")` reads a string in any quotes, and one written in several parts. For what is none it raises a `ValueError`, and a function that raises stops its whole rule: no call is judged. So catch it, and raise `CannotJudge`.
+- **What is not written, nobody can judge.** What `**options` holds, no file says, so the third call of `subprocess.run` is neither right nor wrong. A function that cannot judge raises `CannotJudge("why")`: the rule fails there with those words, and nothing waives it. Without that branch the finding would say that the call does not say `check=`, which nobody knows.
+- **A `Call` does not say what it calls.** `run` and `subprocess.run` are one function here, which the text before the bracket does not show: leave that to `.call()`. What `.call()` passes over in silence ([`banned-calls`](#banned-calls)), your function is not asked about.
+
+As a filter, a function of yours keeps the calls it answers `True` for, and the rule says nothing of the others. Under `.not_exist()` an answer of `False` is therefore a pass, and a `**` that the function does not ask about is a pass that nobody sees:
+
+```python
+# shell_rules.py
+from eess_py import Call, CannotJudge, calls, define_predicate, project
+
+
+def asks_for_a_shell(call: Call) -> bool:
+    for argument in call.arguments:
+        if argument.name == "shell":
+            if argument.value in ("True", "False"):
+                return argument.value == "True"
+            raise CannotJudge("what its `shell=` holds is not written there: write `True` or `False`")
+    if any(argument.kind == "var-keyword" for argument in call.arguments):
+        raise CannotJudge("its keywords come from a `**`: write `shell=` beside it")
+    return False
+
+
+RULES = [
+    calls(project()).that().call("subprocess.run").and_().satisfy(define_predicate("ask for a shell", asks_for_a_shell))
+    .should().not_exist()
+    .rule(id="process/no-shell", because="a shell runs what a file name says"),
+]
+```
+
+```sh
+eess check shell_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: process/no-shell — calls that call 'subprocess.run' and ask for a shell should not exist
+
+  its keywords come from a `**`: write `shell=` beside it
+  app/jobs.py:11 — subprocess.run
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (50ms)
+```
+
+### Classes
+
+`classes(p)` is each `class` statement of your files, one in another class or in a function too. `have_name_matching` takes `pattern("…")`, a regular expression, and asks it of the class's own name, so a kind of class can be held to its folder:
+
+```python
+# shop/orders.py
+class OrderRepository: ...
+
+
+def in_memory():
+    class OrderRepository: ...
+
+    return OrderRepository
+```
+
+```python
+# shop/repositories/customers.py
+class NoCustomerError(Exception): ...
+
+
+class CustomerRepository: ...
+```
+
+```python
+# class_rules.py
+from eess_py import classes, pattern, project
+
+RULES = [
+    classes(project()).that().have_name_matching(pattern("Repository$")).and_().do_not_reside_in("shop/repositories/**")
+    .should().not_exist()
+    .rule(id="repositories/at-home", because="a repository is looked for in one folder"),
+
+    classes(project()).that().reside_in("shop/repositories/**").and_().have_name_matching(pattern("Error$"))
+    .should().not_exist()
+    .rule(id="repositories/no-errors", because="who catches an error imports no repository"),
+]
+```
+
+```sh
+eess check class_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: repositories/at-home — classes that have name matching /Repository$/ and do not reside in 'shop/repositories/**' should not exist
+
+  `OrderRepository` should not exist
+  shop/orders.py:2 — OrderRepository
+…
+  `in_memory.<locals>.OrderRepository` should not exist
+  shop/orders.py:6 — in_memory.<locals>.OrderRepository
+…
+  `NoCustomerError` should not exist
+  shop/repositories/customers.py:2 — NoCustomerError
+…
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 3 violations (60ms)
+```
+
+- **A finding names a class as Python does**, by its `__qualname__`: `Order.Meta`, `in_memory.<locals>.OrderRepository`. `.excluding("Order.Meta")` takes that name, and leaves `Order` asked. The pattern is asked of the last part alone, `Meta`.
+- **`\w`, `\W`, `\d` and `\b` know ASCII letters and digits alone**, so `pattern(r"^\w+Repository$")` passes over `class ÅrRepository`. `pattern(r"^[\p{L}\w]+Repository$", "u")` finds it: `\p{L}` is any letter, where the flag `u` is given.
+- **A pattern that fits no class passes**, as a misspelt folder does under [`not_exist()`](#no-broad-handler). Where there must be such classes, say so in a rule beside it: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`.
+- **What makes a class without a `class` statement is not seen**, as `collections.namedtuple` does. That is a call: `calls(p).that().call("collections.namedtuple")`.
 
 ### Predicates of your own, combined
 

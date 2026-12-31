@@ -207,6 +207,7 @@ const OUTLIVES: Record<string, readonly string[]> = {
     ],
   'by a node, a type or an answer of one read: another read makes others': [
     'core/native-seam#waiverFiles',
+    'ts/core/engine-marks#DECLARED_MISSING',
     'ts/models/arch-function#functionFacts',
     'ts/models/arch-function#functionValues',
     'ts/native-call#byEnd',

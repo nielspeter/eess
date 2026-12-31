@@ -4,7 +4,8 @@
 //! ADR-021): a file eess-py has no facts for is a subject no filter but a path's can judge.
 use eess_kernel::collect_result::{CollectResult, Evidence, WhyNothing};
 use eess_kernel::glob::Glob;
-use eess_kernel::jsre::why_refused;
+use eess_kernel::jsre::{JsRegex, why_refused};
+use eess_kernel::missing::Declares;
 use eess_kernel::notes::{Looked, Note};
 use eess_kernel::recorded_rule::{Host, RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
@@ -21,7 +22,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use crate::PyVersion;
-use crate::author::{About, Answers, Said, Written};
+use crate::author::{About, Answers, Asked as Of, Said, Written};
 use crate::comments;
 use crate::cycles::Cycles;
 use crate::defined::{self, Unchecked, Wanted};
@@ -31,6 +32,7 @@ use crate::globs::{self, DeadGlob};
 use crate::handlers::{self, Broad};
 use crate::hints;
 use crate::imports::{self, Condition, Declared, Fault};
+use crate::missing;
 use crate::modules::{Memo, Modules};
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, NOT_EXIST, PyArgs, PyRule, PyStep, read};
@@ -69,6 +71,8 @@ enum What<'p> {
     /// The file itself, as a module.
     Module(&'p Facts),
     Function(&'p Def, &'p Facts),
+    /// A `class` statement, wherever it stands.
+    Class(&'p Def),
     Variable(&'p Variable, &'p Facts),
     Call(&'p Call),
     Reference(&'p Reference),
@@ -79,13 +83,13 @@ enum What<'p> {
 impl<'p> Element<'p> {
     /// What a function of the rule's author is asked about, where the element has a record: a file with no facts has none.
     fn about(&self) -> Option<About<'p>> {
-        match self.what {
-            What::Function(def, _) => Some(About {
-                def,
-                file: self.file,
-            }),
-            _ => None,
-        }
+        let what = match self.what {
+            What::Function(def, _) => Of::Function(def),
+            What::Call(call) => Of::Call(call),
+            _ => return None,
+        };
+        let (nth, file) = (self.nth, self.file);
+        Some(About { nth, file, what })
     }
 }
 
@@ -114,6 +118,24 @@ struct Is(fn(&What<'_>) -> bool);
 impl<'p> Predicate<Element<'p>> for Is {
     fn test(&self, element: &Element<'p>) -> bool {
         matches!(element.what, What::Unread) || (self.0)(&element.what)
+    }
+
+    fn undecided(&self, _: &Element<'p>) -> Vec<Undecided> {
+        Vec::new()
+    }
+}
+
+/// `haveNameMatching()`: the pattern is found in the class's own name, whatever holds the class (`Meta` of `Order.Meta`), as
+/// eess-ts's and eess-mermaid's is. A file with no facts holds whatever it holds ([`Readable`] says so).
+struct NameMatches(JsRegex);
+
+impl<'p> Predicate<Element<'p>> for NameMatches {
+    fn test(&self, element: &Element<'p>) -> bool {
+        match element.what {
+            What::Unread => true,
+            What::Class(def) => self.0.is_match(&def.name),
+            _ => false,
+        }
     }
 
     fn undecided(&self, _: &Element<'p>) -> Vec<Undecided> {
@@ -313,7 +335,7 @@ impl<'p> Predicate<Element<'p>> for ByHand<'_, '_> {
         }
         match said_of(self.written, element, self.answers) {
             Some(Said::Yes | Said::No) => Vec::new(),
-            Some(Said::Unknown(causes)) => causes.clone(),
+            Some(Said::Unknown(causes)) => at_it(causes, element, self.modules),
             None => vec![not_asked(self.written, element, self.modules)],
         }
     }
@@ -321,7 +343,20 @@ impl<'p> Predicate<Element<'p>> for ByHand<'_, '_> {
 
 /// What `written` said of `element`; nothing where it was not asked, and so of one that has no record to be asked by.
 fn said_of<'a>(written: &Written, element: &Element<'_>, answers: &'a Answers) -> Option<&'a Said> {
-    answers.of(written, element.about()?.def)
+    answers.of(written, element.nth)
+}
+
+/// What an author's function cannot judge of `element`, in its own words, where a finding of `element` stands and by its name: the
+/// engine knows which it asked about, and the record of a call says no name that a host could give it (plan 1069).
+fn at_it(causes: &[Undecided], element: &Element<'_>, modules: &Modules<'_>) -> Vec<Undecided> {
+    let (name, line) = named(element, modules);
+    let at = |said: &Undecided| Undecided {
+        file: element.file.named(),
+        line: line_of(line),
+        element: name.clone(),
+        ..said.clone()
+    };
+    causes.iter().map(at).collect()
 }
 
 /// The cause of an element that `written` was never asked about: one that another filter leaves out, whose cause is said nowhere,
@@ -382,7 +417,7 @@ fn called(call: &Call) -> String {
 /// What a finding names an element by, and its line.
 fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     match element.what {
-        What::Function(def, _) => (def.qualname.clone(), def.first_line),
+        What::Function(def, _) | What::Class(def) => (def.qualname.clone(), def.first_line),
         What::Variable(variable, _) => (variable.qualname.clone(), variable.line),
         What::Call(call) => (called(call), call.line),
         What::Reference(read) => (on_one_line(&read.name, &read.parts), read.line),
@@ -476,6 +511,9 @@ impl PyRule {
                 ("areAsync", _) => Box::new(Is(is_async)),
                 ("areClassFields", _) => Box::new(Is(is_class_field)),
                 ("areTypeIgnores", _) => Box::new(Is(is_a_type_ignore)),
+                ("haveNameMatching", PyArgs::Pattern { source, flags }) => {
+                    Box::new(NameMatches(JsRegex::new(source, flags)?))
+                }
                 ("catchBroadly", _) => Box::new(CatchesBroadly {
                     broad: Broad::new(modules),
                     modules,
@@ -513,6 +551,11 @@ impl PyRule {
                     .iter()
                     .filter(|def| matches!(def.kind, DefKind::Function { .. }))
                     .for_each(|def| add(What::Function(def, facts))),
+                (Read::Facts(facts), "classes") => facts
+                    .defs
+                    .iter()
+                    .filter(|def| matches!(def.kind, DefKind::Class { .. }))
+                    .for_each(|def| add(What::Class(def))),
                 (Read::Facts(facts), "variables") => {
                     let variables = facts.variables.iter();
                     variables.for_each(|variable| add(What::Variable(variable, facts)));
@@ -687,14 +730,16 @@ impl PyRule {
                     let found = self.found(&name, element.file, line, message.clone(), None);
                     judged.violations.push(found);
                 }
-                Some(Said::Unknown(causes)) => judged.causes.extend(causes.iter().cloned()),
+                Some(Said::Unknown(causes)) => {
+                    judged.causes.extend(at_it(causes, element, modules));
+                }
                 None => judged.causes.push(not_asked(written, element, modules)),
             }
         }
         judged
     }
 
-    /// Asks what the rule's author wrote to select by, once for each function and the rule: the engine's own filters first, in every
+    /// Asks what the rule's author wrote to select by, once for each element and the rule: the engine's own filters first, in every
     /// run, for they are the cheaper; then each of the author's, of what no filter before it leaves out. One that a filter
     /// cannot judge is asked about too, for a `no` decides it (ADR-021 clause 4).
     fn ask_predicates(
@@ -728,12 +773,12 @@ impl PyRule {
         let mut about: Vec<About<'_>> = open.filter_map(Element::about).collect();
         for written in self.by_hand(Kind::Filter) {
             answers.ask(host, written, &about, &self.words)?;
-            about.retain(|about| answers.of(written, about.def) != Some(&Said::No));
+            about.retain(|about| answers.of(written, about.nth) != Some(&Said::No));
         }
         Ok(answers)
     }
 
-    /// Asks what the rule's author wrote to hold of each function that a run selected, once however many runs did.
+    /// Asks what the rule's author wrote to hold of each element that a run selected, once however many runs did.
     fn ask_conditions(
         &self,
         picked: &[Picked<'_>],
@@ -861,8 +906,8 @@ impl PyRule {
         let (name, line) = named(element, modules);
         Ok(found.map(|message| {
             let mut found = self.found(&name, file, line, message, fix);
-            // A decorated function is found at its first decorator, and read, and waived, at its `def` as well.
-            if let What::Function(def, _) = element.what
+            // What is decorated is found at its first decorator, and read, and waived, at its `def` or `class` as well.
+            if let What::Function(def, _) | What::Class(def) = element.what
                 && def.line > line
             {
                 found.to_line = line_of(def.line);
@@ -919,7 +964,8 @@ impl PyRule {
     /// and not about a file, or a cause. Each is asked of each of `runs` (bug 0915).
     fn faults(&self, runs: &[&Modules<'_>]) -> Result<Judged, String> {
         let rule = self.terminal();
-        let missing = self.missing().collect();
+        let globs: BTreeSet<&str> = self.missing_globs().map(|glob| &*glob.text).collect();
+        let missing = (&self.missing().collect(), &globs);
         let mut judged = Judged::default();
         let wanted = self.definitions().flat_map(|(step, names)| {
             names.iter().map(|name| Wanted {
@@ -935,7 +981,7 @@ impl PyRule {
                 imports::of_the_runs(runs, |run| defined::fault(wanted, run, &self.words))
             })
             .collect();
-        for fault in imports::faults(self.targets(), &missing, runs, &self.words)?
+        for fault in imports::faults(self.targets_judged(), missing, runs, &self.words)?
             .into_iter()
             .chain(named)
         {
@@ -980,11 +1026,42 @@ impl PyRule {
         self.stale().filter_map(finding).collect()
     }
 
+    /// A finding of the rule itself for each glob it declares missing that is not as declared ([`missing::faults`]), which nothing
+    /// suppresses.
+    fn declared_globs_findings(&self, project: &Project) -> Result<Vec<Violation>, String> {
+        let globs: Vec<&str> = self.globs().map(String::as_str).collect();
+        let faults = missing::faults(self.missing_globs(), &globs, project, &self.words)?;
+        let rule = self.terminal();
+        let finding = |fault: eess_kernel::missing::Fault| {
+            configuration_finding(
+                &rule.facts(),
+                format!("this rule's {}", fault.message),
+                Some(format!("{} {}", fault.fix, self.words.unsuppressable())),
+            )
+        };
+        Ok(faults.into_iter().map(finding).collect())
+    }
+
     /// What the rule passed because it declares a name missing, said beside its verdict: a pass that rests on a declaration
     /// names it (spike 1048).
     fn passed_as_declared(&self, declared: &Declared) -> Option<Note> {
         let named = self.steps.id.clone().unwrap_or_else(|| self.description());
         rests::passed_as_declared(&named, &declared.passed)
+    }
+
+    /// What the rule declares missing and no import was let by on, beside its verdict: the pass of a ban on it says so.
+    fn declares(&self, examined: usize, declared: &Declared) -> Option<Note> {
+        let texts = self.declared().map(|missing| &missing.text);
+        let left = texts.filter(|text| !declared.passed.contains_key(*text));
+        let missing: Vec<String> = left.cloned().collect();
+        (!missing.is_empty()).then(|| {
+            Note::together(&Declares {
+                rule: self.description(),
+                rule_id: self.steps.id.clone(),
+                examined: i64::try_from(examined).unwrap_or(i64::MAX),
+                missing,
+            })
+        })
     }
 
     /// The kernel's finding for a rule that asserts nothing, where it does and declares nothing of
@@ -1154,17 +1231,11 @@ impl PyRule {
             (&self.project.ignore, &self.words),
             project,
         )?;
-        // A glob that leaves nothing out is said whatever the rule examined; one that selects nothing
-        // is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
-        let rule = self.terminal();
-        let mut violations: Vec<Violation> = dead
-            .iter()
-            .filter(|glob| !glob.selects)
-            .map(|glob| dead_exclusion_violation(&rule.facts(), &glob.site, &glob.diagnosis))
-            .collect();
+        let mut violations = self.found_of_globs(&dead);
+        // A glob that selects nothing is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
         let selecting: Vec<String> = dead
             .iter()
-            .filter(|glob| glob.selects)
+            .filter(|glob| glob.selects && !glob.half)
             .map(DeadGlob::said)
             .collect();
         let mut causes = Vec::new();
@@ -1206,6 +1277,7 @@ impl PyRule {
             causes.extend(said.causes);
             undecided.extend(left);
         }
+        violations.extend(self.declared_globs_findings(project)?);
         // A declaration that declares nothing is said whatever the project holds, as the refusal it was.
         violations.extend(self.declared_findings(&declared, &in_use));
         // An element is examined where any run selects it, and counted once however many do (bug 0960).
@@ -1239,15 +1311,18 @@ impl PyRule {
         violations.extend(elements);
         // The one name of a filter that selects something is spelt as the code spells it.
         used.extend(self.names_alone().filter(|_| examined > 0).cloned());
-        let (looked, no_hint) = self.looked(
-            project,
-            (examined, files.len(), none_asked.len()),
-            &declared.passed,
-        )?;
+        // Each text the rule declares, and how often an import was let by on it.
+        let mut let_by = declared.passed.clone();
+        for missing in self.declared() {
+            let_by.entry(missing.text.clone()).or_default();
+        }
+        let (looked, no_hint) =
+            self.looked(project, (examined, files.len(), none_asked.len()), &let_by)?;
         let rests = [looked]
             .into_iter()
             .chain(rests::not_checked(&not_checked, &used))
             .chain(self.passed_as_declared(&declared))
+            .chain(self.declares(examined, &declared))
             .chain(no_hint)
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
@@ -1260,6 +1335,36 @@ impl PyRule {
             PyArgs::Names(names) if names.len() == 1 => &names[..],
             _ => &[],
         })
+    }
+
+    /// What is found of the dead globs whatever the rule examined: each that leaves nothing out, then each half that selects nothing.
+    fn found_of_globs(&self, dead: &[DeadGlob]) -> Vec<Violation> {
+        let rule = self.terminal();
+        dead.iter()
+            .filter(|glob| !glob.selects)
+            .map(|glob| dead_exclusion_violation(&rule.facts(), &glob.site, &glob.diagnosis))
+            .chain(self.halves_that_select_nothing(dead))
+            .collect()
+    }
+
+    /// A finding for each half of a selecting glob's braces that matches no file: the rule judges what the others match, and nothing
+    /// said that it judges nothing there (bug 1241). Of a rule that is declared to select nothing, and of one of absence, none, as
+    /// neither is told of a whole glob: for the second a half at fault is [`PyRule::at_fault`]'s.
+    fn halves_that_select_nothing(&self, dead: &[DeadGlob]) -> Vec<Violation> {
+        if self.steps.expect_empty == Some(true) || self.asserts_cardinality() {
+            return Vec::new();
+        }
+        let rule = self.terminal();
+        let mend = format!("{} {}", globs::MEND_HALF, self.words.unsuppressable());
+        dead.iter()
+            .filter(|glob| glob.selects && glob.half)
+            .map(|glob| {
+                let (site, why) = (&glob.site, &glob.diagnosis);
+                let said =
+                    format!("this rule's {site} matches no file, so it selects nothing — {why}");
+                configuration_finding(&rule.facts(), said, Some(mend.clone()))
+            })
+            .collect()
     }
 
     /// What each condition says of what one run selects; of a rule that has none, that it asserts nothing.
@@ -1312,7 +1417,11 @@ impl PyRule {
     fn at_fault(&self, project: &Project, dead: &[DeadGlob]) -> Result<Option<WhyNothing>, String> {
         // A glob at fault is why, and the kernel says it of a rule of absence, which a glob of what is not there
         // leaves green.
-        let broken = dead.iter().find(|glob| glob.selects && glob.broken);
+        // One half of a brace is why of a rule of absence alone: the others may select.
+        let mut selecting = dead
+            .iter()
+            .filter(|glob| glob.selects && (!glob.half || self.asserts_cardinality()));
+        let broken = selecting.find_map(|glob| Some((glob, glob.of_absence?)));
         // So is a filter that leaves out all the rule selects, whatever files there are: such a rule of absence finds
         // nothing ever. Of a rule that asserts something, the kernel's finding names the filter that kept nothing.
         let covered = match self.asserts_cardinality() && !project.source_empty() {
@@ -1320,9 +1429,9 @@ impl PyRule {
             false => None,
         };
         Ok(match (broken, covered) {
-            (Some(glob), _) => Some(self.broken(
+            (Some((glob, clears)), _) => Some(self.broken(
                 &glob.site,
-                &glob.diagnosis,
+                &format!("{}{clears}", glob.diagnosis),
                 "Correct the glob, so that the rule looks through the files it is about.",
             )),
             (None, Some((site, said))) => Some(self.broken(
@@ -1441,6 +1550,12 @@ impl PyRule {
             return Err(format!(
                 "select() cannot answer: a declaration of the rule names no target and no step of it, so what it declares is asked of the imports the rule judges, and select() hands back no findings to report it: {}. Use the rule's check(), warn() or violations(), which report it.",
                 self.words.called("expectMissing", &[name])
+            ));
+        }
+        if let Some(finding) = self.declared_globs_findings(project)?.first() {
+            return Err(format!(
+                "select() cannot answer: {}. select() hands back no findings to report it: correct the declaration, or use the rule's check(), warn() or violations(), which report it.",
+                finding.message
             ));
         }
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
@@ -2427,9 +2542,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// What an author's function was not asked about is not known, as a predicate and as a condition: nothing here leaves one unasked, and
-    /// what did would be red, never passed over (plan 0686, task 58). So is an element that has no record to be asked by, should
-    /// `satisfy()` ever be read on its subject.
+    /// What an author's function was not asked about is not known, as a predicate and as a condition, of a function and of a call: nothing
+    /// here leaves one unasked, and what did would be red, never passed over (plan 0686, task 58). So is an element that has no record to
+    /// be asked by, a module here, should `satisfy()` ever be read on its subject.
     #[test]
     fn what_an_authors_function_was_not_asked_about_is_not_known() {
         let dir = two_projects("not-asked");
@@ -2456,6 +2571,8 @@ mod tests {
         let (rule, project, kept, _) = load(chain("functions", steps));
         let holds = json!([step("should", json!([])), step("notCall", json!(["eval"]))]);
         let (of_calls, ..) = load(chain("calls", holds));
+        let holds = json!([step("should", json!([])), step("beFreeOfCycles", json!([]))]);
+        let (of_modules, ..) = load(chain("modules", holds));
         let _ = std::fs::remove_dir_all(&dir);
         let names = std::collections::BTreeMap::new();
         let modules = kept.modules(&project, (PyVersion::Py312, &TYPESCRIPT), &names);
@@ -2472,7 +2589,11 @@ mod tests {
                 .collect()
         };
         let condition = rule.by_hand(Kind::Condition).next().unwrap();
-        for (of, name, line) in [(&rule, "one", 1), (&of_calls, "one", 4)] {
+        for (of, name, line) in [
+            (&rule, "one", 1),
+            (&of_calls, "one", 4),
+            (&of_modules, "a.py", 1),
+        ] {
             let elements = of.elements(&project).unwrap();
             assert_eq!(elements.len(), 1);
             let not_asked = |description: &str| {
@@ -3732,6 +3853,34 @@ mod tests {
                 .unwrap()
                 .starts_with("select() cannot answer: a predicate cannot judge a subject"),
             "{selected}"
+        );
+    }
+
+    /// Whether a half of a glob's braces that may match in a folder that cannot be read matches a file is not known: it is not told
+    /// as one that matches none, and the half beside it that cannot is (bug 1241).
+    #[cfg(unix)]
+    #[test]
+    fn a_half_that_may_be_in_a_folder_that_cannot_be_read_is_not_told() {
+        let steps = |glob: &str| {
+            let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+            let filter = step("resideIn", json!([glob]));
+            json!([
+                filter,
+                step("should", json!([])),
+                step("onlyImport", json!([os]))
+            ])
+        };
+        let glob = "app/{a.py,locked/**,gone/**}";
+        let said = over_a_locked_folder("braces", json!({}), steps(glob), false);
+        let findings = said["findings"].as_array().unwrap();
+        let halves: Vec<&str> = findings
+            .iter()
+            .filter_map(|finding| finding["message"].as_str())
+            .filter(|message| message.contains("from the braces of"))
+            .collect();
+        assert!(
+            halves.len() == 1 && halves[0].starts_with("this rule's 'app/gone/**'"),
+            "{said}"
         );
     }
 

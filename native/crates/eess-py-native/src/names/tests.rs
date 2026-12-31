@@ -4,7 +4,7 @@
 use eess_kernel::words::TYPESCRIPT;
 use serde_json::json;
 
-use super::{Asked, Asks, Meant, Names, OfItsOwn, Read};
+use super::{Asked, Asks, Meant, Names, OfItsOwn, Read, Valued};
 use crate::PyVersion;
 use crate::facts::Facts;
 use crate::judge::loaded;
@@ -80,8 +80,20 @@ fn answers(
     names: &[&str],
     order: &[usize],
 ) -> Vec<(usize, Names)> {
+    answers_to(Asks::It, facts, file, modules, names, order)
+}
+
+/// The same, asked as `asks` has it.
+fn answers_to(
+    asks: Asks,
+    facts: &Facts,
+    file: &std::path::Path,
+    modules: &Modules<'_>,
+    names: &[&str],
+    order: &[usize],
+) -> Vec<(usize, Names)> {
     let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
-    let asked = Asked::of(&names, std::iter::empty(), Asks::It, modules);
+    let asked = Asked::of(&names, std::iter::empty(), asks, modules);
     let each = order.iter().map(|at| {
         let read: Read<'_> = facts.references.get(*at).unwrap().into();
         let meant = Meant::of(read, file, OfItsOwn::ByItsModule, modules).unwrap();
@@ -143,6 +155,78 @@ fn what_a_package_gives_the_name_of_its_module_is_no_more_certain_than_there() {
     assert_eq!(said, [(0, Names::Open(why.to_owned()))]);
 }
 
+/// What a body defines it reads by the last part of its name alone: nobody there names the function or the class around it.
+#[test]
+fn a_body_that_reads_what_it_defines_names_that_and_nothing_around_it() {
+    let source = "def deco():\n    def wrapped(): pass\n    return wrapped\n\
+        class Outer:\n    class Inner:\n        class Deep: pass\n        Deep.limit\n    Inner.Deep.limit\n    if deco:\n        class deco: pass\n    deco\n\
+        Outer.Inner\n";
+    let read = [
+        "wrapped",
+        "Deep.limit",
+        "Inner.Deep.limit",
+        "deco",
+        "deco",
+        "Outer.Inner",
+    ];
+    let either =
+        "`deco` is the class's own where a condition holds, and the module's where it does not";
+    for (names, found) in [
+        (&["m.deco"][..], &[3][..]),
+        (&["m.Outer"], &[5]),
+        (&["m.Outer.Inner"], &[2, 5]),
+        (&["m.Outer.Inner.Deep"], &[1, 2]),
+        // One that a name begins with, beside one that it is of: the first that is asked for and named is said.
+        (&["m.Outer", "m.Outer.Inner.Deep"], &[1, 2, 5]),
+        (&["m.Outer.deco"], &[]),
+    ] {
+        over(
+            &names.join("-"),
+            &[("m.py", source)],
+            |facts, file, modules| {
+                let written: Vec<&str> = facts.references.iter().map(|read| &*read.name).collect();
+                assert_eq!(written, read);
+                for (at, said) in answers_to(
+                    Asks::WhatItHolds,
+                    facts,
+                    file,
+                    modules,
+                    names,
+                    &[0, 1, 2, 3, 4, 5],
+                ) {
+                    let is_deco = names[0].ends_with("deco") && at == 4;
+                    match said {
+                        Names::Yes(_) => assert!(found.contains(&at), "{names:?}: {}", read[at]),
+                        Names::Open(why) => assert!(is_deco && why == either, "{names:?}: {why}"),
+                        Names::No => {
+                            assert!(!found.contains(&at) && !is_deco, "{names:?}: {}", read[at])
+                        }
+                    }
+                }
+            },
+        );
+    }
+}
+
+/// What a body defines is one of what a rule asks for where the module takes it from there; and why it may be another says
+/// nothing of what is around it.
+#[test]
+fn a_body_s_own_is_asked_for_by_what_the_module_takes_it_as() {
+    let source = "class Another: pass\n\
+        def outer():\n    global Made\n    class Own: pass\n    Made = Own\n    def it(): pass\n    it = Another\n    it\n";
+    let given = "import os\nfrom m import outer, Another\nif os:\n    a = outer\nelse:\n    a = os\nif os:\n    b = Another\nelse:\n    b = os\n";
+    let files = [("m.py", source), ("n.py", given)];
+    let said = |names: &[&str], at: usize| {
+        over(&names.join("+"), &files, |facts, file, modules| {
+            let mut said = answers_to(Asks::WhatItHolds, facts, file, modules, names, &[at]);
+            said.remove(0).1
+        })
+    };
+    assert_eq!(said(&["m.Made"], 0), Names::Yes("m.Made".to_owned()));
+    let why = "the rule asks for `n.b`, and `n` takes `b` from `Another` and `os`";
+    assert_eq!(said(&["n.a", "n.b"], 2), Names::Open(why.to_owned()));
+}
+
 /// A chain of assignments, and one of modules, of any length: what waits is on the heap.
 #[test]
 fn a_chain_of_a_hundred_thousand_names_is_followed_on_a_512_kib_thread() {
@@ -183,6 +267,50 @@ fn a_chain_of_a_hundred_thousand_names_is_followed_on_a_512_kib_thread() {
     let said: Vec<Names> = judged.into_iter().map(|(_, names)| names).collect();
     let names = ["os.getenv", "m5.a"];
     assert_eq!(said, names.map(|name| Names::Yes(name.to_owned())));
+}
+
+/// What is taken of a value is of one, however far down and by whatever name it is come to, and a value is one itself.
+#[test]
+fn what_is_taken_of_a_value_is_told_from_the_value() {
+    let files = [
+        (
+            "n.py",
+            "shared = make()\nclass Errors:\n    Error = shared\n",
+        ),
+        (
+            "m.py",
+            "import n\nfrom n import shared, Errors\nheld = make()\none, two = make()\nagain = held.Error\nif one:\n    either = held.Error\nelse:\n    either = make()\ndef run(given):\n    held, held.Error, held.errors.Error, one.Error, again, again.Error, either, given.Error\n    shared.Error, n.shared, n.shared.Error, n.errors, Errors.Error, OSError\n",
+        ),
+    ];
+    let said = over("taken-of-a-value", &files, |facts, file, modules| {
+        let reads = facts.references.iter().filter(|read| read.line > 10);
+        let valued = |read: &crate::facts::Reference| {
+            let meant = Meant::of(read.into(), file, OfItsOwn::ByItsModule, modules).unwrap();
+            (read.name.clone(), meant.valued())
+        };
+        reads.map(valued).collect::<Vec<_>>()
+    });
+    let expected = [
+        ("held", Valued::Itself),
+        ("held.Error", Valued::OfOne),
+        ("held.errors.Error", Valued::OfOne),
+        ("one.Error", Valued::OfOne),
+        ("again", Valued::OfOne),
+        ("again.Error", Valued::OfOne),
+        ("either", Valued::Itself),
+        ("given.Error", Valued::OfOne),
+        ("shared.Error", Valued::OfOne),
+        ("n.shared", Valued::Itself),
+        ("n.shared.Error", Valued::OfOne),
+        // What nothing gives, a field of a class and a builtin are none.
+        ("n.errors", Valued::No),
+        ("Errors.Error", Valued::No),
+        ("OSError", Valued::No),
+    ];
+    assert_eq!(
+        said,
+        expected.map(|(name, valued)| (name.to_owned(), valued))
+    );
 }
 
 /// A read that the scopes say nothing of what binds it is not known: a cause, never a pass.

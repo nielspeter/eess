@@ -19,7 +19,7 @@ use crate::misread::Misread;
 use crate::project::{File, Project};
 use crate::reader::Site;
 
-mod host_order;
+pub(super) mod host_order;
 
 const UNSUPPRESSABLE: &str = eess_kernel::violation::UNSUPPRESSABLE;
 
@@ -27,7 +27,7 @@ const UNSUPPRESSABLE: &str = eess_kernel::violation::UNSUPPRESSABLE;
 pub(crate) const NO_PATTERN: &str = "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection.";
 
 /// Where a finding about a rule that asserts nothing tells its reader to read on.
-const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
+pub(super) const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
 
 /// The rule as a finding about it names it (`describeRule().rule`, [`super::described`]).
 fn rule_name(rule: &Rule) -> String {
@@ -91,16 +91,24 @@ pub(super) fn judge(
     if let Some(found) = dead_layers(rule, &context, counted) {
         return found;
     }
-    if rule.whole.is_some() {
-        let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
+    let mut found = if rule.whole.is_some() {
+        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
+        let nothing = examined.count == 0;
         counted.set(Counted {
             examined: Some(examined.count),
+            declared_empty: nothing && super::missing::compares_nothing(rule),
             files: examined.files,
-            ..Counted::default()
         });
-        return found;
-    }
-    judge_selected(rule, unused, &context, counted)
+        if nothing {
+            found.extend(super::unpaired::of(rule, &context, &found));
+        }
+        found
+    } else {
+        judge_selected(rule, unused, &context, counted)
+    };
+    found.extend(super::missing::of(rule, &context));
+    found.extend(super::asks_nothing::of(rule));
+    found
 }
 
 /// `crossProject()`: `assertionLessFinding` for a rule with no condition (gate-first: not its
@@ -477,7 +485,9 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
     if context.project.files.is_empty() {
         return None;
     }
-    let found = crate::vacuity::dead_layers(layers, context.world.ground());
+    let asked = layers.iter().filter(|(name, _)| !rule.says_missing(name));
+    let asked: Vec<(String, String)> = asked.cloned().collect();
+    let found = crate::vacuity::dead_layers(&asked, context.world.ground());
     if found.is_empty() {
         return None;
     }
@@ -504,7 +514,13 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
 }
 
 /// A vacuity finding about the rule: named `name`, about `element`, with the rule's `because`.
-fn vacuity(rule: &Rule, name: &str, element: &str, message: String, suggestion: String) -> Finding {
+pub(super) fn vacuity(
+    rule: &Rule,
+    name: &str,
+    element: &str,
+    message: String,
+    suggestion: String,
+) -> Finding {
     Finding {
         because: rule.because.clone(),
         ..Finding::about_rule(
@@ -693,6 +709,17 @@ fn misread_imports(
     found
 }
 
+/// One finding for each of the rule's globs that passes over an import written as it is (bug 1181).
+fn by_text(rule: &Rule, found: Vec<super::by_text::Told>) -> Vec<Finding> {
+    found
+        .into_iter()
+        .map(|t| Finding {
+            suggestion: t.remedy,
+            ..vacuity(rule, &rule.id, &t.glob, t.message, String::new())
+        })
+        .collect()
+}
+
 /// Each glob that can never match, as a vacuity finding that names it and why.
 fn dead(rule: &Rule, found: Vec<crate::vacuity::Dead>) -> Vec<Finding> {
     found
@@ -783,6 +810,16 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if !found.is_empty() {
         return found;
     }
+    // A `!…` in a step that allows, which takes nothing out: the step can find no import (bug 1260).
+    let found = by_text(rule, super::allows_all::of(rule, context));
+    if !found.is_empty() {
+        return found;
+    }
+    // One that is a folder's own path, or a scope, finds no import, and says so (bug 1207).
+    let found = by_text(rule, super::bare_folder::of(rule, context));
+    if !found.is_empty() {
+        return found;
+    }
     // `resolvers(p, glob)`: a discovery glob that can never match.
     if rule.conds.is_empty() {
         return Vec::new();
@@ -815,6 +852,12 @@ fn judge_selected(
     // element reaches unanswered, of the elements that reach it, alone.
     if let Some(asked) = host_order::next_asked(rule, context) {
         return vec![asked];
+    }
+    // A predicate's glob written as the import is, `./x*`, that leaves out a module it is written for
+    // (bug 1181): asked with every predicate answered, for only then is it known which are left out.
+    let found = by_text(rule, super::by_text::of_predicates(rule, context));
+    if !found.is_empty() {
+        return found;
     }
     // The selection settled, what its conditions ask, of the subjects it keeps (finding 5877).
     let selection = select(rule, context);
@@ -861,6 +904,11 @@ fn judge_selected(
         let judged = selection.selected.iter().map(|(file, _)| *file);
         (held.step == ImportStep::Condition).then(|| held.misread_edge(context, judged))?
     });
+    if !passed_over.is_empty() {
+        return passed_over;
+    }
+    let told = super::by_text::of_conditions(rule, context, &selection.selected);
+    let passed_over = by_text(rule, told);
     if !passed_over.is_empty() {
         return passed_over;
     }
@@ -1647,8 +1695,9 @@ fn importers<'p>(rule: &Rule, project: &'p Project) -> HashMap<&'p str, Vec<usiz
     {
         for (i, file) in project.files.iter().enumerate() {
             for edge in &file.edges {
-                if let Some(target) = &edge.resolved_path {
-                    let list = importers.entry(target.as_str()).or_default();
+                // A file that TypeScript calls no module is imported too (bug 1190).
+                if let Some(target) = edge.path() {
+                    let list = importers.entry(target).or_default();
                     if !list.contains(&i) {
                         list.push(i);
                     }
@@ -1873,6 +1922,12 @@ impl Modules<'_, '_> {
                         let candidates = context.candidates(&file.path, edge);
                         *notes.identity.borrow_mut() =
                             Some(edge_identity(&file.path, edge, &candidates[0]));
+                        *notes.remedy.borrow_mut() = super::by_text::remedy_of(
+                            context,
+                            globs,
+                            file,
+                            std::slice::from_ref(edge),
+                        );
                         push(
                             file,
                             base,
@@ -1901,6 +1956,8 @@ impl Modules<'_, '_> {
                     !skipped && context.target(&file.path, e, matchers).is_some()
                 });
                 if !depends {
+                    *notes.remedy.borrow_mut() =
+                        super::by_text::remedy_of(context, globs, file, &file.edges);
                     // A requirement not met, so the globs (in code-unit order) and not an edge.
                     let mut sorted: Vec<&str> = globs.iter().map(String::as_str).collect();
                     sorted.sort_by(|a, b| eess_kernel::js::compare(a, b));

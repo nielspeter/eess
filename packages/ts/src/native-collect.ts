@@ -76,8 +76,9 @@ import {
 } from './native-view.js'
 import { ViewWanted } from './native-checker.js'
 import { writeStderr, nativeEnvironmentVariable, NativeHostError } from '@nielspeter/eess/internal'
+import { EESS_TS } from './native-asker.js'
 import { heldByCaller, tsMorphProjectOf, tsMorphWorkspaceOf } from './core/project.js'
-import { emptyByEngine, broadWarned } from './core/engine-marks.js'
+import { emptyByEngine, broadWarned, markDeclaredMissing } from './core/engine-marks.js'
 import { basename, dirname, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -94,6 +95,7 @@ import {
   nativeAdopterWrote,
   isRecord,
   registerCacheReset,
+  declaredMissingOf,
 } from '@nielspeter/eess/internal'
 import { Baseline } from './helpers/baseline.js'
 import { archCallAt, archCallOf, callPlacesOf } from './models/arch-call.js'
@@ -1072,7 +1074,7 @@ function askHeld(
   live: boolean,
 ): Record<string, unknown> {
   const refs = heldRefs(request)
-  if (refs.length === 0) return nativeAskRead(DIALECT, subject, request, host)
+  if (refs.length === 0) return nativeAskRead(EESS_TS, subject, request, host)
   return withHeld(handsOf(refs), () => askHeldIn(subject, request, refs, host, builder, live))
 }
 
@@ -1175,7 +1177,7 @@ function askHeldIn(
     const texts: string[] = []
     const heldProjects = unsent(all, texts)
     return nativeAskRead(
-      DIALECT,
+      EESS_TS,
       subject,
       heldProjects.length === 0 ? asked : { ...asked, heldProjects },
       host,
@@ -1529,6 +1531,7 @@ export function replay(
     examined: num(result?.['examined']) ?? 0,
     ...(result?.['sourceEmpty'] === true ? { sourceEmpty: true } : {}),
     ...(result?.['declaredEmpty'] === true ? { declaredEmpty: true } : {}),
+    declaredMissing: declaredMissingOf(result?.['declaredMissing']),
   })
   receipts.set(held, held)
   return held
@@ -2417,7 +2420,7 @@ function asking(v: Views): Views {
   // A file the read of the call's project holds is its read's view (spike 0726).
   v.fetch = (paths, texts) => {
     const p = v.project
-    const answer = nativeAskRead(DIALECT, "a file's view", {
+    const answer = nativeAskRead(EESS_TS, "a file's view", {
       op: 'rule',
       id: '(view)',
       plan: {},
@@ -2435,7 +2438,7 @@ function asking(v: Views): Views {
   // A file's exported declarations and a project's files, as the engine reads them (finding 5160).
   v.native = {
     exports: (path, project, refuse) => {
-      const answer = nativeAskRead(DIALECT, "a file's exports", {
+      const answer = nativeAskRead(EESS_TS, "a file's exports", {
         op: 'rule',
         id: '(view)',
         plan: {},
@@ -2463,7 +2466,7 @@ function asking(v: Views): Views {
       return { exports, content: contentOf(answer['content']) }
     },
     files: (project, refuse) => {
-      const answer = nativeAskRead(DIALECT, "a project's files", {
+      const answer = nativeAskRead(EESS_TS, "a project's files", {
         op: 'rule',
         id: '(view)',
         plan: {},
@@ -2627,11 +2630,12 @@ function calledOn(
   }
   if (Array.isArray(call['pairs'])) {
     // A crossLayer pair condition: its pairs and the rule's layers, as `PairFinalBuilder` hands them.
-    const layers = recs(call['layers']).map((l) => ({
-      name: l['name'],
-      pattern: l['pattern'],
-      files: nums(l['files']).map((i) => elements[i]),
-    }))
+    const layers = recs(call['layers']).map((l) => {
+      const files = nums(l['files']).map((i) => elements[i])
+      const layer = { name: l['name'], pattern: l['pattern'], files }
+      if (l['missing'] === true) markDeclaredMissing(layer)
+      return layer
+    })
     const pairs = call['pairs'].map((p: unknown) => {
       const [l, r, leftLayer, rightLayer] = list(p)
       return { left: elements[Number(l)], leftLayer, right: elements[Number(r)], rightLayer }
@@ -3229,6 +3233,7 @@ const PLAN_FACTS: ReadonlySet<string> = new Set([
   'globs',
   'assertsCardinality',
   'declaresEmpty',
+  'forbiddenTargets',
 ])
 
 /** A `describeRule()` the engine answers, its absent fields left out as eess-ts leaves them. */
@@ -3236,6 +3241,41 @@ function described(v: unknown): unknown {
   const r = rec(v)
   if (r === undefined) return v
   return Object.fromEntries(Object.entries(r).filter(([, x]) => x !== null && x !== undefined))
+}
+
+/** The fact `name` of a builder that has a plan, answered by the engine off it, or refused by name. */
+function planFact(builder: object, name: string): unknown {
+  nativeHeadRecorded(builder)
+  const subject = `${name}()`
+  const { plan, hosts } = selectionPlan(builder, FACTS_TALLY, subject)
+  // A selection that reads a type has its type reads answered by the host's checker first
+  // (finding 5252), as in a run.
+  const host = hostFor(plan, hosts, viewsOf(nativeHandle()))
+  const line = nativeAskTs(
+    subject,
+    { op: 'rule', id: subject, plan, facts: [name] },
+    host,
+    builder,
+    PLAN_FACTS.has(name),
+  )
+  const answer = rec(rec(line['facts'])?.[name])
+  if (line['judged'] !== true || answer === undefined) {
+    return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', String(line['reason']))
+  }
+  if (typeof answer['refused'] === 'string')
+    return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', answer['refused'])
+  nativeJudged(FACTS_TALLY)
+  return answer['value']
+}
+
+/**
+ * The globs that `rule` forbids an import by, `{ glob, origin, declared }`, for `diagnose()` to ask what meets each (plan 1248).
+ * `null` for a rule that is no builder of eess-ts's, or that has no plan: what it forbids is its own to say.
+ */
+export function nativeForbiddenTargets(rule: object): unknown {
+  return unplannedWhy(rule) === undefined && isBuilder(rule)
+    ? planFact(rule, 'forbiddenTargets')
+    : null
 }
 
 /** What eess-ts's own `RuleBuilder` or `TerminalBuilder` says of a rule as declared: the engine's (`native-stranger.ts`). */
@@ -3279,27 +3319,8 @@ export function nativeTsFactsRoute(
         if (unplannedWhy(this) !== undefined && typeof own === 'function')
           return Reflect.apply(own, this, args)
         if (!isBuilder(this) && typeof own === 'function') return Reflect.apply(own, this, args)
-        nativeHeadRecorded(this)
-        const subject = `${name}()`
-        const { plan, hosts } = selectionPlan(this, FACTS_TALLY, subject)
-        // A selection that reads a type has its type reads answered by the host's checker first
-        // (finding 5252), as in a run.
-        const host = hostFor(plan, hosts, viewsOf(nativeHandle()))
-        const line = nativeAskTs(
-          subject,
-          { op: 'rule', id: subject, plan, facts: [name] },
-          host,
-          this,
-          PLAN_FACTS.has(name),
-        )
-        const answer = rec(rec(line['facts'])?.[name])
-        if (line['judged'] !== true || answer === undefined) {
-          return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', String(line['reason']))
-        }
-        if (typeof answer['refused'] === 'string')
-          return nativeDecline(FACTS_TALLY, subject, 'rule-kind-not-ported', answer['refused'])
-        nativeJudged(FACTS_TALLY)
-        return name === 'describeRule' ? described(answer['value']) : answer['value']
+        const answer = planFact(this, name)
+        return name === 'describeRule' ? described(answer) : answer
       },
       configurable: false,
       writable: false,

@@ -7006,6 +7006,35 @@
     "keys": {}
    }
   },
+  "builders__slice-rule-builder#63ab70645402": {
+   "record": "bug 1208",
+   "cause": "bug 1208: intended, a difference from stock: the rule forbids the slice \"controllers\", and its assignedFrom() defines \"domain\" and \"services\" alone, so nothing was asked and it passed; it is told so now. eess's own test names the slice since; stock 8595143 answers nothing",
+   "answer": {
+    "findings": [
+     {
+      "rule": "slices",
+      "ruleId": null,
+      "severity": "error",
+      "element": "slices",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "notDependOn() names \"controllers\", which is no slice of this rule: assignedFrom() defines \"domain\" and \"services\", so nothing is asked of that name and what it was written for passes. Write the name as assignedFrom() has it, or define the slice there. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "because": null,
+      "suggestion": "Write the name as assignedFrom() has it, or define the slice there.",
+      "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ],
+    "examined": 2,
+    "identities": [
+     null
+    ],
+    "keys": {}
+   }
+  },
   "conditions__a-body-finding-points-at-the-declaration#323b7e067749": {
    "record": "finding 6086",
    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",

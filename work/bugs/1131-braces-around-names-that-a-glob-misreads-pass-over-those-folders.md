@@ -37,6 +37,9 @@ sites. Each was red first in `packages/ts/tests/core/a-glob-that-misreads-a-fold
 - a leading `./` of an import's glob, `'./src/app/(staff)/**'`;
 - a name with a parameter of one letter, `(.)[q]`.
 
+**Added 2026-12-30.** A brace with one half that names a folder that is **not there** (`{domian,legacy}`) is silent too, in eess-ts's selections:
+[bug 1221](./1221-eess-ts-says-nothing-of-a-brace-with-one-half-that-names-nothing.md). eess-py asks each half by itself since [bug 1241](./fixed/1241-a-brace-with-one-half-that-names-nothing-is-green.md). The direction is the same, and the two of eess-ts are best built together.
+
 ## Fix
 
 Not built; the direction only. For braces, each alternative is a glob of its own and can be asked by itself; the finding then

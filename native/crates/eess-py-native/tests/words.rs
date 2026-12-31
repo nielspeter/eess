@@ -55,7 +55,7 @@ fn request(subject: &str, steps: Value) -> Value {
         "plan": { "chain": chain },
         "host": { "language": "python", "spelling": {
             "notCall": "not_call", "notImport": "not_import", "modulesNamed": "modules_named", "expectMissing": "expect_missing",
-            "excluding": "excluding", "scriptDirs": "script_dirs",
+            "excluding": "excluding", "scriptDirs": "script_dirs", "haveNameMatching": "have_name_matching",
         } },
         "environment": {
             "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": ["os"],
@@ -81,6 +81,54 @@ fn no_import_of(name: &str) -> Value {
         { "name": "should", "args": [] },
         { "name": "notImport", "args": [{ "chain": [{ "name": "modulesNamed", "args": [name] }] }] },
     ])
+}
+
+/// A decorated class is found at its first decorator, and shown to its `class`, as a decorated function is to its `def`.
+#[test]
+fn a_decorated_class_is_shown_from_its_first_decorator_to_its_class() {
+    let dir = project("decorated");
+    let text = "import app\n\n\n@app.held(\n    1,\n    2,\n    3,\n    4,\n    5,\n)\nclass Order:\n    pass\n";
+    std::fs::write(dir.join("app/a.py"), text).unwrap();
+    let steps = json!([{ "name": "should", "args": [] }, { "name": "notExist", "args": [] }]);
+    let said = asked(&dir, "classes", steps).said;
+    std::fs::remove_dir_all(&dir).unwrap();
+    let found = &said["findings"][0];
+    assert_eq!(
+        (&found["element"], &found["line"]),
+        (&json!("Order"), &json!(4))
+    );
+    let frame = found["codeFrame"].as_str().unwrap();
+    assert!(
+        frame.contains("@app.held(") && frame.contains("class Order:"),
+        "{frame}"
+    );
+}
+
+/// A filter by a pattern that keeps no class is written as the rule's file writes it (plan 1235, decision 11).
+#[test]
+fn a_pattern_that_keeps_no_class_is_said_as_the_host_writes_it() {
+    let dir = project("pattern");
+    std::fs::write(dir.join("app/a.py"), "class Order:\n    pass\n").unwrap();
+    let said = |flags: &str| {
+        let matching = json!({ "regex": "Repo\\d$", "flags": flags });
+        let steps = json!([
+            { "name": "haveNameMatching", "args": [matching] }, { "name": "should", "args": [] },
+        ]);
+        asked(&dir, "classes", steps).said["findings"][0]["message"].clone()
+    };
+    let (bare, flagged) = (said(""), said("i"));
+    std::fs::remove_dir_all(&dir).unwrap();
+    for (message, pattern) in [
+        (bare, r#"pattern(r"Repo\d$")"#),
+        (flagged, r#"pattern(r"Repo\d$", "i")"#),
+    ] {
+        assert_eq!(
+            message,
+            format!(
+                "the only class in the 1 Python file read is not one that passes `have_name_matching({pattern})`, so this rule checked nothing"
+            )
+        );
+    }
 }
 
 #[test]

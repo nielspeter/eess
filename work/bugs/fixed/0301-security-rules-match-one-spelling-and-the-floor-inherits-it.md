@@ -107,4 +107,10 @@ is a `minor` marked breaking: the floor reports more.
       through a local binding, which needs the binding followed: the design question 0297
       raises, answered once. Pinned there by a KNOWN-GAP test.
 
+**Added 2026-12-30: what the text match costs a rule of an adopter's own.** The Fix above keeps `call()` and `access()` to the text, and that stands. Measured on
+`@nielspeter/eess-ts` 1.3.0 (`@nielspeter/eess` 1.2.0, from npm), `functions(p).should().notContain(call('exec'))` over four calls: it finds `exec('ls')` of `node:child_process`; it misses the same function under
+another name (`import { exec as run }`) and through its module (`cp.exec('ls')`); and it reports a call of the file's own `const exec`. One of three found, and one
+false. eess-py's `not_call("subprocess.run")` finds the three and passes over the local one. A new word beside `call()` is asked for in
+[proposal 047](../../proposals/047-ts-a-call-by-its-import-and-a-target-by-its-kind.md); nothing here is reopened.
+
 Deferred: [0305](./0305-security-rules-miss-a-global-reached-through-a-local-alias.md)

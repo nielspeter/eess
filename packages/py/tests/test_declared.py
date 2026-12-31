@@ -10,15 +10,18 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import textwrap
+import warnings
 from collections.abc import Callable, Mapping
 
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ModulesRule, files, modules, modules_named, project, stdlib, third_party
+from eess import _cli
+from eess_py import ArchRuleError, ModulesRule, files, modules, modules_named, project, silent, stdlib, third_party
 from eess_py._runtime import Made, Project
 
 
@@ -250,3 +253,153 @@ def test_a_declared_target_that_the_project_bears_is_contradicted(at: Write) -> 
             said = [each.message for each in failed.value.violations if each.line == 0]
             assert said == ["this rule's .expect_missing(\"gone\") declares a name that the project's `lib/gone.py` bears: what the project "
                             "holds is not missing"], said
+
+
+#: A project whose `app/ui` imports `app/infra`.
+LAYERS = {"app/ui/view.py": "from app.infra import db\n", "app/infra/db.py": "", "app/api/v2/a.py": ""}
+
+
+def forbids(p: Project, *globs: str) -> ModulesRule:
+    return modules(p).should().not_import(files(*globs))
+
+
+def test_a_glob_that_no_file_meets_is_declared(at: Write) -> None:
+    p = at(LAYERS)
+    with pytest.raises(ArchRuleError, match=re.escape('Where it is meant to name nothing here, declare it with .expect_missing("app/old/**")')):
+        forbids(p, "app/old/**").check()
+    forbids(p, "app/old/**").expect_missing("app/old/**").check()
+    modules(p).should().only_import(files("app/**", "lib/**")).expect_missing("lib/**").check()
+    for others in ("app/api/v2", ["app/api/v2", "app/api/v3"]):
+        forbids(p, "app/api/v1/**").expect_missing("app/api/v1/**", not_=others).check()
+    # It turns nothing off.
+    found, = forbids(p, "app/infra/**", "app/old/**").expect_missing("app/old/**").violations()
+    assert "which the rule forbids" in found.message, found
+
+
+#: A declared glob that is not as declared: the glob the rule forbids, what is declared, and what is said.
+WRONG: list[tuple[str, str, str, str]] = [
+    ("stale", "app/old/**", "app/odl/**", '.expect_missing("app/odl/**") is stale: the rule names "app/old/**", and not "app/odl/**"'),
+    ("expired", "app/infra/**", "app/infra/**", '.expect_missing("app/infra/**") has expired: app/infra/db.py is there'),
+    ("of a folder", "**/infra", "**/infra", "has expired: the folder app/infra is there, and the glob matches it and nothing in it"),
+    ("near", "app/infar/**", "app/infar/**", '.expect_missing("app/infar/**") has a near name: "app/infra" is there (app/infra)'),
+    ("written from another folder", "infra/**", "infra/**", '.expect_missing("infra/**") hides app/infra/db.py, which is there: a glob is read from the'),
+]
+
+
+@pytest.mark.parametrize(("glob", "declared", "says"), [pytest.param(*row[1:], id=row[0]) for row in WRONG])
+def test_a_wrong_declaration_of_a_glob_is_lowered_by_nothing(at: Write, glob: str, declared: str, says: str) -> None:
+    rule = forbids(at(LAYERS), glob).expect_missing(declared)
+    message, = (each.message for each in rule.violations() if each.data.get("bypassFilters") and says in each.message)
+    for judge in (rule.check, rule.warn):
+        with pytest.raises(ArchRuleError) as failed:
+            judge()
+        assert message in [each.message for each in failed.value.violations], failed.value
+    for waived in (message, silent(message)):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", ArchWarning)
+            assert message in [each.message for each in rule.excluding(waived).violations()]
+
+
+#: A project whose modules are imported from `src`, and one of which is imported from `lib`.
+BEHIND = {"src/shop/app.py": "from shop.legacy.db import x\n", "src/shop/legacy/db.py": "x = 1\n", "lib/kept/db.py": "",
+          "kept/README.md": "What was here is in lib.\n"}
+
+
+@pytest.mark.parametrize(("roots", "glob", "meant"), [
+    (["src"], "shop/legacy/**", "src/shop/legacy/**"), (["src"], "shop/legacy", "src/shop/legacy/**"),
+    (["src"], "shop.legacy", "src/shop/legacy/**"), (["src", "lib"], "kept/**", "lib/kept/**")])
+def test_a_glob_written_from_a_source_root_is_never_a_pass(at: Write, roots: list[str], glob: str, meant: str) -> None:
+    """The ban reaches nothing by such a glob, so a declaration that quieted it would pass with the banned import there."""
+    at({**BEHIND, "lib/use.py": "import kept.db\n"} if "lib" in roots else BEHIND)
+    p = project(script_dirs=roots)
+    for rule in (forbids(p, glob), forbids(p, glob).expect_missing(glob), forbids(p, glob).expect_missing(glob, not_=meant)):
+        said, = rule.violations()
+        assert f"and not from `{roots[-1]}`, which modules are imported from: write '{meant}'" in said.message, said
+        assert "expect_missing" not in f"{said.suggestion}", said
+    found, = forbids(p, meant).violations()
+    assert "which the rule forbids" in found.message, found
+
+
+def test_what_is_there_is_told_with_the_declaration_that_stands(at: Write) -> None:
+    at(BEHIND)
+    p = project(script_dirs=["src"])
+    said, = forbids(p, "legacy/**").violations()
+    stands = '.expect_missing("legacy/**", not_="src/shop/legacy/**")'
+    assert stands in f"{said.suggestion}" and '"src/shop/legacy/**" names src/shop/legacy/db.py' in f"{said.suggestion}", said
+    missed, = forbids(p, "legacy/**").expect_missing("legacy/**").violations()
+    assert stands in f"{missed.suggestion}", missed
+    forbids(p, "legacy/**").expect_missing("legacy/**", not_="src/shop/legacy/**").check()
+    # A rule of absence stands: by the same text a project whose code moved into `src` says that nothing is at the old place.
+    modules(p).that().reside_in("shop/legacy/**").should().not_exist().check()
+
+
+def test_one_place_in_braces_is_declared_as_a_glob_of_its_own(at: Write) -> None:
+    p = at(LAYERS)
+    half, = forbids(p, "app/api/{v2,v1}/**").violations()
+    assert 'write it as a glob of its own and declare that with .expect_missing("app/api/v1/**")' in f"{half.suggestion}", half
+    forbids(p, "app/api/v2/**", "app/api/v1/**").expect_missing("app/api/v1/**", not_="app/api/v2").check()
+
+
+def test_what_a_near_name_says_to_write_finds_what_was_meant(at: Write) -> None:
+    p = at(LAYERS)
+    near, = forbids(p, "**/infar/**").expect_missing("**/infar/**").violations()
+    assert (near.suggestion or "").startswith('If "**/infra/**" is meant, write it in the rule and remove the declaration.'), near
+    found, = forbids(p, "**/infra/**").violations()
+    assert "which the rule forbids" in found.message, found
+
+
+#: A rule file with a declared glob and a declared name, and room for one that is declared wrongly.
+RULES = """
+from eess_py import files, modules, modules_named, project
+
+p = project()
+RULES = [
+    modules(p).should().not_import(files("app/old/**")).expect_missing("app/old/**").rule(id="app/no-old"),
+    modules(p).should().not_import(modules_named("MySQLdb")).expect_missing("MySQLdb").rule(id="app/no-driver"),
+]
+"""
+WRONGLY = 'RULES.append(modules(p).should().not_import(files("app/infar/**")).expect_missing("app/infar/**").rule(id="app/no-infra"))\n'
+
+
+def eess(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, "-m", "eess", *args], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": ""})
+
+
+def test_each_command_takes_a_declaration_and_says_it(at: Write) -> None:
+    at(LAYERS)
+    pathlib.Path("rules.py").write_text(RULES, encoding="utf-8")
+    line = "the rules declare missing: `app/old/**` (`app/no-old`); `MySQLdb` (`app/no-driver`)"
+    wrote = eess("baseline", "rules.py", "--output", "known.json")
+    assert (wrote.returncode, json.loads(pathlib.Path("known.json").read_text(encoding="utf-8"))["violations"]) == (0, []), wrote
+    for beside in ((), ("--baseline", "known.json")):
+        for form in ("terminal", "github", "json"):
+            ran = eess("check", "--format", form, *beside, "rules.py")
+            assert ran.returncode == 0, ran
+            if form != "json":
+                assert line in ran.stdout + ran.stderr, ran
+                continue
+            said = json.loads(ran.stdout)
+            assert line in [note["text"] for note in said["notes"]], said["notes"]
+            assert {rule["ruleId"]: rule["declaredMissing"] for rule in said["rules"]} == {"app/no-old": {"app/old/**": 0}, "app/no-driver": {"MySQLdb": 0}}
+
+
+def test_each_run_of_one_process_says_its_own(at: Write, capsys: pytest.CaptureFixture[str]) -> None:
+    at(LAYERS)
+    pathlib.Path("rules.py").write_text(RULES, encoding="utf-8")
+    said = []
+    for _ in range(2):
+        assert _cli.main(["check", "--format", "json", "rules.py"]) == 0
+        said.append(json.loads(capsys.readouterr().out))
+    assert len(said[0]["rules"]) == 2 and said[1]["rules"] == said[0]["rules"], said
+
+
+def test_no_command_takes_a_declaration_that_is_wrong(at: Write) -> None:
+    at(LAYERS)
+    pathlib.Path("rules.py").write_text(RULES + WRONGLY, encoding="utf-8")
+    says = 'has a near name: "app/infra" is there'
+    wrote = eess("baseline", "rules.py", "--output", "known.json")
+    assert wrote.returncode == 1 and says in wrote.stdout + wrote.stderr, wrote
+    for form in ("terminal", "github", "json"):
+        ran = eess("check", "--format", form, "rules.py")
+        said = json.loads(ran.stdout)["violations"][0]["message"] if form == "json" else ran.stdout + ran.stderr
+        assert ran.returncode == 1 and says in said, ran

@@ -29,6 +29,13 @@ use crate::project::Project;
 
 const ENTRY: &str = "@nielspeter/eess-ts";
 const PRESETS_ENTRY: &str = "@nielspeter/eess-ts/presets";
+/// The id of the rules that `layeredArchitecture()` makes of its `restrictedPackages`, one for each package.
+pub(crate) const RESTRICTED_PACKAGES: &str = "preset/layered/restricted-packages";
+/// The ids of the rules whose `onlyImportFrom()` has the folder of the rule first, and the caller's `shared` after it.
+pub(crate) const OWN_FOLDER_FIRST: [&str; 2] = [
+    "preset/layered/innermost-isolation",
+    "preset/boundaries/no-cross-boundary",
+];
 
 /// The five presets, by the name eess-ts exports them under.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -966,7 +973,7 @@ impl<'c> Expander<'c, '_> {
             "preset/layered/no-cycles",
             "preset/layered/innermost-isolation",
             "preset/layered/type-imports-only",
-            "preset/layered/restricted-packages",
+            RESTRICTED_PACKAGES,
         ]
         .iter()
         .map(ToString::to_string)
@@ -1137,7 +1144,7 @@ impl<'c> Expander<'c, '_> {
             self.collect(
                 steps,
                 &Meta {
-                    id: "preset/layered/restricted-packages",
+                    id: RESTRICTED_PACKAGES,
                     because: "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
                     suggestion: "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
                     imperative: "Do NOT import a restricted package in this layer",
@@ -1625,7 +1632,8 @@ pub fn run_built(
                 if let Some(reason) = crate::eval::cannot_judge(rule, &project, &world) {
                     return Err(reason);
                 }
-                out.push(crate::eval::evaluate(rule, &project, &world, &unused, session).receipt);
+                let judged = crate::eval::evaluate(rule, &project, &world, &unused, session);
+                out.push(world.followed_all(Ok(judged.receipt))?);
             }
             (Built::Rule(_), None) => return Err("a built rule that was not read".to_string()),
         }

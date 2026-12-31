@@ -173,6 +173,7 @@ const keyword = (p) => `${snake(p.name)}: ${pyType(p.type)} = _UNSET`
  * plan's arguments. An `options` parameter is its fields, each a keyword, given as one object; one that
  * is not optional takes at least one of them, so it has an overload for each field, which requires it. A
  * predicate or a condition of the author's own is asked what it is, for a plan writes any that is given.
+ * A list of texts before the options (`*names`) makes them keywords by itself.
  */
 function shapeOf({ name, params }, subject) {
   const sig = []
@@ -198,7 +199,7 @@ function shapeOf({ name, params }, subject) {
           ...mine.map((o) => (o === one ? required(o) : keyword(o))),
         ])
       }
-      sig.push('*', ...mine.map(keyword))
+      sig.push(...(params.some((q) => q.rest) ? [] : ['*']), ...mine.map(keyword))
     } else if (p.rest) {
       sig.push(`*${snake(p.name)}: ${pyType(p.type)}`)
       args.push(`*${snake(p.name)}`)
@@ -207,11 +208,9 @@ function shapeOf({ name, params }, subject) {
     } else {
       const mine = snake(p.name)
       sig.push(`${mine}: ${pyType(p.type)}`, ...(p.by === 'position' ? ['/'] : []))
-      args.push(
-        p.type.value
-          ? `_Takes(value=${p.type.value.name})(${JSON.stringify(mine)}, ${mine})`
-          : mine,
-      )
+      // What a function of Python's own makes is held to its class: a text in its place is refused, with what to write.
+      const made = p.type.value?.name ?? (p.type.is === 'pattern' ? WORDS.pattern : undefined)
+      args.push(made ? `_Takes(value=${made})(${JSON.stringify(mine)}, ${mine})` : mine)
     }
   }
   return { sig, args, overloads }

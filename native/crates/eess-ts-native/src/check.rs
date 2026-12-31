@@ -753,13 +753,14 @@ fn judge(
     let mut evaluate =
         |rule: &eval::Rule, session: &mut eess_kernel::Session| -> Result<eval::Outcome, Fail> {
             let (project, exports, world) = judged_on(rule)?;
-            Ok(eval::evaluate(
+            let judged = eval::evaluate(
                 rule,
                 project,
                 world,
                 exports.as_ref().unwrap_or(&none),
                 session,
-            ))
+            );
+            Ok(world.followed_all(Ok(judged))?)
         };
     if cli {
         let ending = Ending {

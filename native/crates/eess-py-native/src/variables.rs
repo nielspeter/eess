@@ -10,7 +10,8 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use crate::facts::{Def, DefKind, Facts, NameAt, Variable};
+use crate::facts::{Facts, NameAt, Reference, Variable};
+use crate::heritage::{Extends, Heritage};
 use crate::hints::{is_any, reference_at};
 use crate::modules::Modules;
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn};
@@ -43,7 +44,7 @@ pub(crate) type At = (PathBuf, usize, usize);
 
 /// Which variables a type hint is asked for, of one project.
 pub(crate) struct Hinted<'r, 'p> {
-    enumerations: Asked,
+    enumerations: Heritage<'r, 'p>,
     declares: Asked,
     modules: &'r Modules<'p>,
     /// Each variable asked for no hint, by where it is (`judge/rests.rs`).
@@ -65,7 +66,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
         let backported = backported.map(|name| format!("typing_extensions.{name}"));
         let declares = [of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();
         Hinted {
-            enumerations: asked(of(&ENUMERATIONS)),
+            enumerations: Heritage::new(&of(&ENUMERATIONS), modules),
             declares: asked(declares),
             modules,
             none_asked: RefCell::default(),
@@ -81,67 +82,11 @@ impl<'r, 'p> Hinted<'r, 'p> {
     /// Whether the name at `at`, in the file at `file`, is one of `asked`: where it may be another, it is not, so that its
     /// variables are asked for their hints.
     fn is(&self, asked: &Asked, at: &NameAt, facts: &Facts, file: &Path) -> bool {
-        let meant = self.meant(at, facts, file);
+        let read = reference_at(facts, at);
+        let of =
+            |read: &Reference| Meant::of(read.into(), file, OfItsOwn::ByItsModule, self.modules);
+        let meant = read.and_then(of);
         meant.is_some_and(|meant| matches!(meant.is_one_of(asked), Names::Yes(_)))
-    }
-
-    fn meant(&self, at: &NameAt, facts: &Facts, file: &Path) -> Option<Meant<'r, 'p>> {
-        let read = reference_at(facts, at)?;
-        Meant::of(read.into(), file, OfItsOwn::ByItsModule, self.modules)
-    }
-
-    /// Whether `class`, in the file at `file`, is an enumeration: one of its bases is `enum`'s, or a class of the project
-    /// that is one. The classes above it wait on the heap, for a source can write a chain of any length.
-    fn is_enumeration(&self, class: &Def, facts: &Facts, file: &Path) -> bool {
-        let mut met = BTreeSet::new();
-        let mut waiting: Vec<(PathBuf, std::sync::Arc<Facts>, usize)> = Vec::new();
-        if self.bases_say(class, facts, file, &mut met, &mut waiting) {
-            return true;
-        }
-        while let Some((path, facts, at)) = waiting.pop() {
-            let class = facts.defs.get(at);
-            if class
-                .is_some_and(|class| self.bases_say(class, &facts, &path, &mut met, &mut waiting))
-            {
-                return true;
-            }
-        }
-        false
-    }
-
-    /// Whether a base of `class` is one of `enum`'s; the classes of the project that its other bases may be wait.
-    fn bases_say(
-        &self,
-        class: &Def,
-        facts: &Facts,
-        file: &Path,
-        met: &mut BTreeSet<(PathBuf, usize)>,
-        waiting: &mut Vec<(PathBuf, std::sync::Arc<Facts>, usize)>,
-    ) -> bool {
-        let DefKind::Class { base_names, .. } = &class.kind else {
-            return false;
-        };
-        if !met.insert((file.to_path_buf(), class.line)) {
-            return false;
-        }
-        for base in base_names.iter().flatten() {
-            if self.is(&self.enumerations, base, facts, file) {
-                return true;
-            }
-            let meant = self.meant(base, facts, file);
-            for (path, name) in meant.iter().flat_map(Meant::definitions) {
-                let Some(facts) = self.modules.facts_at(path) else {
-                    continue;
-                };
-                let defs = facts.defs.iter().enumerate();
-                let at = defs.filter(|(_, def)| {
-                    def.qualname == **name && matches!(def.kind, DefKind::Class { .. })
-                });
-                let at: Vec<usize> = at.map(|(at, _)| at).collect();
-                waiting.extend(at.into_iter().map(|at| (path.clone(), facts.clone(), at)));
-            }
-        }
-        false
     }
 
     /// Each variable [`Hinted::lacks`] asked for no hint.
@@ -174,10 +119,10 @@ impl<'r, 'p> Hinted<'r, 'p> {
         if variable.annotated || !variable.first {
             return None;
         }
-        let class = variable.class.and_then(|at| facts.defs.get(at));
         let declares = variable.made_by.as_ref();
+        let is_an_enumeration = |at| self.enumerations.of(file, at) == Extends::Yes;
         if declares.is_some_and(|at| self.is(&self.declares, at, facts, file))
-            || class.is_some_and(|class| self.is_enumeration(class, facts, file))
+            || variable.class.is_some_and(is_an_enumeration)
         {
             return none_asked();
         }

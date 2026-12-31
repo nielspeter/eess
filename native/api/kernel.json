@@ -1571,7 +1571,7 @@
   },
   {
    "name": "mergeCollectResults",
-   "doc": "The one merge — ADR-014 §7. Fail-closed, and each rule below is a rule a\nhand-rolled sum got wrong somewhere (bug 0205's class: four emitters\nrestating one rule and disagreeing).\n\n- **`examined` sums.** Zero members sums to zero — an absent denominator is\n  not a large one.\n- **`declaredEmpty` requires EVERY zero-contributing member to declare.** A\n  `some()` here lets one declared part vouch for a hand-counted zero beside\n  it, which is the whole failure this merge exists to prevent. A `notRun`\n  member is absent and is not asked, as long as one member ran.\n- **`sourceEmpty` on any member outranks every declaration.** ADR-010 §3's\n  precedence: a declaration asserts a fact about a loaded corpus, and over\n  an empty source it asserts nothing.\n- **A member with no evidence poisons the merge**, rather than being counted\n  as zero. A dead member must not be able to hide inside a healthy sum, so\n  the result carries no evidence either and the emitter says so.",
+   "doc": "The one merge — ADR-014 §7. Fail-closed, and each rule below is a rule a\nhand-rolled sum got wrong somewhere (bug 0205's class: four emitters\nrestating one rule and disagreeing).\n\n- **`examined` sums.** Zero members sums to zero — an absent denominator is\n  not a large one.\n- **`declaredEmpty` requires EVERY zero-contributing member to declare.** A\n  `some()` here lets one declared part vouch for a hand-counted zero beside\n  it, which is the whole failure this merge exists to prevent. A `notRun`\n  member is absent and is not asked, as long as one member ran.\n- **`sourceEmpty` on any member outranks every declaration.** ADR-010 §3's\n  precedence: a declaration asserts a fact about a loaded corpus, and over\n  an empty source it asserts nothing.\n- **A member with no evidence poisons the merge**, rather than being counted\n  as zero. A dead member must not be able to hide inside a healthy sum, so\n  the result carries no evidence either and the emitter says so.\n- **`declaredMissing` is every member's**, one after another: what a rule declares is said of it\n  whatever the others are.",
    "role": "value",
    "file": "packages/core/src/collect-result.ts",
    "entryPoints": [
@@ -2758,6 +2758,48 @@
    ]
   },
   {
+   "name": "DeclaredMissing",
+   "doc": "What one rule declares missing with `.expectMissing()`: a pass that rests on it is told from a plain one by this.",
+   "file": "packages/core/src/collect-result.ts",
+   "fields": [
+    {
+     "name": "rule",
+     "doc": "The rule in words.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "ruleId",
+     "doc": "Its id, where it has one.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "examined",
+     "doc": "What it examined.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "missing",
+     "doc": "The texts, as the rule writes them.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "DiffFilterLike",
    "doc": "A filter that restricts violations to changed files (e.g. from git diff).\nImplemented by `DiffFilter` in `../helpers/diff-aware.js`.",
    "file": "packages/core/src/check-options.ts",
@@ -2931,6 +2973,16 @@
      "type": {
       "ts": "number | undefined",
       "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "declaredMissing",
+     "type": {
+      "ts": "readonly DeclaredMissing[] | undefined",
+      "list": {
+       "options": "DeclaredMissing"
+      }
      },
      "optional": true
     }

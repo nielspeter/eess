@@ -3,6 +3,11 @@
 Run 2026-12-29, beside the mend of [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md), on
 `an-older-host-on-a-newer-engine`, cut from `main` at b4675aab5. No code: it brings a design back for a decision.
 
+**What followed.** The second choice, with its check, was decided for on 2026-12-30 under the owner's delegation. The number is sent
+since [plan 1203](../plans/completed/1203-every-request-says-which-form-of-the-answers-its-host-reads.md), which amended
+[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md); the check is
+[plan 1204](../plans/1204-published-releases-of-each-dialect-run-on-the-trees-engine.md), a Draft.
+
 **The question.** Every dialect takes a range of the kernel (`^1.1.0`) and the kernel pins its engine exactly. So a dialect runs on engines newer than the
 one it was built and tested with, and neither says anything about it. In [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) that made a rule pass falsely. What is to keep the next one out?
 

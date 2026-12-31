@@ -550,8 +550,7 @@ pub fn terminal_json(r: &Receipt) -> Value {
         not_run: false,
         dead_glob: r.dead_glob.clone(),
         undecided: i64_of(r.undecided),
-        why_nothing: None,
-        files: None,
+        ..Default::default()
     };
     json!({ "violations": violations, "evidence": evidence })
 }

@@ -175,13 +175,13 @@ That is all you need. The rest is what else there is, and the
 
 ## What a rule is made of
 
-| Part        | What there is                                                                             |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| a subject   | `modules`, `functions`, `calls`, `references`, `except_handlers`, `variables`, `comments` |
-| `.that()`   | which of them, by filters joined with `.and_()`                                           |
-| `.should()` | what they must do, by conditions                                                          |
-| a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                |
-| its words   | `.rule(id=…, because=…, suggestion=…, docs=…)`, which each report repeats                 |
+| Part        | What there is                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| a subject   | `modules`, `functions`, `classes`, `calls`, `references`, `except_handlers`, `variables`, `comments` |
+| `.that()`   | which of them, by filters joined with `.and_()`                                                      |
+| `.should()` | what they must do, by conditions                                                                     |
+| a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                           |
+| its words   | `.rule(id=…, because=…, suggestion=…, docs=…)`, which each report repeats                            |
 
 A rule's words are given by name, and at least one of them:
 
@@ -253,8 +253,9 @@ def fetch_alias(url: str, force: Flag = False) -> None: ...  # not seen
 
 Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` follows the file's imports.
 
-- Only `functions` takes a function of yours yet. The `Function` it is given has `name`, `qualname`, `params` (a method's `self` among them),
-  `returns`, `is_async`, `in_class`, `path`, `file` and `line`.
+- `functions` and `calls` take a function of yours. The `Function` it is given has `name`, `qualname`, `params` (a method's `self` among them),
+  `returns`, `is_async`, `in_class`, `path`, `file` and `line`; the `Call` is that of
+  [the next section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#what-a-call-is-given).
 - Your function is asked last, of what eess-py's own filters keep, those written after it too, and once of each.
 - Where it cannot judge, it says so: `raise CannotJudge("the default is computed")`. The rule then fails there with those
   words, and nothing waives it.
@@ -266,6 +267,70 @@ Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` 
   pytest's `skip()` too. So does an answer that is neither `True` nor `False`. No rule passes because its function did not finish.
 - Your function may judge another rule, by its `.violations()`. That rule is none of the file's, so `eess check` neither counts nor
   reports it. It reads the project a second time, and holds both.
+
+### What a call is given
+
+`.call(…)` says which function a call is of, and follows the file's imports. What the call gives it is for a function of yours to
+judge. These two rules say "`subprocess.run` says `check=`" and "the store is read as the role `clerk`":
+
+```python
+# tools/eess/call_rules.py
+from eess_py import Call, CannotJudge, calls, define_condition, each, project
+
+
+def says_check(call: Call) -> bool:
+    if any(argument.name == "check" for argument in call.arguments):
+        return True
+    if any(argument.kind == "var-keyword" for argument in call.arguments):
+        raise CannotJudge("its keywords come from a `**`: write `check=` beside it")
+    return False
+
+
+def is_read_as_the_clerk(call: Call) -> bool:
+    for at, argument in enumerate(call.arguments):
+        if argument.name == "role" or (at == 0 and argument.kind == "positional"):
+            return argument.value == '"clerk"'
+    if any(argument.kind.startswith("var-") for argument in call.arguments):
+        raise CannotJudge("its role comes from a `*` or a `**`: write it out")
+    return False
+
+
+p = project(".")
+RULES = [
+    calls(p).that().call("subprocess.run")
+    .should().satisfy(define_condition("say `check=`", each(says_check, "does not say `check=`")))
+    .rule(id="process/says-check", because="a command that failed goes unseen"),
+
+    calls(p).that().call("app.db.store.fetch")
+    .should().satisfy(define_condition("be read as the role `clerk`", each(is_read_as_the_clerk, "is not read as the role `clerk`")))
+    .rule(id="store/clerk", because="another role may write"),
+]
+```
+
+```python
+# app/jobs.py
+from subprocess import run
+
+from app.db import store
+
+ROLE = "clerk"
+OPTIONS = {"check": True}
+
+run(["sync"], check=True)
+run(["sync"])  # found
+run(["sync"], **OPTIONS)  # found: what `OPTIONS` holds is not looked up, so nobody can judge it
+store.fetch("clerk", "select price from item")
+store.fetch(query="select price from item", role="clerk")
+store.fetch("owner", "select price from item")  # found
+store.fetch(query="clerk", role="owner")  # found
+store.fetch(ROLE, "select price from item")  # found: what `ROLE` holds is not looked up
+```
+
+A `Call` has `arguments`, `path`, `file` and `line`. Each argument, in the order written, has a `name` (its keyword; `None` for one
+given by its place, and for `*rest` and `**more`), a `value` (the text of the expression, a string with its quotes) and a `kind`:
+`positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`. An argument may be given by its place in one call
+and by its name in another, so ask for both. What a `**more` holds no file says: `CannotJudge` fails the rule there, and nothing
+waives it. [The guide](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-a-call-is-given) says what to ask in a filter.
 
 ## Judging a rule yourself
 
@@ -304,6 +369,9 @@ A rule can pass because the code is right, or because the rule saw little of it.
 - which folder was read, how many Python files it holds, and what was left out of it. A folder left out that holds more
   than 100,000 entries is not counted, and says so: "left out `web/node_modules` (node_modules, which is not the
   project's source, more than 100000 entries, not counted)";
+- what holds Python and is no `.py` file, which eess-py does not read: a notebook, a Cython source (`.pyx`), a `.pyw` file,
+  and a script with no suffix whose first line names Python. Each kind is counted, with its first three files. No rule judges
+  them ([Which files it reads](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-eess-py-judges));
 - the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
   that is not installed cannot always be judged, so run the rules where all of them are;
 - the folders the project's own modules are imported from, its roots: the first of them each with why it is one, the
@@ -325,9 +393,10 @@ A rule can pass because the code is right, or because the rule saw little of it.
 ```
 
 `--format json` has them as the document's `notes`, each `{"text", "warns"}`, and beside them `rules`, how much each rule
-looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, how often a condition of the rule let an import by on
-each name the rule declares missing, where it did). In `--format github` they are lines of the log, and one that `warns` is an
-annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule, as in the JSON.
+looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, each text the rule declares missing with how often
+a condition let an import by on it, where the rule declares any). In `--format github` they are lines of the log, and one that
+`warns` is an annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule,
+as in the JSON.
 
 ## Waiving a finding
 
@@ -363,7 +432,7 @@ installed where the rules run, or a file that does not parse. Install it, or cor
 refused with an `ArchConfigError` that gives the reason.
 
 What eess-py does not look at is another matter, and nothing is said of it: it judges your project as its source is written.
-An import by a computed name (`importlib.import_module(name)`), the putting of a module into `sys.modules` under another name, a name a
+An import by a computed name (`importlib.import_module(name)`, a `pytest_plugins` that is put together), the putting of a module into `sys.modules` under another name, a name a
 module gives itself by `globals()` or `setattr`, and code run by `exec()` or `eval()` from a text are passed over
 ([What eess-py judges](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-eess-py-judges)).
 

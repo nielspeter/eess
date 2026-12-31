@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Root } from 'mdast'
 import { nativeAskRead, nativeBareAsk, nativeHandle, isRecord } from '@nielspeter/eess/internal'
+import { EESS_MD } from './native-asker.js'
 import type { MdDocument } from './model/document.js'
 import {
   engineDocument,
@@ -28,8 +29,6 @@ import {
   NativeSeamError,
 } from './native-read.js'
 import { deepFreeze } from './model/parse-memo.js'
-
-const DIALECT = 'eess-md'
 
 /**
  * A corpus the engine holds for this process, named by its ticket; `key` names its content, and
@@ -56,7 +55,7 @@ const given = new FinalizationRegistry<number>((ticket) => {
  * environment is sent. Its `value`, or a throw when the engine did not answer it.
  */
 function ask(body: Record<string, unknown>): unknown {
-  const answer = nativeBareAsk(nativeHandle(), DIALECT, body)
+  const answer = nativeBareAsk(nativeHandle(), EESS_MD, body)
   if (typeof answer['stdout'] !== 'string') {
     throw new NativeSeamError(
       `eess-native: ${String(body['op'])} not answered (${String(answer['declined'] ?? answer['fault'])}): ${String(answer['detail'])}`,
@@ -76,7 +75,7 @@ function ask(body: Record<string, unknown>): unknown {
  * 4710); unframed, the list of texts as JSON.
  */
 function readTexts(body: Record<string, unknown>): unknown[] {
-  const answer = nativeBareAsk(nativeHandle(), DIALECT, body)
+  const answer = nativeBareAsk(nativeHandle(), EESS_MD, body)
   const out = answer['stdout']
   if (typeof out !== 'string') {
     throw new NativeSeamError(
@@ -142,7 +141,7 @@ export function loadNatively(
     expectEmptyRoots: choice.expectEmptyRoots,
     expectEmptyFrozen: choice.expectEmptyFrozen,
   }
-  const said = nativeAskRead(DIALECT, texts === null ? 'corpus()' : 'corpusFromText()', {
+  const said = nativeAskRead(EESS_MD, texts === null ? 'corpus()' : 'corpusFromText()', {
     op: 'load',
     root,
     walk,

@@ -1,5 +1,452 @@
 # @nielspeter/eess-binding
 
+## 1.6.0
+
+### Minor Changes
+
+- 867a4a1: **Findings can go quiet, where a class's body gives a name of its own that the module has too** (bug 1233). Both kinds were wrong:
+  - **A call, a read or a decorator is no longer taken for the module's import.** With `from subprocess import run` at the top, and a `def run` in a class whose body then writes `run()` or `@run`, `not_call("subprocess.run")`, `not_read("subprocess.run")` and `have_decorator("subprocess.run")` reported it. Python calls the class's own.
+  - **`have_type_hints()` asks no hint of an enumeration's members** where the enumeration's base is defined in a class's body or in a function. It asked for one, which a type checker refuses.
+
+  **A check that was green can turn red**, for the same reason. The field `BLUE` here passed `have_type_hints()`, for the base was read as the module's enumeration:
+
+  ```python
+  class Colour(enum.Enum):
+      RED = 1
+
+
+  class Other:
+      class Colour:
+          pass
+
+      class Of(Colour):  # the plain class above
+          BLUE = 2
+  ```
+
+  So can a rule on a class that another class's body defines. `not_read("app.c.Outer.Inner")`, `not_call("app.c.Outer.Inner")` and `have_decorator("app.c.Outer.helper")` now find where `Outer`'s own body reads `Inner` or `Inner.limit`, calls `Inner()` or writes `@helper`. They found it only where `Outer.Inner` was written out. A rule on `app.c.Outer` itself does not: that body never names `Outer`.
+
+  **Who is affected:** a project with a class whose body defines, assigns or imports a name that the module has too, and reads it further down in that body. Methods read the module's name, as before.
+
+  **What to do:** nothing for the findings that are gone. An `.excluding()` that you wrote for one of them is named as unused, and can go. Where one is gone that you did not expect, look for a statement in the class's body, above the line, that gives the name.
+
+  The reason: a class's body reads its own name once it has bound it, and the module's only until then. eess-py always read the module's. Where the class binds the name only under a condition, or may unbind it again (`del run`, `except KeyError as run:`), it may be either from there on. What the module imports by the name is reported as before; of a class or a function that the module defines, a rule that names it (`not_call`, `not_read`, `have_decorator`) now says that it is not known.
+
+- a9fe802: **A check that was green can turn red**: a condition that forbids what a list names passed where the list was empty, whatever the code is (bug 1271). Nobody writes `notDependOn()` with no names by hand. A list that is spread into it does, once it has become empty:
+
+  ```ts
+  const old = readdirSync('src/features').filter((name) => name.startsWith('old-')) // [] since the last was renamed
+  slices(p)
+    .matching('src/features/*/')
+    .should()
+    .notDependOn(...old)
+  ```
+
+  It is a finding of the rule now:
+
+  ```
+  notDependOn() names no slice, so it asks nothing and can never fail. Name the slices that it is about. Where the
+  list is rightly empty, leave this condition out while it is, and the whole rule if it has no other.
+  ```
+
+  **Who is affected:** you give an empty list to `notDependOn()` or `respectLayerOrder()` of a `slices()` rule, or to `notImportFrom()`, `notImportFromWithOptions()`, `onlyHaveTypeImportsFrom()`, `mustNotDependOn()` or `typeOnlyFrom()` of a `modules()` rule. It is told also where the rule has other conditions, beside what those find; `eess-ts doctor` tells it where it has none. No baseline, no comment and no `.excluding()` takes it away.
+
+  **What to do:** look at why the list is empty; a folder it is read from may have moved. If it is rightly empty, one rule for each package say, of which one forbids nothing, leave the condition out while it is: `if (old.length > 0)`.
+
+  A condition that allows a list is as it was: `onlyImportFrom()` with none allows nothing, and finds every import. So are a predicate, `.that().notImportFrom()`, the presets, and a rule with `.expectEmpty()`.
+
+- fbafe04: **A finding can go quiet** (bug 1254): a class that extends one of a package now extends what stands above it too, where that comes from a second package that exports for `import` alone. `should().extend('Component')` reported such a class and does so no longer.
+
+  **A check that was green can turn red**, for the same reason: `should().notExist()` over the classes that `extend()` or `implement()` finds, and over the types that `extendType()` finds. And under `node16` or `nodenext` with a `baseUrl`, `notImportFrom('src/shared')` is told that it can catch nothing, for an ES module cannot import a folder by its name. Write `'src/shared/**'`.
+
+  eess asked for the imports that a package's own files write as those of a CommonJS file. It asks now as TypeScript does, by the `type` and the extension of that file.
+
+  **Who is affected:** few. The projects are under `"module": "node16"` or `"nodenext"`, or have a package under `bundler` whose files are CommonJS. Of 9,931 imports in the ES modules of 3,029 installed packages, 21 led to no file, and none of these changes a rule that we know of.
+
+- 42efbcc: **A test that was green can turn red**: a `crossLayer()` rule whose `mapping()` keeps no pair of files compares nothing, and `.check()`, `.warn()` and `.violations()` passed it (bug 1262). It fails now, and says what there was to compare:
+
+  ```
+  mapping() kept no pair of files, so this rule compared nothing and cannot fail. What it could have kept:
+  12 between the layers "routes" and "schemas".
+  ```
+
+  **Who is affected:** you have a `crossLayer()` rule with `haveConsistentExports()`, `satisfyPairCondition()` or a condition of your own, you end it with `.check()`, `.warn()` or `.violations()`, and its `mapping()` returns `true` for nothing: a suffix that was renamed, say. That rule has checked nothing. Under `eess-ts check` and `checkAll()` it was red already, and reads better now: the text told you to write `.expectEmpty()`, which `crossLayer()` refuses.
+
+  **What to do:** mend `mapping()`. If the files that are to pair are not there yet, or no longer, give their layer a glob of those files alone, and declare it with `.expectMissing('schemas')`. If `mapping()` keeps the pairs that must **not** be, and no pair was the good answer, keep every pair, `mapping(() => true)`, and let `satisfyPairCondition()` find them. No baseline, no comment and no `.excluding()` takes the finding away.
+
+  A rule that keeps one pair or more is judged as before, and so is one with `haveMatchingCounterpart()`, which finds each file that has no pair.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one. `.expectMissing()` is a step of this release's eess-ts, so there `mapping()` is what to mend.
+
+- 96ae59a: **A check that was green can turn red**: `onlyImportFrom('src/**', '!src/infra/**')` passed over every import there is, and said nothing (bug 1260). An import is allowed where any one of the globs allows it. `'src/**'` allows what is in `src/infra`, so the `'!…'` takes nothing out, and it allows everything outside `src/infra` too. A rule that can find nothing for that reason fails now, and says what to write:
+
+  ```
+  A glob of this rule's import condition takes nothing out: an import is allowed where any one of the step's
+  globs allows it. Each import that "!src/infra/**" names is allowed by "src/**", and it allows every other,
+  so the step can find none. Write two steps: .onlyImportFrom("src/**").andShould().notImportFrom("src/infra/**").
+  ```
+
+  No baseline or comment takes the finding away, and while it stands the rule's other findings are not shown. Write the two steps, with your own globs in them. If the rule then finds imports, they were there before, and the rule did not see them. The second step forbids all of the folder. To keep an exception, write `.onlyImportFrom('!src/infra/**', 'src/infra/index.ts')` in its place.
+
+  You are affected in `onlyImportFrom()`, `onlyImportFromWithOptions()` and `onlyDependOn()`, and in the `shared` of `layeredArchitecture()` and `strictBoundaries()`, where a glob that ends in `/**` stands above a `'!…'`: `'src/**', '!src/infra/**'`, or `'**', '!src/infra/**'`. Both have plain names, `*` or `**` between their slashes, and at most one `{a,b}`: of any other glob nothing is told.
+
+  **What a glob matches is as it was, and a rule that can find an import is not told this.** `'!src/infra/**', 'src/infra/index.ts'` allows all but that folder, and its index, as it reads. These are as silent as before, and find fewer imports than they read as: `'!src/infra/**', '!src/old/**'`, `'src/shared/**', '!src/infra/**'`, `'src/app/**', '!**/*.test.ts'`. `'**', '!**/*.test.ts'` finds none, and is silent too: write `.notImportFrom('**/*.test.ts')`. Where you want two things of an import, write two steps.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- 62d556d: **A check that was green can turn red**: `onlyBeImportedVia('src/**', '!src/old/**')` let the files of `src/old` import the module, and said nothing (bug 1222). An importer is allowed where any one of the globs matches it. `'src/**'` allows what is in `src/old`, so the `'!…'` beside it takes nothing out, and it allows every file outside `src/old` too. A rule that can find nothing for that reason fails now, and says what to write:
+
+  ```
+  A glob of this rule's importer condition takes nothing out: an importer is allowed where any one of the step's
+  globs allows it. Each importer that "!src/old/**" names is allowed by "src/**", and it allows every other, so
+  the step can find none. Write two steps: .onlyBeImportedVia("src/**").andShould().onlyBeImportedVia("!src/old/**").
+  ```
+
+  No baseline or comment takes the finding away, and while it stands the rule's other findings are not shown. Write the steps that it gives, with your own globs in them. If the rule then finds importers, they were there before, and the rule did not see them.
+
+  The step with the `'!…'` keeps out all of the folder. To let its index in, write `.onlyBeImportedVia('!src/old/**', 'src/old/index.ts')` there.
+
+  You are affected in `onlyBeImportedVia()`, where a glob that ends in `/**` stands above a `'!…'`: `'src/**', '!src/old/**'`, or `'**', '!src/old/**'`. Both have plain names, `*` or `**` between their slashes, and at most one `{a,b}`: of any other glob nothing is told. No preset has that condition.
+
+  **What a glob matches is as it was, and a rule that can find an importer is not told this.** `'!src/old/**', 'src/old/index.ts'` allows everyone but the files of that folder, and its index, as it reads. These are as silent as before: `'!src/old/**', '!src/app/**'` lets everyone in, and `'src/app/**', '!src/old/**'` finds an importer in `src/old` alone.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- b488a62: **A finding can go quiet, in an ES module under `node16` or `nodenext`** (bug 1251): an import of a package whose types stand in `@types/<name>` behind an `exports` list has a path now. `@types/react`, `react-dom`, `pg` and `markdown-it` are such. So a class that extends React's `PureComponent` is seen to extend `Component`, and `should().extend('Component')` reports it no longer. Nor does `onlyImportFrom('**/@types/react/**')` report the import.
+
+  **A check that was green can turn red**, for the same reason: `should().notExist()` over the classes that `extend('Component')` finds, and `notImportFrom('**/@types/react/**')`. Every version from 1.0.0 passed these.
+
+  ```ts
+  // finds `class Card extends PureComponent`
+  classes(p).that().extend('Component').should().notExist()
+  ```
+
+  **Who is affected:** a file that Node reads as an ES module (`"type": "module"`, or `.mts`) and an `import()`, under `"module": "node16"` or `"nodenext"`. Under `bundler`, and in a CommonJS file, nothing changes. A rule that names the package, as `notImportFrom('react')`, was right before.
+
+- c995030: **A rule of eess-py's can ask what a call is given.** `satisfy()` takes a predicate or a condition of yours on `calls` too. Your function is handed a `Call`, whose `arguments` are what the file writes, in its order: each has a `name` (its keyword), a `kind` (`positional`, `keyword`, `var-positional`, `var-keyword`) and a `value`, the text of the expression.
+
+  ```python
+  def says_check(call: Call) -> bool:
+      return any(argument.name == "check" for argument in call.arguments)
+
+  calls(p).that().call("subprocess.run").should().satisfy(define_condition("say `check=`", each(says_check, "does not say `check=`")))
+  ```
+
+  Which function a call is of stays `.call()`'s to say, for it follows the file's imports: `Call` has no name to compare. A value is text, and what a name holds is not looked up. Where a `**` hides what you ask for, raise `CannotJudge("why")`, and the rule fails there.
+
+  Nothing that was judged before is judged otherwise. The page shows two such rules, run: [What a call is given](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-a-call-is-given).
+
+- 5d6d991: A run says what its rules declare missing, and eess-py declares a glob of `files()` (plan 1248).
+
+  **Every run lists what is declared**, on the terminal, in `--format github` and among the `notes` of `--format json`:
+
+  ```
+    the rules declare missing: `src/legacy/**` (`layers/no-legacy`)
+  ```
+
+  In `--format json` the rule's entry in `rules` has `declaredMissing`. Such an entry has no `of` in eess-ts. In a test, `declaredMissing` is on what `violations()` answers, and `finishPreset()` keeps it. `eess-ts doctor` and `diagnose()` do not tell of a layer that is declared, and its site in `globs()` says so.
+
+  **In eess-py**, `.expect_missing()` takes a glob of `files()` as well as a name:
+
+  ```python
+  modules(p).should().not_import(files("app/legacy/**")).expect_missing("app/legacy/**")
+  modules(p).should().not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/v2")
+  ```
+
+  Such a glob failed the rule until now, with no way to say that it is meant; the finding names the declaration. A wrong declaration fails the rule as well: where no `files()` has the glob, where a file or a folder is there, and where a name one letter off is. `declaredMissing` in eess-py's JSON has each declared text, with 0 where no import was let by on it; until now it had only those with a count.
+
+  **In both languages a declaration fails where it hides what is there**: `.expectMissing('legacy/**')` with a `src/legacy`, or `'packages/a/src/legacy/**'` in the project of `packages/a`. A glob is read from the project's folder, so the ban reaches none of it. The finding says what to write, and `not` takes a glob where another folder of that name is right: `{ not: '**/legacy/**' }`.
+
+  **eess-py says of a glob that is written from a source root what to write instead**: `files("shop/legacy/**")` for `src/shop/legacy`, a folder's path or a module's name too. Such a rule was red before, for a glob that names no file.
+
+- f33d9b5: **A check that was green can turn red**: `slices(p).assignedFrom({ app, infra }).should().notDependOn('ap')` passed, whatever imports `app` (bug 1208). A name that is no key of `assignedFrom()`'s map was left out, so one letter, or a layer renamed in the map alone, turned the rule off. In `notDependOn()` such a name is a finding of the rule now:
+
+  ```
+  notDependOn() names "ap", which is no slice of this rule: assignedFrom() defines "app" and "infra", so
+  nothing is asked of that name and what it was written for passes. Write the name as assignedFrom() has it,
+  or define the slice there.
+  ```
+
+  So is an order of which fewer than two layers are in the map, `respectLayerOrder('infra', 'ap')`, where the map has another that the order does not name: nothing is compared then. No baseline and no `.excluding()` takes the finding away, and what the other names find is shown beside it.
+
+  You are affected where `notDependOn()` after `assignedFrom()` names something that is not in its map, or where an order has one layer in the map or none, and leaves out a layer that the map does have. In every other order a layer that is not in the map is passed over, as `respectLayerOrder()` always has: one order may be kept for several packages, one with a single layer too. A misspelt layer is passed over in the same way, so look at yours once. A slice that is in the map and holds no file is as it was, and so is every name after `matching()`, whose slices are the folders there are.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- e8bfaba: `.expectMissing()` declares that what a rule forbids is not there: not yet, or no longer (plan 1248).
+
+  ```ts
+  modules(p).should().notImportFrom('src/legacy/**').expectMissing('src/legacy/**')
+  modules(p).should().notImportFrom('src/v1/**').expectMissing('src/v1/**', { not: 'src/v2' })
+  slices(p).assignedFrom(layers).should().respectLayerOrder('ui', 'data').expectMissing('data')
+  ```
+
+  It takes a glob of `notImportFrom()` or `onlyHaveTypeImportsFrom()`, a key of `assignedFrom()`, a layer of `crossLayer()`, or after `slices().matching()` a name in `notDependOn()` or `respectLayerOrder()`, each as the rule has it. It turns nothing off: an import of what is declared is found.
+
+  A wrong declaration fails the rule, and no `.excluding()`, comment or baseline takes that away: where the rule names no such text, where a file, a folder or an import is there now, and where a name one letter off is there, `src/infra` for `src/infar/**`. If the text is right, `{ not: 'src/infra' }` says so. The name of a package, `knex`, is refused: a ban on one is never held to be dead.
+
+  No rule that you have now is judged otherwise. Nothing asks for the declaration yet; a 2.0 may ask it of a ban whose target is nowhere, and you can write it before then.
+
+  It needs the engine of this release: an older one refuses the step by its name.
+
+- 86a658d: **A check that was green can turn red: `have_type_hints()` over a class whose base may be one of two classes, where one is an enumeration and the other is not.** The members of an enumeration are asked no hint. eess-py took the class for one where either of the two was, so a plain class's fields passed without their hints:
+
+  ```python
+  if sys.platform == "win32":
+      class Kind(enum.Enum): ...
+  else:
+      class Kind: ...
+
+
+  class Order(Kind):
+      size = 1  # asked for its hint now
+  ```
+
+  **Who is affected:** a project that defines a class twice under one name, once as an enumeration, and has another class extend it. Of 185 open-source applications none has it: their 209,251 findings are the same.
+
+  **What to do:** give the field its hint, or give the two classes two names. An import beside a class of the same name is read as before: the import is what the name is, but where a `try` says that it may fail.
+
+- d014fc0: **A check that was green can turn red**: `notImportFrom('src/infra')` passed over every import from the folder `src/infra`, and said nothing (bug 1207). An import leads to a file and the glob names a folder, so it matched none; `notImportFrom('@acme')` matched no import of a package of that scope either. A rule that passes because of such a glob fails now, and says what to write:
+
+  ```
+  A glob of this rule's import condition names a folder, and an import leads to a file: "src/infra" matches
+  the folder "src/infra", which exists, and no file, so it finds no import of what is in it. To name what is
+  in it, write "src/infra/**" (as it is written in a rule file's string). If a package is meant, write its
+  name.
+  ```
+
+  It is one finding for each such glob, and no baseline or comment takes it away. While it stands, the rule's other findings are not shown. Do what it says: write the glob that it gives, or, for a `'!src/infra'` beside another glob of `onlyImportFrom()`, add a step that forbids the folder. If the rule then finds imports, they were there before, and the rule did not see them.
+
+  You are affected where such a glob is in `notImportFrom()`, `notImportFromWithOptions()`, `onlyHaveTypeImportsFrom()`, `mustNotDependOn()` or `typeOnlyFrom()`, in `importFrom()` in `.that()`, or in a `'!…'` of `onlyImportFrom()`. The `restrictedPackages` of `layeredArchitecture()` are not asked. Two forms are told: the path of a folder that is there, from the project's folder (`'src/infra'`), and a scope alone (`'@acme'`). An alias that only your bundler knows, `'@components'`, is read as a scope; there `'@components/**'` is what finds its imports.
+
+  What a glob matches is as it was, and nothing is said where an import may be written as the glob is: `'**/infra'`, which finds `from '@acme/kit/infra'`; a path that starts as a package in your `package.json` or `node_modules` does, or as a module of Node; one that your `paths`, your `baseUrl` or a `declare module` gives. Nor of a pair that says a thing twice, `'@acme', '@acme/**'`, nor of a folder beside its own index, `'src/infra', 'src/infra/index.ts'`.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- b653e32: `eess-ts doctor` and `diagnose()` tell of a ban that forbids nothing, and `explain` shows what a rule declares missing (plan 1248).
+
+  **A check that was green can turn red**: `doctor` exits 1, and `diagnose()` has a finding of the kind `dead-glob` with the position `condition`, where nothing meets a glob in `notImportFrom()` or `onlyHaveTypeImportsFrom()`: no file that the project reads, no import of it, no installed package and no file on disk. Such a rule passes for good, whether the folder is gone or its name is misspelt:
+
+  ```
+  nothing meets "src/infar/**", so the rule forbids nothing by it: … "src/infra" is there (src/infra): if it is meant, write
+  "src/infra/**". If it is right that nothing is there, not yet or no longer, declare it:
+  .expectMissing('src/infar/**', { not: 'src/infra' }).
+  ```
+
+  A ban on a package is not told, installed or not: one name (`knex`, `eslint-*`), a scope (`@vendor/**`), or a path that begins with a name that no folder has (`moment/locale/**`).
+
+  **Who is affected:** you run `doctor` in CI, or have a test that `diagnose(rules)` is empty. `check`, `.check()` and `checkAll()` say what they said.
+
+  **What to do:** correct the glob, or declare it with `.expectMissing()`, which this release has too.
+
+  `doctor` counts at the end what keeps the other globs alive, and lists each that only a file on disk meets, one that the project does not read: another checkout may not have it. In `--format json` that is `targets`, there where a rule forbids an import by a glob.
+
+  `explain` shows a rule's `.expectMissing()`: `declaredMissing` in the JSON and in what `describeRule()` answers, and after the rule in the Markdown table and the agent's block. A rule that declares nothing reads as before.
+
+- 1696814: **A finding can go quiet** (bug 1252): an import has a path now where the first condition of a package's `exports` names no file, or JavaScript without types. TypeScript goes on to the next condition there, and so does eess. A class that extends such a package's `PureComponent` is seen to extend `Component`, so `should().extend('Component')` reports it no longer. Nor does `onlyImportFrom('**/node_modules/svgo/**')` report an import of `svgo`.
+
+  **A check that was green can turn red**, for the same reason: `notImportFrom('**/node_modules/svgo/**')`, and `should().notExist()` over the classes that `extend()` or `implement()` finds.
+
+  Two forms of `exports` are common:
+
+  ```jsonc
+  // svgo, yargs, class-variance-authority, cytoscape: an ES module had no path
+  { "import": "./dist/index.mjs", "types": "./dist/index.d.ts" }
+  // @modelcontextprotocol/sdk: `…/sdk/types.js` had no path from any file
+  { "./*": { "types": "./dist/esm/*.d.ts", "import": "./dist/esm/*" } }
+  ```
+
+  **Who is affected:** projects under `"module": "node16"` or `"nodenext"`, and fewer under `"moduleResolution": "bundler"`. Of 8,792 names that 1,457 packages export, 46 had no path from an ES module, 12 from a CommonJS file and 12 under `bundler`. A rule that names the package, as `notImportFrom('svgo')`, was right before.
+
+- a3b4928: **A finding of `onlyImportFrom()` can go quiet** (bug 1240): `fs` and `node:fs` are one module now, whichever name a file writes and whichever the rule has. `onlyImportFrom('node:*')` reported `import 'fs'`, and `onlyImportFrom('fs')` reported `import 'node:fs'`. Both were wrong. The same goes for a requirement by `dependOn('fs')`, and for a glob with `!`, as `notImportFrom('!node:*')`.
+
+  **A check that was green can turn red.** `notImportFrom('fs')` passed over a file that writes `node:fs`, and `notImportFrom('node:fs')` over one that writes `fs`. Each finds both now. So do `onlyHaveTypeImportsFrom()`, `restrictedPackages` of `layeredArchitecture()`, and `importFrom()` as a filter, which selects more modules, as `notImportFrom()` there selects fewer. In 108 configurations at hand, a ban on `fs` found 26 imports of 815.
+
+  ```ts
+  // finds `from 'fs'` and `from 'node:fs'`
+  modules(p).that().resideInFolder('src/domain/**').should().notImportFrom('fs')
+  ```
+
+  A name is still a glob, and says nothing of what is below it: write `'fs/**'` to have `fs/promises` too. `node:test`, `node:sqlite` and `node:sea` have one name: `'test'` is a package. So has a name that an alias leads to a file of your project. Where the nearest `package.json` asks for npm's `buffer`, for a browser, `from 'buffer'` is that package, and `'node:*'` and `'node:buffer'` do not find it. A ban on `'buffer'` still finds `from 'node:buffer'` there.
+
+  **A folder with the name of such a module is not meant** (bug 1279). The name that the file did not write is asked only of a glob that begins with a module's name, in letters or as a pattern: `fs`, `node:fs`, `fs/**`, `node:*`, `{fs,path}`, each also after a `!`. `'**/events/**'`, `'**/events'` and `'./events/**'` are paths, and a ban on your folder `src/events` does not find `from 'node:events'`. With a slash after it, `'events/**'` is a path too where your project has one that begins so: a folder `events` at its root or in `baseUrl`, or a key of `paths`. In braces each half counts by itself. What the file does write is matched as before, so `'**/events/**'` finds `from 'events'`.
+
+  **If `notImportFrom('fs')` was there to have `node:fs` written**, it is red now for the files that write it. No glob says that any more: write a condition over the import's text, as the guide on modules shows under "To have the prefix written".
+
+  A finding names the import as the file writes it, so a baseline keeps its entries. If a rule lists both names, it can stay as it is.
+
+- 5c5a5c7: **A finding can go quiet** (bug 1255): a package that a key of `paths` matches has a path now also where that key leads to no file. So `onlyImportFrom('**/node_modules/zod/**')` no longer reports an import of `zod`, and `should().extend('Component')` no longer reports a class that extends such a package's `PureComponent`.
+
+  **A check that was green can turn red**, for the same reason: `notImportFrom('**/node_modules/zod/**')`, and `should().notExist()` over the classes that `extend()` or `implement()` finds.
+
+  ```jsonc
+  // tsconfig.json: types of your own, for packages that have none
+  { "module": "nodenext", "paths": { "*": ["./types/*"] } }
+  ```
+
+  With this, no import of an ES module led to a package, for eess looked in `types` alone. TypeScript goes on to `node_modules`, and so does eess.
+
+  **Who is affected:** projects under `"module": "node16"` or `"nodenext"` with a key of `paths` that takes a package's name, as `"*"` or `"zod"`, and those under `"moduleResolution": "classic"`. A key as `"@/*"` takes none. A rule that names the package, as `notImportFrom('zod')`, was right before.
+
+- 6555921: **A rule of eess-py's can be about classes.** `classes(p)` is each `class` statement of your files, one in another class or in a function too. Its filters are `reside_in`, `do_not_reside_in` and `have_name_matching`, and `not_exist()` says that none is left:
+
+  ```python
+  classes(p).that().have_name_matching(pattern("Repository$")).and_().do_not_reside_in("app/repositories/**")
+  .should().not_exist()
+  .rule(id="repositories/at-home", because="a repository is looked for in one folder")
+  ```
+
+  The pattern is asked of the class's own name, `Meta` of `Order.Meta`. A finding, a waiver and a baseline name a class as Python does, `Order.Meta`, so `.excluding("Order.Meta")` leaves `Order` asked. A decorated class is found at its first decorator, and waived there or at its `class`.
+
+  A pattern that fits no class passes, for the rule is that none is left. Where some class must have such a name, a second rule says so: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`. What makes a class without a `class` statement, `type("Row", (), {})` or `namedtuple(…)`, is a call, and not one of these.
+
+  Nothing that was judged before is judged otherwise.
+
+- de186da: **A check that was green can turn red: a module that `pytest_plugins` names is an import** (bug 0775). pytest imports each module that a `conftest.py`, a test module or a plugin names there, and eess-py saw none of them. So `not_import(files("shop/**"))` over `billing/` passed a `billing/tests/conftest.py` with
+
+  ```python
+  pytest_plugins = ["shop.fixtures"]
+  ```
+
+  It fails now, at that line, and so do `only_import` and `be_free_of_cycles`. One text (`"shop.fixtures,shop.db"`) is read, and a list or a tuple of texts. pytest's own short names are its own modules: `"pytester"` is `_pytest.pytester`, third-party. A list of which any part is computed is passed over whole, as every import by a computed name is.
+
+  **Who is affected:** 23 of 314 real projects say `pytest_plugins`. `git grep -n pytest_plugins` finds yours. Of the 14 we could judge as they lie, 11 get new findings: 5 from a rule that forbids their own test folders, and 7 a name that is "not known" because its package is not installed or its source folder is not given.
+
+  **What may be "not known":** a name that is no module's but one that an installed plugin registers with pytest, such as `helpers_namespace`. Take it out of the list, for pytest loads every installed plugin by itself. If your project turns that off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`), write the plugin's module in its place. To a rule against cycles these are imports made later, so `ignoring="deferred-imports"` leaves them out.
+
+- 41e82ff: **A check that was green can turn red: each place in a glob's braces must match a file** (bug 1241). Where the folder is `app/domain`, `reside_in("app/{domian,legacy}/**")` judged `app/legacy` alone and said nothing. `not_import(files("app/{infar,legacy}/**"))` passed every import of `app/infra`. Both fail now, and say which place it is:
+
+  ```
+  this rule's "app/domian/**", from the braces of reside_in("app/{domian,legacy}/**"), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`
+  ```
+
+  A glob of which no place matches a file failed before, and fails with the same words. No waiver applies to the finding.
+
+  **Who is affected:** a rule with braces in `reside_in`, or in `files(…)` that `not_import` forbids, of which one place is misspelt, or is not there in your project. Correct it, or take it out of the braces; where one name is left, write that name without braces: `reside_in("app/legacy/**")`. Where a folder may be missing in one of the projects that share the rule, write the group, `reside_in("@(src|lib)/**")`: a name that is misspelt in it is then not told. Of two real projects one writes braces: 23 times, with 206 places, and each matches a file. The first run after the upgrade names yours, if you have one.
+
+  **What stays green:** a place that is not there in `do_not_reside_in`, in the project's `ignore` or in `files(…)` that `only_import` allows; the ending of a file, `*.{py,pyi}`, which is whichever there is; two braces of which one pair is not there, as `app/{api,web}/{views,forms}.py` with no `app/web/forms.py`; and a rule of `.should().not_exist()` or `.expect_empty()`, which is told nothing of a folder that is not there, in braces as without.
+
+- ae1e882: **A finding that goes quiet: a glob of `ignore` may match only Python that eess-py does not read** (bug 0931): notebooks, Cython sources (`.pyx`), `.pyw` files, and scripts with no suffix whose first line names Python. `ignore=["nb/**"]` over a folder of notebooks failed every rule with "matches no file, so it leaves nothing out"; now it is taken, and the run says how many files it left out. No waiver held that finding back, so if your rules pass today you have no such glob. If one of them fails with those words, read the first line under the summary after the upgrade: it names each `ignore` glob with its count.
+
+  **eess-py names the Python it does not read.** It reads `.py` files alone, and nothing said so. A rule passed over a notebook, a Cython source (`.pyx`), a `.pyw` file and a script with no suffix whose first line names Python, such as `bin/run` with `#!/usr/bin/env python3`. The first note of a run names them now, and `left_out` lists each:
+
+  ```
+  read 412 Python files under `.`; not read, for eess-py reads only `.py` files: 2 notebooks (`docs/a.ipynb`, `docs/b.ipynb`), 1 script whose first line names Python (`bin/run`)
+  ```
+
+  They are still not judged. To have one judged, give it a name that ends in `.py`, or keep its code in a module that it imports. Of 314 real projects 79 have such a file. In the others the note is as it was. A file with no suffix that cannot be read is named with them, for it may be such a script.
+
+  **A check that was green can turn red.** Who is affected: a rule whose glob matches such files and no `.py` file, and which says that something is not there, as `calls(p).that().reside_in("bin/*").and_().call("os.system").should().not_exist()` over a folder of such scripts. It passed, having read none of them. It fails now and names a file that its glob matches. If you meant `.py` files alone, end the glob in `.py`: that clears a rule of `.should().not_exist()`. In `reside_in` of another rule, in `do_not_reside_in` and in `files(…)` such a glob failed before and still fails: correct it or take it out.
+
+## 1.5.0
+
+### Minor Changes
+
+- 7d8a8f2: **Findings about what a class extends or implements can go quiet** (bug 1191): `extend()` and `implement()` follow a base through `export =`, a namespace and a name that is another name now.
+
+  ```ts
+  // the types of React end in `export = React`
+  class Panel extends React.PureComponent {} // extends Component too
+  ```
+
+  A finding of `.should().extend('Component')` or `.should().implement(…)` on such a class goes, and one of a rule with `not(extend('Component'))`. It was wrong: the class has the base.
+
+  A class is no longer selected by a base that two `export *` of one file give differently: the first of them has the name, as in TypeScript, which reports an error there. Before, the first that led to a class was taken.
+
+  **A check that was green can turn red.** `classes(p).that().extend('Component')` selected no class that extends `React.PureComponent`, so a rule about such classes passed over them all. It selects them now, at any depth, as eess-ts 0.16 did and as the docs say. So does a rule with `extend()` or `implement()` where the base stands in a TypeScript or a declaration file and:
+  - comes from a package whose types end in `export =`, React's among them, by a named, a default or a `* as` import;
+  - is in a namespace: `N.Base`;
+  - is taken by another name, in a TypeScript file: `const X = n.Base`, `import X = n.Base`, `const { Base: X } = await import('./n')`;
+  - is an interface behind an alias with type arguments: `React.FC<Props>`.
+
+  **Not followed yet** is a base that is declared by name or as a global, and Node's own modules are declared so: `class A extends Transform`, with `import { Transform } from 'node:stream'`, is found by `extend('Transform')` and not by `extend('Stream')`, which 0.16 found. In your project the same goes for a base in a `declare module 'x' { … }`.
+
+  What a CommonJS file exports is not followed either, as in 1.3.0: `module.exports = { Base }`, `module.exports = Base`, `exports.Base = Base`. Nor is a member of a `const` that is an object, or a constant of a JavaScript file (bug 1197). 0.16 found these. So in a project of CommonJS files, a rule about the classes of a base still passes over a class that has it through another file.
+
+  **Two faults are gone.** `implement()` ended the whole process where a class implements an alias that leads back to itself (`type P = P2`, `type P2 = P`). And a rule could run for minutes, or without end, where a base is not found behind barrels that hand each other on (`index.ts` has `export * from './a'`, and `a.ts` has `export * from './index'`), from five such files on.
+
+  **A rule can be refused**, where a base is not found out after 200,000 names, or on a path of over 1,000 names, each a member of the next. The message names the files that took the most, and what to do. Nothing at hand comes near either; barrels do not do it, however many.
+
+  `haveMaxExports()`, `exportSymbolNamed()` and `noUnusedExports()` see two more names of a namespace that an `export =` names: `M` of `declare namespace N.M`, and `z` of `export import z = N.a`.
+
+  Who is affected: a project with rules on the base of a class, most of all one with React class components. To see which classes a rule selects now, run it once with `.should().notExist()`. In eess-ts since 1.0.0; the engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
+- b7fb019: **Findings go quiet**: an import of what is no source file, `import './button.css'`, is judged by the path it leads to, `src/ui/button.css`. It was known by its letters alone, which no glob with a folder matches (bug 1189). These no longer report such an import, where the path is one the rule allows:
+  - `onlyImportFrom('src/**')`, and `notImportFrom('!src/**')`.
+  - `strictBoundaries()`, of a feature's own `./button.css`.
+  - `onlyImportFrom('./**')`. The `./` counts for nothing in a glob, and `**` is every path, so this rule reports no import at all now. It had only these. Write the folder: `'src/ui/**'`.
+  - `dependOn('**/*.css')`, which is met by it.
+
+  The same goes for `.vue`, `.svg`, a `.js` file that the project does not take in, an import with a query, and **an import that leads to no file at all**: `./legcay.js` leads into `src`, and that it is misspelt is for TypeScript to say (for an `import './legcay.js'` with no names only with `noUncheckedSideEffectImports`). To find yours: run your rules before and after you update, with `--format json`, and compare.
+
+  **A check that was green can turn red**:
+  - `notImportFrom('**/*.css')` finds `import './button.css'`. It found none, in every version of eess-ts.
+  - `strictBoundaries()` reports shared code that imports a feature's stylesheet.
+  - `notImportFrom('**/db/**')` reports an import that leads into `db` to a file that is not there, as after a folder is moved away.
+  - `notImportFrom('**/setup.ts')` finds the import of a file of your own that has no `import` and no `export`.
+  - `.that().importFrom('**/*.css')` selects the modules with such an import, and `onlyHaveTypeImportsFrom()` judges them.
+
+  `./button.css` still matches too. An import by an alias (`@/ui/button.css`) is known by its letters alone, as before. A baseline knows the findings it knew. The message of a finding by a `!` glob names the path now, so an `.excluding()` written for `"./button.css"` needs the path.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- 94f965f: **A finding you had can go quiet: a waiver in a hole of a template is read now** (bug 1176). eess-ts took a template for one literal, with all that stands in its `${ … }`. So `// eess-exclude <rule-id>: <why>` at the end of a line in there, as in a `className` over several lines, waived nothing, and nothing said so. It waives the line below it now, as everywhere in code. And a template type such as `` `/api/${string}/*` `` hides the waivers below it no more. In a Markdown file that a rule of eess-ts reports on, neither does a glob such as `src/*.ts` with a `*/` further down, nor an apostrophe on the waiver's own line.
+
+  **To find yours:** `git grep -n eess-exclude` lists your waivers. The ones meant stand between a `${` and its `}`, below such a type, or in such a Markdown file. What a waiver excuses is listed in the run, under "suppressed by inline … eess-exclude comments".
+
+  **And a run can turn red that was wrongly green.**
+  - Two waived regions of one rule in one file could be read as one, where the end of the first and the start of the second each stood in such a hole. A violation between them, which nobody had waived, is said now.
+  - In such a Markdown file a glob could join two regions the same way, and an example of a waiver in a code block could be taken for a waiver. eess-ts reads the file as eess-md does now. **If you meant a waiver inside a code block in earnest,** write `<!-- eess-exclude-start <rule-id>: <why> -->` above the block and `<!-- eess-exclude-end -->` below it. One line above the block is not enough: it covers the line of the fence.
+  - A waiver written behind `#!/usr/bin/env node` on the first line is none.
+
+  **`.vue` and `.svelte` files moved too:** the kernel reads their waivers now, without TypeScript's parse, which cannot read a page. Of 11,878 waivers in the scripts of 242 `.vue` files none changed. On the page itself a glob or a lone backtick can still hide the waivers below it.
+
+  The engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
+- e92453f: **A check that was green can turn red**: `notImportFrom('./legacy*')` passed over every `import './legacy-api.js'`, and said nothing (bug 1181). An import is matched by the path it leads to, `src/ui/legacy-api.ts`, and a glob that starts with `./` or `../` matches no such path. A rule that passes for that reason alone fails now, and says what to write:
+
+  ```
+  A glob of this rule's import condition passes over the import it is written for: src/ui/page.ts:3 imports
+  "./legacy-api.js", which leads to "src/ui/legacy-api.ts", and "./legacy*" is matched against that path and
+  not against the text (4 imports are passed over so). To name "src/ui/legacy-api.ts", write "**/legacy*", or
+  "src/ui/legacy*" for that folder alone
+  ```
+
+  It is one finding for each such glob, and no baseline or comment takes it away. While it stands, the rule's other findings are not shown. The same goes for `importFrom()` in `.that()`, `onlyHaveTypeImportsFrom()`, and a `'!./legacy*'` in `onlyImportFrom()` or `dependOn()`.
+
+  What such a glob matches is as it was. Nothing is said where the rule's answer does not hang on it: where another glob of the rule answers for the import, the glob finds the import by its text (`'./button.css'`), or a predicate of the rule leaves the module out. A predicate that you wrote yourself, after `importFrom('./legacy*')` in `.that()`, is asked for this of each module that imports a `./legacy…` too. A finding of `onlyImportFrom('./legacy*')` or `dependOn('./legacy*')`, which reports such an import already, says in its `Fix:` line what to write.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- d1addf3: **A finding can go quiet**: `beImported()` no longer says "is not imported by any other module" of a file that has no `import` and no `export`, where a module imports it, such as a `setup.ts` behind `import '../db/setup.js'` (bug 1190). The finding was wrong. To find yours: look among your findings of `beImported()`, or in your baseline, for such a file.
+
+  **A check that was green can turn red**: where `src/ui/u.ts` has `import '../db/setup.js'`, for what `setup.ts` does, `respectLayerOrder()`, `notDependOn()` and `beFreeOfCycles()` of slices, `onlyBeImportedVia()` and the preset `layeredArchitecture()` see that import.
+
+  TypeScript does not call such a file a module, and the rules that go from file to file passed over an import of it, in every version of eess-ts. They answer now as they do when the file holds an `export {}`.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- 56f6174: **Findings about what a file exports can go quiet** (bugs 1180 and 1186): `export =` and CommonJS export what they name, and eess-ts did not take them so.
+
+  ```js
+  class Store {}
+  function open() {}
+  module.exports = { Store, open } // exports both
+  ```
+
+  The same holds of `module.exports = Store`, of `exports.open = open`, and of `export = Store` in a `.ts` or `.d.ts` file. A finding of `areNotExported()` or `beExported()` on such a declaration goes. So does one of `haveDefaultExport()` on a file with an `exports.default = …`.
+
+  `noUnusedExports()` no longer reports two names nothing exports: the members of a namespace that an `export =` names, in a file with an `export *` of it, and those an ambient namespace leaves out of its `export { … }`.
+
+  **A check that was green can turn red**:
+  - Rules with `areExported()` over `functions()`, `classes()` and `types()` select such declarations now. They passed over a JavaScript file that exports by `module.exports` or `exports.x` alone. A rule of your own that asks a function for `isExported()` gets `true` for them.
+  - A rule with `areNotExported()` whose every subject was such a declaration has nothing left to judge, and says so ("examined 0 subjects").
+  - `haveMaxExports()` counts the names a CommonJS file exports (`exports.open = open`, `module.exports = { Store, open }`, a `static` of the class the module is), its JSDoc types, and the members of the namespace an `export =` names. It counted none of them. `exportSymbolNamed()` selects such a file, and `notHaveDefaultExport()` reports an `exports.default = …` (bug 1186).
+  - `haveMaxExports()` and `exportSymbolNamed()` also see every name that a `declare module './b.js'` adds to a module, where an `export * from './b.js'` hands it on. If one of the names had an `export` before it, those without were left out (bug 1183).
+
+  `areExported()` selects nothing for `module.exports = { Store, size: 1 }` or `{ Other: Store }`, where not every property is a name alone, nor for `exports.open = function open() {}`, as in eess-ts 0.16. `haveMaxExports()` counts the last and not the first two.
+
+  Who is affected: a project whose rules judge JavaScript files (`allowJs`) that export by CommonJS, or that has an `export =`. One that judges vendored or compiled JavaScript can get many findings at once: leave those files out with `.excluding(…)` or a predicate on the folder, or write the baseline again. In eess-ts since 1.0.0; the engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
 ## 1.4.0
 
 ### Minor Changes

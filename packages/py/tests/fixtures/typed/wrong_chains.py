@@ -8,12 +8,14 @@ from __future__ import annotations
 from typing import assert_type
 
 from eess_py import (
+    Call,
     CannotJudge,
     Function,
     ModulesRule,
     Parameter,
     and_,
     calls,
+    classes,
     define_condition,
     define_predicate,
     each,
@@ -22,6 +24,7 @@ from eess_py import (
     functions,
     modules,
     modules_named,
+    pattern,
     project,
     references,
     rules_of,
@@ -85,7 +88,13 @@ rules_of([modules(p)])  # E: Value of type variable "Rule" of "rules_of" cannot 
 rules_test([modules(p)])  # E: Value of type variable "Rule" of "rules_test" cannot be "Modules"  [type-var]
 
 
-# What an author writes by hand, asked of `functions` (spike 0875's wrong uses; those over a call wait for its record, task 104).
+# A class's name is asked by a pattern, before `should()`; and no step of a class rule asks for a name that may be missing.
+classes(p).that().have_name_matching("Repository$")  # E: Argument 1 to "have_name_matching" of "ClassesFilters" has incompatible type "str"; expected "Pattern"  [arg-type]
+classes(p).should().have_name_matching(pattern("Repository$"))  # E: "ClassesConditions" has no attribute "have_name_matching"  [attr-defined]
+classes(p).should().not_exist().expect_missing("x")  # E: "ClassesRule" has no attribute "expect_missing"  [attr-defined]
+
+
+# What an author writes by hand, asked of `functions` and of `calls` (spike 0875's wrong uses).
 def is_short(function: Function) -> bool:
     return len(function.params) < 3
 
@@ -112,6 +121,13 @@ def is_long(function: Function) -> bool:
     return not function.lines  # E: "Function" has no attribute "lines"; maybe "line"?  [attr-defined]
 
 
+def says_check(call: Call) -> bool:
+    return any(argument.kind == "kw" for argument in call.arguments)  # E: Non-overlapping equality check (left operand type: "Literal['positional', 'keyword', 'var-positional', 'var-keyword']", right operand type: "Literal['kw']")  [comparison-overlap]
+
+
+calls(p).that().satisfy(define_predicate("say it", lambda call: call.callee == "run"))  # E: "Call" has no attribute "callee"  [attr-defined]
+functions(p).that().satisfy(define_predicate("say it", says_check))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Call], bool]"; expected "Callable[[Function], bool]"  [arg-type]
+calls(p).should().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "each" has incompatible type "Callable[[Function], bool]"; expected "Callable[[Call], bool]"  [arg-type]
 functions(p).that().satisfy(define_predicate("are short", lambda function: function.lines < 3))  # E: "Function" has no attribute "lines"; maybe "line"?  [attr-defined]
 functions(p).that().satisfy(define_predicate("are flags", is_flag))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Parameter], bool]"; expected "Callable[[Function], bool]"  [arg-type]
 functions(p).that().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Condition[Function]"; expected "Predicate[Function]"  [arg-type]

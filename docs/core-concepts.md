@@ -156,7 +156,9 @@ of every file for an absolute glob. A project built in memory from
 **A `!` negates over all the names.** `'!g'` holds for a path where `g` matches none of its
 names, so `resideInFolder('!src/**')` selects no file in or under `src/`, wherever the
 checkout sits. An import target (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`)
-is named the same way: the resolved file by these names, and a bare specifier as written.
+is named the same way: the path it leads to by these names, and a bare specifier as written. A
+stylesheet, an image or a file that is gone has such a path too: in `src/ui/button.ts`,
+`import './button.css'` leads to `src/ui/button.css`, which `'**/*.css'` and `'src/ui/**'` match.
 
 **Why the repository root is a root.** In a monorepo your rules run against one package's
 tsconfig, and `'**/apps/api/src/**'` names segments _above_ it, which the tsconfig-relative
@@ -167,6 +169,40 @@ Three spellings are deliberately **not** read from either root, because each is 
 in both readings and is reported as its own fault rather than quietly made to work:
 `'./x/**'`, `'../x/**'` and `'*/x/**'` (a single wildcard segment before the first
 literal one — write `'**/x/**'`).
+
+That holds for a glob of an import as well. An import is matched by the path it leads to, so
+`notImportFrom('./legacy*')` does not match `import './legacy-api.js'`, though it is written the
+same. A rule that would pass for that reason alone fails, and the finding names the import and the
+glob to write: `'**/legacy*'`. (An import that leads to no source file is matched by its text too,
+so `'./button.css'` does find `import './button.css'`.)
+
+An import leads to a file, so a folder's own path names none: `notImportFrom('src/infra')` finds no
+import of what is in `src/infra`. Neither does a scope, `'@acme'`, find an import of `@acme/kit`. A rule
+that would pass because of such a glob fails, and the finding says what to write: `'src/infra/**'`,
+`'@acme/**'`. (`resideInFolder('src/infra')` does take the folder: a module lies in one.) Nothing is said
+where an import may be written as the glob is, and be found: `from 'src/infra'` under a `baseUrl`. Nor is
+anything said of `'**/infra'`, which finds `from '@acme/kit/infra'`, and nothing in your own folder
+`src/infra`. For that write `'**/infra/**'`.
+
+A `!` in `onlyImportFrom()` takes nothing out of what another glob allows, for an import is allowed where
+any one of the globs allows it: `onlyImportFrom('src/**', '!src/infra/**')` would pass over an import from
+`src/infra`, and over any other. Such a rule fails, and the finding gives the two steps to write:
+`.onlyImportFrom('src/**').andShould().notImportFrom('src/infra/**')`. The second forbids all of that folder.
+To allow its index, write `.onlyImportFrom('!src/infra/**', 'src/infra/index.ts')` in its place: a `!` alone
+does what it says, and so does one with exceptions to it.
+
+This is told only where another glob ends in `/**` and stands above the `!`, and where both are made of plain
+names, `*` and `**` between the slashes, and at most one `{a,b}`. `'**', '!**/*.test.ts'` finds nothing either,
+and is not told.
+
+Two more forms find less than they read as, and say nothing. `'!src/infra/**', '!src/old/**'` allows everything
+between them: write `.notImportFrom('src/infra/**', 'src/old/**')`. `'src/shared/**', '!src/infra/**'` finds an
+import from `src/infra`, and passes over one from anywhere else: to allow `src/shared` alone, write
+`'src/shared/**'` alone.
+
+`onlyBeImportedVia()` reads its globs in the same way, of the files that import a module, and fails in the same
+case. There each `!` has a step of its own:
+`.onlyBeImportedVia('src/**').andShould().onlyBeImportedVia('!src/old/**')`.
 
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment

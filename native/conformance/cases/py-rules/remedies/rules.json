@@ -3855,7 +3855,7 @@
          {
           "name": "files",
           "args": [
-           "{.gen,web}/tool*.py"
+           "@(.gen|web)/tool*.py"
           ]
          }
         ]

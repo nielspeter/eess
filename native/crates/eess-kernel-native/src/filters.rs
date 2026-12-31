@@ -101,12 +101,7 @@ impl Exclusion {
     fn shown(&self, words: &crate::words::Words) -> String {
         match self {
             Exclusion::Text(text) => words.text(text),
-            Exclusion::Pattern {
-                source,
-                flags,
-                display,
-                ..
-            } => words.pattern(source, flags, display),
+            Exclusion::Pattern { source, flags, .. } => words.pattern(source, flags),
         }
     }
 }

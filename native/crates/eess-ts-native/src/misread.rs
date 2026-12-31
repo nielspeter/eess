@@ -384,7 +384,7 @@ impl Misread {
 pub const ONE_GLOB_EACH: &str = "If the pattern is what you mean, write one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/(a|b)/**\").";
 
 /// A text as a rule file's string holds it.
-fn quoted(text: &str) -> String {
+pub(crate) fn quoted(text: &str) -> String {
     serde_json::Value::String(text.to_string()).to_string()
 }
 

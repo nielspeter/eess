@@ -72,6 +72,7 @@ export function executeCheck(
       declaredEmpty: violations.declaredEmpty,
       deadGlob: violations.deadGlob,
       undecided: violations.undecided,
+      declaredMissing: violations.declaredMissing,
     }
     reportViolations(collectResult(filtered, evidence), {
       format: options?.format,

@@ -1188,6 +1188,7 @@ fn evidenced(
         not_run: false,
         dead_glob: collected.dead_glob.clone(),
         undecided: collected.undecided,
+        declared_missing: collected.declared_missing.clone(),
         why_nothing: None,
         files: None,
     };

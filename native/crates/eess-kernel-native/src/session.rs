@@ -492,10 +492,12 @@ impl Session {
             .any(|s| kept_file_place(&s.file).is_some())
     }
 
-    /// Forgets what the run's filters took, what comments waived and what exclusions excused alike: a run begins.
+    /// Forgets what the run's filters took, what comments waived, what exclusions excused and what its verdict rested on: a run
+    /// begins, and a process may make several (`eess-ts check --watch`, a test that calls `checkAll()` twice).
     pub fn reset_comment_suppression(&mut self) {
         self.suppressions.clear();
         self.used_exclusions.clear();
+        self.notes.clear();
     }
 
     /// `commentSuppressionNotice`, where no host writes a kept file (none is kept without one).
@@ -1059,6 +1061,17 @@ mod tests {
         );
         run.reset_comment_suppression();
         assert!(!run.was_used("a/rule", "'x'"));
+    }
+
+    /// Two runs of one process (`eess-ts check --watch`): the second says what it rests on, and not the first's again.
+    #[test]
+    fn a_run_begins_with_no_note_of_the_one_before() {
+        let mut session = Session::new("/r");
+        for read in ["read 2 files", "read 3 files"] {
+            session.reset_comment_suppression();
+            session.note(Note::says(read.to_owned()));
+        }
+        assert_eq!(session.notes(), [Note::says("read 3 files".to_owned())]);
     }
 
     #[test]

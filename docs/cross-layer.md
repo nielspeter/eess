@@ -39,8 +39,6 @@ When someone adds a new route but forgets the schema, the API documentation sile
 
 ## Basic Usage
 
-<!-- eess-docs-code-skip: the crossLayer() examples below are fragments over a project the page does not declare -->
-
 ```typescript
 import { project, crossLayer, haveMatchingCounterpart } from '@nielspeter/eess-ts'
 
@@ -54,7 +52,7 @@ const resolved = layers.mapping(
 
 resolved
   .forEachPair()
-  .should(haveMatchingCounterpart(/* pass resolved layers */))
+  .should(haveMatchingCounterpart())
   .because('every route must have a matching schema')
   .check()
 ```
@@ -97,6 +95,15 @@ Provide a function that determines whether two files form a pair. The function r
 
 For 3+ layers, pairs are computed between consecutive layers: `routes <-> schemas`, `schemas <-> sdk`.
 
+A `mapping()` that returns `true` for no pair at all fails the rule, for there is nothing to compare:
+
+```
+mapping() kept no pair of files, so this rule compared nothing and cannot fail. What it could have kept:
+12 between the layers "routes" and "schemas".
+```
+
+Mend the function. If the files that are to pair are not there yet, give their layer a glob of those files alone, and declare the layer with [`.expectMissing()`](#expectmissing-name). If the pairs it keeps are the ones that must **not** be, keep every pair, `.mapping(() => true)`, and let the condition find them: `satisfyPairCondition()` returns a violation for such a pair, and `null` for the others.
+
 ### `.forEachPair()`
 
 Returns a builder for attaching conditions to the matched pairs.
@@ -105,17 +112,34 @@ Returns a builder for attaching conditions to the matched pairs.
 
 Attach a `PairCondition` to evaluate against each matched pair. Returns a terminal builder supporting `.because()`, `.rule()`, `.check()`, and `.warn()`.
 
+### `.expectMissing(name)`
+
+After `.should()`: declare that a layer holds no file, not yet or no longer. A layer with no file fails the rule otherwise. A pair with that layer compares nothing, and the other pairs are compared: where those compare nothing, the rule fails as it does without the declaration.
+
+```typescript
+crossLayer(p)
+  .layer('routes', 'src/routes/**')
+  .layer('schemas', 'src/schemas/**')
+  .layer('sdk', 'src/sdk/**')
+  .mapping((a, b) => a.getBaseName() === b.getBaseName())
+  .forEachPair()
+  .should(haveMatchingCounterpart())
+  .expectMissing('sdk')
+  .check()
+```
+
+The rule fails on the day the layer has a file. It fails too where the rule has no such layer, and where a folder one letter off is there; `{ not: … }` answers that, as for [a glob of `modules()`](/modules#a-folder-that-is-not-there-yet-or-no-longer).
+
 ## Built-In Pair Conditions
 
-### `haveMatchingCounterpart(layers)`
+### `haveMatchingCounterpart()`
 
 Every element in the left layer must have at least one match in the right layer. Produces a violation for each unmatched left-layer file.
 
 ```typescript
 import { haveMatchingCounterpart } from '@nielspeter/eess-ts'
 
-// layers must be the resolved Layer[] — typically from the builder internals
-resolved.forEachPair().should(haveMatchingCounterpart(layers)).check()
+resolved.forEachPair().should(haveMatchingCounterpart()).check()
 ```
 
 When a route file has no matching schema:
@@ -202,7 +226,7 @@ crossLayer(p)
     return routeName === schemaName
   })
   .forEachPair()
-  .should(haveMatchingCounterpart(layers))
+  .should(haveMatchingCounterpart())
   .rule({
     id: 'api/route-schema-sync',
     because: 'Undocumented routes cause client SDK generation failures',
@@ -248,7 +272,7 @@ crossLayer(p)
     return normalize(a) === normalize(b)
   })
   .forEachPair()
-  .should(haveMatchingCounterpart(layers))
+  .should(haveMatchingCounterpart())
   .because('all three layers must stay in sync')
   .check()
 ```

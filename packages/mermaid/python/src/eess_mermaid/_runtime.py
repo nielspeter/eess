@@ -10,7 +10,7 @@ from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Refused
-from eess.internal import Dialect, Element, Made, Reader, Value, Writing, asked, host, refusing, seen_from
+from eess.internal import Asker, Dialect, Element, Made, Reader, Value, Writing, asked, host, refusing, seen_from
 
 from eess_mermaid._steps import SPELLING
 
@@ -137,8 +137,12 @@ def _classes(plan: Mapping[str, Any], here: str) -> list[Element]:
         raise EngineFault("element-not-read", f"the classes of the rule's diagram could not be read: {lacking!r}") from None
 
 
+#: eess-mermaid's engine, and the form of its answers that is read here.
+_ASKER = Asker("eess-mermaid", answers=1)
+
+
 def _request(op: str, here: str, **members: object) -> dict[str, Any]:
-    return {"version": "eess-plan/1", "dialect": "eess-mermaid", "op": op, "cwd": here, **members}
+    return _ASKER.request(op, cwd=here, **members)
 
 
 #: The one hook of every rule of eess-mermaid's: what a rule judges is its diagram, which its plan names.

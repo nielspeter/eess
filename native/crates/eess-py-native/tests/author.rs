@@ -64,15 +64,19 @@ fn should() -> Value {
 
 /// The request of a rule over the functions of a project.
 fn request(steps: &[Value]) -> Value {
+    request_over("functions", steps)
+}
+
+fn request_over(subject: &str, steps: &[Value]) -> Value {
     let project = json!({ "chain": [{ "name": "project", "args": [{ "root": "." }] }] });
-    let mut chain = vec![step("functions", json!([project]))];
+    let mut chain = vec![step(subject, json!([project]))];
     chain.extend(steps.iter().cloned());
     json!({
         "plan": { "chain": chain },
         "environment": {
             "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": [], "frozen_module_names": [],
-            "frozen_package_names": [], "stdlib_module_names": ["functools"], "extension_suffixes": [], "meta_path_finders": [],
-            "pth_import_lines": [], "builtin_names": [], "named_stdlib_modules": { "functools": ["cache"] },
+            "frozen_package_names": [], "stdlib_module_names": ["functools", "subprocess"], "extension_suffixes": [], "meta_path_finders": [],
+            "pth_import_lines": [], "builtin_names": [], "named_stdlib_modules": { "functools": ["cache"], "subprocess": ["run"] },
         },
         "roots": [{ "path": ".", "reason": "the test's" }],
     })
@@ -388,8 +392,162 @@ fn a_cause_of_the_authors_is_said_whole() {
             pairs(&[("one", "it has no docstring; or an odd one")]),
             "{said}"
         );
-        assert_eq!(said["findings"][0]["bypassFilters"], true, "{said}");
+        // The host's cause says line 7 of another file (`cause`): the finding stands where the engine found the function.
+        let finding = &said["findings"][0];
+        let file = app.0.join("app/a.py").to_string_lossy().into_owned();
+        assert_eq!(finding["bypassFilters"], true, "{said}");
+        assert_eq!(
+            (&finding["file"], &finding["line"]),
+            (&json!(file), &json!(1))
+        );
     }
+}
+
+/// Calls in two files, the second with a byte order mark and `\r\n` lines: a runner given each kind of argument, another function under the
+/// runner's name, a decorator that is a name alone, and a call of what no name says.
+const CALLS: [(&str, &str); 2] = [
+    (
+        "app/a.py",
+        "import subprocess\n\nsubprocess.run(\"ls\", check=True)\nsubprocess.run(\"ls\")\nsubprocess.run(\"ls\", **more)\nstore.run(\"ls\")\n",
+    ),
+    (
+        "app/b.py",
+        "\u{feff}from subprocess import run\r\nimport functools\r\n\r\nrun([\r\n    \"é\"], *rest)\r\n\r\n\r\n@functools.cache\r\ndef f(): ...\r\n\r\n\r\nmake()(1)\r\n",
+    ),
+];
+
+/// What the call at each line asked about is given, `name=value` with its stars.
+fn given(call: &Value) -> Vec<(u64, Vec<String>)> {
+    let text = |value: &Value| value.as_str().unwrap_or_default().to_owned();
+    let one = |argument: &Value| match argument["kind"].as_str().unwrap() {
+        "keyword" => format!("{}={}", text(&argument["name"]), text(&argument["value"])),
+        "var-positional" => format!("*{}", text(&argument["value"])),
+        "var-keyword" => format!("**{}", text(&argument["value"])),
+        _ => text(&argument["value"]),
+    };
+    let elements = call["elements"].as_array().unwrap().iter();
+    elements
+        .map(|element| {
+            let arguments = element["arguments"].as_array().unwrap();
+            let line = element["line"].as_u64().unwrap();
+            (line, arguments.iter().map(one).collect())
+        })
+        .collect()
+}
+
+/// Plan 1069: a rule over `calls` asks an author's function about what each call is given. `call()` answers which function each one is of,
+/// through the file's imports and first; what the author cannot judge is a finding by the call's own name and at its own line, whatever
+/// the host wrote of either.
+#[test]
+fn a_rule_asks_what_a_call_is_given() {
+    let app = project("given", &CALLS);
+    let mut asked = Vec::new();
+    let mut host = |call: Value| {
+        let calls = given(&call);
+        let said = |(_, given): &(u64, Vec<String>)| {
+            if given.iter().any(|one| one.starts_with("check=")) {
+                json!(true)
+            } else if given.iter().any(|one| one.starts_with("**")) {
+                json!([cause("it hands on `**more`")])
+            } else {
+                json!(false)
+            }
+        };
+        let values: Vec<Value> = calls.iter().map(said).collect();
+        asked.extend(calls);
+        Ok(json!({ "values": values }))
+    };
+    let steps = [
+        step("call", json!(["subprocess.run"])),
+        should(),
+        condition(0, "say `check=`", "does not say `check=`"),
+    ];
+    let answer = said(&app, &request_over("calls", &steps), false, Some(&mut host));
+    let of =
+        |line: u64, given: &[&str]| (line, given.iter().map(|one| (*one).to_owned()).collect());
+    assert_eq!(
+        asked,
+        [
+            of(3, &["\"ls\"", "check=True"]),
+            of(4, &["\"ls\""]),
+            of(5, &["\"ls\"", "**more"]),
+            of(4, &["[\r\n    \"é\"]", "*rest"]),
+        ]
+    );
+    let findings = answer["findings"].as_array().unwrap().iter();
+    let mut found: Vec<Value> = findings
+        .map(|one| {
+            json!([
+                one["file"],
+                one["line"],
+                one["element"],
+                one["message"],
+                one["bypassFilters"]
+            ])
+        })
+        .collect();
+    found.sort_by_key(ToString::to_string);
+    let at = |file: &str| app.0.join(file).to_string_lossy().into_owned();
+    assert_eq!(
+        found,
+        [
+            json!([
+                at("app/a.py"),
+                4,
+                "subprocess.run",
+                "does not say `check=`",
+                null
+            ]),
+            json!([
+                at("app/a.py"),
+                5,
+                "subprocess.run",
+                "it hands on `**more`",
+                true
+            ]),
+            json!([at("app/b.py"), 4, "run", "does not say `check=`", null]),
+        ],
+        "{answer}"
+    );
+    assert_eq!(answer["examined"], 4, "{answer}");
+}
+
+/// A predicate keeps calls by what they are given, a decorator that is a name alone being given nothing, and an answer that is none names
+/// the call by its place, for it may have no name.
+#[test]
+fn a_predicate_keeps_calls_by_what_they_are_given() {
+    let app = project("given-kept", &CALLS);
+    let judged = |answer: &dyn Fn(&[String]) -> Value| {
+        let mut host = |call: Value| {
+            let calls = given(&call);
+            let values: Vec<Value> = calls.iter().map(|(_, given)| answer(given)).collect();
+            Ok(json!({ "values": values }))
+        };
+        let steps = [
+            predicate(0, "are given nothing"),
+            should(),
+            step("notExist", json!([])),
+        ];
+        said(&app, &request_over("calls", &steps), false, Some(&mut host))
+    };
+    let nothing = judged(&|given| json!(given.is_empty()));
+    let elements: Vec<String> = found(&nothing)
+        .into_iter()
+        .map(|(element, _)| element)
+        .collect();
+    assert_eq!(elements, ["functools.cache", "make"], "{nothing}");
+    let one = judged(&|given| {
+        if given == ["1"] {
+            json!(1)
+        } else {
+            json!(false)
+        }
+    });
+    assert_eq!(
+        one["reason"],
+        "satisfy(): what \"are given nothing\" answered cannot be read: 1 for the call at app/b.py:12, which is not true, false or why it cannot judge",
+        "{one}"
+    );
 }
 
 /// The likeliest false green of an author's own predicate: one that keeps nothing, and one that says "no" to everything beside what it cannot
@@ -817,12 +975,11 @@ fn what_is_no_function_of_an_authors_is_refused() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     // A subject whose elements have no record, and a condition where nothing asserts yet.
-    let mut of_calls = request(&[predicate(0, "are public"), should()]);
-    of_calls["plan"]["chain"][0]["name"] = json!("calls");
-    let of_calls = said(&app, &of_calls, false, None);
+    let of_modules = request_over("modules", &[predicate(0, "are public"), should()]);
+    let of_modules = said(&app, &of_modules, false, None);
     assert_eq!(
-        of_calls["reason"], "satisfy() reads on functions(), not on calls()",
-        "{of_calls}"
+        of_modules["reason"], "satisfy() reads on functions(), calls(), not on modules()",
+        "{of_modules}"
     );
     let before = said(&app, &request(&[condition(0, "d", "m")]), false, None);
     let before = before["reason"].as_str().unwrap();

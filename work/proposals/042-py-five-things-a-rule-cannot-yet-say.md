@@ -1,6 +1,6 @@
 # Proposal 042 — py: what a rule cannot yet say of a handler, a decorator, a class, a text, and what a call reaches
 
-**State:** Draft — filed 2026-12-28, not reviewed. Surveyed on the released package: its seven subjects, their conditions and the fields of `Function`. The two asks with a reproduction were run on eess-py 1.0.0; no design spiked. It is a list of five separate asks from one adoption, to be split or dispatched one by one.
+**State:** Draft — filed 2026-12-28, not reviewed. Surveyed on the released package: its seven subjects, their conditions and the fields of `Function`. The two asks with a reproduction were run on eess-py 1.0.0; no design spiked. It is a list of five separate asks from one adoption, to be split or dispatched one by one. Ask C, a class, is [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md) since 2026-12-30; A, B, D and E are here.
 **Priority:** Medium — missing capabilities, and no false green: each is a sentence of an adopter's decision records that eess-py could not write, and each was left out of the rule file, by name, and not written by half.
 **Origin:** inbound · the trial of eess-py 1.0.0 on the first Python adopter, 2026-12-28: 29 rules written from its decision records, and eight sentences that could not be written; the two cases with a reproduction verified here on invented projects.
 **Affects:** `eess-py` (`except_handlers`, `functions` and its `Function` record; new subjects). Nothing in the kernel.
@@ -82,13 +82,26 @@ them, and the survey above shows that no subject takes them.
   [plan 1062](../plans/1062-eess-py-after-its-first-release.md) ("`satisfy()` and the records of the other five
   subjects, one at a time, when a rule asks for one: `except_handlers` first"). This adoption is a rule that asks.
 - The arguments of a decorator that is called (what `@task(…)` is given) are in
-  [plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), which gives a call's arguments
+  [plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), which gives a call's arguments
   to the author's function and says of a class's bases that they "are a fact of the class already". It builds no
   condition and no subject.
 - "Has A and not B" over an author's predicates is
   [plan 1068](../plans/completed/1068-eess-py-combines-an-authors-predicates.md), built after the release.
 - eess-ts has `classes()` with heritage ([ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md)),
   which is the family's word for C.
+
+**Added 2026-12-30: A and B again, on eess-py 1.1.2** (`eess` 1.2.0, `eess-binding` 1.4.0, from PyPI), by the comparison of eess-ts and eess-py:
+
+- **A stands.** `except_handlers(…).should()` still offers `not_be_silent`, `not_exist` and the two declarations, and no `satisfy`. In eess-ts it is said today, by
+  `definePredicate` over a function's `catch` blocks.
+- **B stands, and no route is left to it.** `have_decorator` is a filter alone. `and_`, `or_` and `not_` are in the release
+  ([plan 1068](../plans/completed/1068-eess-py-combines-an-authors-predicates.md)), and they combine an author's own predicates: `not_` takes no filter of the builder's, and an
+  author's function cannot ask for a decorator, for the record `Function` has none. So "a task that is not audited" cannot be written, by a word or by hand. One field, `decorators` on
+  `Function`, each with the name it resolves to, would open both.
+- **Where `satisfy()` is.** On `functions`, as a filter and as a condition. On `calls` too since 2026-12-30 ([plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)).
+  `modules`, `references`, `except_handlers`, `variables` and `comments` have none (task 106 of [plan 1062](../plans/1062-eess-py-after-its-first-release.md)). eess-ts has it on every subject, and
+  it is how a TypeScript project writes what no word says; so each subject without it is a wall and not a longer way. After `except_handlers` the comparison met a wish on `modules` (a rule about a file's name).
+- A call inside a chosen function is none of the five: [proposal 046](./046-py-a-call-inside-the-functions-a-rule-selects.md).
 
 ## Proposed API
 
@@ -98,7 +111,7 @@ Shapes to argue with; none is designed, and each ask is its own.
   word, once task 106 hands the handler to the author's function with what its body raises and calls.
 - **B.** `functions(p).….should().have_decorator("depot.jobs.audited")`, and `do_not_have_decorator` as a filter;
   and `decorators` on `Function`, each with the name it resolves to.
-- **C.** `classes(p)`, with the family's heritage words.
+- **C.** `classes(p)`, with the family's heritage words: [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md).
 - **D.** A subject for string literals, with where each stands.
 - **E.** Not proposed as a word: what a call reaches through other calls is a call graph, and through an object's
   methods a type. Listed so that the limit has a record.
@@ -128,12 +141,12 @@ Shapes to argue with; none is designed, and each ask is its own.
 ## Open questions
 
 - Which of the five is a builder's word and which is left to the author's function. The house has said of arguments:
-  no builder condition until rules repeat one ([plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)).
-- Whether C is eess-py's alone or follows eess-ts's `classes()` word for word.
+  no builder condition until rules repeat one ([plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)).
+- Whether C is eess-py's alone or follows eess-ts's `classes()` word for word. (Asked in [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md) since 2026-12-30.)
 - Whether E is ever in scope, or a limit to state once in the guide.
 
 ## Scope
 
 Five asks from one adoption, listed to be dispatched one by one. Not: a call's arguments
-([plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); what a module reaches through
+([plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); what a module reaches through
 its imports ([proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md)).

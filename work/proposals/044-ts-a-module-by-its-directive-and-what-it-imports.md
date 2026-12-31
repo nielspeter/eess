@@ -69,6 +69,9 @@ The survey:
   eess-ts has asked." One now has, and that record has this as dated evidence. B is that ask seen from the selecting
   side: not "what does this module reach" but "which modules are reached from these".
 
+**Added 2026-12-30: B is one design with [proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md), for both dialects.** Neither eess-ts nor eess-py can say "does not reach
+through others", and each has an adopter who asked. Whichever is reviewed first, the other is ruled with it: one word, one meaning, a plan for each engine. A is eess-ts's alone and waits for neither.
+
 ## Proposed API
 
 Shapes to argue with; none is designed.

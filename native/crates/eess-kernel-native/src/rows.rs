@@ -515,7 +515,7 @@ fn waive_rows(
 pub struct RowsThrown {
     pub violations: Vec<Row>,
     pub reason: Option<String>,
-    pub evidence: Option<Evidence>,
+    pub evidence: Option<Box<Evidence>>,
     /// Thrown by `reportViolations` itself, for an emitter's own finding, rather than the terminal.
     pub by_report: bool,
 }
@@ -639,7 +639,7 @@ pub fn execute_check_rows(
         return Err(RowsThrown {
             violations: list,
             reason: ctx.reason.clone(),
-            evidence: gated,
+            evidence: gated.map(Box::new),
             by_report,
         });
     }
@@ -647,7 +647,7 @@ pub fn execute_check_rows(
     Err(RowsThrown {
         violations: list,
         reason: ctx.reason.clone(),
-        evidence: evidence.filter(|_| same),
+        evidence: evidence.filter(|_| same).map(Box::new),
         by_report,
     })
 }

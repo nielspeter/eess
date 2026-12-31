@@ -97,14 +97,15 @@ def names(glob: str) -> dict:
 
 
 def elements(glob: str) -> dict:
-    """What the handlers, the variables and the comments under `glob` are asked (tasks 40 and 41)."""
+    """What the handlers, the variables, the comments and the classes under `glob` are asked (tasks 40 and 41; plan 1235, task 4)."""
     def over(subject, *filters, should):
         return chain(subject, ("that",), ("resideIn", glob), *filters, ("should",), should)
     return {"no silent broad handler": over("exceptHandlers", ("catchBroadly",), should=("notBeSilent",)),
             "no silent handler": over("exceptHandlers", should=("notBeSilent",)),
             "public fields hinted": over("variables", ("areClassFields",), ("arePublic",), should=("haveTypeHints",)),
             "every variable hinted, Any refused": over("variables", should=("haveTypeHints", {"refuseAny": True})),
-            "a type ignore says why": over("comments", ("areTypeIgnores",), should=("haveAReason",))}
+            "a type ignore says why": over("comments", ("areTypeIgnores",), should=("haveAReason",)),
+            "no class of a name in Error": over("classes", ("haveNameMatching", {"regex": "Error$", "flags": ""}), should=("notExist",))}
 
 
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each

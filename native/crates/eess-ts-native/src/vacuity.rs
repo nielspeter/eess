@@ -392,6 +392,11 @@ const PRUNE: [&str; 30] = [
 ];
 const ENTRY_BUDGET: i64 = 500_000;
 
+/// Whether the walk of the disk leaves out each folder of this name: what a build writes, and what is installed.
+pub(crate) fn is_left_out(name: &str) -> bool {
+    PRUNE.contains(&name)
+}
+
 fn is_typescript(name: &str) -> bool {
     [".ts", ".tsx", ".mts", ".mtsx", ".cts", ".ctsx"]
         .iter()
@@ -450,7 +455,7 @@ impl Disk {
             for entry in entries {
                 let name = entry.file_name().to_string_lossy().into_owned();
                 let full = format!("{}/{name}", dir.trim_end_matches('/'));
-                if PRUNE.contains(&name.as_str()) {
+                if is_left_out(&name) {
                     disk.pruned.push(full);
                     continue;
                 }
@@ -717,6 +722,8 @@ pub struct Ground {
     /// file is in, so `root` alone does not name it.
     roots: Vec<String>,
     repo_root: Option<String>,
+    /// Whether the project's folders are on the disk: not those of one that a host holds in memory.
+    on_disk: bool,
     disk: OnceLock<Disk>,
     /// The entries the disk walk reads before it gives up (`buildDiskSet`'s budget).
     budget: i64,
@@ -746,6 +753,7 @@ impl Ground {
             root,
             roots: project.roots.clone(),
             repo_root,
+            on_disk: project.held.as_ref().is_none_or(|held| held.on_disk()),
             disk: OnceLock::new(),
             budget: ENTRY_BUDGET,
         }
@@ -790,6 +798,50 @@ impl Ground {
             ),
         })
     }
+    /// The first file on disk under the repository that `glob` matches by the names an import's target is read by. The folders
+    /// that the walk leaves out are not looked into, whatever `glob` says of them.
+    ///
+    /// # Errors
+    /// The disk could not be read to its end, and why: what was not read is not said to be absent (ADR-016).
+    pub fn file_on_disk(&self, glob: &str) -> Result<Option<&str>, String> {
+        let holds = self.matcher(glob, Kind::Other);
+        let mut files = self.walked()?.every_file.iter().map(String::as_str);
+        Ok(files.find(|file| holds(file)))
+    }
+    /// Whether a folder on disk under the repository is what `glob` names, by the names of [`Ground::file_on_disk`].
+    ///
+    /// # Errors
+    /// Those of [`Ground::file_on_disk`].
+    pub fn folder_on_disk(&self, glob: &str) -> Result<bool, String> {
+        let holds = self.matcher(glob, Kind::Other);
+        Ok(self.walked()?.dirs.iter().any(|folder| holds(folder)))
+    }
+    /// Every file that the walk of the disk found, in its order; none where it gave up.
+    pub fn files_on_disk(&self) -> &[String] {
+        self.walked().map_or(&[], |disk| &disk.every_file)
+    }
+    /// The repository's folder, which the disk is read from; none for a project that is on no disk.
+    pub fn repository(&self) -> Option<&str> {
+        self.repo_root.as_deref().filter(|_| self.on_disk)
+    }
+    /// What the walk of the disk read. A project that a host holds in memory has no disk under it, and nothing is there.
+    fn walked(&self) -> Result<&Disk, String> {
+        static NONE: OnceLock<Disk> = OnceLock::new();
+        if !self.on_disk {
+            return Ok(NONE.get_or_init(Disk::default));
+        }
+        let disk = self.disk();
+        match &disk.exhaustion {
+            Some(exhaustion) => Err(format!(
+                "the walk of the disk under {} gave up after {} entries (the largest first: {})",
+                exhaustion.root,
+                exhaustion.budget,
+                exhaustion.listed(NAMED_CONSUMERS)
+            )),
+            None if disk.determined => Ok(disk),
+            None => Err("no folder of a repository was found to look in".to_string()),
+        }
+    }
     /// What `glob`, at a site of `kind`, misreads among `paths` ([`crate::misread`]). A leading `./` is
     /// taken off an import's glob; any other holds for no path with it, whatever is escaped.
     fn misread_among<'p>(
@@ -818,6 +870,63 @@ impl Ground {
                 let looked = self.look(reading);
                 self.misread_among(glob, kind, reading, looked.iter(), |_| Seen::Place)
             })
+    }
+    /// The folders whose own path the glob of an import is, where no file has it (bug 1207): each folder,
+    /// and the name a finding gives it. `paths` are where the project's imports lead. Asked of the folders
+    /// of the project's files and of those, and of the one place on disk that a glob with no pattern in it
+    /// names: the disk is never walked for it, as it is not for [`Ground::misread_path`].
+    pub fn folders_named(&self, glob: &str, paths: &HashSet<&str>) -> Vec<(String, String)> {
+        let holds = self.matcher(glob, Kind::Other);
+        let files = || {
+            let read = self.files.iter().map(String::as_str);
+            read.chain(paths.iter().copied())
+        };
+        if files().any(&holds) {
+            return Vec::new();
+        }
+        let shown = |folder: &str| {
+            let (from_roots, from_repo) = self.names_from_roots(folder);
+            from_roots
+                .first()
+                .copied()
+                .or(from_repo)
+                .map(str::to_string)
+        };
+        let mut seen: HashSet<&str> = HashSet::new();
+        let mut named: Vec<(String, String)> = Vec::new();
+        for path in files() {
+            let mut folder = path;
+            while let Some((above, _)) = folder.rsplit_once('/') {
+                if !seen.insert(above) {
+                    break;
+                }
+                folder = above;
+                // One above the repository is no folder of it, whatever the checkout lies under.
+                if let Some(name) = shown(folder).filter(|_| holds(folder)) {
+                    named.push((folder.to_string(), name));
+                }
+            }
+        }
+        if named.is_empty() && self.on_disk {
+            let place = glob.replace('\\', "");
+            let names = place.split('/').filter(|name| !matches!(*name, "" | "."));
+            let place = names.collect::<Vec<&str>>().join("/");
+            let places = self.roots.iter().map(|root| format!("{root}/{place}"));
+            let there = places.filter(|folder| Path::new(folder).is_dir());
+            named.extend(there.map(|folder| (folder, place.clone())));
+        }
+        named.sort_unstable();
+        named
+    }
+    /// The project's files in `folder`, and those of `paths`.
+    pub fn files_in<'s>(
+        &'s self,
+        folder: &'s str,
+        paths: &'s HashSet<&str>,
+    ) -> impl Iterator<Item = &'s str> {
+        let read = self.files.iter().map(String::as_str);
+        read.chain(paths.iter().copied())
+            .filter(move |path| crate::eval::under(folder, path).is_some())
     }
     /// What `glob`, at a site of `kind`, misreads of the project's own files or folders: what a
     /// selection can hold, so no disk is asked.
@@ -870,7 +979,7 @@ impl Ground {
         })
     }
     /// A path's name from each project's folder it is under, and from the repository's root.
-    fn names_from_roots<'p>(&self, path: &'p str) -> (Vec<&'p str>, Option<&'p str>) {
+    pub fn names_from_roots<'p>(&self, path: &'p str) -> (Vec<&'p str>, Option<&'p str>) {
         let named = |root: &String| {
             Some(root)
                 .filter(|r| !r.is_empty())
@@ -884,13 +993,24 @@ impl Ground {
     /// A path's names, the one a finding names it by first: from its project's folder, from the
     /// repository's root, and as it is.
     fn names<'p>(&self, path: &'p str) -> impl Iterator<Item = &'p str> + use<'p> {
+        self.names_in_the_project(path).chain([path])
+    }
+    /// A path as a finding names it.
+    pub fn named<'p>(&self, path: &'p str) -> &'p str {
+        self.names(path).next().unwrap_or(path)
+    }
+    /// A path's names from each project's folder that it is under, and from the repository's root.
+    pub fn names_in_the_project<'p>(
+        &self,
+        path: &'p str,
+    ) -> impl Iterator<Item = &'p str> + use<'p> {
         let (from_roots, from_repo) = self.names_from_roots(path);
-        from_roots.into_iter().chain(from_repo).chain([path])
+        from_roots.into_iter().chain(from_repo)
     }
     /// Whether `glob` matches a path, as the engine reads it at a site of `kind`: an import
     /// target's by the names of a resolved file, a selector's by the names the dead-glob check
     /// reads, from any project's folder. A glob this reader cannot compile matches none.
-    fn matcher<'g>(&'g self, glob: &str, kind: Kind) -> impl Fn(&str) -> bool + use<'g> {
+    pub fn matcher<'g>(&'g self, glob: &str, kind: Kind) -> impl Fn(&str) -> bool + use<'g> {
         let compiled = kind.compile(glob);
         move |path| {
             let Ok(matcher) = &compiled else {
@@ -1399,6 +1519,8 @@ mod tests {
     /// TypeScript outside `apps/api`'s tsconfig, and `generated-output/` dominates the walk.
     /// Answers the tsconfig's path.
     fn fixture(repo: &std::path::Path) -> String {
+        // A repository of its own: another program may mark the temporary folder (bug 1261).
+        std::fs::create_dir_all(repo.join(".git")).unwrap();
         std::fs::create_dir_all(repo.join("apps/api/src")).unwrap();
         std::fs::create_dir_all(repo.join("apps/legacy/src")).unwrap();
         for i in 0..40 {
@@ -1574,6 +1696,8 @@ mod tests {
     fn a_walk_that_gave_up_says_so_and_names_what_consumed_it_first() {
         let dir = std::env::temp_dir().join(format!("eess-ts-0359-a-{}", std::process::id()));
         let tsconfig = fixture(&dir.join("repo"));
+        // The recorded answer counts the folder's entries, and a `.git` was none of them.
+        std::fs::remove_dir(dir.join("repo/.git")).unwrap();
         let control = ratchet(&tsconfig, "test/0359", None);
         assert!(!control.is_empty() && walk_findings(&control).is_empty());
         let found = ratchet(&tsconfig, "test/0359", Some(120));

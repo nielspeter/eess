@@ -64,10 +64,30 @@ npx @nielspeter/eess-ts doctor arch.rules.ts --format json
 ```
 
 Reports each rule that cannot enforce anything: a rule with no condition, a predicate written after
-`.should()` that leaves nothing to check, a selector glob that matches no file, and an exclusion that
-names no rule. It reads each rule's selection but does not evaluate its conditions, and exits 1 when
-it finds one. It diagnoses rule files the CLI can load; a rule hosted in a vitest or jest file is
-diagnosed by calling `diagnose()` from that file instead. It is not a build gate: `check` is.
+`.should()` that leaves nothing to check, a selector glob that matches no file, an exclusion that
+names no rule, and a glob in `notImportFrom()` or `onlyHaveTypeImportsFrom()` that nothing meets.
+It reads each rule's selection but does not evaluate its conditions, and exits 1 when it finds one.
+It diagnoses rule files the CLI can load; a rule hosted in a vitest or jest file is diagnosed by
+calling `diagnose()` from that file instead. It is not a build gate: `check` is.
+
+A ban on a glob that nothing meets passes for good: `notImportFrom('src/infar/**')` beside a folder `src/infra`. `check` does not tell you; `doctor` does, with the name that is close and how to say that you mean it:
+
+```
+nothing meets "src/infar/**", so the rule forbids nothing by it: no file that the project reads, no import of it,
+no installed package, and no file on disk under /work/shop. "src/infra" is there (src/infra): if it is meant, write
+"src/infra/**". If it is right that nothing is there, not yet or no longer, declare it:
+.expectMissing('src/infar/**', { not: 'src/infra' }).
+```
+
+What is [declared missing](/modules#a-folder-that-is-not-there-yet-or-no-longer) is not reported, a glob or a layer. At the end `doctor` counts what keeps the other globs alive, and lists each that only a file on disk meets, one that the project does not read. That may be what a build left behind on your machine:
+
+```
+Globs that the rules forbid an import by: 9 (6 met by a file that the project reads, 1 met by a package, 1 met by the disk alone, 1 not asked).
+  Met by the disk alone, which another checkout may not have:
+    src/old/** (layers/no-old): src/old/cache/x.json
+```
+
+In `--format json` each glob is an entry in `targets`: `rule`, `glob`, `ground` (`project`, `import`, `disk`, `package`, `declared`, `not-asked`, `not-determined` or `none`), and `at`, the file or the reason. A ban on a package is never reported, installed or not: it finds the package on the day that it comes. So a glob is not asked where it is one name (`knex`, `eslint-*`), nor where no folder has the name that it begins with (`@vendor/**`, `moment/locale/**`). Nor is one that begins with `..`, or one that names a folder that eess does not look into (`**/dist/**`).
 
 ### `explain` — Dump Rule Metadata
 
@@ -82,7 +102,7 @@ npx @nielspeter/eess-ts explain arch.rules.ts --markdown
 npx @nielspeter/eess-ts explain arch.rules.ts --format agent
 ```
 
-Outputs a structured description of every rule — id, description, because, suggestion — without executing them. `--format agent` emits an imperative, sentinel-wrapped block an agent can consume directly. See [Explain Command](/explain) for use cases.
+Outputs a structured description of every rule — id, description, because, suggestion, and what it [declares missing](/modules#a-folder-that-is-not-there-yet-or-no-longer) — without executing them. `--format agent` emits an imperative, sentinel-wrapped block an agent can consume directly. See [Explain Command](/explain) for use cases.
 
 ## Options
 
