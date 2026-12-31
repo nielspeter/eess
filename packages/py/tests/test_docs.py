@@ -16,7 +16,7 @@ import typing
 
 import pytest
 
-from eess_py import functions, project, rules_of
+from eess_py import calls, functions, project, rules_of
 from eess_py._runtime import Terminals
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -63,6 +63,44 @@ def test_a_section_says_what_its_rule_finds_and_what_it_does_not_see(
     said = "\n".join(f"{each.file}:{each.line}: {each.message}" for each in found)
     marked = {(file, at) for file, text in written.items() for at, line in enumerate(text.splitlines(), 1) if FOUND.search(line)}
     assert {(str(pathlib.Path(each.file).relative_to(tmp_path)), each.line) for each in found} == marked, said
+
+
+def part(heading: str) -> str:
+    """A section of the page that is named after no rule."""
+    return PAGE.split(f"\n### {heading}\n")[1].split("\n### ")[0]
+
+
+def write(folder: pathlib.Path, texts: dict[str, str]) -> None:
+    for name, text in texts.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+
+
+def test_the_rule_of_a_call_that_an_async_function_may_not_make_finds_the_lines_the_page_marks(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = files_of(part("A call that a function of one kind may not make"))
+    pages = here["app/pages.py"]
+    write(tmp_path, {"app/pages.py": pages, "app/db.py": files_of(part("What a call is given"))["app/db.py"]})
+    monkeypatch.chdir(tmp_path)
+    held: dict[str, typing.Any] = {}
+    exec(here["async_rules.py"], held)
+    rule, = rules_of(held["RULES"])
+    found = {(pathlib.Path(each.file).name, each.line) for each in rule.violations()}
+    assert found == {("pages.py", at) for at, line in enumerate(pages.splitlines(), 1) if FOUND.search(line)}
+    # Every form is there: three are found, and the two that are wrong to pass are said to.
+    assert (len(found), pages.count("# not seen"), len(re.findall(r"^(?:async )?def ", pages, re.M))) == (3, 2, 9)
+
+
+def test_a_call_that_is_not_settled_is_among_the_findings_a_duty_would_count(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Why the page says not to write "every page calls `authorize`" over the findings of a rule over `calls`."""
+    page = "from app.not_generated_yet import *\n\n\ndef page():\n    authorize()\n"
+    write(tmp_path, {"app/__init__.py": "", "app/auth.py": "def authorize(): ...\n", "app/page.py": page})
+    monkeypatch.chdir(tmp_path)
+    found = calls(project()).that().call("app.auth.authorize").should().not_exist().violations()
+    assert [(each.line, "is not known" in each.message) for each in found] == [(5, True)]
 
 
 def test_a_function_that_passes_an_option_on_leaves_it_out_as_the_readme_does() -> None:
