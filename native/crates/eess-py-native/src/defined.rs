@@ -14,10 +14,12 @@ use std::path::{Path, PathBuf};
 
 use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::classes::{Under, under_a_class};
+use crate::facts::DefKind;
 
+use crate::compiled::{OfPython, of_python};
 use crate::imports::Fault;
 use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing, only_another_run_finds};
-use crate::names::prefixes;
+use crate::names::{Asked, Asks, Meant, Other, Valued, prefixes};
 use crate::project::Read;
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 use crate::scopes::Scope;
@@ -31,12 +33,74 @@ const NAMED: usize = 5;
 pub(crate) struct Wanted<'r> {
     pub step: &'r str,
     pub name: &'r str,
-    /// Whether it is called, as no module is.
+    /// Whether it is called or extended, as no module is.
     pub called: bool,
+    /// Whether it is a class's base, as no function is.
+    pub extended: bool,
     /// Whether it may be a module's own name as it is written there (`name.setter`).
     pub as_written: bool,
     /// Whether the rule declares that it names nothing (`.expectMissing()`).
     pub missing: bool,
+}
+
+impl Wanted<'_> {
+    /// Why a module is not what is meant.
+    fn never(self) -> &'static str {
+        if self.extended {
+            "no class extends"
+        } else {
+            "nothing calls"
+        }
+    }
+}
+
+/// What a name of a compiled module of Python's is that the interpreter knows no class by.
+const NO_CLASS: &str = "no class";
+
+/// What the name `name` is that no class extends: a function, whatever else defines it, or something of a compiled module of
+/// Python's that is no class.
+fn is_no_class(name: &str, modules: &Modules<'_>) -> Option<&'static str> {
+    // Whoever's it is, as far as a source says.
+    let modules = &modules.reading_all();
+    let meant = Meant::of_a_name(name, modules);
+    let defined = meant.definitions();
+    let mut each = defined.iter().map(|(path, name)| {
+        let facts = modules.any_facts_at(path);
+        facts.is_some_and(|facts| {
+            let mut of_the_name = facts.defs.iter().filter(|def| def.qualname == **name);
+            of_the_name.all(|def| matches!(def.kind, DefKind::Function { .. }))
+        })
+    });
+    let is_a_function = each.all(|is_one| is_one);
+    if meant.valued() == Valued::No && !defined.is_empty() && is_a_function {
+        return Some("a function");
+    }
+    let ends = meant.it_or_ours(&Asked::of(&[], std::iter::empty(), Asks::ItOrOurs, modules));
+    let of_python = |other: &Other| match other {
+        Other::Named(name) => of_python(name, modules),
+        _ => None,
+    };
+    // A name that ends at none of the project's or a package's classes ends at something else, if only at itself.
+    let mut others = ends.others.iter().map(of_python);
+    let is_none = others.all(|other| other == Some(OfPython::Another));
+    (ends.ours.is_empty() && is_none).then_some(NO_CLASS)
+}
+
+/// That the name a rule asks the heirs of is no class, where that is known.
+fn under_nothing(wanted: Wanted<'_>, modules: &Modules<'_>) -> Option<Is> {
+    let what = wanted
+        .extended
+        .then(|| is_no_class(wanted.name, modules))??;
+    let so = if what == NO_CLASS {
+        ", so none extends it"
+    } else {
+        ", which no class extends"
+    };
+    Some(Is::Nowhere(
+        format!("`{}` is {what}{so}", wanted.name),
+        "Name a class, or what a module binds to one.".to_owned(),
+        Part::Itself(what.to_owned()),
+    ))
 }
 
 /// Whether a name names something.
@@ -181,13 +245,22 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
     // A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
     let of_a_module = builtin.contains('.') && modules.find_named(&first) != Found::NotFound;
     if known.contains(&first) && !of_a_module {
+        if let Some(nothing) = under_nothing(wanted, modules) {
+            return nothing;
+        }
         let as_far = (first != builtin).then(|| first.clone());
         return Is::There("a builtin".to_owned(), as_far);
     }
     // An import of the project's says that the name is a module, whatever holds it, or holds the package it is under.
     let imported = wanted.called && modules.imports_module(name);
-    let of_the_project =
-        || called_itself(name, None, "a module that the project imports".to_owned());
+    let of_the_project = || {
+        called_itself(
+            wanted,
+            name,
+            None,
+            "a module that the project imports".to_owned(),
+        )
+    };
     let mut declined = None;
     for module in prefixes(name) {
         match modules.find_named(module) {
@@ -226,12 +299,12 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
 
 /// That the name a rule asks the calls of is the module `module`'s, with `such` as it defines; `what` it is, for a declaration
 /// that it is missing. What to do is to name one of those, wherever the module is: no declaration makes a call of it.
-fn called_itself(module: &str, such: Option<String>, what: String) -> Is {
+fn called_itself(wanted: Wanted<'_>, module: &str, such: Option<String>, what: String) -> Is {
     let such = such.map_or(format!(" (`{module}.…`)"), |name| {
         format!(", such as `{name}`")
     });
     Is::Nowhere(
-        format!("`{module}` is a module, which nothing calls"),
+        format!("`{module}` is a module, which {}", wanted.never()),
         format!("Name what the module defines{such}."),
         Part::Itself(what),
     )
@@ -411,7 +484,12 @@ fn held_by(
 
 /// The first function or class that a module of the project's defines, by its full name: what a rule may have meant by a module
 /// that nothing calls.
-fn defined_in(module: &str, found: &Found, modules: &Modules<'_>) -> Option<String> {
+fn defined_in(
+    wanted: Wanted<'_>,
+    module: &str,
+    found: &Found,
+    modules: &Modules<'_>,
+) -> Option<String> {
     let Found::File { path, .. } = found else {
         return None;
     };
@@ -420,7 +498,10 @@ fn defined_in(module: &str, found: &Found, modules: &Modules<'_>) -> Option<Stri
     }
     let facts = modules.any_facts_at(path)?;
     let mut defs = facts.defs.iter();
-    let own = defs.find(|def| !def.qualname.contains('.') && !def.name.starts_with('_'))?;
+    let own = defs.find(|def| {
+        let fits = !wanted.extended || matches!(def.kind, DefKind::Class { .. });
+        fits && !def.qualname.contains('.') && !def.name.starts_with('_')
+    })?;
     Some(format!("{module}.{}", own.name))
 }
 
@@ -457,8 +538,8 @@ fn of_the_module(
         if !wanted.called {
             return Is::There(format!("the module `{module}`"), None);
         }
-        let such = defined_in(module, found, modules);
-        return called_itself(module, such, format!("the module `{module}`"));
+        let such = defined_in(wanted, module, found, modules);
+        return called_itself(wanted, module, such, format!("the module `{module}`"));
     }
     if let Some(why) = bound_on_some_ways(module, found, first, modules) {
         return Is::Unknown(why);
@@ -477,6 +558,9 @@ fn of_the_module(
             );
         }
         None => {}
+    }
+    if let Some(nothing) = under_nothing(wanted, modules) {
+        return nothing;
     }
     match holds(module, found, first, modules, &mut BTreeSet::new()) {
         Some(true) => {

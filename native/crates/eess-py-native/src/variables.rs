@@ -44,7 +44,7 @@ pub(crate) type At = (PathBuf, usize, usize);
 
 /// Which variables a type hint is asked for, of one project.
 pub(crate) struct Hinted<'r, 'p> {
-    enumerations: Heritage<'r, 'p>,
+    enumerations: Heritage<'p>,
     declares: Asked,
     modules: &'r Modules<'p>,
     /// Each variable asked for no hint, by where it is (`judge/rests.rs`).
@@ -66,7 +66,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
         let backported = backported.map(|name| format!("typing_extensions.{name}"));
         let declares = [of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();
         Hinted {
-            enumerations: Heritage::new(&of(&ENUMERATIONS), modules),
+            enumerations: Heritage::new(&of(&ENUMERATIONS), std::iter::empty(), modules),
             declares: asked(declares),
             modules,
             none_asked: RefCell::default(),

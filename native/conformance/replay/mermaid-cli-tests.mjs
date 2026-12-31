@@ -4,7 +4,8 @@
 // as the recorder ran stock's (its `src` and the modules linked where the rule files reach them), on
 // the engine its `@nielspeter/eess-binding` loads (`EESS_BINDING_PATH` to name one), and its exit
 // code, stdout and stderr (the elapsed time blanked, the folder said `<ROOT>`) compared with the
-// recorded ones, which are stock's and never edited. The Rust runner replays the same cases on
+// recorded ones, which are stock's and never edited, once `looked.mjs` has taken out of the native run's how much each rule looked
+// at (plan 1285). The Rust runner replays the same cases on
 // eess-mermaid-native's binary; this replays them on the host's `check` and `explain`, which hand
 // each rule's receipt to the library (`{"op":"run","run":"eess-mermaid"}`, `eess-mermaid-explain`).
 //
@@ -25,6 +26,7 @@ import { dirname, join, resolve } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { decided } from './decided.mjs'
 import { eessRoot } from '../eess-root.mjs'
+import { withoutLookedOfEach } from './looked.mjs'
 
 const [treeArg, scratchArg] = process.argv.slice(2)
 if (treeArg === undefined) {
@@ -86,7 +88,7 @@ for (const [n, c] of doc.cases.entries()) {
       args.push(run.args[i].replaceAll(TOKEN, root))
     }
     const r = spawnSync(CLI, args, { cwd: join(root, run.cwd), env, encoding: 'utf8', maxBuffer: 1 << 28 })
-    const said = (s) => (s ?? '').split(root).join(TOKEN).replace(blank, doc.blank.replacement)
+    const said = (s) => withoutLookedOfEach((s ?? '').split(root).join(TOKEN).replace(blank, doc.blank.replacement))
     const got = { exit: r.status, stdout: asVersion(said(r.stdout), treeVersion), stderr: said(r.stderr) }
     const want = { exit: run.exit, stdout: asVersion(run.stdout, stockVersion), stderr: run.stderr }
     const same = JSON.stringify(got) === JSON.stringify(want)

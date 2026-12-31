@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use eess_kernel::collect_result::{Each, Evidence};
 use eess_kernel::missing::Declares;
-use eess_kernel::notes::Looked;
+use eess_kernel::notes::{Looked, LookedSide};
 
 use super::{Context, Counted, NO_ID, Rule, described};
 use crate::eval_rest::{Whole, slices_read};
@@ -21,6 +21,7 @@ pub(super) fn evidence(rule: &Rule, counted: Counted, context: &Context, cwd: &s
         examined: u64::try_from(examined).unwrap_or(u64::MAX),
         of: every(rule, context).and_then(|of| u64::try_from(of).ok()),
         unit: unit(rule).to_owned(),
+        sides: sides(rule, counted.sides),
         project: project(rule, context, cwd),
         // A pass on a target that nothing meets let nothing by.
         declared_missing: (missing.iter().map(|&text| (text.to_owned(), 0)))
@@ -58,6 +59,16 @@ fn named(rule: &Rule, made: Option<String>, context: &Context) -> (String, Optio
     (words, has_id.then(|| rule.id.clone()))
 }
 
+/// Each side of a rule that compares two, with how many it holds.
+fn sides(rule: &Rule, held: [usize; 2]) -> Vec<LookedSide> {
+    let cross = rule.cross.iter().flat_map(|cross| &cross.sides);
+    let side = |((label, _), held): (&(String, _), usize)| LookedSide {
+        label: label.clone(),
+        count: u64::try_from(held).unwrap_or(u64::MAX),
+    };
+    cross.zip(held).map(side).collect()
+}
+
 /// What the rule counts, in the plural.
 fn unit(rule: &Rule) -> &'static str {
     match &rule.whole {
@@ -71,7 +82,7 @@ fn unit(rule: &Rule) -> &'static str {
     } else if rule.siblings.is_some() {
         "sibling files"
     } else if rule.cross.is_some() {
-        "subjects of both sides"
+        "subjects"
     } else if rule.within.is_some() {
         "callbacks"
     } else if rule.graphql.is_some() {

@@ -32,6 +32,8 @@ call('this.extractCount') // matches this.extractCount(result)
 call(/^parse/) // matches parseInt, parseFloat, parseSomething
 ```
 
+`call()` compares the text in front of the parentheses. `call('readFileSync')` does not see `fs.readFileSync()`, nor a function imported under another name: to forbid a function that is imported, see [below](#ban-a-function-that-is-imported).
+
 ### `newExpr(target)`
 
 Matches constructor invocations (`new ...`). Use this to forbid direct instantiation of certain classes -- for example, banning `new Error()` in favor of typed domain errors, or banning `new URLSearchParams()` in favor of a shared utility.
@@ -389,6 +391,51 @@ import { noEval } from '@nielspeter/eess-ts/rules/security'
 classes(p).should().satisfy(noEval()).because('eval is a security risk').check()
 ```
 
+### Ban a Function That Is Imported
+
+"Nobody runs a shell." The function has one name where it is exported, and a file may call it by another, or through its module. `call()` compares the text in front of the parentheses and passes over most of these forms. What stands in every file that imports the function is its **name**, so ask for the name, with a matcher of your own:
+
+```typescript
+import { modules, project, type ExpressionMatcher } from '@nielspeter/eess-ts'
+import { SyntaxKind } from 'ts-morph'
+
+const named = (name: string): ExpressionMatcher => ({
+  description: `the name '${name}'`,
+  syntaxKinds: [SyntaxKind.Identifier, SyntaxKind.StringLiteral],
+  matches: (node) => node.getText().replace(/^['"]|['"]$/g, '') === name,
+})
+
+modules(project('tsconfig.json'))
+  .that()
+  .importFrom('node:child_process')
+  .should()
+  .notContain(named('exec'))
+  .because('a command is run by src/shell.ts alone')
+  .check()
+```
+
+What `notContain()` says of each form, by the matcher it is given. The last column is the rule above, which looks only at the files that import the module:
+
+| The code                                                              | `call('exec')` | `call(/\bexec$/)` | `named('exec')` | with `importFrom` |
+| --------------------------------------------------------------------- | -------------- | ----------------- | --------------- | ----------------- |
+| `import { exec } from 'node:child_process'; exec('ls')`               | finds          | finds             | finds           | finds             |
+| `import { exec as run } from 'node:child_process'; run('ls')`         | passes         | passes            | finds           | finds             |
+| `import cp from 'node:child_process'; cp.exec('ls')`                  | passes         | finds             | finds           | finds             |
+| `import * as cp from 'node:child_process'; cp.exec('ls')`             | passes         | finds             | finds           | finds             |
+| `import * as cp from 'node:child_process'; cp['exec']('ls')`          | passes         | passes            | finds           | finds             |
+| `const { exec: run } = await import('node:child_process'); run('ls')` | passes         | passes            | finds           | finds             |
+| `import { exec } from 'node:child_process'; export const run = exec`  | passes         | passes            | finds           | finds             |
+| `export { exec as run } from 'node:child_process'`                    | passes         | passes            | finds           | finds             |
+| `import { run } from './shell.js'; run('ls')`                         | passes         | passes            | passes          | passes            |
+| `const exec = (s: string) => s; exec('ls')`                           | finds          | finds             | finds           | passes            |
+| `/x/.exec('text')`                                                    | passes         | finds             | finds           | passes            |
+
+- **What the name misses:** a call through a module of your own that hands the function on under another name (the row of `./shell.js`). The file that hands it on is found, where the rule looks at it. A key put together at run time, `cp[key]`, is found by nothing.
+- **Ask it of `modules()`, not of `functions()`.** The import stands outside every function, and a rule over `functions()` is refused where its matcher is your own: it takes `call()`, `access()` and the others of this page.
+- **`importFrom` takes away the last two rows:** another function of the same name, and another's method. It also leaves out a file that takes the function through a module of your own. A name that nothing else in your project has needs no `importFrom`.
+- **Where no file imports the module, the rule fails** and says that it examined nothing. Declare that with `.expectEmpty()`, which fails on the day a file does import it, or leave `importFrom` out.
+- Where nobody may use the module at all, forbid the import: `.should().notImportFrom('node:child_process')`.
+
 ### Ban `process.env` in Domain Layer
 
 ```typescript
@@ -434,6 +481,7 @@ within(routes).functions().should().contain(call('handleError')).check()
 
 ## Known Limitations
 
+- **`call()` does not follow an import.** `call('readFileSync')` won't match `fs.readFileSync()`, and `call('exec')` won't match `run()` of `import { exec as run }`. [What to ask instead](#ban-a-function-that-is-imported).
 - **Destructured calls** are not matched. `const { parse } = JSON; parse(str)` won't match `call('JSON.parse')`.
 - **No cross-file tracing.** Body analysis inspects the AST of the current file. If a function delegates to another file, that delegation is not followed.
 - **Dynamic expressions** like `obj[methodName]()` are not matchable by name.

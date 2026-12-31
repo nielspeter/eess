@@ -145,6 +145,27 @@ fn what_is_no_part_of_a_whole_has_none() {
     );
 }
 
+/// A rule of two sides says how many each holds, by the label its author gave it: their sum does not say that one has come to one.
+#[test]
+fn a_rule_of_two_sides_says_how_many_each_holds() {
+    let steps = vec![
+        step("side", &json!(["services", ["a", "b", "c"]])),
+        step("side", &json!(["registry", ["a"]])),
+        step("should", &json!([])),
+        step("beBijective", &json!([])),
+    ];
+    let entry = looked("x/sides", None, "crossProject", steps);
+    assert_eq!(
+        (&entry["examined"], &entry["unit"], entry.get("of")),
+        (&json!(4), &json!("subjects"), None),
+        "{entry}"
+    );
+    assert_eq!(
+        entry["sides"],
+        json!([{ "label": "services", "count": 3 }, { "label": "registry", "count": 1 }])
+    );
+}
+
 /// A slice rule's words name the slices found, and judging it makes them. To find the slices again for its entry took a tenth of a run
 /// over 3,000 modules.
 #[test]

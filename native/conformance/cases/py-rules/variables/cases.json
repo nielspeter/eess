@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "0a4915c9caef3a071d14f1dc1900f310fed5c56ec300f47dba46a7bc356350b7",
+  "rules.json": "95821910652ff3054603bdec4f97eeec36a73a00f23cbf9c07c61e2d57ba4c30",
   "fixture": "066cfa803bfd3dc85f9847d1cf7e535e8346c538f304150de6d975c262d8c133"
  },
  "rules": [
@@ -1451,17 +1451,6 @@
        "element": "Number.ONE",
        "line": 35,
        "message": "`Number.ONE` has no type hint",
-       "because": null,
-       "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
-      },
-      {
-       "rule": "variables that reside in 'compat.py' should have type hints",
-       "ruleId": null,
-       "file": "open/compat.py",
-       "element": "Choice.ONE",
-       "line": 39,
-       "message": "`Choice.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
@@ -3118,17 +3107,6 @@
        "element": "Number.ONE",
        "line": 35,
        "message": "`Number.ONE` has no type hint",
-       "because": null,
-       "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
-      },
-      {
-       "rule": "variables that reside in 'compat.py' should have type hints",
-       "ruleId": null,
-       "file": "open/compat.py",
-       "element": "Choice.ONE",
-       "line": 39,
-       "message": "`Choice.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
@@ -4803,17 +4781,6 @@
        "rule": "variables that reside in 'compat.py' should have type hints",
        "ruleId": null,
        "file": "open/compat.py",
-       "element": "Choice.ONE",
-       "line": 39,
-       "message": "`Choice.ONE` has no type hint",
-       "because": null,
-       "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
-      },
-      {
-       "rule": "variables that reside in 'compat.py' should have type hints",
-       "ruleId": null,
-       "file": "open/compat.py",
        "element": "Unknown.ONE",
        "line": 43,
        "message": "`Unknown.ONE` has no type hint",
@@ -6480,17 +6447,6 @@
        "element": "Number.ONE",
        "line": 35,
        "message": "`Number.ONE` has no type hint",
-       "because": null,
-       "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
-      },
-      {
-       "rule": "variables that reside in 'compat.py' should have type hints",
-       "ruleId": null,
-       "file": "open/compat.py",
-       "element": "Choice.ONE",
-       "line": 39,
-       "message": "`Choice.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."

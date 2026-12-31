@@ -85,6 +85,25 @@ not import `src/db/**`" is green and nothing is said; `tsc` exits 0. The same sl
 eess-py 1.1.2 (`eess` 1.2.0, from PyPI): "what `from appp.db import client` imports is not known: `appp.db` is neither a module of the project nor installed in this
 environment", which nothing lowers. eess-py says of an import that it cannot place what this record asks eess-ts to say.
 
+**Added 2026-12-31: which conditions say something, and how often it happens.** Run on a build of this repository of the same day (eess-ts 1.5.0 and what was merged after it). `src/db/client.ts` is there and imports `src/b/index.ts`; `src/b/index.ts` holds the import of the row, and each rule forbids that `src/b` depends on `src/db`:
+
+| the import in `src/b/index.ts`         | `beFreeOfCycles`, `respectLayerOrder`, `notDependOn` | `notImportFrom('src/db/**')`     | `onlyImportFrom('src/b/**')` | `tsc`                                                         |
+| -------------------------------------- | ---------------------------------------------------- | -------------------------------- | ---------------------------- | ------------------------------------------------------------- |
+| `'../db/client.js'`, which resolves    | find it                                              | finds it                         | finds it                     | passes                                                        |
+| `'../db/clinet.js'`, no such file      | **pass, in silence**                                 | finds it, by the path as written | finds it                     | `TS2307`; passes with `@ts-nocheck`, or as `import '…'` alone |
+| `'@db/client'`, with no `paths` for it | **pass, in silence**                                 | **passes, in silence**           | finds it                     | `TS2307`; passes with `@ts-nocheck`                           |
+
+In the same case eess-py 1.2.0 says "what `from app.dbb import x` imports is not known" under `not_import` and `only_import`, and under `be_free_of_cycles` where the import may close a cycle.
+
+How often, in four real projects as they are, under twelve of their own tsconfig files (2,821 files, 13,351 imports; by TypeScript's own resolution, where a name of Node's own does not count):
+
+| what does not resolve                                                | imports |
+| -------------------------------------------------------------------- | ------- |
+| a file of the project's own, by a path or by an alias                | **0**   |
+| a path inside an installed package, all of them in two `.d.ts` files | 39      |
+| a package whose types are not there, imported for its styles         | 4       |
+| a `.css` file                                                        | 7       |
+
 ## Fix
 
 Not decided. The reading itself stays: it is TypeScript's, and where `tsc` resolves, eess-ts follows. Open is

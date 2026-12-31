@@ -302,11 +302,11 @@ pub(crate) fn cross_examined(
     }
     let context = super::context_of(own.project, own.world);
     let mut subjects = |selection: &Rule| super::subjects_of(selection, own.project, &context);
-    let examined = crate::cross_project::judge(rule, cross, &mut subjects).1;
+    let (_, sides) = crate::cross_project::judge(rule, cross, &mut subjects);
     // A side's subject kept on a type read TypeScript's checker has not answered is no count
     // (finding 5815).
     context.declined("examinedUnits")?;
-    Ok(examined)
+    Ok(sides.iter().sum())
 }
 
 /// `zeroSubjectsAdviceOf` for `crossProject()`: its unit is keys, it names no project (so no count

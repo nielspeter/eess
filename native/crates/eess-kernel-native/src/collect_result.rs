@@ -40,6 +40,17 @@ pub struct Evidence {
     pub files: Option<std::sync::Arc<std::collections::BTreeSet<String>>>,
 }
 
+impl Evidence {
+    /// The evidence of one rule, which looked at so much.
+    pub fn looked(looked: Looked) -> Evidence {
+        Evidence {
+            examined: i64::try_from(looked.examined).unwrap_or(i64::MAX),
+            looked: Each::of(vec![looked]),
+            ..Evidence::default()
+        }
+    }
+}
+
 /// What a receipt says of each of its rules, an entry for each of which there is any: behind a pointer in the evidence, which
 /// every receipt and every thrown error holds and few have any of.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -605,3 +605,24 @@ def test_eess_check_fails_a_rule_whose_match_answers_no_flag(tmp_path: pathlib.P
     assert done.returncode != 0 and "the function given as `match_by` (the lambda at rules.py:4) answered 'yes' (str), which is no answer of `True` or `False`" in said, done
     assert "letters/related" in said and "0 failing" not in said, done
 
+
+def test_eess_check_says_how_many_each_side_holds(tmp_path: pathlib.Path) -> None:
+    # Asked one direction, that the other side has fallen is no finding, and a sum of both would not show it (plan 1285).
+    (tmp_path / "a.md").write_text("# A\n\nSee [b](b.md).\n", encoding="utf-8")
+    (tmp_path / "b.md").write_text("# B\n", encoding="utf-8")
+    (tmp_path / "rules.py").write_text(
+        "from eess_crossvalidate import correspondence\nfrom eess_md import corpus, docs, links\n\n"
+        'def side(label, elements):\n    return {"elements": elements, "label": label, "identify": lambda one: {"name": one}}\n\n'
+        'c = corpus(roots=["*.md"])\n'
+        'RULES = [correspondence(left=side("index row", ["1"]), right=side("ADR file", ["1", "2", "3"])).should()'
+        '.be_complete(direction="left-to-right").rule(id="adr/index"),\n'
+        '         docs(c).that().reside_in_file("a.md").should().have_section("A").rule(id="docs/a"),\n'
+        '         links(c).should().resolve().rule(id="docs/links")]\n', encoding="utf-8")
+    ran = [subprocess.run([sys.executable, "-m", "eess", "check", "rules.py", "--format", form], cwd=tmp_path, capture_output=True, text=True, check=False)
+           for form in ("terminal", "json")]
+    assert [done.returncode for done in ran] == [0, 0], ran
+    assert ("  what each rule looked at:\n    1 of 2 documents: `docs/a`\n    1 of 1 links: `docs/links`\n"
+            "    index row (1) and ADR file (3): `adr/index`\n") in ran[0].stderr, ran[0].stderr
+    entries = {rule["ruleId"]: rule for rule in json.loads(ran[1].stdout)["rules"]}
+    assert entries["adr/index"] == {"rule": "correspondence", "ruleId": "adr/index", "examined": 1, "unit": "subjects",
+                                    "sides": [{"label": "index row", "count": 1}, {"label": "ADR file", "count": 3}]}

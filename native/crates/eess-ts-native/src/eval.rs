@@ -2382,6 +2382,8 @@ struct Counted {
     declared_empty: bool,
     /// The files that hold a subject the rule examined; `None` where they are not known.
     files: Option<std::collections::BTreeSet<String>>,
+    /// How many each side holds, of a rule that compares two.
+    sides: [usize; 2],
     /// The rule in words, where judging it made them ([`crate::eval_rest::JudgedWhole::words`]).
     words: Option<String>,
 }
@@ -2394,7 +2396,7 @@ impl Counted {
             examined: Some(count),
             declared_empty,
             files,
-            words: None,
+            ..Counted::default()
         }
     }
 }

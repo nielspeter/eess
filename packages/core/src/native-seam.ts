@@ -1579,11 +1579,20 @@ export function lookedOf(listed: unknown): readonly LookedAt[] {
       examined: typeof one['examined'] === 'number' ? one['examined'] : 0,
       ...(typeof one['of'] === 'number' ? { of: one['of'] } : {}),
       unit: String(one['unit']),
+      ...sidesOf(one['sides']),
       ...(typeof one['project'] === 'string' ? { project: one['project'] } : {}),
       ...(isRecord(one['declaredMissing'])
         ? { declaredMissing: countsOf(one['declaredMissing']) }
         : {}),
     }))
+}
+
+/** How many each side of a rule that compares two holds; no member for a rule that compares none. */
+function sidesOf(listed: unknown): Pick<LookedAt, 'sides'> {
+  const sides = arrayOf(listed)
+    .filter(isRecord)
+    .map((side) => ({ label: String(side['label']), count: Number(side['count']) }))
+  return sides.length === 0 ? {} : { sides }
 }
 
 /** The members of `counts` that are numbers. */
@@ -1845,6 +1854,7 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
                   deadGlob: ev('deadGlob'),
                   undecided: ev('undecided'),
                   declaredMissing: ev('declaredMissing'),
+                  looked: ev('looked'),
                 }
               : null,
         }
@@ -3619,6 +3629,7 @@ const EVIDENCE = [
   'deadGlob',
   'undecided',
   'declaredMissing',
+  'looked',
 ]
 
 /**

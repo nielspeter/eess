@@ -16,6 +16,7 @@ import multiprocessing
 import os
 import pathlib
 import site
+import subprocess
 import sys
 import threading
 import time
@@ -419,21 +420,26 @@ def test_a_folder_a_pth_file_names_made_while_the_interpreter_runs_is_read_again
 ) -> None:
     # Its N1. The environment is stamped after the interpreter returns; a folder `site` found absent and that appears
     # before the host stamps it was stamped present with no time to judge, and held for good. Here a later `.pth` makes
-    # the folder as the interpreter exits (`atexit`): after `site` read the earlier one, before the host stamps it.
+    # the folder as the interpreter exits (`atexit`): after `site` read the earlier one, before the host stamps it. Every
+    # interpreter of this environment reads the line, those of tests that run beside this one too: it acts in this test's own.
     name = f"eessmade{os.getpid()}"
     served = tmp_path / "served"
     write(served.parent / "seed", {f"{name}.py": ""})
     write(tmp_path / "project", {"pyproject.toml": SETUPTOOLS, "app/a.py": f"import {name}\n", "lib/x.py": ""})
     monkeypatch.chdir(tmp_path / "project")
+    others = dict(os.environ)
+    monkeypatch.setenv("EESSMADE", name)
     folder = pathlib.Path(site.getsitepackages()[0])
     names, makes = folder / f"aaa_{name}.pth", folder / f"zzz_{name}.pth"
     try:
         names.write_text(f"{served}\n", encoding="utf-8")
         makes.write_text(
-            f"import atexit; atexit.register(lambda: __import__('os').path.isdir({str(served)!r})"
+            f"import atexit, os; os.environ.get('EESSMADE') == {name!r} and atexit.register(lambda: os.path.isdir({str(served)!r})"
             f" or __import__('shutil').copytree({str(served.parent / 'seed')!r}, {str(served)!r}))\n",
             encoding="utf-8",
         )
+        # Another test's interpreter, started meanwhile in this environment.
+        subprocess.run([sys.executable, "-c", ""], env=others, check=True)
         held = project()
         time.sleep(SETTLE)
         before = judged(held)

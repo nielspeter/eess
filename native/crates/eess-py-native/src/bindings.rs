@@ -149,8 +149,10 @@ impl Modules<'_> {
         order: Order,
     ) -> ImportResolution {
         let (module, name) = (import.module.as_deref(), import.name.as_deref());
-        self.resolver
-            .resolve_inside(order, inside, import.level, module, name)
+        let resolution = self
+            .resolver
+            .resolve_inside(order, inside, import.level, module, name);
+        self.with_the_source(resolution)
     }
 
     /// Whether a module whose facts are `facts` sets its own `__package__`, from which Python reads its relative imports: by its

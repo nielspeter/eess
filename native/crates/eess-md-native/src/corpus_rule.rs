@@ -14,6 +14,7 @@ use std::rc::Rc;
 
 use eess_kernel::Violation;
 use eess_kernel::glob::Glob;
+use eess_kernel::notes::Looked;
 use eess_kernel::words::Words;
 
 use crate::builder::{self, Ctx, Found, Receipt, RunError, SelectorFault, Terminal, md_violation};
@@ -975,6 +976,10 @@ pub struct Run<'a, E> {
     pub elements: Vec<E>,
     /// What a finding calls the elements, in the plural.
     pub noun: &'a str,
+    /// What a run says that the rule counts, where that is another word.
+    pub unit: Option<&'a str>,
+    /// Of how many the elements are, where their builder's head names a part of the corpus alone; else they are all of them.
+    pub of: Option<usize>,
     /// `locate`: the document and line of an element.
     pub locate: &'a dyn Fn(&E) -> (usize, usize),
     /// The documents the section-name scan reads.
@@ -1021,9 +1026,17 @@ pub fn collect<E: Clone, L: Leaf<E>, C: Cond>(
     } else {
         undecided_findings(&undecided, &ctx, &[])
     };
+    let of = run.of.unwrap_or(run.elements.len());
+    let looked = Looked::at_part(
+        chain.t.named(sentence),
+        examined,
+        Some(of),
+        run.unit.unwrap_or(run.noun),
+    );
     let mut base = Receipt {
         examined,
         files: Some(c.files_of(filtered.iter().map(|e| (run.locate)(e).0))),
+        looked: vec![looked],
         ..Receipt::default()
     };
     if filtered.is_empty() {

@@ -463,6 +463,8 @@ pub fn violations_on(
     let run = Run {
         elements,
         noun: "task items",
+        unit: None,
+        of: None,
         locate: &locate,
         visible: None,
         own_sections: Vec::new(),

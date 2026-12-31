@@ -5,6 +5,7 @@ use eess_kernel::filters::{
     DiskWaivers, Exclusion, Flavor, RuleContext, Sight, Silence, apply_filters_with,
 };
 use eess_kernel::glob::Glob;
+use eess_kernel::notes::Looked;
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped};
 use eess_kernel::report::{OutputFormat, RuleError};
 use eess_kernel::terminal::{self, CheckOptions, TerminalRule};
@@ -237,21 +238,19 @@ impl ScenarioRule {
         let all = set.scenarios();
         let indices = self.selected_with(set, host)?;
         let filtered: Vec<&Scenario> = indices.iter().map(|&i| all[i]).collect();
-        #[expect(
-            clippy::expect_used,
-            reason = "a Vec holds at most isize::MAX elements, which an i64 holds"
-        )]
-        let examined = i64::try_from(filtered.len()).expect("a length fits an i64");
+        let description = self.description();
+        let rule = (description.as_str(), self.id.as_deref());
+        let looked = Looked::at_part(rule, filtered.len(), Some(all.len()), "scenarios");
+        let evidence = Evidence::looked(looked);
         if filtered.is_empty() {
             return Ok(CollectResult::new(
                 Vec::new(),
                 Evidence {
                     source_empty: set.features.is_empty(),
-                    ..Evidence::default()
+                    ..evidence
                 },
             ));
         }
-        let description = self.description();
         if !self.asserts() && self.expect_empty.is_none() {
             let id = self.id.clone().unwrap_or_else(|| {
                 if description.is_empty() {
@@ -266,7 +265,7 @@ impl ScenarioRule {
                     &self.advice(),
                     &self.words,
                 )],
-                Evidence::examined(examined),
+                evidence,
             ));
         }
         let mut violations = Vec::new();
@@ -279,7 +278,7 @@ impl ScenarioRule {
                 violations.extend(self.unique_title_findings(&filtered, &description)?);
             }
         }
-        Ok(CollectResult::new(violations, Evidence::examined(examined)))
+        Ok(CollectResult::new(violations, evidence))
     }
 
     /// `condition.evaluate(filtered, context)` of a condition the adopter wrote, called back on the
@@ -440,6 +439,36 @@ mod tests {
         let found = rule.collect(&set).violations;
         let elements: Vec<&str> = found.iter().map(|v| v.element.as_str()).collect();
         assert_eq!(elements, ["a.feature:2 › same", "a.feature:3 › same"]);
+    }
+
+    /// Of how many scenarios a rule looked at its own (plan 1285), whether or not it looked at any.
+    #[test]
+    fn a_rule_says_how_many_of_all_scenarios_it_looked_at() {
+        let text = "Feature: A\n  @later\n  Scenario: one\n  Scenario: two\n  Scenario: three\n";
+        let set = FeatureSet {
+            root: "f".to_string(),
+            features: vec![parse_feature(text, "f/a.feature", "a.feature")],
+        };
+        let entry = |tag: &str| {
+            let rule = ScenarioRule {
+                steps: vec![
+                    Step::That,
+                    Step::HaveTag(tag.to_string()),
+                    Step::Should,
+                    Step::HaveUniqueTitles,
+                ],
+                id: Some("s/later".to_string()),
+                ..ScenarioRule::unique_titles()
+            };
+            let evidence = rule.collect(&set).evidence.unwrap();
+            serde_json::json!(evidence.looked)
+        };
+        let of = |tag: &str, examined: u32| {
+            serde_json::json!([{ "rule": format!("that have tag @{tag} should be unique by title"),
+                "ruleId": "s/later", "examined": examined, "of": 3, "unit": "scenarios" }])
+        };
+        assert_eq!(entry("later"), of("later", 1));
+        assert_eq!(entry("never"), of("never", 0));
     }
 
     /// An exclusion in `silent()` that matches nothing says nothing; one not in it is named as

@@ -5,7 +5,7 @@ use crate::num::i64_of;
 use std::rc::Rc;
 
 use crate::ledger_findings::Writes;
-use eess_kernel::collect_result::{CollectResult, Evidence, merge_collect_results_in};
+use eess_kernel::collect_result::{CollectResult, Each, Evidence, merge_collect_results_in};
 use eess_kernel::format::{FormatOptions, format_violations};
 use eess_kernel::report::{PresetReportOptions, ReportMode, finish_preset, unknown_override_line};
 use eess_kernel::session::Suppression;
@@ -98,6 +98,7 @@ fn collected(r: Receipt) -> CollectResult {
             declared_empty: r.declared_empty,
             dead_glob: r.dead_glob,
             undecided: i64_of(r.undecided),
+            looked: Each::of(r.looked),
             ..Evidence::default()
         },
     )
@@ -165,13 +166,19 @@ fn dispatched(
             "warn" => {
                 let r = judged(rule)?;
                 write_warned(session, &r.violations);
-                let examined = r.evidence.as_ref().map_or(0, |e| e.examined);
+                let Evidence {
+                    examined, looked, ..
+                } = r.evidence.unwrap_or_default();
                 parts.push(CollectResult::new(
                     r.violations
                         .into_iter()
                         .filter(|v| severity_for(v, Severity::Warn) == Severity::Error)
                         .collect(),
-                    Evidence::examined(examined),
+                    Evidence {
+                        examined,
+                        looked,
+                        ..Evidence::default()
+                    },
                 ));
             }
             "error" => parts.push(judged(rule)?),

@@ -710,7 +710,7 @@ fn reported(
         // A run of its own, as the other commands begin theirs: under `--watch` the process outlives it, and what an earlier
         // run's rules used, a comment or an entry of `.excluding()`, would be taken for in use (ADR-028 clause 7).
         session.reset_comment_suppression();
-        *reporting = Some(eess_kernel::cli::Reporting::default());
+        *reporting = Some(eess_kernel::cli::Reporting::of_command());
         return Ok(json!({ "writes": [] }));
     }
     let tally = reporting.as_mut().ok_or("a run that was not begun")?;
@@ -726,6 +726,7 @@ fn reported(
             let line = tally.line("eess-mermaid", files, elapsed_ms);
             session.write_stderr(&line);
         }
+        tally.say_notes(session, format);
         let count = tally.count();
         *reporting = None;
         return Ok(json!({ "count": count, "writes": session.writes_in_order() }));

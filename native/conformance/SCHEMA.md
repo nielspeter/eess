@@ -894,7 +894,7 @@ command line, `eess-ts check <RULES>/case.rules.mjs --format json`, in the case'
   native tree's `eess-ts check` (its host, its checker, the library `EESS_BINDING_PATH` names) over
   the same eess clone and compares exit code, stdout and stderr whole, once `replay/looked.mjs` has taken
   out of the native report what no oracle of these answers said, recorded or decided: how much each rule
-  looked at ([plan 1285](../../work/plans/1285-a-run-says-how-much-each-rule-looked-at.md)). A case is identical,
+  looked at ([plan 1285](../../work/plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md)). A case is identical,
   declined (by the reason of `eess-native declined …`), known (listed in
   `cases/ts-rule-files/known-differences.json` by `<file>.json#<key>`, with its `finding` and
   `cause`), or different; any declined or different case fails the replay. Before it runs a case,
@@ -932,6 +932,12 @@ stock's version of the package, the host replay (`replay/mermaid-cli-tests.mjs`)
 `<VERSION>`, and the tree's stdout as `<VERSION>` only where it is exactly the tree's own
 `packages/<pkg>/package.json` version; the Rust command lines answer as stock 8595143 with its
 version (their `const VERSION`), so `replay/runs.rs` compares it as recorded.
+
+How much a rule looked at ([plan 1285](../../work/plans/completed/1285-a-run-says-how-much-each-rule-looked-at.md)) is in no
+answer of an oracle's, for none said it. Each replay that compares a whole receipt or a whole report takes it out of the native answer first,
+and nothing else: `replay/looked.mjs` out of a report, for the rule files and for eess-mermaid's command; `replay/runs.rs` and
+eess-gherkin-native's `tests/rule_support/answer.rs` out of a receipt, of each dialect. What it says is held by the dialects' own tests. The engine's own
+answers have it, and are written again: `native/ci/smoke-expected.json`, and `host-callback.json` of `eess-seam`'s tests.
 
 `known-differences.json` holds only the limits of the replay: a decline, a recording artefact, an
 open gap, each with its record. It holds no intended change, and an entry it shares with
@@ -1456,8 +1462,8 @@ A finding's element is the function or the class that the handler is in, or the 
 
 `variables()` are the names that assignments bind at a module's top and in a class: what a `for`, a `with`, a `:=` or an import binds is none.
 `haveTypeHints` asks each name of a scope once, where it is bound first, whether some statement of the scope annotates it. Asked of none are `_` and the names
-with two underscores on each side; the members of an enumeration (a class that has one of `enum`'s for a base, or a class of the project
-that is one); and a name whose value is the call that declares a type (`TypeVar`, `ParamSpec`, `TypeVarTuple`, `NewType`, `TypeAliasType`, `NamedTuple` and `TypedDict` of
+with two underscores on each side; the members of an enumeration (a class that has one of `enum`'s for a base, or a class of the project or of
+an installed package that is one); and a name whose value is the call that declares a type (`TypeVar`, `ParamSpec`, `TypeVarTuple`, `NewType`, `TypeAliasType`, `NamedTuple` and `TypedDict` of
 `typing` or `typing_extensions`, `collections.namedtuple`, `enum.Enum` and its like). Where a name may be one of those or another it is asked for its hint, but where each it may
 be is one. Of the options, `refuseAny` alone reads on variables; another is refused by name. `notHaveTypeHints` finds each annotation.
 
@@ -1469,11 +1475,19 @@ where a letter or a digit is left of the comment once the instructions to tools 
 `classes()` are the `class` statements, one in a class or in a function too, each for itself where a file has two of one name ([plan 1235](../../work/plans/1235-eess-py-a-class-is-a-subject-of-its-own.md)). A finding names a class by
 Python's `__qualname__` (`Order.Meta`, `make.<locals>.Row`, and `Row` alone for one that a `global Row` of the function sends to the module) and stands at its first decorator, or at its `class` where it has none; its waiver is read at either.
 `haveNameMatching` takes one pattern (`{ "regex": "Repository$", "flags": "" }`) and asks it of the class's own name, the word after `class`: `Meta` of `Order.Meta`. What only makes a class (`type("Row", (), {})`, `namedtuple(…)`) is a call, and none of these.
+`extend` holds of a class that has one of the names as a base, at any depth and never itself, by what each base that is written resolves to (ADR-017 rule 8). What a base outside the project means turns on whose class the names are: a builtin's, the standard
+library's, a package's (installed or not) or the project's, the lowest first and the lowest of them where a name may be two things. A base of a lower rank is a plain no; one of the same or a higher rank that is not itself a class asked for, a value, and a module of
+the project's that is not found or not read are one cause each, however many classes wait on it, with how many of those that the other filters leave do: at the statement that binds the value, else at the first of those classes. A base that may be more than 16 things is one cause, and none of them is told, for a loop may take of a name without end
+(`node = node.next`; ADR-016). Where the names are a package's or
+Python's, the sources of the installed packages and of the standard library are read for what is between. What no source says, the interpreter does: `compiled_classes` of the environment is each class of `builtins` and of the compiled modules of its own standard library, with
+its `__mro__`, a class by its own name however it is reached (`typing.Generic` is `_typing.Generic`); a module that cannot be imported is the reason, and a cause. A `*` import of such a module gives each class of it, and none by the name of a builtin class that it has not. The recorder asks its Python by
+a script of its own, which eess-py's tests hold against the host's, and keeps in `cases.json` the modules that the rules of the set ask of. A rule with `extend` whose environment has none is refused by name, as is `object`, which every class extends.
 
 The sets `handlers` and `variables` are **run by Python** beside. `catches` in `rules.json` names modules whose functions are each called with one that raises, for an
 exception no handler names among others: the instructions Python ran say which handlers it brought Python into, and whether one raised, called or
 loaded the name of what it caught. Each is as the evaluator reads it, but for `limits`, the handlers that are broad and not said to be, and `unknown`, those whose source does not say what they catch: any other that is said not to be known stops the recording. `hinted` names modules that are imported:
-the names `typing` has hints for, the classes that are enumerations with their members (`unknown`: those that are one in this run, where another class of the base's name is none, so that no source says it), and the names that hold a type the module declares. `record/py/random_elements.py` makes
+the names `typing` has hints for, the classes that are enumerations with their members (`unknown`: those that are one in this run, where another class of the base's name is none, so that no source says it), and the names that hold a type the module declares. `extended`, in the set
+`extends`, is a list of runs: each imports `modules` and asks each class that was made, by its `__mro__`, whether one of `names` is above it. The evaluator must say so of each class, or that it is not known where `unknown` lists it under that name. `record/py/random_elements.py` makes
 projects that are run the same way, for `random_rules.py`, and each says itself which handlers and which enumerations it wrote that are not known.
 
 `remedies`, in the `rules.json` of a set (most in the set of that name), are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the

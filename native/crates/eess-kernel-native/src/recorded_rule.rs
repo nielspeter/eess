@@ -116,8 +116,8 @@ pub fn evaluated(
 }
 
 /// The seam's answer for a judged rule: its evidenced receipt before the filters, each finding the
-/// host's object with `keys`, and the evidence beside them: `undecided` and `deadGlob` only where the
-/// receipt has them, as [`Evidence`](crate::collect_result::Evidence) writes them (spike 0695,
+/// host's object with `keys`, and the evidence beside them: `undecided`, `deadGlob` and `looked` only where
+/// the receipt has them, as [`Evidence`](crate::collect_result::Evidence) writes them (spike 0695,
 /// point 9).
 pub fn receipt_answer(receipt: &CollectResult) -> Value {
     let evidence = receipt.evidence.clone().unwrap_or_default();
@@ -133,6 +133,9 @@ pub fn receipt_answer(receipt: &CollectResult) -> Value {
     }
     if let Some(dead_glob) = evidence.dead_glob {
         answer["deadGlob"] = dead_glob.into();
+    }
+    if let Some(looked) = evidence.looked {
+        answer["looked"] = json!(looked);
     }
     answer
 }
@@ -731,6 +734,16 @@ mod tests {
         assert_eq!(a["findings"][0]["rule"], "r", "{a}");
         // What a receipt has none of is left out, so no other dialect's answer changes.
         assert!(a.get("undecided").is_none() && a.get("deadGlob").is_none());
+        assert!(a.get("looked").is_none(), "{a}");
+        let looked = crate::notes::Looked::at_part(("r", None), 1, Some(3), "scenarios");
+        let a = receipt_answer(&CollectResult::new(Vec::new(), Evidence::looked(looked)));
+        assert_eq!(
+            (&a["examined"], &a["looked"]),
+            (
+                &json!(1),
+                &json!([{ "rule": "r", "ruleId": null, "examined": 1, "of": 3, "unit": "scenarios" }])
+            )
+        );
         let evidence = Evidence {
             undecided: 2,
             dead_glob: Some("`x/**` matches no file".into()),

@@ -158,7 +158,8 @@ impl Held {
 pub enum Judgement {
     /// Judged: the receipt, and what the run threw (a preset's `ArchRuleError`: its message).
     Judged {
-        receipt: builder::Receipt,
+        /// Behind a pointer: it is the largest part of an answer.
+        receipt: Box<builder::Receipt>,
         threw: Option<String>,
         /// What the run's filters wrote on stderr and the findings their waivers removed (a preset
         /// judged whole, whose filters run here: finding 4645), for the host to write and record.
@@ -433,7 +434,7 @@ fn judge_plan(
 fn built(entry: &str, r: Result<builder::Receipt, RunError>) -> Judgement {
     match r {
         Ok(receipt) => Judgement::Judged {
-            receipt,
+            receipt: Box::new(receipt),
             threw: None,
             writes: Default::default(),
         },
@@ -760,6 +761,7 @@ pub(crate) fn judge_ledger(
         source_empty: r.source_empty,
         declared_empty: r.declared_empty,
         dead_glob: r.dead_glob,
+        looked: r.looked,
         ..builder::Receipt::default()
     };
     let texts = |file: &str| docs.iter().find(|d| d.file == file).map(|d| d.text.clone());
@@ -767,7 +769,7 @@ pub(crate) fn judge_ledger(
         return match ledger_preset::honesty_at_close_unfinished(docs, &options, words, &texts) {
             Err(r) => refusal(r),
             Ok((r, writes)) => Judgement::Judged {
-                receipt: receipt_of(r),
+                receipt: Box::new(receipt_of(r)),
                 threw: None,
                 writes,
             },
@@ -776,15 +778,15 @@ pub(crate) fn judge_ledger(
     match ledger_preset::honesty_at_close(docs, &options, words, &texts) {
         Err(r) => refusal(r),
         Ok(Answer::Returned(r)) => Judgement::Judged {
-            receipt: receipt_of(r),
+            receipt: Box::new(receipt_of(r)),
             threw: None,
             writes: Default::default(),
         },
         Ok(Answer::Threw(v, message)) => Judgement::Judged {
-            receipt: builder::Receipt {
+            receipt: Box::new(builder::Receipt {
                 found: v.into_iter().map(found_of).collect(),
                 ..builder::Receipt::default()
-            },
+            }),
             threw: Some(threw("ArchRuleError", &message)),
             writes: Default::default(),
         },
@@ -828,24 +830,27 @@ fn judge_adr(
         AdrAnswer::Returned(r) => {
             let e = r.evidence.unwrap_or_default();
             Judgement::Judged {
-                receipt: builder::Receipt {
+                receipt: Box::new(builder::Receipt {
                     found: r.violations.into_iter().map(builder::Found::of).collect(),
                     examined: usize_of(e.examined),
                     source_empty: e.source_empty,
                     declared_empty: e.declared_empty,
                     dead_glob: e.dead_glob,
                     undecided: usize_of(e.undecided),
+                    looked: (e.looked.iter())
+                        .flat_map(|each| each.rules().cloned())
+                        .collect(),
                     ..builder::Receipt::default()
-                },
+                }),
                 threw: None,
                 writes,
             }
         }
         AdrAnswer::Threw(v, message) => Judgement::Judged {
-            receipt: builder::Receipt {
+            receipt: Box::new(builder::Receipt {
                 found: v.into_iter().map(builder::Found::of).collect(),
                 ..builder::Receipt::default()
-            },
+            }),
             threw: Some(threw("ArchRuleError", &message)),
             writes,
         },
@@ -944,6 +949,9 @@ pub fn answer_json(j: &Judgement) -> Value {
                 && let Some(files) = rule.get("waiverFiles")
             {
                 m.insert("waiverFiles".into(), files.clone());
+            }
+            if !receipt.looked.is_empty() {
+                m.insert("looked".into(), json!(receipt.looked));
             }
             m.insert(
                 "threw".into(),

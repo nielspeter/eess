@@ -1694,7 +1694,9 @@ fn judge_code_blocks(case: &Value, chain: &[Value], staged: &Staged, eess: &str)
         let held = eess_md_native::judge::Held::new(given).map_err(RunError::Unsupported)?;
         let corpora = HashMap::from([("held".to_string(), std::sync::Arc::new(held))]);
         match eess_md_native::judge::judge("rule", &plan, &corpora, false) {
-            eess_md_native::judge::Judgement::Judged { receipt, threw, .. } => Ok((receipt, threw)),
+            eess_md_native::judge::Judgement::Judged { receipt, threw, .. } => {
+                Ok((*receipt, threw))
+            }
             eess_md_native::judge::Judgement::Refused(m) => Err(RunError::Config(m)),
             eess_md_native::judge::Judgement::Declined(why) => Err(RunError::Unsupported(why)),
             eess_md_native::judge::Judgement::Output(_) => {

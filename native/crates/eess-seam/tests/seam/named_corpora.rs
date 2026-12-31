@@ -208,11 +208,10 @@ fn a_finding_no_filter_takes_is_one_still_at_the_terminal() {
     let corpus = json!({ "c0": loaded(&engine, "/named-5", "# No link\n") });
     let every = json!({ "name": "excluding", "args": [{ "regex": ".", "flags": "" }] });
     let judged = said(&engine, &links(&corpus, &[every]));
-    assert_eq!(
-        judged["receipt"]["evidence"],
-        json!({ "examined": 0 }),
-        "{judged}"
-    );
+    let evidence = &judged["receipt"]["evidence"];
+    assert_eq!(evidence["examined"], 0, "{judged}");
+    assert_eq!(evidence["looked"][0]["of"], 0, "{judged}");
+    assert!(evidence.get("declaredEmpty").is_none(), "{judged}");
     assert_eq!(
         judged["receipt"]["violations"][0]["bypassFilters"], true,
         "{judged}"

@@ -50,6 +50,7 @@ use serde_json::{Map, Value, json};
 
 use crate::collect_result::{CollectResult, Evidence, with_source_empty};
 use crate::filters::{Exclusion, RuleContext, Silence};
+use crate::notes::Looked;
 use crate::recorded_rule::{
     ConditionContext, RuleStep, read_rule_steps, stopped_answer, terminal_answer,
 };
@@ -395,6 +396,9 @@ impl Context {
     }
 }
 
+/// What a finding of a correspondence, and its entry in a run's report, call the rule.
+const CORRESPONDENCE: &str = "correspondence";
+
 /// `violationFor`'s keys (`correspondence.ts`), in its order.
 const VIOLATION_FOR: [&str; 7] = [
     "rule",
@@ -705,6 +709,15 @@ struct Side {
 }
 
 impl Side {
+    /// What a run calls it: its label, or which side it is where its author gave it none.
+    fn called(&self) -> &str {
+        if self.label.is_empty() {
+            self.name
+        } else {
+            &self.label
+        }
+    }
+
     fn of(plan: &Value, name: &'static str) -> Result<Self, Stopped> {
         let side = plan
             .get(name)
@@ -890,7 +903,7 @@ fn match_sides(
 
 fn correspondence_violation(info: &Info, message: String, rule_id: Option<&str>) -> Found {
     let mut v = Violation {
-        rule: "correspondence".to_string(),
+        rule: CORRESPONDENCE.to_string(),
         rule_id: rule_id.map(str::to_string),
         element: info.name.clone(),
         file: info
@@ -1097,6 +1110,18 @@ impl Join<'_> {
         Ok(())
     }
 
+    /// How much was compared: each side with how many it holds, for the sum of two does not say that one has come to one. The
+    /// rule is named as its findings name it.
+    fn evidence(&self) -> Evidence {
+        let side = |side: &'_ Side| (side.called().to_owned(), side.ids.len());
+        let (left, right) = (side(&self.left), side(&self.right));
+        let looked = Looked::at_part((CORRESPONDENCE, self.rule_id), 0, None, "");
+        Evidence::looked(Looked {
+            examined: u64::try_from(self.examined).unwrap_or(0),
+            ..looked.of_sides([(&left.0, left.1), (&right.0, right.1)])
+        })
+    }
+
     /// The joined findings and count, a side whose source loaded nothing outranking them.
     fn receipt(mut self) -> Collected {
         let joined = CollectResult::new(
@@ -1106,7 +1131,7 @@ impl Join<'_> {
                 .filter_map(Found::violation)
                 .cloned()
                 .collect(),
-            Evidence::examined(self.examined),
+            self.evidence(),
         );
         let merged = with_source_empty(self.left.source_empty || self.right.source_empty, joined);
         // `withSourceEmpty` keeps the joined findings first, in order, and may append its own.
@@ -1796,6 +1821,13 @@ mod tests {
         );
     }
 
+    /// How many each side of the judged correspondence holds, as its entry says.
+    fn counts(said: &Value) -> Vec<u64> {
+        let sides = said["evidence"]["looked"][0]["sides"].as_array();
+        let counts = sides.into_iter().flatten().map(|side| &side["count"]);
+        counts.filter_map(Value::as_u64).collect()
+    }
+
     #[test]
     fn a_correspondence_matches_by_key_and_reports_each_unmatched_side() {
         let left = ["A", "B"];
@@ -1837,7 +1869,13 @@ mod tests {
                 "table \"C\" has no matching class"
             ]
         );
-        assert_eq!(said["evidence"], json!({ "examined": 5 }));
+        assert_eq!(
+            said["evidence"],
+            json!({ "examined": 5, "looked": [{
+                "rule": "correspondence", "ruleId": null, "examined": 5, "unit": "subjects",
+                "sides": [{ "label": "class", "count": 2 }, { "label": "table", "count": 3 }],
+            }] })
+        );
         assert_eq!(said["violations"][0]["violation"]["file"], "<selection>");
     }
 
@@ -1871,10 +1909,13 @@ mod tests {
         let plan = json!({ "kind": "correspondence", "class": "CorrespondenceBuilder", "describe": { "rule": "unnamed" },
                            "left": { "label": "l", "ids": [] }, "right": { "label": "r", "ids": [] },
                            "checks": [{ "check": "complete", "direction": "both" }], "collect": true });
+        let said = judge(&plan, &mut none);
         assert_eq!(
-            judge(&plan, &mut none),
-            json!({ "judged": true, "violations": [], "evidence": { "examined": 0 } })
+            (&said["judged"], &said["violations"]),
+            (&json!(true), &json!([]))
         );
+        assert_eq!(said["evidence"]["examined"], 0);
+        assert!(said["evidence"].get("declaredEmpty").is_none(), "{said}");
     }
 
     /// The element indices a call asks about.
@@ -2156,7 +2197,7 @@ mod tests {
                 &json!(11)
             )
         );
-        assert_eq!(said["evidence"], json!({ "examined": 7 }));
+        assert_eq!(said["evidence"]["examined"], 7);
     }
 
     #[test]
@@ -2178,7 +2219,9 @@ mod tests {
         // On the right, A relates to r1 and r2 as well (the host answers by name); C has no
         // counterpart, so it is not compared.
         assert_eq!(made_messages(&said), Vec::<String>::new(), "{said}");
-        assert_eq!(said["evidence"], json!({ "examined": 2 }));
+        assert_eq!(said["evidence"]["examined"], 2);
+        // Of three there are two with a counterpart: the sides are what they hold, whichever of them were compared.
+        assert_eq!(counts(&said), [3, 2]);
         let mut host = sides(
             &["A", "B", "C"],
             &["A2", "B"],
@@ -2194,10 +2237,8 @@ mod tests {
             &mut host,
         );
         assert_eq!(made_messages(&said), Vec::<String>::new());
-        assert_eq!(
-            said["evidence"],
-            json!({ "examined": 0, "declaredEmpty": true })
-        );
+        assert_eq!(said["evidence"]["examined"], 0);
+        assert_eq!(said["evidence"]["declaredEmpty"], true);
     }
 
     #[test]
@@ -2226,7 +2267,7 @@ mod tests {
             ["class \"A\" relates to \"r2\" but its table counterpart does not"],
             "{said}"
         );
-        assert_eq!(said["evidence"], json!({ "examined": 2 }));
+        assert_eq!(said["evidence"]["examined"], 2);
     }
 
     #[test]
@@ -2259,9 +2300,33 @@ mod tests {
             ),
             &mut host,
         );
+        assert_eq!(counts(&said), [0, 0]);
         assert_eq!(
-            said,
-            json!({ "judged": true, "violations": [], "evidence": { "examined": 0, "declaredEmpty": true } })
+            (&said["judged"], &said["violations"]),
+            (&json!(true), &json!([]))
+        );
+        assert_eq!(
+            (
+                &said["evidence"]["examined"],
+                &said["evidence"]["declaredEmpty"]
+            ),
+            (&json!(0), &json!(true))
+        );
+    }
+
+    /// A side its author gave no label is called what it is.
+    #[test]
+    fn a_side_with_no_label_is_called_by_which_it_is() {
+        let mut plan = correspondence(
+            json!([0]),
+            json!([1]),
+            json!({ "checks": [{ "check": "complete" }] }),
+        );
+        plan["left"]["label"] = json!("");
+        let said = judge(&plan, &mut sides(&["A"], &["A"], &[], &[]));
+        assert_eq!(
+            said["evidence"]["looked"][0]["sides"],
+            json!([{ "label": "left", "count": 1 }, { "label": "table", "count": 1 }])
         );
     }
 

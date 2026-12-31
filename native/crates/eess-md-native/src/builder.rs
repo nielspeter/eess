@@ -10,11 +10,12 @@
 //! what is the same for all of them.
 use crate::num::{i64_of, u32_of};
 
-use eess_kernel::collect_result::Evidence;
+use eess_kernel::collect_result::{Each, Evidence};
 use eess_kernel::filters::{
     Exclusion, Flavor, ReadFiles, RuleContext, Sight, Silence, WaiverSource, Waivers,
     apply_filters_with,
 };
+use eess_kernel::notes::Looked;
 use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
 use eess_kernel::words::Words;
@@ -116,6 +117,12 @@ pub struct Terminal {
 }
 
 impl Terminal {
+    /// The rule whose words are `sentence`, and its id: what its entry in a run's report names it by.
+    pub fn named<'a>(&'a self, sentence: &'a str) -> (&'a str, Option<&'a str>) {
+        let id = self.metadata.as_ref().and_then(|meta| meta.id.as_deref());
+        (sentence, id)
+    }
+
     /// The rule as the kernel's filters read it, its sentence among it: what they are run with here,
     /// and what the kernel's `terminal` is asked with (`RuleContext::said`). Every member a rule can
     /// say; what this reader refuses (`imperative`) never gets here.
@@ -358,6 +365,8 @@ pub struct Receipt {
     pub undecided: usize,
     /// The files of the documents that hold an element the rule examined; `None` where they are not known.
     pub files: Option<std::collections::BTreeSet<String>>,
+    /// How much each of its rules looked at (plan 1285).
+    pub looked: Vec<Looked>,
     /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
     /// written by the reader that judged it ([`Terminal::filtered_by`]), or why it has no such form,
     /// where the receipt is handed over before its filters. `None` where they ran here, and for a
@@ -393,6 +402,7 @@ pub fn evidenced(
         dead_glob,
         undecided,
         files,
+        looked,
         ..
     } = collected;
     let fault = if examined != 0 || source_empty || !asserts_cardinality {
@@ -440,6 +450,7 @@ pub fn evidenced(
         dead_glob,
         undecided,
         files,
+        looked,
         rule: None,
         waived: Vec::new(),
     }
@@ -550,6 +561,7 @@ pub fn terminal_json(r: &Receipt) -> Value {
         not_run: false,
         dead_glob: r.dead_glob.clone(),
         undecided: i64_of(r.undecided),
+        looked: Each::of(r.looked.clone()),
         ..Default::default()
     };
     json!({ "violations": violations, "evidence": evidence })

@@ -187,7 +187,8 @@ fn judge_cross(
         files.extend(of_side.iter().map(|s| s.file.clone()));
         of_side
     };
-    let (found, examined) = crate::cross_project::judge(rule, cross, &mut subjects);
+    let (found, sides) = crate::cross_project::judge(rule, cross, &mut subjects);
+    let examined = sides.iter().sum();
     let declares_empty = cross
         .sides
         .iter()
@@ -196,7 +197,10 @@ fn judge_cross(
         count: examined,
         files: Some(files),
     };
-    counted.set(Counted::of(units, examined == 0 && declares_empty));
+    counted.set(Counted {
+        sides,
+        ..Counted::of(units, examined == 0 && declares_empty)
+    });
     found
 }
 

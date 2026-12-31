@@ -18,15 +18,12 @@ with `no-binary-for-this-platform`
 
 ## Example
 
-Neutral, universal conventions — a `docs/**` corpus, English headers, and the usual frozen folders
-named (`**/completed/**`, `**/archived/**`; a corpus freezes no folder you do not name):
+Neutral, universal conventions: a `docs/**` corpus, and English headers:
 
 ```typescript
 import { corpus, docs, links, pointers } from '@nielspeter/eess-md'
 
-// `frozen` names the folders that hold history; nothing is frozen unless named
-// (historical: links still checked, pointers not)
-const c = corpus({ roots: ['docs/**'], frozen: ['**/completed/**', '**/archived/**'] })
+const c = corpus({ roots: ['docs/**'] })
 
 // markdown-to-markdown links resolve
 links(c).that().areInternal().should().resolve().check()
@@ -41,6 +38,10 @@ pointers(c).that().areLive().should().resolve().check()
 // documents have the sections/tables they should
 docs(c).that().resideInFolder('docs/adr/**').should().haveSection('Context').check()
 ```
+
+A folder that holds history is named in `frozen`, and nothing is frozen unless named:
+`corpus({ roots: ['docs/**'], frozen: ['**/completed/**'] })`. Its links are still checked, its pointers
+are not. A name that marks no document is refused, so name the folders that you have.
 
 `docs()`, `links()`, and `pointers()` are entry points on the same fluent
 `.that().should().check()` chain as every other eess dialect — with `.because()`,
@@ -99,6 +100,7 @@ selection into one side of a `correspondence()`. Bind a table to what it
 describes and drift in either direction fails the build:
 
 ```typescript
+import { readdirSync } from 'node:fs'
 import { corpus, rows, correspondence } from '@nielspeter/eess-md'
 
 const c = corpus({ roots: ['README.md'] })
@@ -116,7 +118,7 @@ const packageRows = rows(c, {
 // add `sourceEmpty: true` when the read found nothing, so the join reports it rather than passing;
 // keyBy omitted: it defaults to each side's own identify().name
 const workspacePackages = {
-  elements: [] as { name: string }[],
+  elements: readdirSync('packages').map((name) => ({ name })),
   label: 'workspace package',
   identify: (p: { name: string }) => ({ name: p.name }),
 }

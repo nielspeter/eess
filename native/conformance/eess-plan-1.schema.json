@@ -580,7 +580,7 @@
         }
       ]
     },
-    "eess-py-environment": {"description": "What only the interpreter knows, as eess-py's host reads it with `python -I` (ADR-026 clause 1): `sys.path`, the built-in, frozen (and frozen package) and standard-library names, the extension suffixes, the version, the finders on `sys.meta_path` that are not importlib's own (by class name) and the `.pth` lines that run code. A path is read from the request's `cwd`.", "type": "object", "required": ["version_info", "sys_path", "builtin_module_names", "frozen_module_names", "frozen_package_names", "stdlib_module_names", "extension_suffixes", "meta_path_finders", "pth_import_lines"], "properties": {"version_info": {"type": "array", "items": {"type": ["integer", "string"]}}, "sys_path": {"type": "array", "items": {"type": "string"}}, "builtin_module_names": {"type": "array", "items": {"type": "string"}}, "frozen_module_names": {"type": "array", "items": {"type": "string"}}, "frozen_package_names": {"type": "array", "items": {"type": "string"}}, "stdlib_module_names": {"type": "array", "items": {"type": "string"}}, "extension_suffixes": {"type": "array", "items": {"type": "string"}}, "meta_path_finders": {"type": "array", "items": {"type": "string"}}, "pth_import_lines": {"type": "array", "items": {"type": "string"}}, "pth_import_files": {"description": "The names of the `.pth` files those lines are in, for what a verdict rests on to name them; left out, it says `a .pth line`.", "type": "array", "items": {"type": "string"}}, "unidata_version": {"type": "string"}, "builtin_names": {"description": "`dir(builtins)`: the version's builtin names, for the rules that ask whether an unbound name is a builtin (plan 0686, task 39). Not in ADR-026 clause 1 yet: its amendment is owed, decided with clause 6 at the merge into `main`.", "type": "array", "items": {"type": "string"}}, "named_stdlib_modules": {"description": "Each module of the standard library that a name the rule asks for (`notCall`, `notRead`, `call`, `haveDecorator`) lies in, by the module's dotted name, with its names: `dir()` of it as this interpreter imports it under `-I`, and the part asked for where the module serves it; `null` for one that cannot be imported here, another platform's. Never a module of anybody else's, whose code would run. What is compiled, or put together as it runs (`re`'s flags), is in no source, so without it a misspelt name would pass: a module the rule needs and this lacks is a cause. Owed to ADR-026 clause 1 with `builtin_names`; the host reads it in task 49.", "type": "object", "additionalProperties": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"type": "string"}}]}}}},
+    "eess-py-environment": {"description": "What only the interpreter knows, as eess-py's host reads it with `python -I` (ADR-026 clause 1): `sys.path`, the built-in, frozen (and frozen package) and standard-library names, the extension suffixes, the version, the finders on `sys.meta_path` that are not importlib's own (by class name) and the `.pth` lines that run code. A path is read from the request's `cwd`.", "type": "object", "required": ["version_info", "sys_path", "builtin_module_names", "frozen_module_names", "frozen_package_names", "stdlib_module_names", "extension_suffixes", "meta_path_finders", "pth_import_lines"], "properties": {"version_info": {"type": "array", "items": {"type": ["integer", "string"]}}, "sys_path": {"type": "array", "items": {"type": "string"}}, "builtin_module_names": {"type": "array", "items": {"type": "string"}}, "frozen_module_names": {"type": "array", "items": {"type": "string"}}, "frozen_package_names": {"type": "array", "items": {"type": "string"}}, "stdlib_module_names": {"type": "array", "items": {"type": "string"}}, "extension_suffixes": {"type": "array", "items": {"type": "string"}}, "meta_path_finders": {"type": "array", "items": {"type": "string"}}, "pth_import_lines": {"type": "array", "items": {"type": "string"}}, "pth_import_files": {"description": "The names of the `.pth` files those lines are in, for what a verdict rests on to name them; left out, it says `a .pth line`.", "type": "array", "items": {"type": "string"}}, "unidata_version": {"type": "string"}, "builtin_names": {"description": "`dir(builtins)`: the version's builtin names, for the rules that ask whether an unbound name is a builtin (plan 0686, task 39). Not in ADR-026 clause 1 yet: its amendment is owed, decided with clause 6 at the merge into `main`.", "type": "array", "items": {"type": "string"}}, "named_stdlib_modules": {"description": "Each module of the standard library that a name the rule asks for (`notCall`, `notRead`, `call`, `haveDecorator`) lies in, by the module's dotted name, with its names: `dir()` of it as this interpreter imports it under `-I`, and the part asked for where the module serves it; `null` for one that cannot be imported here, another platform's. Never a module of anybody else's, whose code would run. What is compiled, or put together as it runs (`re`'s flags), is in no source, so without it a misspelt name would pass: a module the rule needs and this lacks is a cause. Owed to ADR-026 clause 1 with `builtin_names`; the host reads it in task 49.", "type": "object", "additionalProperties": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"type": "string"}}]}}, "compiled_classes": {"description": "What this interpreter says of the classes that no source does: `builtins`, and each compiled module of its own standard library, by the module's dotted name, with each class it holds and that class's `__mro__`, the class itself first, each by its own name and not by the one it is reached by (`typing.Generic` is `_typing.Generic`, `socket.timeout` is `TimeoutError`; a builtin's has no module before it). A module that cannot be imported here is the reason, a text: what extends a class of it is not known, never that nothing does. Never a module of anybody else's. A rule with `extend` is refused without it, by the engine, for this schema does not look into a plan (plan 1235, task 7; ADR-026 clause 1's proposed amendment).", "type": "object", "additionalProperties": {"anyOf": [{"type": "string"}, {"type": "object", "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string"}}}]}}}},
     "eess-py-root": {"description": "A source root and why it is one, as eess-py's host derives it (ADR-026 clause 2): the project folder, a `src` layout, pytest's `pythonpath` or prepend rule, a folder the caller names. `reason` says what the root is, and after a first `: ` how that is so: a run's note says each root with its reason up to there, and an import that is one file or another by which root comes first names the two with their reasons whole (bug 1080).", "type": "object", "required": ["path", "reason"], "additionalProperties": false, "properties": {"path": {"type": "string"}, "reason": {"type": "string"}}},
     "eess-py-run": {"description": "One run of pytest, as eess-py's host derives it (plan 0686, task 97): the folder it is run from, why it is a run of its own, and the roots it puts on the path beside those every run shares. A file is judged with the roots of the run whose folder is the longest that holds it; a request whose runs hold no file of the project is refused.", "type": "object", "required": ["folder", "reason", "roots"], "additionalProperties": false, "properties": {"folder": {"type": "string"}, "reason": {"type": "string"}, "roots": {"type": "array", "items": {"$ref": "#/$defs/eess-py-root"}}}},
     "eess-py-declared": {"description": "What the caller declared of how the project's tests run (plan 0686, task 97): `runs`, as `project(runs=…)` says it, and where the project's configuration says otherwise, what it says (`contradicts`). Carried into the answer as it is, so that a green says what it rests on.", "type": "object", "required": ["runs"], "additionalProperties": false, "properties": {"runs": {"enum": ["members", "together"]}, "contradicts": {"type": "string"}}},
@@ -750,6 +750,27 @@
         }
       ]
     },
+    "looked": {
+      "description": "How much each rule in the receipt looked at (plan 1285): what a run of a command says of it, and an entry each of a JSON document's `rules`. `sides`, of a rule that compares two: how many each holds.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "examined", "unit"],
+        "properties": {
+          "rule": { "type": "string" },
+          "ruleId": { "type": ["string", "null"] },
+          "examined": { "type": "integer", "minimum": 0 },
+          "of": { "type": "integer", "minimum": 0 },
+          "unit": { "type": "string" },
+          "sides": {
+            "type": "array",
+            "items": { "type": "object", "required": ["label", "count"], "additionalProperties": false, "properties": { "label": { "type": "string" }, "count": { "type": "integer", "minimum": 0 } } }
+          },
+          "project": { "type": "string" },
+          "declaredMissing": { "type": "object" }
+        }
+      }
+    },
     "eess-dialect-rule-said": {
       "description": "The stdout line of eess-mermaid's, eess-gherkin's and eess-py's `rule` (finding 4590; spike 0695). Judged: the receipt before the filters (`findings`, each the host's object with `keys`, the order to write its members in, `null` as `undefined`; its evidence beside them), or with `select` (eess-gherkin's and eess-py's), `elements` and `sourceEmpty`. eess-py's beside either: what the caller declared of its runs (`declared`, plan 0686, task 97); and with `terminal`, what the kernel's terminal said (`eess-py-terminal-said`, task 56). Not judged: `reason`, which the host refuses the rule by (ADR-025 clause 5).",
       "oneOf": [
@@ -772,6 +793,7 @@
               "description": "Why the rule's selector matches nothing, where a glob of it matches no file: what the kernel's finding for a rule that examined nothing says (spike 0695, point 9); absent otherwise.",
               "type": "string"
             },
+            "looked": { "$ref": "#/$defs/looked" },
             "leftOut": {
               "description": "eess-py's: each path its walk did not walk, with why, and how many Python files a folder left out holds (spike 0695, point 3).",
               "type": "array",
@@ -865,7 +887,8 @@
                 "sourceEmpty": { "type": "boolean" },
                 "declaredEmpty": { "type": "boolean" },
                 "deadGlob": { "type": ["string", "null"] },
-                "undecided": { "type": "integer", "minimum": 0 }
+                "undecided": { "type": "integer", "minimum": 0 },
+                "looked": { "$ref": "#/$defs/looked" }
               }
             }
           }
@@ -1224,7 +1247,7 @@
             "notRun": { "type": "boolean" },
             "deadGlob": { "type": "string" },
             "undecided": { "type": "integer" },
-            "looked": { "description": "How much each rule in the receipt looked at (plan 1285): what a run of a command says of it, and an entry each of a JSON document's `rules`.", "type": "array", "items": { "type": "object", "required": ["rule", "examined", "unit"], "properties": { "rule": { "type": "string" }, "ruleId": { "type": ["string", "null"] }, "examined": { "type": "integer", "minimum": 0 }, "of": { "type": "integer", "minimum": 0 }, "unit": { "type": "string" }, "project": { "type": "string" }, "declaredMissing": { "type": "object" } } } },
+            "looked": { "$ref": "#/$defs/looked" },
             "whyNothing": {
               "description": "Why the rule examined nothing, where its dialect knows (eess-py; plan 0686, task 42): `loaded`, why its source loaded nothing, said after the kernel's own text of that; or `selected`, the first of its filters that kept no subject, and what to correct (bug 0858).",
               "oneOf": [

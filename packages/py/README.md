@@ -397,7 +397,8 @@ A rule can pass because the code is right, or because the rule saw little of it.
 ```
 
 `--format json` has them as the document's `notes`, each `{"text", "warns"}`, and beside them `rules`, how much each rule
-looked at (`{"rule", "ruleId", "examined", "of", "unit"}`; and `declaredMissing`, each text the rule declares missing with how
+looked at (`{"rule", "ruleId", "examined", "of", "unit"}`; `sides`, each `{"label", "count"}`, of a rule that compares
+two, as `correspondence()` does; and `declaredMissing`, each text the rule declares missing with how
 often a condition let an import by on it, where the rule declares any), after the `violations`. Write the counts of each run to
 a file, and `diff` the two after an upgrade or a change of folders:
 

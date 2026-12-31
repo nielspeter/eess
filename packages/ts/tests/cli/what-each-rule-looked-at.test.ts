@@ -206,7 +206,7 @@ describe('each kind of rule says what it counts, and of how many', () => {
     ['function bodies', `smells.duplicateBodies(p).minLines(1)`, 2, undefined],
     ['settings', `tsconfig(p).requires({ strict: true })`, 1, undefined],
     [
-      'subjects of both sides',
+      'subjects',
       `crossProject(p).side('a', functions(p), byName()).side('b', ['a', 'b']).beComplete()`,
       4,
       undefined,

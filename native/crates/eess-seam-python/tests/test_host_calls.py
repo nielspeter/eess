@@ -4,6 +4,11 @@ with the wheel installed:
 
     python native/crates/eess-seam-python/tests/test_host_calls.py
 
+The recorded calls and answers are the engine's own, no oracle's (`host-callback.json`, which `eess-seam`'s tests read too).
+Where the engine says more than it did, write them again, and see that the diff has that and nothing else:
+
+    python native/crates/eess-seam-python/tests/test_host_calls.py --record
+
 Each test ends within `BOUND` seconds or the process does, with every thread's traceback: a request
 that waits for itself never ends, and fails here instead of holding the run.
 
@@ -20,6 +25,7 @@ import os
 import pathlib
 import re
 import signal
+import sys
 import threading
 import time
 import unittest
@@ -30,9 +36,8 @@ from typing import Any
 import eess_binding
 
 REPO = pathlib.Path(__file__).resolve().parents[4]
-RECORDED: dict[str, Any] = json.loads(
-    (REPO / "native/crates/eess-seam/tests/seam/host-callback.json").read_text(encoding="utf-8")
-)
+RECORDING = REPO / "native/crates/eess-seam/tests/seam/host-callback.json"
+RECORDED: dict[str, Any] = json.loads(RECORDING.read_text(encoding="utf-8"))
 CORPUS = json.dumps(RECORDED["corpus"])
 #: eess-md's rule whose predicate is the caller's function 1: the notes.
 NOTES = json.dumps(RECORDED["cases"][0]["request"])
@@ -61,6 +66,26 @@ def recorded_host(text: str) -> str:
             return json.dumps({"threw": "fn 3 always throws"})
         case _:
             return "nonsense"
+
+
+def asked(engine: eess_binding.Engine, case: dict[str, Any]) -> tuple[list[Any], str]:
+    """What a recorded case's request asks the host, and what it is answered."""
+    calls: list[Any] = []
+
+    def host(text: str) -> str:
+        calls.append(json.loads(text))
+        return recorded_host(text)
+
+    request = json.dumps(case["request"])
+    return calls, blank(engine.judge(request) if case.get("noHost") else engine.judge_with(request, host))
+
+
+def record() -> None:
+    engine = eess_binding.Engine(threads=1)
+    engine.judge(CORPUS)
+    for case in RECORDED["cases"]:
+        case["calls"], case["answer"] = asked(engine, case)
+    RECORDING.write_text(json.dumps(RECORDED, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def said(answer: str) -> Any:
@@ -133,16 +158,7 @@ class HostCalls(unittest.TestCase):
         engine.judge(CORPUS)
         for case in RECORDED["cases"]:
             with self.subTest(case["name"]):
-                calls: list[Any] = []
-
-                def host(text: str, calls: list[Any] = calls) -> str:
-                    calls.append(json.loads(text))
-                    return recorded_host(text)
-
-                request = json.dumps(case["request"])
-                answer = engine.judge(request) if case.get("noHost") else engine.judge_with(request, host)
-                self.assertEqual(calls, case["calls"])
-                self.assertEqual(blank(answer), case["answer"])
+                self.assertEqual(asked(engine, case), (case["calls"], case["answer"]))
 
     def test_a_rule_of_the_kernel_calls_its_functions(self) -> None:
         # Judged on the calling thread, where the notes rule's calls may cross from another.
@@ -498,4 +514,7 @@ class HostCallsWithThePoolBuilt(HostCalls):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--record"]:
+        record()
+    else:
+        unittest.main()
