@@ -187,6 +187,7 @@ describe('events/**', () => {
     expect(found(p, 'events/**')).toEqual(['events-bare'])
     expect(found(p, 'event?/**')).toEqual(['events-bare'])
     expect(found(p, '{fs,events}/**')).toEqual(['events-bare', 'fs-bare', 'fs-node'])
+    expect(found(p, '{zod,{fs,events}}/**')).toEqual(['events-bare', 'fs-bare', 'fs-node'])
     // One name is what an import writes, and `node:events` is no folder's
     expect(found(p, 'events')).toEqual(['events-bare', 'events-node'])
     expect(found(p, 'node:events/**')).toEqual(['events-bare', 'events-node'])
